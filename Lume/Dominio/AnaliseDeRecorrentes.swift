@@ -8,6 +8,14 @@ nonisolated enum AnaliseDeRecorrentes {
         valorMensal * 12
     }
 
+    /// Uma subscrição ativa cujo uso não se confirma há mais de 90 dias —
+    /// a pergunta "ainda usas?" e as "Subscrições esquecidas" do Recupera.
+    static func usoPorConfirmar(eSubscricao: Bool, ativa: Bool, ultimaPergunta: Date?, hoje: Date) -> Bool {
+        guard eSubscricao, ativa else { return false }
+        guard let ultimaPergunta else { return true }
+        return hoje.timeIntervalSince(ultimaPergunta) > 90 * 86_400
+    }
+
     struct Subida: Equatable {
         var valorAntes: Decimal
         var valorDepois: Decimal

@@ -661,6 +661,7 @@ private struct CategoriasView: View {
                                 .foregroundStyle(Tema.tinta)
                         }
                         Spacer()
+                        MenuDeDeducao(categoria: categoria)
                         Text(categoria.orcamentoMensal.map(FormatadorDeMoeda.texto) ?? "—")
                             .font(Tema.fonte(15))
                             .monospacedDigit()
@@ -679,7 +680,7 @@ private struct CategoriasView: View {
 
             BotaoLume(titulo: "Adicionar categoria", simbolo: "plus", estilo: .secundario) { mostrarNovaCategoria = true }
 
-            Text("O valor à direita é o limite mensal — edita-o no Planear, em \"Editar limites\".")
+            Text("O valor à direita é o limite mensal — edita-o no Planear, em \"Editar limites\". O selo do IRS diz como a categoria conta nas deduções.")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }
@@ -690,9 +691,43 @@ private struct CategoriasView: View {
     }
 }
 
+/// "Conta no IRS como": um selo pequeno que abre a escolha.
+private struct MenuDeDeducao: View {
+    @Environment(\.modelContext) private var contexto
+    let categoria: Categoria
+
+    var body: some View {
+        Menu {
+            Picker("Conta no IRS como", selection: Binding(
+                get: { categoria.deducao },
+                set: { categoria.deducao = $0; try? contexto.save() }
+            )) {
+                Text("Não conta no IRS").tag(TipoDeDeducao?.none)
+                ForEach(TipoDeDeducao.allCases) { tipo in
+                    Label(tipo.titulo, systemImage: tipo.simbolo).tag(TipoDeDeducao?.some(tipo))
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                if let tipo = categoria.deducao {
+                    Image(systemName: tipo.simbolo).font(.system(size: 9, weight: .semibold))
+                }
+                Text("IRS")
+            }
+                .font(Tema.fonte(11, .semibold))
+                .foregroundStyle(categoria.deducao == nil ? Tema.tintaFosca : Tema.castanho)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Tema.bege, in: Capsule())
+        }
+        .accessibilityLabel("Conta no IRS como")
+    }
+}
+
 // MARK: - Contas fixas
 
-private struct RecorrentesView: View {
+struct RecorrentesView: View {
     @Environment(\.modelContext) private var contexto
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
@@ -1544,9 +1579,12 @@ private struct DetalheDaRecorrente: View {
 
     /// Há mais de 90 dias sem perguntar, e vale a pena perguntar.
     private var devePerguntarSeAindaUsa: Bool {
-        guard recorrente.eSubscricao else { return false }
-        guard let ultima = recorrente.ultimaPerguntaDeUso else { return true }
-        return Date.now.timeIntervalSince(ultima) > 90 * 86_400
+        AnaliseDeRecorrentes.usoPorConfirmar(
+            eSubscricao: recorrente.eSubscricao,
+            ativa: recorrente.ativa,
+            ultimaPergunta: recorrente.ultimaPerguntaDeUso,
+            hoje: .now
+        )
     }
 
     var body: some View {
@@ -1723,6 +1761,7 @@ private struct FormularioDeCategoria: View {
     @State private var nome = ""
     @State private var simbolo = "tag"
     @State private var orcamento: Decimal?
+    @State private var deducao: TipoDeDeducao?
 
     private static let simbolos = [
         "tag", "cart.fill", "fork.knife", "tram.fill", "house.fill",
@@ -1738,13 +1777,15 @@ private struct FormularioDeCategoria: View {
             textoDoBotao: "Guardar categoria",
             podeGuardar: !nome.trimmingCharacters(in: .whitespaces).isEmpty,
             aoGuardar: {
-                contexto.insert(Categoria(
+                let nova = Categoria(
                     nome: nome,
                     simbolo: simbolo,
                     corHex: "8E641F",
                     orcamentoMensal: (orcamento ?? .zero) > .zero ? orcamento : nil,
                     ordem: proximaOrdem
-                ))
+                )
+                nova.deducao = deducao
+                contexto.insert(nova)
                 try? contexto.save()
                 dismiss()
             }
@@ -1764,6 +1805,20 @@ private struct FormularioDeCategoria: View {
             CampoDeFormulario(legenda: "LIMITE MENSAL (OPCIONAL)") {
                 campoDeEuros($orcamento)
             }
+            CampoDeFormulario(legenda: "CONTA NO IRS COMO") {
+                Picker("Conta no IRS como", selection: $deducao) {
+                    Text("Não conta").tag(TipoDeDeducao?.none)
+                    ForEach(TipoDeDeducao.allCases) { tipo in
+                        Text(tipo.titulo).tag(TipoDeDeducao?.some(tipo))
+                    }
+                }
+                .labelsHidden()
+                .tint(Tema.tinta)
+            }
+        }
+        .onChange(of: nome) {
+            // Uma sugestão pelo nome, enquanto não se escolheu outra coisa.
+            if deducao == nil { deducao = DeducoesDoIRS.sugestao(paraCategoria: nome) }
         }
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 /// O separador Descobrir: o mundo à volta do teu dinheiro.
 struct DescobrirView: View {
     @Environment(EstadoDoDescobrir.self) private var estado
-    @State private var caminho: [TemaDoDescobrir] = []
+    @State private var caminho = NavigationPath()
 
     private let colunas = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -48,6 +48,8 @@ struct DescobrirView: View {
     static func destino(_ tema: TemaDoDescobrir) -> some View {
         switch tema {
         case .apoios: ApoiosView()
+        case .recupera: RecuperaView()
+        case .irs: IRSView()
         default: EmBreveView(tema: tema)
         }
     }
@@ -55,7 +57,7 @@ struct DescobrirView: View {
     /// Um aviso "Para ti" do Resumo pede um tema: abre-o por cima do hub.
     private func atenderPedido() {
         guard let tema = estado.temaPedido else { return }
-        caminho = [tema]
+        caminho = NavigationPath([tema])
         estado.temaPedido = nil
     }
 
@@ -94,7 +96,7 @@ struct DescobrirView: View {
                 simbolo: "arrow.right",
                 fundoPersonalizado: Tema.superficie
             ) {
-                caminho = [.apoios]
+                caminho = NavigationPath([TemaDoDescobrir.apoios])
             }
         }
         .padding(20)
@@ -115,7 +117,7 @@ struct DescobrirView: View {
                         if indice > 0 {
                             Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 64)
                         }
-                        Button { caminho = [marcado.prazo.tema] } label: {
+                        Button { caminho = NavigationPath([marcado.prazo.tema]) } label: {
                             LinhaDePrazo(marcado: marcado)
                         }
                         .buttonStyle(EscalaAoTocar())
@@ -134,7 +136,7 @@ struct DescobrirView: View {
             TituloDeSeccao(titulo: "Temas")
             LazyVGrid(columns: colunas, spacing: 12) {
                 ForEach(TemaDoDescobrir.allCases) { tema in
-                    Button { caminho = [tema] } label: {
+                    Button { caminho = NavigationPath([tema]) } label: {
                         CartaoDeTema(tema: tema, subtitulo: Self.subtitulo(tema))
                     }
                     .buttonStyle(EscalaAoTocar())

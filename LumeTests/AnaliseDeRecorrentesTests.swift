@@ -94,3 +94,18 @@ struct AnaliseDeRecorrentesTests {
         #expect(AnaliseDeRecorrentes.sugerirNovasRecorrentes(pagamentos: pagamentos, nomesExistentes: [], nomesIgnorados: ["Ginásio"]).isEmpty)
     }
 }
+
+@Suite("Subscrições esquecidas")
+struct SubscricoesEsquecidasTests {
+    private typealias A = AjudantesDeDireitos
+
+    @Test("Uma subscrição ativa sem uso confirmado há 90 dias está esquecida")
+    func semUsoConfirmado() {
+        let hoje = A.data(2026, 10, 25)
+        #expect(AnaliseDeRecorrentes.usoPorConfirmar(eSubscricao: true, ativa: true, ultimaPergunta: nil, hoje: hoje))
+        #expect(AnaliseDeRecorrentes.usoPorConfirmar(eSubscricao: true, ativa: true, ultimaPergunta: A.data(2026, 7, 1), hoje: hoje))
+        #expect(!AnaliseDeRecorrentes.usoPorConfirmar(eSubscricao: true, ativa: true, ultimaPergunta: A.data(2026, 10, 1), hoje: hoje))
+        #expect(!AnaliseDeRecorrentes.usoPorConfirmar(eSubscricao: false, ativa: true, ultimaPergunta: nil, hoje: hoje))
+        #expect(!AnaliseDeRecorrentes.usoPorConfirmar(eSubscricao: true, ativa: false, ultimaPergunta: nil, hoje: hoje))
+    }
+}

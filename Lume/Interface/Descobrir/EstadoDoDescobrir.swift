@@ -12,6 +12,8 @@ final class EstadoDoDescobrir {
     private(set) var resultado = ResultadoDosDireitos()
     private(set) var prazos: [PrazoMarcado] = []
     private(set) var paraTi: [AvisoParaTi] = []
+    /// As verificações do Recupera que se aplicam a esta pessoa.
+    private(set) var verificacoes: [Verificacao] = []
     /// As respostas do último cálculo, para o progresso do questionário.
     private(set) var respostas = Respostas()
 
@@ -40,9 +42,10 @@ final class EstadoDoDescobrir {
         // não aplicável — incluindo o que nunca foi aberto.
         let fechadas = Set(estados.filter { $0.estado != .porVer }.map(\.idDaVerificacao))
         let completas = respostas.comDerivados(hoje: hoje, calendario: calendario)
-        let porVer = pacote.visiveis(pacote.verificacoes).filter { verificacao in
-            !fechadas.contains(verificacao.id) && (verificacao.mostrarSe?.avaliar(completas) ?? .sim) != .nao
+        verificacoes = pacote.visiveis(pacote.verificacoes).filter { verificacao in
+            (verificacao.mostrarSe?.avaliar(completas) ?? .sim) != .nao
         }
+        let porVer = verificacoes.filter { !fechadas.contains($0.id) }
         let vistos = Set(perfil.direitosVistos)
         let novidades = resultado.temDireito.filter { !vistos.contains($0.id) }
         paraTi = ParaTi.escolher(prazos: prazos, verificacoesPorVer: porVer, novidades: novidades)
