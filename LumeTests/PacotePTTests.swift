@@ -1,0 +1,94 @@
+import Foundation
+import Testing
+@testable import Lume
+
+/// O pacote de Portugal tal como vai na app: fontes oficiais, perguntas
+/// coerentes e os parâmetros de que os simuladores precisam.
+@Suite("Pacote PT")
+struct PacotePTTests {
+    private typealias A = AjudantesDeDireitos
+
+    static let dominiosOficiais = [
+        "portaldasfinancas.gov.pt", "seg-social.pt", "gov.pt", "portaldahabitacao.pt",
+        "bportugal.pt", "igcp.pt", "dre.pt", "diariodarepublica.pt", "iefp.pt",
+        "erse.pt", "anacom.pt", "anacom-consumidor.pt", "consumidor.gov.pt", "europa.eu",
+    ]
+
+    private var pacote: PacoteDePais {
+        get throws { try CarregadorDePacote.portugal.get() }
+    }
+
+    private static func oficial(_ url: URL) -> Bool {
+        guard let host = url.host?.lowercased() else { return false }
+        return dominiosOficiais.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    private func confirmadas(_ p: PacoteDePais) -> [(id: String, fontes: [Fonte])] {
+        p.direitos.filter { $0.estado == .confirmada }.map { ($0.id, $0.fontes) }
+            + p.verificacoes.filter { $0.estado == .confirmada }.map { ($0.id, $0.fontes) }
+            + p.prazos.filter { $0.estado == .confirmada }.map { ($0.id, $0.fontes) }
+            + p.guias.filter { $0.estado == .confirmada }.map { ($0.id, $0.fontes) }
+    }
+
+    @Test("Toda a regra confirmada tem pelo menos uma fonte oficial")
+    func todasAsRegrasConfirmadasTemFonteOficial() throws {
+        let p = try pacote
+        let regras = confirmadas(p)
+        #expect(regras.count >= 40)
+        let semFonte = regras.filter { !$0.fontes.contains { Self.oficial($0.url) } }.map(\.id)
+        #expect(semFonte.isEmpty, "Sem fonte oficial: \(semFonte)")
+    }
+
+    @Test("As condições só usam perguntas que existem (ou a idade, derivada)")
+    func todasAsCondicoesUsamPerguntasExistentes() throws {
+        let p = try pacote
+        let ids = Set(p.perguntas.map(\.id)).union(["idade"])
+        var campos = Set<String>()
+        for d in p.direitos {
+            campos.formUnion(d.condicao.campos)
+            d.quase.forEach { campos.formUnion($0.condicao.campos) }
+            if let futuro = d.futuro { campos.formUnion(futuro.campos) }
+        }
+        p.perguntas.compactMap(\.mostrarSe).forEach { campos.formUnion($0.campos) }
+        p.verificacoes.compactMap(\.mostrarSe).forEach { campos.formUnion($0.campos) }
+        p.prazos.compactMap(\.mostrarSe).forEach { campos.formUnion($0.campos) }
+        #expect(campos.subtracting(ids).isEmpty, "Campos sem pergunta: \(campos.subtracting(ids).sorted())")
+    }
+
+    @Test("Os parâmetros que os simuladores leem existem")
+    func parametrosUsadosExistem() throws {
+        let p = try pacote
+        let chaves = [
+            "atividade.coeficienteServicos", "ss.independente.baseIncidencia", "ss.independente.taxa",
+            "irs.escalao.1.limite", "irs.escalao.1.taxa",
+            "irc.taxaPME", "irc.limitePME", "irc.taxaNormal",
+            "imt.jovem.limiteIsencaoTotal", "imt.jovem.idadeMaxima",
+            "irs.saude.taxa", "irs.educacao.taxa", "irs.rendas.taxa", "irs.gerais.taxa", "irs.ivaFatura.taxa",
+        ]
+        let faltam = chaves.filter { p.parametros[$0] == nil }
+        #expect(faltam.isEmpty, "Faltam: \(faltam)")
+        // Os escalões do IRS fecham: o último não tem limite.
+        let entrada = EntradaDeAtividade(faturacaoAnual: 20_000, despesasAnuais: 0, primeiroAno: false)
+        #expect(SimuladorDeAtividade.recibosVerdes(entrada, parametros: p.parametros) != nil)
+        #expect(SimuladorDeAtividade.sociedade(entrada, parametros: p.parametros) != nil)
+    }
+
+    @Test("Uma pessoa de 27 anos, por conta de outrem, a arrendar com contrato registado, tem IRS Jovem e Porta 65 Jovem")
+    func perfilJovemArrendatario() throws {
+        let p = try pacote
+        var r = Respostas()
+        r["dataDeNascimento"] = .data(A.data(1999, 5, 10))
+        r["residenteEmPortugal"] = .booleano(true)
+        r["situacao"] = .texto("contaDeOutrem")
+        r["habitacao"] = .texto("arrendada")
+        r["contratoRegistado"] = .booleano(true)
+        r["estadoCivil"] = .texto("solteiro")
+        r["temDependentes"] = .booleano(false)
+        r["rendimentoMensalEscalao"] = .texto("1000a1500")
+
+        let resultado = MotorDeDireitos.avaliar(p, respostas: r, hoje: A.data(2026, 10, 25), calendario: A.calendario)
+        let ids = resultado.temDireito.map(\.id)
+        #expect(ids.contains("irsJovem"), "temDireito: \(ids)")
+        #expect(ids.contains("porta65Jovem"), "temDireito: \(ids)")
+    }
+}
