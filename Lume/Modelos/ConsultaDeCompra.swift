@@ -20,6 +20,8 @@ nonisolated struct FonteDePreco: Codable, Hashable {
 @Model
 final class ConsultaDeCompra {
     // Defaults e opcionais em tudo, para o CloudKit sincronizar.
+    /// Estável entre dispositivos — usado na cópia de segurança para ligar relações.
+    var id: UUID = UUID()
     var produto: String = ""
     /// O preço que a pessoa está prestes a pagar.
     var precoConsultado: Decimal = Decimal.zero
@@ -67,6 +69,7 @@ final class ConsultaDeCompra {
         fontes: [FonteDePreco] = [],
         consultadaEm: Date = .now
     ) {
+        self.id = UUID()
         self.produto = produto
         self.precoConsultado = precoConsultado
         self.precoNormal = precoNormal

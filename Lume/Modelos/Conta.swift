@@ -17,6 +17,8 @@ nonisolated enum TipoConta: String, Codable, CaseIterable {
 
 @Model
 final class Conta {
+    /// Estável entre dispositivos — usado na cópia de segurança para ligar relações.
+    var id: UUID = UUID()
     var nome: String = ""
     var tipoRaw: String = TipoConta.aOrdem.rawValue
     var saldoInicial: Decimal = Decimal.zero
@@ -40,6 +42,7 @@ final class Conta {
     }
 
     init(nome: String, tipo: TipoConta = .aOrdem, saldoInicial: Decimal = .zero, principal: Bool = false) {
+        self.id = UUID()
         self.nome = nome
         self.tipoRaw = tipo.rawValue
         self.saldoInicial = saldoInicial

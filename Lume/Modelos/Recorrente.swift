@@ -4,6 +4,8 @@ import SwiftData
 /// Conta fixa ou subscrição que se repete todos os meses (renda, EDP, Netflix…).
 @Model
 final class Recorrente {
+    /// Estável entre dispositivos — usado na cópia de segurança para ligar relações.
+    var id: UUID = UUID()
     var nome: String = ""
     var valor: Decimal = Decimal.zero
     var diaDoMes: Int = 1
@@ -33,6 +35,7 @@ final class Recorrente {
         fimDaFidelizacao: Date? = nil,
         ultimaPerguntaDeUso: Date? = nil
     ) {
+        self.id = UUID()
         self.nome = nome
         self.valor = valor
         self.diaDoMes = diaDoMes

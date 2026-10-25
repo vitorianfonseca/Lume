@@ -3,6 +3,8 @@ import SwiftData
 
 @Model
 final class Categoria {
+    /// Estável entre dispositivos — usado na cópia de segurança para ligar relações.
+    var id: UUID = UUID()
     var nome: String = ""
     var simbolo: String = "tag"
     /// Cor em hexadecimal ("C9A45A"). A conversão para `Color` vive na camada de interface,
@@ -24,6 +26,7 @@ final class Categoria {
         orcamentoMensal: Decimal? = nil,
         ordem: Int = 0
     ) {
+        self.id = UUID()
         self.nome = nome
         self.simbolo = simbolo
         self.corHex = corHex

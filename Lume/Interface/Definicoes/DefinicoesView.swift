@@ -2,6 +2,29 @@ import Charts
 import PhotosUI
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
+
+extension UTType {
+    static let lumeCopiaDeSeguranca = UTType(exportedAs: "com.vitoriafonseca.lume.copia")
+}
+
+/// O ficheiro `.lume` exportado — só embrulha os bytes já prontos de
+/// `GestorDeCopiaDeSeguranca.exportar`, para o `fileExporter` os poder gravar.
+struct CopiaDeSegurancaDocument: FileDocument {
+    static let readableContentTypes: [UTType] = [.lumeCopiaDeSeguranca, .json]
+
+    var dados: Data
+
+    init(dados: Data) { self.dados = dados }
+
+    init(configuration: ReadConfiguration) throws {
+        dados = configuration.file.regularFileContents ?? Data()
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: dados)
+    }
+}
 
 /// O Perfil (separador "Perfil"): cartão de perfil com o estado do iCloud,
 /// as definições em dois grupos — "O teu dinheiro" e "Preferências" — e a
@@ -1310,8 +1333,40 @@ private struct DadosView: View {
     @State private var confirmarDadosDeTeste = false
     @State private var dadosDeTesteCarregados = false
 
+    @State private var documentoDeExportacao = CopiaDeSegurancaDocument(dados: Data())
+    @State private var mostrarExportador = false
+    @State private var erroDeExportacao: String?
+    @State private var mostrarImportador = false
+    @State private var dadosParaImportar: Data?
+    @State private var confirmarImportacao = false
+    @State private var erroDeImportacao: String?
+    @State private var importacaoConcluida = false
+
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Dados") {
+            VStack(alignment: .leading, spacing: 8) {
+                BotaoLume(titulo: "Exportar cópia de segurança", simbolo: "square.and.arrow.up", estilo: .secundario) {
+                    exportar()
+                }
+                BotaoLume(titulo: "Importar cópia de segurança", simbolo: "square.and.arrow.down", estilo: .secundario) {
+                    mostrarImportador = true
+                }
+                if importacaoConcluida {
+                    Text("Importação concluída.")
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.positivo)
+                }
+                if let erroDeExportacao {
+                    Text(erroDeExportacao).font(Tema.fonte(12)).foregroundStyle(Tema.negativo)
+                }
+                if let erroDeImportacao {
+                    Text(erroDeImportacao).font(Tema.fonte(12)).foregroundStyle(Tema.negativo)
+                }
+                Text("Um ficheiro .lume com tudo: movimentos, categorias, contas, objetivos, contas fixas e garantias. Importar substitui os dados atuais.")
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
+
             // Para experimentar a app cheia: três meses de movimentos,
             // categorias com limites, contas, contas fixas e objetivos.
             VStack(alignment: .leading, spacing: 8) {
@@ -1356,6 +1411,55 @@ private struct DadosView: View {
         } message: {
             Text("Apaga todos os dados. Não há volta a dar.")
         }
+        .confirmationDialog("Importar esta cópia de segurança?", isPresented: $confirmarImportacao, titleVisibility: .visible) {
+            Button("Substituir tudo", role: .destructive, action: importar)
+        } message: {
+            Text("Os dados atuais são apagados e trocados pelos do ficheiro. Não há volta a dar.")
+        }
+        .fileExporter(
+            isPresented: $mostrarExportador,
+            document: documentoDeExportacao,
+            contentType: .lumeCopiaDeSeguranca,
+            defaultFilename: "Lume-\(Date.now.formatted(.iso8601.year().month().day()))"
+        ) { resultado in
+            if case .failure(let erro) = resultado { erroDeExportacao = "Não foi possível exportar: \(erro.localizedDescription)" }
+        }
+        .fileImporter(isPresented: $mostrarImportador, allowedContentTypes: [.lumeCopiaDeSeguranca, .json]) { resultado in
+            switch resultado {
+            case .success(let url):
+                let acedeu = url.startAccessingSecurityScopedResource()
+                defer { if acedeu { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    dadosParaImportar = try Data(contentsOf: url)
+                    confirmarImportacao = true
+                } catch {
+                    erroDeImportacao = "Não foi possível ler o ficheiro: \(error.localizedDescription)"
+                }
+            case .failure(let erro):
+                erroDeImportacao = "Não foi possível abrir o ficheiro: \(erro.localizedDescription)"
+            }
+        }
+    }
+
+    private func exportar() {
+        erroDeExportacao = nil
+        do {
+            documentoDeExportacao = CopiaDeSegurancaDocument(dados: try GestorDeCopiaDeSeguranca.exportar(de: contexto))
+            mostrarExportador = true
+        } catch {
+            erroDeExportacao = "Não foi possível preparar a cópia: \(error.localizedDescription)"
+        }
+    }
+
+    private func importar() {
+        guard let dadosParaImportar else { return }
+        erroDeImportacao = nil
+        do {
+            try GestorDeCopiaDeSeguranca.importar(dadosParaImportar, para: contexto)
+            importacaoConcluida = true
+        } catch {
+            erroDeImportacao = "Não foi possível importar: o ficheiro pode estar corrompido ou ser de uma versão mais recente da Lume."
+        }
     }
 
     private func apagarMovimentos() {
@@ -1365,11 +1469,16 @@ private struct DadosView: View {
 
     private func reporApp() {
         try? contexto.delete(model: Transacao.self)
-        try? contexto.delete(model: Recorrente.self)
+        try? contexto.delete(model: ReforcoDaMeta.self)
         try? contexto.delete(model: Meta.self)
+        try? contexto.delete(model: Recorrente.self)
         try? contexto.delete(model: Categoria.self)
         try? contexto.delete(model: Conta.self)
         try? contexto.delete(model: DefinicoesDoMes.self)
+        try? contexto.delete(model: ConsultaDeCompra.self)
+        try? contexto.delete(model: CartaoDaCarteira.self)
+        try? contexto.delete(model: SugestaoDeRecorrenteIgnorada.self)
+        try? contexto.delete(model: Garantia.self)
         try? contexto.save()
     }
 }

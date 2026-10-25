@@ -25,5 +25,25 @@
 	</array>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Usamos o Face ID só para desbloquear a Lume, se ativares essa opção no Perfil.</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.vitoriafonseca.lume.copia</string>
+			<key>UTTypeDescription</key>
+			<string>Cópia de segurança da Lume</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>lume</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 </dict>
 </plist>

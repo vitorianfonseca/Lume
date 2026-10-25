@@ -22,6 +22,8 @@ nonisolated enum OrigemTransacao: String, Codable, CaseIterable {
 final class Transacao {
     // Todas as propriedades têm valor por defeito ou são opcionais,
     // e as relações são opcionais — requisitos do CloudKit.
+    /// Estável entre dispositivos — usado na cópia de segurança para ligar relações.
+    var id: UUID = UUID()
     var valor: Decimal = Decimal.zero
     var tipoRaw: String = TipoTransacao.despesa.rawValue
     var descricao: String = ""
@@ -62,6 +64,7 @@ final class Transacao {
         recorrente: Recorrente? = nil,
         origem: OrigemTransacao = .manual
     ) {
+        self.id = UUID()
         self.valor = valor
         self.tipoRaw = tipo.rawValue
         self.descricao = descricao

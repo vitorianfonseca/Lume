@@ -5,6 +5,8 @@ import SwiftData
 
 @Model
 final class Meta {
+    /// Estável entre dispositivos — usado na cópia de segurança para ligar relações.
+    var id: UUID = UUID()
     var nome: String = ""
     /// Frase curta sob o nome ("Segurança para os imprevistos").
     var descricao: String?
@@ -21,6 +23,7 @@ final class Meta {
         dataLimite: Date? = nil,
         simbolo: String = "target"
     ) {
+        self.id = UUID()
         self.nome = nome
         self.descricao = descricao
         self.valorAlvo = valorAlvo
