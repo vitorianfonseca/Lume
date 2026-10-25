@@ -1127,7 +1127,7 @@ struct RegistarView: View {
 
 /// A câmara do sistema para fotografar o talão. Só se usa quando há
 /// câmara e a app declara para que a usa (no simulador, vai-se à galeria).
-private struct CamaraDoTalao: UIViewControllerRepresentable {
+struct CamaraDoTalao: UIViewControllerRepresentable {
     let aoFotografar: (Data) -> Void
     @Environment(\.dismiss) private var fechar
 

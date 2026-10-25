@@ -25,6 +25,12 @@ nonisolated enum LeitorDeTalao {
     }
 
     static func ler(_ dados: Data) async throws -> Leitura {
+        try interpretar(linhas: try await reconhecerTexto(em: dados))
+    }
+
+    /// As linhas de texto de uma imagem, com o Vision, no iPhone. Partilhado
+    /// com o "Explica-me isto".
+    static func reconhecerTexto(em dados: Data) async throws -> [String] {
         var pedido = RecognizeTextRequest()
         pedido.recognitionLanguages = [Locale.Language(identifier: "pt-PT")]
         pedido.usesLanguageCorrection = true
@@ -32,7 +38,7 @@ nonisolated enum LeitorDeTalao {
         let observacoes = try await pedido.perform(on: dados)
         let linhas = observacoes.compactMap { $0.topCandidates(1).first?.string }
         guard !linhas.isEmpty else { throw ErroDeLeituraDeTalao.semTexto }
-        return try interpretar(linhas: linhas)
+        return linhas
     }
 
     /// Separado do Vision para ser testável com linhas de exemplo.

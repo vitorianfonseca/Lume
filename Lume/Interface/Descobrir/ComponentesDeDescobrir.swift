@@ -109,26 +109,3 @@ struct AvisoInformativo: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
-/// Ecrã provisório para os temas que ainda não têm o seu.
-struct EmBreveView: View {
-    let tema: TemaDoDescobrir
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: tema.titulo, aoVoltar: { dismiss() })
-                EstadoVazio(ilustracao: .lupa, titulo: "Em breve", texto: "Este tema está a ser preparado.")
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 24)
-                AvisoInformativo()
-            }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-        }
-        .background(Tema.fundo)
-        .navigationTitle(tema.titulo)
-        .toolbar(.hidden, for: .navigationBar)
-    }
-}

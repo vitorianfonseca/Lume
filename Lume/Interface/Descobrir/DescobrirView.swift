@@ -45,7 +45,7 @@ struct DescobrirView: View {
         .onChange(of: estado.temaPedido) { atenderPedido() }
     }
 
-    /// O ecrã de cada tema. Os que ainda não existem mostram "Em breve".
+    /// O ecrã de cada tema.
     @ViewBuilder
     static func destino(_ tema: TemaDoDescobrir) -> some View {
         switch tema {
@@ -55,7 +55,7 @@ struct DescobrirView: View {
         case .trabalho: TrabalhoView()
         case .casa: CasaView()
         case .poupar, .momentos, .contratos, .protecao: TemaView(tema: tema)
-        default: EmBreveView(tema: tema)
+        case .explica: ExplicaView()
         }
     }
 
