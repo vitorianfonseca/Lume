@@ -1700,14 +1700,14 @@ private struct DetalheDaRecorrente: View {
 }
 
 /// Um campo de texto com o marcador em cinzento legível (≥3,5:1).
-private func campoDeTexto(_ exemplo: String, texto: Binding<String>) -> some View {
+func campoDeTexto(_ exemplo: String, texto: Binding<String>) -> some View {
     TextField(text: texto, prompt: Text(exemplo).foregroundStyle(Tema.placeholder)) {
         Text(exemplo)
     }
 }
 
 /// Um campo de euros vazio por omissão: "0,00 €" é o marcador, não um valor.
-private func campoDeEuros(_ valor: Binding<Decimal?>) -> some View {
+func campoDeEuros(_ valor: Binding<Decimal?>) -> some View {
     TextField(value: valor, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
         Text("Valor")
     }
@@ -1885,7 +1885,7 @@ private struct FormularioDeRecorrente: View {
 
 /// Folha de formulário: cabeçalho padrão com fechar, campos com linha fina
 /// e o botão principal (cinzento enquanto não se pode guardar).
-private struct FolhaDeFormulario<Conteudo: View>: View {
+struct FolhaDeFormulario<Conteudo: View>: View {
     @Environment(\.dismiss) private var dismiss
 
     let legenda: String
@@ -1914,7 +1914,7 @@ private struct FolhaDeFormulario<Conteudo: View>: View {
 }
 
 /// Campo com a legenda pequena em maiúsculas e uma hairline por baixo.
-private struct CampoDeFormulario<Conteudo: View>: View {
+struct CampoDeFormulario<Conteudo: View>: View {
     let legenda: String
     @ViewBuilder let conteudo: () -> Conteudo
 

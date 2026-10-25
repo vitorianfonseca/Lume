@@ -1,14 +1,15 @@
 import SwiftUI
 import SwiftData
 
-/// O Planear do Figma (ecrãs 08 e 09): dois segmentos — Orçamentos,
-/// com o orçamento do mês e os limites por categoria; e Objetivos, com o
-/// total reservado e os planos de poupança. O título é sempre "Planear":
+/// O Planear do Figma (ecrãs 08 e 09): Orçamentos, com o orçamento do mês
+/// e os limites por categoria; Objetivos, com o total reservado e os planos
+/// de poupança; e Dívidas, com o plano para sair delas. O título é sempre "Planear":
 /// é o seletor que diz onde se está.
 struct OrcamentoView: View {
     private enum Segmento: String, CaseIterable {
         case orcamentos = "Orçamentos"
         case objetivos = "Objetivos"
+        case dividas = "Dívidas"
     }
 
     @Environment(\.modelContext) private var contexto
@@ -54,10 +55,11 @@ struct OrcamentoView: View {
                     switch segmento {
                     case .orcamentos: orcamentos
                     case .objetivos: objetivos
+                    case .dividas: DividasView(rendimentoDoMes: rendimentoDoMes)
                     }
                 }
                 .transition(.asymmetric(
-                    insertion: .move(edge: segmento == .objetivos ? .trailing : .leading).combined(with: .opacity),
+                    insertion: .move(edge: segmento == .orcamentos ? .leading : .trailing).combined(with: .opacity),
                     removal: .opacity
                 ))
             }
@@ -66,6 +68,7 @@ struct OrcamentoView: View {
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
+        .onAppear(perform: prepararParaCapturas)
         .sheet(isPresented: $mostrarDivisao) {
             DividirRendimentoView(valor: rendimentoDoMes)
         }
@@ -118,6 +121,21 @@ struct OrcamentoView: View {
         let ano = calendario.component(.year, from: .now)
         let mes = calendario.component(.month, from: .now)
         return definicoes.first { $0.ano == ano && $0.mes == mes }
+    }
+
+    /// "-segmento dividas" abre as Dívidas e "-dividasDeTeste" cria três
+    /// exemplos — só para capturas.
+    private func prepararParaCapturas() {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "segmento") == "dividas" { segmento = .dividas }
+        guard CommandLine.arguments.contains("-dividasDeTeste"),
+              (try? contexto.fetchCount(FetchDescriptor<Divida>())) == 0 else { return }
+        contexto.insert(Divida(nome: "Cartão do banco", tipo: .cartao, saldo: 1_200, taxaAnual: Decimal(string: "0.18")!, prestacao: 60, diaDoMes: 8))
+        contexto.insert(Divida(nome: "Crédito do carro", tipo: .credito, saldo: 6_500, taxaAnual: Decimal(string: "0.075")!, prestacao: 180, diaDoMes: 15))
+        contexto.insert(Divida(nome: "Telemóvel", tipo: .fracionado, saldo: 400, taxaAnual: 0, prestacao: 50, diaDoMes: 1, precoOriginal: 599, prestacoesEmFalta: 8))
+        contexto.insert(Divida(nome: "Sofá", tipo: .fracionado, saldo: 300, taxaAnual: 0, prestacao: 75, diaDoMes: 20, precoOriginal: 299, prestacoesEmFalta: 4))
+        try? contexto.save()
+        #endif
     }
 
     private var rendimentoDoMes: Decimal {
