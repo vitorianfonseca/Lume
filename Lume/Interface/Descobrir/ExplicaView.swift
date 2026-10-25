@@ -33,7 +33,7 @@ struct ExplicaView: View {
 
                 HStack(spacing: 10) {
                     if CamaraDoTalao.disponivel {
-                        BotaoLume(titulo: "Fotografar", simbolo: "camera") { aFotografar = true }
+                        BotaoLume(titulo: "Fotografar", simbolo: "camera", estilo: .secundario) { aFotografar = true }
                     }
                     PhotosPicker(selection: $fotoEscolhida, matching: .images) {
                         Label("Escolher da galeria", systemImage: "photo")
