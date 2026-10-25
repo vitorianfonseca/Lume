@@ -61,11 +61,11 @@ nonisolated enum DeducoesDoIRS {
             guard total > 0 else { return nil }
 
             let teto = parametros["irs.\(tipo.rawValue).teto"]
-            var deducao = arredondar(total * taxa)
+            var deducao = Arredondar.centimos(total * taxa)
             var falta: Decimal?
             if let teto {
                 deducao = min(deducao, teto)
-                falta = max(0, arredondar(teto / taxa - total))
+                falta = max(0, Arredondar.centimos(teto / taxa - total))
             }
             return LinhaDeDeducao(tipo: tipo, despesa: total, deducao: deducao, teto: teto, faltaParaOTeto: falta)
         }
@@ -81,12 +81,5 @@ nonisolated enum DeducoesDoIRS {
         case "restauracao", "restaurantes", "cabeleireiro", "ginasio", "veterinario", "oficina": return .ivaFatura
         default: return nil
         }
-    }
-
-    private static func arredondar(_ valor: Decimal) -> Decimal {
-        var entrada = valor
-        var resultado = Decimal()
-        NSDecimalRound(&resultado, &entrada, 2, .plain)
-        return resultado
     }
 }
