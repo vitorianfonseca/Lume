@@ -2,11 +2,12 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Navegação do novo design: Resumo · Movimentos · Registar (+ dourado)
-/// · Planear · Perfil. Ícones nunca em preto puro.
+/// Navegação: Movimentos · Planear · Resumo (no meio) · Descobrir ·
+/// Registar (+ dourado, na ponta, onde o polegar chega). O Perfil abre
+/// pelo avatar do Resumo. Ícones nunca em preto puro.
 struct RaizView: View {
     enum Separador: Hashable {
-        case resumo, movimentos, registar, planear, perfil
+        case movimentos, planear, resumo, descobrir, registar
     }
 
     // A app abre logo no Registar — é a ação mais provável ao abrir a app.
@@ -15,6 +16,8 @@ struct RaizView: View {
     @State private var pedidoDeEscuta = 0
     @State private var tecladoVisivel = false
     @State private var abrirRendimento = false
+    @State private var abrirPerfil = false
+    @State private var estadoDoDescobrir = EstadoDoDescobrir()
     @AppStorage("viuBoasVindas") private var viuBoasVindas = false
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
     @Query private var garantias: [Garantia]
@@ -140,14 +143,19 @@ struct RaizView: View {
                     aoVerTudo: { irPara(.movimentos) },
                     aoDefinirRendimento: {
                         // O rendimento vive nas definições do Perfil.
-                        irPara(.perfil)
                         abrirRendimento = true
+                        abrirPerfil = true
                     },
                     aoRegistar: { modo in
                         modoDeRegisto = modo
                         irPara(.registar)
                     },
-                    aoPlanear: { irPara(.planear) }
+                    aoPlanear: { irPara(.planear) },
+                    aoAbrirPerfil: { abrirPerfil = true },
+                    aoAbrirDescobrir: { tema in
+                        estadoDoDescobrir.temaPedido = tema
+                        irPara(.descobrir)
+                    }
                 )
                 .modifier(ConteudoDeSeparador())
             }
@@ -163,10 +171,15 @@ struct RaizView: View {
                 OrcamentoView()
                     .modifier(ConteudoDeSeparador())
             }
-            Tab(value: .perfil) {
-                DefinicoesView(abrirRendimento: $abrirRendimento)
+            Tab(value: .descobrir) {
+                DescobrirView()
                     .modifier(ConteudoDeSeparador())
             }
+        }
+        .environment(estadoDoDescobrir)
+        .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
+            DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
+                .environment(estadoDoDescobrir)
         }
         .overlay(alignment: .bottom) {
             // Com o teclado aberto a barra sai de cena, como a nativa, em
@@ -203,6 +216,15 @@ struct RaizView: View {
             BoasVindasView { viuBoasVindas = true }
         }
         .onOpenURL { abrir($0) }
+        #if DEBUG
+        // Capturas de ecrã: `-abrir lume://descobrir/irs` ao arrancar.
+        .task {
+            let argumentos = CommandLine.arguments
+            if let i = argumentos.firstIndex(of: "-abrir"), i + 1 < argumentos.count, let url = URL(string: argumentos[i + 1]) {
+                abrir(url)
+            }
+        }
+        #endif
         // Sem transição: o objetivo é esconder de imediato, uma animação
         // podia deixar passar um fotograma do conteúdo por baixo.
         .overlay {
@@ -250,7 +272,7 @@ struct RaizView: View {
     }
 
     /// As ligações do widget e do Centro de Controlo: lume://registar/voz,
-    /// lume://movimentos, lume://planear, lume://resumo.
+    /// lume://movimentos, lume://planear, lume://descobrir, lume://resumo.
     private func abrir(_ url: URL) {
         guard url.scheme == "lume" else { return }
         let destino = url.host() ?? ""
@@ -269,6 +291,12 @@ struct RaizView: View {
                 irPara(.registar)
             case "movimentos": irPara(.movimentos)
             case "planear": irPara(.planear)
+            case "descobrir":
+                estadoDoDescobrir.temaPedido = detalhe.flatMap(TemaDoDescobrir.init(rawValue:))
+                irPara(.descobrir)
+            case "perfil":
+                irPara(.resumo)
+                abrirPerfil = true
             default: irPara(.resumo)
             }
         }
@@ -308,7 +336,7 @@ private struct ConteudoDeSeparador: ViewModifier {
 }
 
 /// A barra de separadores da Lume, opaca, com a sombra dos cartões. Os cinco itens têm
-/// a mesma largura, por isso o "+" fica sempre no centro. O separador
+/// a mesma largura: o Resumo fica no centro e o "+" na ponta direita. O separador
 /// ativo tem um fundo areia com texto dourado, como os chips selecionados.
 private struct BarraDeSeparadores: View {
     /// Altura da cápsula de vidro, sem contar a margem inferior.
@@ -326,11 +354,11 @@ private struct BarraDeSeparadores: View {
     }
 
     private let itens: [Item] = [
-        Item(separador: .resumo, titulo: "Resumo", simbolo: "house"),
         Item(separador: .movimentos, titulo: "Movimentos", simbolo: "list.bullet"),
-        Item(separador: .registar, titulo: "Registar", simbolo: "plus.square.fill"),
         Item(separador: .planear, titulo: "Planear", simbolo: "creditcard"),
-        Item(separador: .perfil, titulo: "Perfil", simbolo: "person"),
+        Item(separador: .resumo, titulo: "Resumo", simbolo: "house"),
+        Item(separador: .descobrir, titulo: "Descobrir", simbolo: "sparkle.magnifyingglass"),
+        Item(separador: .registar, titulo: "Registar", simbolo: "plus.square.fill"),
     ]
 
     var body: some View {

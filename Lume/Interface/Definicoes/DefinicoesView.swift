@@ -53,6 +53,8 @@ struct DefinicoesView: View {
     /// Posto a verdadeiro pela RaizView quando o botão "Definir rendimento"
     /// do Resumo manda abrir diretamente a página do rendimento.
     var abrirRendimento: Binding<Bool> = .constant(false)
+    /// O Perfil abre por cima do Resumo (pelo avatar): fecha-se com o ×.
+    var aoFechar: (() -> Void)?
 
     private var nome: String? {
         let limpo = nomeDePerfil.trimmingCharacters(in: .whitespaces)
@@ -70,7 +72,7 @@ struct DefinicoesView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    CabecalhoDeEcra(legenda: "Perfil", titulo: "O teu espaço")
+                    CabecalhoDeEcra(legenda: "Perfil", titulo: "O teu espaço", aoVoltar: aoFechar, simboloDeVoltar: "xmark")
 
                     perfil
 

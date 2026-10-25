@@ -19,6 +19,10 @@ struct HojeView: View {
     var aoDefinirRendimento: () -> Void = {}
     var aoRegistar: (ModoDeRegisto) -> Void = { _ in }
     var aoPlanear: () -> Void = {}
+    var aoAbrirPerfil: () -> Void = {}
+    var aoAbrirDescobrir: (TemaDoDescobrir) -> Void = { _ in }
+    @AppStorage("nomeDePerfil") private var nomeDePerfil = DefinicoesView.nomePorOmissao
+    @AppStorage("fotoDePerfil") private var fotoDePerfilData = Data()
 
     @State private var viewModel = HojeViewModel()
     @State private var transacaoEmEdicao: Transacao?
@@ -90,8 +94,31 @@ struct HojeView: View {
 
     private var cabecalho: some View {
         // "QUINTA-FEIRA, 24 SETEMBRO", sem "de". A data só aparece aqui —
-        // o cartão já não repete o mês. O Resumo é o único ecrã com a marca.
-        CabecalhoDeEcra(legenda: dataDoCabecalho, titulo: "O teu mês", mostrarMarca: true)
+        // o cartão já não repete o mês. No canto, o avatar abre o Perfil
+        // (que saiu da barra para dar lugar ao Descobrir).
+        CabecalhoDeEcra(legenda: dataDoCabecalho, titulo: "O teu mês") {
+            Button(action: aoAbrirPerfil) {
+                Group {
+                    if let foto = UIImage(data: fotoDePerfilData) {
+                        Image(uiImage: foto)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 42, height: 42)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    } else if nomeDePerfil.trimmingCharacters(in: .whitespaces).isEmpty || nomeDePerfil == DefinicoesView.nomePorOmissao {
+                        Image(systemName: "person.fill")
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .frame(width: 42, height: 42)
+                            .background(Tema.bege, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    } else {
+                        AvatarDeIniciais(texto: nomeDePerfil, lado: 42)
+                    }
+                }
+            }
+            .buttonStyle(EscalaAoTocar())
+            .accessibilityLabel("Perfil")
+        }
     }
 
     /// O widget do ecrã inicial mostra os mesmos números — publicados aqui.
