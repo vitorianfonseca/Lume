@@ -209,7 +209,7 @@ struct ApoiosView: View {
     }
 }
 
-private struct LinhaDeDireito: View {
+struct LinhaDeDireito: View {
     let resultado: ResultadoDeDireito
     let nota: String?
 

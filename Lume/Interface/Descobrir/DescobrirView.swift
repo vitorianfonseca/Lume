@@ -38,6 +38,8 @@ struct DescobrirView: View {
             .navigationDestination(for: TemaDoDescobrir.self) { tema in
                 Self.destino(tema)
             }
+            .navigationDestination(for: Guia.self) { GuiaView(guia: $0) }
+            .navigationDestination(for: ResultadoDeDireito.self) { DetalheDoDireitoView(resultado: $0) }
         }
         .onAppear(perform: atenderPedido)
         .onChange(of: estado.temaPedido) { atenderPedido() }
@@ -50,6 +52,9 @@ struct DescobrirView: View {
         case .apoios: ApoiosView()
         case .recupera: RecuperaView()
         case .irs: IRSView()
+        case .trabalho: TrabalhoView()
+        case .casa: CasaView()
+        case .poupar, .momentos, .contratos, .protecao: TemaView(tema: tema)
         default: EmBreveView(tema: tema)
         }
     }
@@ -162,7 +167,7 @@ struct DescobrirView: View {
 }
 
 /// "15 NOV · Entrega do IRS · daqui a 20 dias".
-private struct LinhaDePrazo: View {
+struct LinhaDePrazo: View {
     let marcado: PrazoMarcado
 
     private var quando: String {

@@ -6,18 +6,22 @@ struct GuiaView: View {
     let guia: Guia
 
     @Environment(\.dismiss) private var dismiss
-    /// O que já foi marcado na lista, por guia — fica só neste iPhone.
-    @AppStorage("checklistDosGuias") private var marcadosJSON = ""
+    /// Os índices já marcados na lista, em JSON — fica só neste iPhone.
+    @AppStorage private var marcadosJSON: String
 
-    private var marcados: Set<String> {
-        (try? JSONDecoder().decode(Set<String>.self, from: Data(marcadosJSON.utf8))) ?? []
+    init(guia: Guia) {
+        self.guia = guia
+        _marcadosJSON = AppStorage(wrappedValue: "[]", "guia-\(guia.id)")
     }
 
-    private func alternar(_ item: String) {
-        let chave = "\(guia.id)/\(item)"
+    private var marcados: Set<Int> {
+        Set((try? JSONDecoder().decode([Int].self, from: Data(marcadosJSON.utf8))) ?? [])
+    }
+
+    private func alternar(_ indice: Int) {
         var novos = marcados
-        if novos.contains(chave) { novos.remove(chave) } else { novos.insert(chave) }
-        marcadosJSON = (try? String(data: JSONEncoder().encode(novos), encoding: .utf8)) ?? ""
+        if novos.contains(indice) { novos.remove(indice) } else { novos.insert(indice) }
+        marcadosJSON = (try? String(data: JSONEncoder().encode(novos.sorted()), encoding: .utf8)) ?? "[]"
     }
 
     var body: some View {
@@ -46,9 +50,9 @@ struct GuiaView: View {
                 if !guia.checklist.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Legenda("Lista")
-                        ForEach(guia.checklist, id: \.self) { item in
-                            let feito = marcados.contains("\(guia.id)/\(item)")
-                            Button { alternar(item) } label: {
+                        ForEach(Array(guia.checklist.enumerated()), id: \.offset) { indice, item in
+                            let feito = marcados.contains(indice)
+                            Button { alternar(indice) } label: {
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                                     Image(systemName: feito ? "checkmark.circle.fill" : "circle")
                                         .foregroundStyle(feito ? Tema.ouro : AnyShapeStyle(Tema.tintaFosca))

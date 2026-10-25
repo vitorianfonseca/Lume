@@ -51,7 +51,6 @@ struct IRSView: View {
         .background(Tema.fundo)
         .navigationTitle("IRS")
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(for: Guia.self) { GuiaView(guia: $0) }
         .onAppear(perform: prepararParaCapturas)
     }
 

@@ -181,7 +181,10 @@ struct RaizView: View {
         .environment(estadoDoDescobrir)
         // O Descobrir recalcula ao abrir a app, quando as respostas mudam e
         // quando muda o dia (os prazos contam-se a partir de hoje).
-        .task(id: chaveDoDescobrir) { recalcularDescobrir() }
+        .task(id: chaveDoDescobrir) {
+            recalcularDescobrir()
+            await NotificadorDePrazos.agendar(estadoDoDescobrir.prazos)
+        }
         .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
             DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
                 .environment(estadoDoDescobrir)

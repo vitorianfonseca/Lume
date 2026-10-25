@@ -1,13 +1,12 @@
 import Foundation
 import UserNotifications
 
-/// Avisa dos prazos do Descobrir 7 dias antes e no próprio dia, às 10h, e
-/// do fim das fidelizações 30 dias antes. Reagenda tudo do zero a cada
-/// chamada, como o `NotificadorDeGarantias`.
+/// Avisa dos prazos do Descobrir 7 dias antes e no próprio dia, às 10h.
+/// Reagenda tudo do zero a cada chamada, como o `NotificadorDeGarantias`.
+/// (O fim das fidelizações já é avisado pelo `NotificadorDeRecorrentes`.)
 @MainActor
 enum NotificadorDePrazos {
     private static let prefixo = "prazo-"
-    private static let prefixoDeFidelizacao = "fidelizacao-"
 
     static func agendar(_ prazos: [PrazoMarcado]) async {
         let centro = UNUserNotificationCenter.current()
@@ -33,28 +32,6 @@ enum NotificadorDePrazos {
                     trigger: UNCalendarNotificationTrigger(dateMatching: componentes, repeats: false)
                 ))
             }
-        }
-    }
-
-    static func agendarFidelizacoes(_ itens: [(nome: String, fim: Date)]) async {
-        let centro = UNUserNotificationCenter.current()
-        guard await centro.pedirAutorizacao() else { return }
-        await limpar(prefixoDeFidelizacao, em: centro)
-
-        let calendario = Calendar.current
-        for (indice, item) in itens.enumerated() {
-            guard let aviso = calendario.date(byAdding: .day, value: -30, to: item.fim), aviso > .now else { continue }
-            var componentes = calendario.dateComponents([.year, .month, .day], from: aviso)
-            componentes.hour = 10
-            let conteudo = UNMutableNotificationContent()
-            conteudo.title = "Fidelização a acabar"
-            conteudo.body = "A fidelização de \(item.nome) acaba dentro de 30 dias — boa altura para comparar e negociar."
-            conteudo.sound = .default
-            try? await centro.add(UNNotificationRequest(
-                identifier: "\(prefixoDeFidelizacao)\(indice)",
-                content: conteudo,
-                trigger: UNCalendarNotificationTrigger(dateMatching: componentes, repeats: false)
-            ))
         }
     }
 
