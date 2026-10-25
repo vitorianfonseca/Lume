@@ -12,6 +12,8 @@ final class Categoria {
     var corHex: String = "8A8A85"
     var orcamentoMensal: Decimal?
     var ordem: Int = 0
+    /// A que dedução do IRS contam os gastos desta categoria (`TipoDeDeducao`).
+    var deducaoRaw: String?
 
     @Relationship(deleteRule: .nullify, inverse: \Transacao.categoria)
     var transacoes: [Transacao]?
@@ -32,5 +34,12 @@ final class Categoria {
         self.corHex = corHex
         self.orcamentoMensal = orcamentoMensal
         self.ordem = ordem
+    }
+}
+
+extension Categoria {
+    var deducao: TipoDeDeducao? {
+        get { deducaoRaw.flatMap(TipoDeDeducao.init(rawValue:)) }
+        set { deducaoRaw = newValue?.rawValue }
     }
 }
