@@ -34,7 +34,7 @@ enum NotificadorDePagamentos {
     }
 
     static func avisarRegistado(_ transacao: Transacao) async {
-        guard (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true else { return }
+        guard await UNUserNotificationCenter.current().pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
         conteudo.title = "Registado"
         let categoria = transacao.categoria.map { " · \($0.nome)" } ?? ""
@@ -52,7 +52,7 @@ enum NotificadorDePagamentos {
     }
 
     static func avisarValorIlegivel(comerciante: String) async {
-        guard (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true else { return }
+        guard await UNUserNotificationCenter.current().pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
         conteudo.title = "Não consegui ler o valor"
         conteudo.body = "\(comerciante) · toca para registar à mão."
@@ -63,7 +63,7 @@ enum NotificadorDePagamentos {
     }
 
     static func avisarCartaoDesconhecido(nomeDoCartao: String) async {
-        guard (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true else { return }
+        guard await UNUserNotificationCenter.current().pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
         conteudo.title = "Novo cartão"
         conteudo.body = "Associa \"\(nomeDoCartao)\" a uma conta em Perfil → Registo automático."

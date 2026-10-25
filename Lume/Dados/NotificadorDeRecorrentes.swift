@@ -11,7 +11,7 @@ enum NotificadorDeRecorrentes {
 
     static func agendar(_ recorrentes: [Recorrente]) async {
         let centro = UNUserNotificationCenter.current()
-        let autorizado = (try? await centro.requestAuthorization(options: [.alert, .sound])) ?? false
+        let autorizado = await centro.pedirAutorizacao()
         guard autorizado else { return }
 
         let pendentes = await centro.pendingNotificationRequests()
@@ -67,7 +67,7 @@ enum NotificadorDeRecorrentes {
     /// é mais alto do que o anterior — avisa logo, sem esperar pela véspera.
     static func avisarSubida(_ recorrente: Recorrente, subida: AnaliseDeRecorrentes.Subida) async {
         let centro = UNUserNotificationCenter.current()
-        guard (try? await centro.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        guard await centro.pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
         conteudo.title = "\(recorrente.nome) ficou mais cara"
         let percentagem = Int((subida.fracao * 100).rounded())

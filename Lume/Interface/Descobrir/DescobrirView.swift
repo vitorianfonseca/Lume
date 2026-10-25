@@ -46,7 +46,10 @@ struct DescobrirView: View {
     /// O ecrã de cada tema. Os que ainda não existem mostram "Em breve".
     @ViewBuilder
     static func destino(_ tema: TemaDoDescobrir) -> some View {
-        EmBreveView(tema: tema)
+        switch tema {
+        case .apoios: ApoiosView()
+        default: EmBreveView(tema: tema)
+        }
     }
 
     /// Um aviso "Para ti" do Resumo pede um tema: abre-o por cima do hub.
