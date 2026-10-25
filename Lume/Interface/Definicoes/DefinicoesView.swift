@@ -1389,7 +1389,7 @@ private struct DadosView: View {
                 }
             }
 
-            Text("Repor a app apaga movimentos, recorrentes, categorias, contas, objetivos e definições dos meses.")
+            Text("Repor a app apaga movimentos, recorrentes, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses.")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }
@@ -1479,6 +1479,9 @@ private struct DadosView: View {
         try? contexto.delete(model: CartaoDaCarteira.self)
         try? contexto.delete(model: SugestaoDeRecorrenteIgnorada.self)
         try? contexto.delete(model: Garantia.self)
+        try? contexto.delete(model: PerfilFinanceiro.self)
+        try? contexto.delete(model: EstadoDeVerificacao.self)
+        try? contexto.delete(model: Divida.self)
         try? contexto.save()
     }
 }

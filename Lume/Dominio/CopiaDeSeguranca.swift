@@ -24,6 +24,10 @@ nonisolated struct CopiaDeSeguranca: Codable {
     var cartoesDaCarteira: [CartaoDaCarteiraDTO] = []
     var sugestoesIgnoradas: [SugestaoDeRecorrenteIgnoradaDTO] = []
     var garantias: [GarantiaDTO] = []
+    // Opcionais: as cópias feitas antes do Descobrir não os têm.
+    var perfis: [PerfilFinanceiroDTO]?
+    var verificacoes: [EstadoDeVerificacaoDTO]?
+    var dividas: [DividaDTO]?
 }
 
 nonisolated struct CategoriaDTO: Codable {
@@ -33,6 +37,7 @@ nonisolated struct CategoriaDTO: Codable {
     var corHex: String
     var orcamentoMensal: Decimal?
     var ordem: Int
+    var deducaoRaw: String?
 }
 
 nonisolated struct ContaDTO: Codable {
@@ -136,5 +141,31 @@ nonisolated struct GarantiaDTO: Codable {
     var duracaoEmMeses: Int
     var prazoDeDevolucao: Date?
     var fotoDoTalao: Data?
+    var criadaEm: Date
+}
+
+nonisolated struct PerfilFinanceiroDTO: Codable {
+    var id: UUID
+    var respostasJSON: Data
+    var atualizadoEm: Date
+    var direitosVistos: [String]
+}
+
+nonisolated struct EstadoDeVerificacaoDTO: Codable {
+    var idDaVerificacao: String
+    var estadoRaw: String
+    var atualizadoEm: Date
+}
+
+nonisolated struct DividaDTO: Codable {
+    var id: UUID
+    var nome: String
+    var tipoRaw: String
+    var saldo: Decimal
+    var taxaAnual: Decimal
+    var prestacao: Decimal
+    var diaDoMes: Int
+    var precoOriginal: Decimal?
+    var prestacoesEmFalta: Int?
     var criadaEm: Date
 }

@@ -106,4 +106,73 @@ struct GestorDeCopiaDeSegurancaTests {
         #expect(garantias.first?.valor == 349)
         #expect(garantias.first?.fotoDoTalao == Data([0x09]))
     }
+
+    @Test("Uma dívida mantém o nome, o saldo e a taxa")
+    func dividaSobrevive() async throws {
+        let contexto = try novoContexto()
+        let divida = Divida(nome: "Cartão", tipo: .cartao, saldo: 1200, taxaAnual: Decimal(string: "0.18")!, prestacao: 60, diaDoMes: 8)
+        contexto.insert(divida)
+        try contexto.save()
+
+        let dados = try GestorDeCopiaDeSeguranca.exportar(de: contexto)
+        try GestorDeCopiaDeSeguranca.importar(dados, para: contexto)
+
+        let dividas = try contexto.fetch(FetchDescriptor<Divida>())
+        #expect(dividas.count == 1)
+        #expect(dividas.first?.nome == "Cartão")
+        #expect(dividas.first?.saldo == 1200)
+        #expect(dividas.first?.taxaAnual == Decimal(string: "0.18"))
+        #expect(dividas.first?.tipo == .cartao)
+    }
+
+    @Test("As respostas do questionário e as verificações voltam iguais")
+    func perfilSobrevive() async throws {
+        let contexto = try novoContexto()
+        let perfil = PerfilFinanceiro.atual(em: contexto)
+        perfil.respostas = Respostas(valores: ["habitacao": .texto("arrendada"), "temFilhos": .booleano(false)])
+        contexto.insert(EstadoDeVerificacao(idDaVerificacao: "efatura", estado: .feito))
+        try contexto.save()
+
+        let dados = try GestorDeCopiaDeSeguranca.exportar(de: contexto)
+        try GestorDeCopiaDeSeguranca.importar(dados, para: contexto)
+
+        let perfis = try contexto.fetch(FetchDescriptor<PerfilFinanceiro>())
+        #expect(perfis.count == 1)
+        #expect(perfis.first?.respostas["habitacao"] == .texto("arrendada"))
+        let estados = try contexto.fetch(FetchDescriptor<EstadoDeVerificacao>())
+        #expect(estados.first?.estado == .feito)
+    }
+
+    @Test("A ligação de uma categoria ao IRS sobrevive")
+    func deducaoDaCategoriaSobrevive() async throws {
+        let contexto = try novoContexto()
+        let categoria = Categoria(nome: "Saúde", simbolo: "cross", corHex: "C9A45A")
+        categoria.deducao = .saude
+        contexto.insert(categoria)
+        try contexto.save()
+
+        let dados = try GestorDeCopiaDeSeguranca.exportar(de: contexto)
+        try GestorDeCopiaDeSeguranca.importar(dados, para: contexto)
+
+        #expect(try contexto.fetch(FetchDescriptor<Categoria>()).first?.deducao == .saude)
+    }
+
+    @Test("Uma cópia antiga, sem os campos novos, importa sem erro")
+    func copiaAntigaSemCamposNovos() async throws {
+        let contexto = try novoContexto()
+        contexto.insert(Categoria(nome: "Casa", simbolo: "house", corHex: "C9A45A"))
+        contexto.insert(Divida(nome: "Para apagar", tipo: .credito, saldo: 10, taxaAnual: 0, prestacao: 1, diaDoMes: 1))
+        try contexto.save()
+
+        var json = try #require(JSONSerialization.jsonObject(with: GestorDeCopiaDeSeguranca.exportar(de: contexto)) as? [String: Any])
+        for chave in ["perfis", "verificacoes", "dividas"] { json.removeValue(forKey: chave) }
+        var categorias = try #require(json["categorias"] as? [[String: Any]])
+        categorias[0].removeValue(forKey: "deducaoRaw")
+        json["categorias"] = categorias
+        let antiga = try JSONSerialization.data(withJSONObject: json)
+
+        try GestorDeCopiaDeSeguranca.importar(antiga, para: contexto)
+        #expect(try contexto.fetch(FetchDescriptor<Divida>()).isEmpty)
+        #expect(try contexto.fetch(FetchDescriptor<Categoria>()).count == 1)
+    }
 }

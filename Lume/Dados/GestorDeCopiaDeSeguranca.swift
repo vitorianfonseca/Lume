@@ -16,7 +16,7 @@ enum GestorDeCopiaDeSeguranca {
         var copia = CopiaDeSeguranca()
 
         copia.categorias = try contexto.fetch(FetchDescriptor<Categoria>()).map {
-            CategoriaDTO(id: $0.id, nome: $0.nome, simbolo: $0.simbolo, corHex: $0.corHex, orcamentoMensal: $0.orcamentoMensal, ordem: $0.ordem)
+            CategoriaDTO(id: $0.id, nome: $0.nome, simbolo: $0.simbolo, corHex: $0.corHex, orcamentoMensal: $0.orcamentoMensal, ordem: $0.ordem, deducaoRaw: $0.deducaoRaw)
         }
         copia.contas = try contexto.fetch(FetchDescriptor<Conta>()).map {
             ContaDTO(id: $0.id, nome: $0.nome, tipoRaw: $0.tipoRaw, saldoInicial: $0.saldoInicial, principal: $0.principal)
@@ -67,6 +67,19 @@ enum GestorDeCopiaDeSeguranca {
             )
         }
 
+        copia.perfis = try contexto.fetch(FetchDescriptor<PerfilFinanceiro>()).map {
+            PerfilFinanceiroDTO(id: $0.id, respostasJSON: $0.respostasJSON, atualizadoEm: $0.atualizadoEm, direitosVistos: $0.direitosVistos)
+        }
+        copia.verificacoes = try contexto.fetch(FetchDescriptor<EstadoDeVerificacao>()).map {
+            EstadoDeVerificacaoDTO(idDaVerificacao: $0.idDaVerificacao, estadoRaw: $0.estadoRaw, atualizadoEm: $0.atualizadoEm)
+        }
+        copia.dividas = try contexto.fetch(FetchDescriptor<Divida>()).map {
+            DividaDTO(
+                id: $0.id, nome: $0.nome, tipoRaw: $0.tipoRaw, saldo: $0.saldo, taxaAnual: $0.taxaAnual, prestacao: $0.prestacao,
+                diaDoMes: $0.diaDoMes, precoOriginal: $0.precoOriginal, prestacoesEmFalta: $0.prestacoesEmFalta, criadaEm: $0.criadaEm
+            )
+        }
+
         let codificador = JSONEncoder()
         codificador.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try codificador.encode(copia)
@@ -85,6 +98,7 @@ enum GestorDeCopiaDeSeguranca {
         for dto in copia.categorias {
             let categoria = Categoria(nome: dto.nome, simbolo: dto.simbolo, corHex: dto.corHex, orcamentoMensal: dto.orcamentoMensal, ordem: dto.ordem)
             categoria.id = dto.id
+            categoria.deducaoRaw = dto.deducaoRaw
             contexto.insert(categoria)
             categorias[dto.id] = categoria
         }
@@ -179,6 +193,31 @@ enum GestorDeCopiaDeSeguranca {
             contexto.insert(garantia)
         }
 
+        for dto in copia.perfis ?? [] {
+            let perfil = PerfilFinanceiro()
+            perfil.id = dto.id
+            perfil.respostasJSON = dto.respostasJSON
+            perfil.direitosVistos = dto.direitosVistos
+            perfil.atualizadoEm = dto.atualizadoEm
+            contexto.insert(perfil)
+        }
+
+        for dto in copia.verificacoes ?? [] {
+            let estado = EstadoDeVerificacao(idDaVerificacao: dto.idDaVerificacao, estado: EstadoDaVerificacao(rawValue: dto.estadoRaw) ?? .porVer)
+            estado.atualizadoEm = dto.atualizadoEm
+            contexto.insert(estado)
+        }
+
+        for dto in copia.dividas ?? [] {
+            let divida = Divida(
+                nome: dto.nome, tipo: TipoDeDivida(rawValue: dto.tipoRaw) ?? .outro, saldo: dto.saldo, taxaAnual: dto.taxaAnual,
+                prestacao: dto.prestacao, diaDoMes: dto.diaDoMes, precoOriginal: dto.precoOriginal, prestacoesEmFalta: dto.prestacoesEmFalta
+            )
+            divida.id = dto.id
+            divida.criadaEm = dto.criadaEm
+            contexto.insert(divida)
+        }
+
         try contexto.save()
     }
 
@@ -194,5 +233,8 @@ enum GestorDeCopiaDeSeguranca {
         try? contexto.delete(model: CartaoDaCarteira.self)
         try? contexto.delete(model: SugestaoDeRecorrenteIgnorada.self)
         try? contexto.delete(model: Garantia.self)
+        try? contexto.delete(model: PerfilFinanceiro.self)
+        try? contexto.delete(model: EstadoDeVerificacao.self)
+        try? contexto.delete(model: Divida.self)
     }
 }

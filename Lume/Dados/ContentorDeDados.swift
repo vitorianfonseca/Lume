@@ -14,6 +14,9 @@ enum ContentorDeDados {
         CartaoDaCarteira.self,
         SugestaoDeRecorrenteIgnorada.self,
         Garantia.self,
+        PerfilFinanceiro.self,
+        EstadoDeVerificacao.self,
+        Divida.self,
     ])
 
     /// Contentor de produção, com três degraus. Numa app de dinheiro, não
