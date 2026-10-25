@@ -25,6 +25,7 @@ struct HojeView: View {
     @AppStorage("fotoDePerfil") private var fotoDePerfilData = Data()
 
     @State private var viewModel = HojeViewModel()
+    @Environment(EstadoDoDescobrir.self) private var descobrir
     @State private var transacaoEmEdicao: Transacao?
 
     private var resultado: CalculadoraDoDia.Resultado {
@@ -42,6 +43,7 @@ struct HojeView: View {
                 cartaoDoMes
                 acoesRapidas
                 notaDoRitmo
+                paraTi
                 primeirosPassos
                 limites
                 ultimosMovimentos
@@ -131,6 +133,32 @@ struct HojeView: View {
             rendimento: rendimentoDoMes,
             valoresEscondidos: esconderValoresNoWidget
         ))
+    }
+
+    // MARK: - Para ti
+
+    /// Até três avisos do Descobrir: prazos perto, direitos novos e dinheiro
+    /// que pode estar à espera. Sem nada para dizer, não aparece.
+    @ViewBuilder
+    private var paraTi: some View {
+        if !descobrir.paraTi.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                TituloDeSeccao(titulo: "Para ti")
+                VStack(spacing: 0) {
+                    ForEach(Array(descobrir.paraTi.enumerated()), id: \.element.id) { indice, aviso in
+                        if indice > 0 {
+                            Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 62)
+                        }
+                        Button { aoAbrirDescobrir(aviso.destino) } label: {
+                            LinhaParaTi(aviso: aviso)
+                        }
+                        .buttonStyle(EscalaAoTocar())
+                    }
+                }
+                .padding(.vertical, 4)
+                .cartao()
+            }
+        }
     }
 
     // MARK: - Cartão do mês
@@ -670,10 +698,51 @@ struct HojeView: View {
 
 #Preview("Com dados") {
     HojeView()
+        .environment(EstadoDoDescobrir())
         .modelContainer(ContentorDeDados.emMemoria())
 }
 
 #Preview("Vazio") {
     HojeView()
+        .environment(EstadoDoDescobrir())
         .modelContainer(ContentorDeDados.emMemoria(comDadosDeExemplo: false))
+}
+
+private struct LinhaParaTi: View {
+    let aviso: AvisoParaTi
+
+    private var simbolo: String {
+        switch aviso.tipo {
+        case .prazo: "calendar"
+        case .recuperar: "arrow.uturn.backward.circle"
+        case .novidade: "sparkles"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: simbolo)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Tema.castanho)
+                .frame(width: 36, height: 36)
+                .background(Tema.bege, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(aviso.titulo)
+                    .font(Tema.fonte(15, .medium))
+                    .foregroundStyle(Tema.tinta)
+                Text(aviso.detalhe)
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .lineLimit(2)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Tema.tintaFosca)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
 }

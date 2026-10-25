@@ -52,7 +52,7 @@ E tudo é calculado no iPhone.
 
 ## 3. Organização da app (separadores)
 
-O iOS só mostra bem 5 separadores. A ordem, decidida pela autora a 25/10, põe o Resumo no meio: **Movimentos · Planear · Resumo · Descobrir · (+) Registar**. O (+) dourado passa para a ponta direita, onde o polegar chega melhor (esta posição foi decisão minha). A app continua a abrir no Registar.
+O iOS só mostra bem 5 separadores. A ordem, revista pela autora a 25/10, mantém o (+) dourado no centro: **Resumo · Movimentos · (+) Registar · Planear · Descobrir**. O Descobrir ocupa o lugar do Perfil, que passa a abrir pelo avatar do Resumo. A app continua a abrir no Registar.
 
 O conteúdo de cada separador:
 

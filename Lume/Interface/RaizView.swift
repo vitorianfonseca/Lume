@@ -7,7 +7,7 @@ import UIKit
 /// pelo avatar do Resumo. Ícones nunca em preto puro.
 struct RaizView: View {
     enum Separador: Hashable {
-        case movimentos, planear, resumo, descobrir, registar
+        case resumo, movimentos, registar, planear, descobrir
     }
 
     // A app abre logo no Registar — é a ação mais provável ao abrir a app.
@@ -21,6 +21,8 @@ struct RaizView: View {
     @AppStorage("viuBoasVindas") private var viuBoasVindas = false
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
     @Query private var garantias: [Garantia]
+    @Query(sort: \PerfilFinanceiro.atualizadoEm, order: .reverse) private var perfis: [PerfilFinanceiro]
+    @Query private var estadosDeVerificacao: [EstadoDeVerificacao]
 
     // MARK: - Bloqueio com Face ID (Perfil → Privacidade)
     @AppStorage("bloqueioAtivo") private var bloqueioAtivo = false
@@ -177,6 +179,9 @@ struct RaizView: View {
             }
         }
         .environment(estadoDoDescobrir)
+        // O Descobrir recalcula ao abrir a app, quando as respostas mudam e
+        // quando muda o dia (os prazos contam-se a partir de hoje).
+        .task(id: chaveDoDescobrir) { recalcularDescobrir() }
         .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
             DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
                 .environment(estadoDoDescobrir)
@@ -311,6 +316,19 @@ struct RaizView: View {
         )
     }
 
+    private var perfilAtual: PerfilFinanceiro { perfis.first ?? PerfilFinanceiro() }
+
+    private var chaveDoDescobrir: [String] {
+        let perfil = perfilAtual
+        let dia = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        return [String(dia), perfil.respostasJSON.base64EncodedString(), perfil.direitosVistos.joined(separator: ",")]
+            + estadosDeVerificacao.map { "\($0.idDaVerificacao)=\($0.estadoRaw)" }.sorted()
+    }
+
+    private func recalcularDescobrir() {
+        estadoDoDescobrir.recalcular(perfil: perfilAtual, estados: estadosDeVerificacao, hoje: .now)
+    }
+
     private func irPara(_ novo: Separador) {
         separador = novo
     }
@@ -336,7 +354,7 @@ private struct ConteudoDeSeparador: ViewModifier {
 }
 
 /// A barra de separadores da Lume, opaca, com a sombra dos cartões. Os cinco itens têm
-/// a mesma largura: o Resumo fica no centro e o "+" na ponta direita. O separador
+/// a mesma largura, com o "+" no centro. O separador
 /// ativo tem um fundo areia com texto dourado, como os chips selecionados.
 private struct BarraDeSeparadores: View {
     /// Altura da cápsula de vidro, sem contar a margem inferior.
@@ -354,11 +372,11 @@ private struct BarraDeSeparadores: View {
     }
 
     private let itens: [Item] = [
-        Item(separador: .movimentos, titulo: "Movimentos", simbolo: "list.bullet"),
-        Item(separador: .planear, titulo: "Planear", simbolo: "creditcard"),
         Item(separador: .resumo, titulo: "Resumo", simbolo: "house"),
-        Item(separador: .descobrir, titulo: "Descobrir", simbolo: "sparkle.magnifyingglass"),
+        Item(separador: .movimentos, titulo: "Movimentos", simbolo: "list.bullet"),
         Item(separador: .registar, titulo: "Registar", simbolo: "plus.square.fill"),
+        Item(separador: .planear, titulo: "Planear", simbolo: "creditcard"),
+        Item(separador: .descobrir, titulo: "Descobrir", simbolo: "sparkle.magnifyingglass"),
     ]
 
     var body: some View {

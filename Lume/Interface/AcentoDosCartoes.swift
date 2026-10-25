@@ -26,9 +26,10 @@ nonisolated struct AcentoDosCartoes: Identifiable, Equatable, Sendable {
     static func == (a: Self, b: Self) -> Bool { a.id == b.id }
 
     /// O fundo do cartão; no modo escuro do iPhone, os cartões claros passam
-    /// a um oliva profundo (os escuros ficam como estão).
+    /// a um grafite quente (os escuros ficam como estão). Era um oliva
+    /// profundo, mas no escuro lia-se verde — ela não gostou.
     var corDoCartao: Color {
-        Color(claro: cartao, escuro: cartaoEscuro ? cartao : 0x34352A)
+        Color(claro: cartao, escuro: cartaoEscuro ? cartao : 0x302E2B)
     }
 
     var corDe: Color { Color(claro: barraDe, escuro: barraDe) }
