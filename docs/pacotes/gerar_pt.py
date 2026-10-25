@@ -129,6 +129,8 @@ ATE_35 = menor("idade", 36)  # "até aos 35 anos" inclusive
 TRABALHA = em("situacao", ["contaDeOutrem", "contaPropria"])
 ARRENDA = igual("habitacao", "arrendada")
 CASA_PROPRIA = em("habitacao", ["propria", "creditoHabitacao"])
+# O mesmo ramo da pergunta "primeiraHabitacao": uma resposta antiga não conta.
+SEM_CASA = em("habitacao", ["pais", "arrendada"])
 RENDIMENTO_BAIXO = em("rendimentoMensalEscalao", ["ate870", "870a1000", "1000a1500"])
 # Quem recebe abono ou subsídio de desemprego tem as tarifas sociais.
 PRESTACAO_SOCIAL = alguma(igual("situacao", "desempregado"),
@@ -226,7 +228,7 @@ DIREITOS = [
         "id": "imtJovem", "tema": "casa", "titulo": "IMT e Imposto do Selo isentos na primeira casa",
         "resumo": "Até aos 35 anos, na compra da primeira casa para morar, não pagas IMT até 330 539 € "
                   "(e pagas só parte até 660 982 €), e o Imposto do Selo baixa até 2 644,31 €.",
-        "condicao": todas(ATE_35, RESIDENTE, sim("primeiraHabitacao")),
+        "condicao": todas(ATE_35, RESIDENTE, SEM_CASA, sim("primeiraHabitacao")),
         "estimativa": estimativa("2644.31", "unico"),
         "passos": ["Não podes ser dependente no IRS no ano da compra.",
                    "Pede a isenção antes da escritura, ao liquidar o IMT no Portal das Finanças.",
@@ -237,7 +239,7 @@ DIREITOS = [
         "id": "garantiaPublica", "tema": "casa", "titulo": "Garantia pública no crédito à habitação",
         "resumo": "Entre os 18 e os 35 anos, o Estado garante até 15% do preço da primeira casa (até 450 000 €), "
                   "para o banco poder financiar até 100%.",
-        "condicao": todas(maior_ou_igual("idade", 18), ATE_35, RESIDENTE, sim("primeiraHabitacao")),
+        "condicao": todas(maior_ou_igual("idade", 18), ATE_35, RESIDENTE, SEM_CASA, sim("primeiraHabitacao")),
         "passos": ["Pede a um banco aderente ao protocolo com a DGTF.",
                    "O teu rendimento não pode passar o 8.º escalão do IRS."],
         "prazo": "O contrato de crédito tem de ser assinado até 31 de dezembro de 2026.",
@@ -338,7 +340,7 @@ DIREITOS = [
         "resumo": "Estágios de 6 meses pagos para desempregados até aos 35 anos: INICIAR (ensino secundário ou "
                   "profissional) e +Talento (licenciatura ou mais), com bolsa de 913 € a 1 397 € por mês.",
         "condicao": todas(igual("situacao", "desempregado"), ATE_35, maior_ou_igual("idade", 18)),
-        "estimativa": estimativa("1396.54", "mes"),
+        "estimativa": estimativa("8379.24", "unico"),  # 6 meses × 1 396,54 €
         "passos": ["Inscreve-te no IEFP.", "Procura estágios no portal iefponline ou pede a uma empresa que te candidate."],
     }, fontes("iniciar", "talento")),
     regra({
@@ -460,7 +462,7 @@ PRAZOS = [
     prazo("pprDezembro", "Reforçar o PPR", "As entregas até 31 de dezembro contam no IRS deste ano.", "poupar", 12,
           fontes("ebf21"), dia=31, mostrar=sim("temPPR")),
     prazo("garantiaPublica", "Garantia pública: último dia", "O crédito tem de ser assinado até 31 de dezembro de 2026.",
-          "casa", 12, fontes("p236"), dia=31, mostrar=todas(ATE_35, sim("primeiraHabitacao"))),
+          "casa", 12, fontes("p236"), dia=31, mostrar=todas(ATE_35, SEM_CASA, sim("primeiraHabitacao"))),
 ]
 
 # MARK: - Guias

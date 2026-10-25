@@ -293,7 +293,7 @@ private struct EcraDePergunta: View {
                     .environment(\.locale, FormatadorDeMoeda.localidade)
                     .frame(maxWidth: .infinity)
                     .cartao()
-                BotaoLume(titulo: "Seguinte") { aoResponder(.data(data)) }
+                BotaoLume(titulo: "Seguinte") { aoResponder(.data(DataDoPacote.diaCivil(data, calendario: .current))) }
             }
         }
     }

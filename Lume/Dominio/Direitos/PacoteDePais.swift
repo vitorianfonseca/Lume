@@ -71,6 +71,14 @@ nonisolated enum DataDoPacote {
         guard partes.count == 3 else { return nil }
         return calendario.date(from: DateComponents(year: partes[0], month: partes[1], day: partes[2]))
     }
+
+    /// Um dia do calendário (ex.: a data de nascimento) guarda-se ao meio-dia:
+    /// assim continua o mesmo dia visto de outro fuso horário.
+    static func diaCivil(_ data: Date, calendario: Calendar) -> Date {
+        var dia = calendario.dateComponents([.year, .month, .day], from: data)
+        dia.hour = 12
+        return calendario.date(from: dia) ?? data
+    }
 }
 
 nonisolated struct Estimativa: Decodable, Hashable, Sendable {

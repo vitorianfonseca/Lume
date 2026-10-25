@@ -91,4 +91,31 @@ struct PacotePTTests {
         #expect(ids.contains("irsJovem"), "temDireito: \(ids)")
         #expect(ids.contains("porta65Jovem"), "temDireito: \(ids)")
     }
+
+    @Test("Quem já tem casa não vê os apoios da primeira casa, mesmo com uma resposta antiga")
+    func donoDeCasaSemApoiosDePrimeiraCasa() throws {
+        let p = try pacote
+        var r = Respostas()
+        r["dataDeNascimento"] = .data(A.data(1996, 1, 10))
+        r["residenteEmPortugal"] = .booleano(true)
+        r["habitacao"] = .texto("propria")
+        r["primeiraHabitacao"] = .booleano(true) // respondida quando ainda arrendava
+        let resultado = MotorDeDireitos.avaliar(p, respostas: r, hoje: A.data(2026, 10, 25), calendario: A.calendario)
+        let visiveis = (resultado.temDireito + resultado.quase + resultado.talvez + resultado.futuro).map(\.id)
+        #expect(!visiveis.contains("imtJovem"), "\(visiveis)")
+        #expect(!visiveis.contains("garantiaPublica"), "\(visiveis)")
+
+        var semResposta = r
+        semResposta["primeiraHabitacao"] = nil
+        let talvez = MotorDeDireitos.avaliar(p, respostas: semResposta, hoje: A.data(2026, 10, 25), calendario: A.calendario).talvez.map(\.id)
+        #expect(!talvez.contains("imtJovem"))
+    }
+
+    @Test("Os estágios do IEFP duram 6 meses: a estimativa anual não conta 12")
+    func estagioContaSeisMeses() throws {
+        let p = try pacote
+        let estagio = try #require(p.direitos.first { $0.id == "estagiosIEFP" })
+        let estimativa = try #require(estagio.estimativa)
+        #expect(estimativa.maximoAnual == Decimal(string: "8379.24"))
+    }
 }

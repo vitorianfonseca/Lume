@@ -53,6 +53,20 @@ struct CalendarioDePrazosTests {
         #expect(semResposta.contains("independentes"))
     }
 
+    @Test("A idade conta nas condições dos prazos (calculada da data de nascimento)")
+    func idadeDerivadaNosPrazos() throws {
+        let json = #"""
+        { "pais": "PT", "versao": 1, "revistoEm": "2026-10-25",
+          "prazos": [ { "id": "jovem", "titulo": "Só jovens", "detalhe": "D", "mes": 12, "dia": 31,
+                        "mostrarSe": { "menorQue": ["idade", "36"] },
+                        "revistoEm": "2026-10-25", "estado": "confirmada" } ] }
+        """#
+        let pacote = try CarregadorDePacote.carregar(Data(json.utf8))
+        let velho = Respostas(valores: ["dataDeNascimento": .data(A.data(1966, 3, 1))])
+        let ids = CalendarioDePrazos.proximos(pacote, respostas: velho, hoje: A.data(2026, 10, 25), calendario: A.calendario).map(\.prazo.id)
+        #expect(!ids.contains("jovem"))
+    }
+
     @Test("Ordenados por data")
     func ordenados() throws {
         let prazos = CalendarioDePrazos.proximos(try pacote(), respostas: Respostas(), hoje: A.data(2026, 10, 25), calendario: A.calendario)

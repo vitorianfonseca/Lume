@@ -649,6 +649,15 @@
             "verdadeiro": "residenteEmPortugal"
           },
           {
+            "em": [
+              "habitacao",
+              [
+                "pais",
+                "arrendada"
+              ]
+            ]
+          },
+          {
             "verdadeiro": "primeiraHabitacao"
           }
         ]
@@ -698,6 +707,15 @@
           },
           {
             "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "em": [
+              "habitacao",
+              [
+                "pais",
+                "arrendada"
+              ]
+            ]
           },
           {
             "verdadeiro": "primeiraHabitacao"
@@ -1193,8 +1211,8 @@
         ]
       },
       "estimativa": {
-        "maximo": "1396.54",
-        "periodo": "mes"
+        "maximo": "8379.24",
+        "periodo": "unico"
       },
       "passos": [
         "Inscreve-te no IEFP.",
@@ -1859,6 +1877,15 @@
             "menorQue": [
               "idade",
               "36"
+            ]
+          },
+          {
+            "em": [
+              "habitacao",
+              [
+                "pais",
+                "arrendada"
+              ]
             ]
           },
           {

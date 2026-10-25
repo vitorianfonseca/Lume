@@ -20,10 +20,11 @@ nonisolated enum CalendarioDePrazos {
     ) -> [PrazoMarcado] {
         let inicioDeHoje = calendario.startOfDay(for: hoje)
         let anoAtual = calendario.component(.year, from: hoje)
+        let completas = respostas.comDerivados(hoje: hoje, calendario: calendario)
 
         let marcados: [PrazoMarcado] = pacote.visiveis(pacote.prazos).compactMap { prazo in
             // Um prazo de outro ramo esconde-se; se não sabemos, mostra-se.
-            if let condicao = prazo.mostrarSe, condicao.avaliar(respostas) == .nao { return nil }
+            if let condicao = prazo.mostrarSe, condicao.avaliar(completas) == .nao { return nil }
             guard let data = [anoAtual, anoAtual + 1]
                 .compactMap({ dataDoPrazo(prazo, ano: $0, calendario: calendario) })
                 .first(where: { $0 >= inicioDeHoje })
