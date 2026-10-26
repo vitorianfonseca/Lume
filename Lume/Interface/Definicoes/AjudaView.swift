@@ -1,0 +1,111 @@
+import SwiftUI
+
+/// "Ajuda e apoio": as perguntas que mais aparecem, cada uma a abrir no sítio.
+struct AjudaView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var aberta: String?
+
+    struct Pergunta: Identifiable {
+        let pergunta: String
+        let resposta: String
+        var id: String { pergunta }
+    }
+
+    static let perguntas: [Pergunta] = [
+        Pergunta(
+            pergunta: "Onde ficam os meus dados?",
+            resposta: "No teu iPhone e no teu iCloud privado. A Lume não tem servidores: ninguém além de ti vê os teus movimentos."
+        ),
+        Pergunta(
+            pergunta: "Como faço uma cópia de segurança?",
+            resposta: "Em Perfil → Dados → Exportar cópia de segurança. Fica um ficheiro .lume que podes guardar onde quiseres e importar noutro iPhone."
+        ),
+        Pergunta(
+            pergunta: "A Lume envia alguma coisa para a internet?",
+            resposta: "Só se escolheres. A leitura de talões e frases é feita no iPhone. O Claude só é usado se puseres a tua chave em Perfil → Inteligência, e só quando tocas para o usar."
+        ),
+        Pergunta(
+            pergunta: "O Descobrir é aconselhamento financeiro?",
+            resposta: "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial — cada regra tem a ligação."
+        ),
+        Pergunta(
+            pergunta: "As minhas respostas do questionário saem do iPhone?",
+            resposta: "Não. Ficam no teu perfil, no iPhone e no teu iCloud, e entram na cópia de segurança. Podes revê-las a qualquer momento em Descobrir → Apoios e direitos."
+        ),
+        Pergunta(
+            pergunta: "Como protejo a app com Face ID?",
+            resposta: "Em Perfil → Bloqueio. Escolhes também quanto tempo pode passar fora da app antes de pedir outra vez."
+        ),
+        Pergunta(
+            pergunta: "O iCloud diz que não está a sincronizar.",
+            resposta: "Confirma que tens sessão iniciada no iCloud em Definições do iPhone e que o iCloud Drive está ligado. Os dados continuam guardados no iPhone e sincronizam quando o iCloud voltar."
+        ),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                CabecalhoDeEcra(legenda: "Perfil", titulo: "Ajuda e apoio", aoVoltar: { dismiss() })
+
+                VStack(spacing: 0) {
+                    ForEach(Array(Self.perguntas.enumerated()), id: \.element.id) { indice, item in
+                        if indice > 0 {
+                            Rectangle().fill(Tema.separador).frame(height: 0.5).padding(.leading, 18)
+                        }
+                        linha(item)
+                    }
+                }
+                .padding(.vertical, 4)
+                .cartao()
+
+                Text("Isto é informação, não aconselhamento financeiro.")
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .padding(.horizontal, 4)
+            }
+            .padding(.horizontal, Tema.margemDoEcra)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
+        }
+        .background(Tema.fundo)
+        .navigationTitle("Ajuda e apoio")
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func linha(_ item: Pergunta) -> some View {
+        let aberto = aberta == item.id
+        return Button {
+            withAnimation(.snappy(duration: 0.25)) { aberta = aberto ? nil : item.id }
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(item.pergunta)
+                        .font(Tema.fonte(15, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Tema.tintaFosca)
+                        .rotationEffect(.degrees(aberto ? 180 : 0))
+                }
+                if aberto {
+                    Text(item.resposta)
+                        .font(Tema.fonte(14))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .lineSpacing(2)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: aberto)
+        .accessibilityHint(aberto ? "Toca para fechar" : "Toca para ver a resposta")
+    }
+}

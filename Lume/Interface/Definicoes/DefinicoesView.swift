@@ -45,6 +45,7 @@ struct DefinicoesView: View {
     @State private var aEditarPerfil = false
     /// O Keychain não avisa quando muda: relê-se ao voltar ao Perfil.
     @State private var temChaveClaude = InteligenciaView.temChave
+    @State private var monitorDoICloud = MonitorDoICloud.partilhado
     @AppStorage("bloqueioAtivo") private var bloqueioAtivo = false
     @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
 
@@ -132,11 +133,11 @@ struct DefinicoesView: View {
                     notaDePrivacidade
 
                     HStack {
-                        Button("Ajuda e apoio") {}
+                        NavigationLink("Ajuda e apoio") { AjudaView() }
                             .font(Tema.fonte(13, .medium))
                             .textoDourado()
                         Spacer()
-                        Text("Lume · versão 1.0")
+                        Text("Lume · \(EstadoDoICloud.versao(Bundle.main.infoDictionary ?? [:]))")
                             .font(Tema.fonte(11))
                             .foregroundStyle(Tema.tintaSuave)
                     }
@@ -211,14 +212,16 @@ struct DefinicoesView: View {
                     .foregroundStyle(nome == nil ? Tema.ouro : AnyShapeStyle(Tema.tinta))
                     Spacer()
                 }
+                let icloud = monitorDoICloud.descricao
                 HStack(spacing: 8) {
-                    Image(systemName: "icloud")
+                    Image(systemName: icloud.simbolo)
                         .font(Tema.fonte(13))
-                    Text("iCloud atualizado · há instantes")
+                    Text(icloud.texto)
                         .font(Tema.fonte(12))
                 }
-                .foregroundStyle(Tema.positivo)
+                .foregroundStyle(icloud.aviso ? Tema.aviso : Tema.tintaSuave)
                 .frame(height: 32)
+                .onAppear { monitorDoICloud.comecar() }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)

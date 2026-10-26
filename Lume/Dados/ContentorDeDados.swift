@@ -19,6 +19,9 @@ enum ContentorDeDados {
         Divida.self,
     ])
 
+    /// O degrau a que o contentor de produção abriu — o Perfil diz-o.
+    private(set) static var armazenamento: Armazenamento = .memoria
+
     /// Contentor de produção, com três degraus. Numa app de dinheiro, não
     /// abrir é o pior que pode acontecer: se o iCloud recusar o esquema,
     /// abrimos local (os dados continuam lá, só não sincronizam) e, em último
@@ -26,19 +29,23 @@ enum ContentorDeDados {
     /// o que falhou em vez de vermos só um crash.
     static func producao() -> ModelContainer {
         do {
-            return try ModelContainer(
+            let contentor = try ModelContainer(
                 for: esquema,
                 configurations: [ModelConfiguration(schema: esquema, cloudKitDatabase: .automatic)]
             )
+            armazenamento = .iCloud
+            return contentor
         } catch {
             print("Lume: iCloud indisponível para este esquema (\(error)). A usar armazenamento local.")
         }
 
         do {
-            return try ModelContainer(
+            let contentor = try ModelContainer(
                 for: esquema,
                 configurations: [ModelConfiguration(schema: esquema, cloudKitDatabase: .none)]
             )
+            armazenamento = .local
+            return contentor
         } catch {
             print("Lume: não foi possível abrir o armazenamento local (\(error)). A usar memória.")
         }
