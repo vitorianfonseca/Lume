@@ -32,6 +32,9 @@ struct RaizView: View {
     /// "agora", senão nunca voltaria a pedir Face ID depois de reiniciar.
     @AppStorage("ultimaVezAtivo") private var ultimaVezAtivoTimestamp: Double = 0
     @Environment(\.scenePhase) private var faseDeCena
+    /// O dia de hoje, para os prazos do Descobrir: muda à meia-noite e ao
+    /// voltar à app, mesmo que ela tenha ficado aberta.
+    @State private var hoje = Calendar.current.startOfDay(for: .now)
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
     @AppStorage("codigoDeBloqueioAtivo") private var codigoAtivo = false
     @AppStorage("preferirCodigo") private var preferirCodigo = false
@@ -185,6 +188,11 @@ struct RaizView: View {
             recalcularDescobrir()
             await NotificadorDePrazos.agendar(estadoDoDescobrir.prazos)
         }
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
+                hoje = Calendar.current.startOfDay(for: .now)
+            }
+        }
         .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
             DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
                 .environment(estadoDoDescobrir)
@@ -262,6 +270,7 @@ struct RaizView: View {
                 foiParaSegundoPlano = true
                 ultimaVezAtivoTimestamp = Date.now.timeIntervalSinceReferenceDate
             case .active:
+                hoje = Calendar.current.startOfDay(for: .now)
                 // Sem ter passado por `.background` a sério, ou a meio de um
                 // pedido já em curso (o ecrã do sistema a aparecer/desaparecer
                 // também passa por aqui) — nunca é motivo para bloquear outra vez.
@@ -323,7 +332,7 @@ struct RaizView: View {
 
     private var chaveDoDescobrir: [String] {
         let perfil = perfilAtual
-        let dia = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        let dia = hoje.timeIntervalSince1970
         return [String(dia), perfil.respostasJSON.base64EncodedString(), perfil.direitosVistos.joined(separator: ",")]
             + estadosDeVerificacao.map { "\($0.idDaVerificacao)=\($0.estadoRaw)" }.sorted()
     }

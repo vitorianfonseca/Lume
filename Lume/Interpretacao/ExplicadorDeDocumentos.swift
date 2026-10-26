@@ -71,6 +71,9 @@ nonisolated enum ExplicadorDeDocumentos {
         var limpo = texto.filter { !$0.isWhitespace && $0 != "€" }
         if limpo.contains(",") {
             limpo = limpo.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+        } else if limpo.wholeMatch(of: /\d{1,3}(\.\d{3})+/) != nil {
+            // "1.234" à portuguesa: o ponto separa os milhares.
+            limpo = limpo.replacingOccurrences(of: ".", with: "")
         }
         guard let valor = Decimal(string: limpo, locale: Locale(identifier: "en_US_POSIX")), valor > 0 else { return nil }
         return valor

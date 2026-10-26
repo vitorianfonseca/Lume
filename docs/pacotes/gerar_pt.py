@@ -428,10 +428,12 @@ VERIFICACOES = [
 
 # MARK: - Prazos
 
-def prazo(id, titulo, detalhe, tema, mes, fontes_, dia=None, ultimo=False, mostrar=None):
+def prazo(id, titulo, detalhe, tema, mes, fontes_, dia=None, ultimo=False, mostrar=None, ano=None):
     p = {"id": id, "titulo": titulo, "detalhe": detalhe, "tema": tema, "mes": mes}
     if dia:
         p["dia"] = dia
+    if ano:
+        p["ano"] = ano
     if ultimo:
         p["ultimoDiaDoMes"] = True
     if mostrar:
@@ -465,7 +467,7 @@ PRAZOS = [
     prazo("pprDezembro", "Reforçar o PPR", "As entregas até 31 de dezembro contam no IRS deste ano.", "poupar", 12,
           fontes("ebf21"), dia=31, mostrar=sim("temPPR")),
     prazo("garantiaPublica", "Garantia pública: último dia", "O crédito tem de ser assinado até 31 de dezembro de 2026.",
-          "casa", 12, fontes("p236"), dia=31, mostrar=todas(ATE_35, SEM_CASA, sim("primeiraHabitacao"))),
+          "casa", 12, fontes("p236"), dia=31, mostrar=todas(ATE_35, SEM_CASA, sim("primeiraHabitacao")), ano=2026),
 ]
 
 # MARK: - Guias

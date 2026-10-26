@@ -8,6 +8,12 @@ import UserNotifications
 enum NotificadorDePrazos {
     private static let prefixo = "prazo-"
 
+    /// Os prazos que merecem aviso: só os de regras ainda válidas — uma
+    /// regra fora de validade pode ter mudado de data.
+    nonisolated static func aAvisar(_ prazos: [PrazoMarcado], hoje: Date, calendario: Calendar) -> [PrazoMarcado] {
+        prazos.filter { !$0.prazo.aRever(hoje: hoje, calendario: calendario) }
+    }
+
     static func agendar(_ prazos: [PrazoMarcado]) async {
         let centro = UNUserNotificationCenter.current()
         guard await centro.pedirAutorizacao() else { return }
@@ -15,7 +21,7 @@ enum NotificadorDePrazos {
 
         let calendario = Calendar.current
         let limite = calendario.date(byAdding: .day, value: 60, to: .now) ?? .now
-        for marcado in prazos where marcado.data <= limite {
+        for marcado in aAvisar(prazos, hoje: .now, calendario: calendario) where marcado.data <= limite {
             for (antecedencia, sufixo) in [(7, "semana"), (0, "dia")] {
                 guard let dia = calendario.date(byAdding: .day, value: -antecedencia, to: marcado.data) else { continue }
                 var componentes = calendario.dateComponents([.year, .month, .day], from: dia)

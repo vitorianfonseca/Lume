@@ -108,6 +108,15 @@ struct DetalheDoDireitoView: View {
 
     // MARK: - Destaque
 
+    /// O que falta (Quase) ou quando passa a valer (Mais tarde).
+    private var notaDoDestaque: (texto: String, simbolo: String)? {
+        if let passo = resultado.passoEmFalta { return ("Falta: \(passo)", "arrow.turn.down.right") }
+        if SituacaoDoDireito(resultado, em: estado.resultado) == .futuro, let texto = direito.futuroTexto {
+            return (texto, "hourglass")
+        }
+        return nil
+    }
+
     /// A situação, o valor possível e o resumo, num cartão de destaque.
     private var destaque: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -141,11 +150,11 @@ struct DetalheDoDireitoView: View {
                 .foregroundStyle(Tema.tinta)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
-            if let passo = resultado.passoEmFalta {
+            if let nota = notaDoDestaque {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: "arrow.turn.down.right")
+                    Image(systemName: nota.simbolo)
                         .font(.system(size: 12, weight: .semibold))
-                    Text("Falta: \(passo)")
+                    Text(nota.texto)
                         .font(Tema.fonte(13, .medium))
                         .fixedSize(horizontal: false, vertical: true)
                 }

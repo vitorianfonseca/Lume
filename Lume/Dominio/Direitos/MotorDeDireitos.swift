@@ -38,7 +38,7 @@ nonisolated enum MotorDeDireitos {
                 if let quase = direito.quase.first(where: { $0.condicao.avaliar(completas) == .sim }) {
                     resultado.quase.append(ResultadoDeDireito(direito: direito, passoEmFalta: quase.passoEmFalta, aRever: aRever))
                 } else if direito.futuro?.avaliar(completas) == .sim {
-                    resultado.futuro.append(ResultadoDeDireito(direito: direito, passoEmFalta: direito.futuroTexto, aRever: aRever))
+                    resultado.futuro.append(ResultadoDeDireito(direito: direito, aRever: aRever))
                 }
             }
         }

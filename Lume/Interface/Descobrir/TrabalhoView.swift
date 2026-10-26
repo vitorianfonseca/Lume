@@ -5,15 +5,47 @@ import SwiftUI
 /// do dinheiro da atividade.
 struct TrabalhoView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var contexto
     @Environment(EstadoDoDescobrir.self) private var estado
     @Query(sort: \Conta.nome) private var contas: [Conta]
     @Query private var transacoes: [Transacao]
 
     @State private var faturacao: Decimal = 30_000
     @State private var despesas: Decimal = 3_000
-    @AppStorage("atividadePrimeiroAno") private var primeiroAno = false
+    /// Onde estas escolhas viviam antes: passam para o perfil, que entra na
+    /// cópia de segurança (e o "primeiro ano" é a mesma pergunta do questionário).
+    @AppStorage("atividadePrimeiroAno") private var primeiroAnoAntigo = false
+    @AppStorage("contaDaAtividade") private var contaAntiga = ""
+
+    private var primeiroAno: Bool {
+        if case .booleano(let valor) = estado.respostas["primeiroAnoDeAtividade"] { return valor }
+        return false
+    }
+
     /// O `Conta.id` da conta onde entra o dinheiro da atividade.
-    @AppStorage("contaDaAtividade") private var contaDaAtividade = ""
+    private var contaDaAtividade: String {
+        if case .texto(let id) = estado.respostas["contaDaAtividade"] { return id }
+        return ""
+    }
+
+    private func gravar(_ campo: String, _ valor: ValorDeResposta?) {
+        let perfil = PerfilFinanceiro.atual(em: contexto)
+        var respostas = perfil.respostas
+        respostas[campo] = valor
+        perfil.respostas = respostas
+        try? contexto.save()
+    }
+
+    private func migrar() {
+        if primeiroAnoAntigo {
+            if estado.respostas["primeiroAnoDeAtividade"] == nil { gravar("primeiroAnoDeAtividade", .booleano(true)) }
+            primeiroAnoAntigo = false
+        }
+        if !contaAntiga.isEmpty {
+            if estado.respostas["contaDaAtividade"] == nil { gravar("contaDaAtividade", .texto(contaAntiga)) }
+            contaAntiga = ""
+        }
+    }
 
     private var parametros: [String: Decimal] { estado.pacote?.parametros ?? [:] }
     private var entrada: EntradaDeAtividade {
@@ -39,6 +71,7 @@ struct TrabalhoView: View {
         .background(Tema.fundo)
         .navigationTitle("Trabalho")
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear(perform: migrar)
     }
 
     // MARK: - Simulador
@@ -57,7 +90,10 @@ struct TrabalhoView: View {
                 Divisoria(recuo: 0)
                 linhaDeValor("Despesas por ano", $despesas)
                 Divisoria(recuo: 0)
-                Toggle("Primeiro ano de atividade", isOn: $primeiroAno)
+                Toggle("Primeiro ano de atividade", isOn: Binding(
+                    get: { primeiroAno },
+                    set: { gravar("primeiroAnoDeAtividade", .booleano($0)) }
+                ))
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tinta)
                     .tint(Tema.dourado)
@@ -189,7 +225,10 @@ struct TrabalhoView: View {
                         .font(Tema.fonte(15))
                         .foregroundStyle(Tema.tinta)
                     Spacer()
-                    Picker("Conta da atividade", selection: $contaDaAtividade) {
+                    Picker("Conta da atividade", selection: Binding(
+                        get: { contaDaAtividade },
+                        set: { gravar("contaDaAtividade", $0.isEmpty ? nil : .texto($0)) }
+                    )) {
                         Text("Nenhuma").tag("")
                         ForEach(contas) { conta in
                             Text(conta.nome).tag(conta.id.uuidString)

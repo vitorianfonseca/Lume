@@ -27,4 +27,13 @@ struct ExplicadorDeDocumentosTests {
         #expect(ExplicadorDeDocumentos.validar(gerada(valor: ""))?.valor == nil)
         #expect(ExplicadorDeDocumentos.validar(gerada())?.prazo == nil)
     }
+
+    @Test("Valores à portuguesa: o ponto sozinho com três algarismos é o dos milhares")
+    func valorComPontoDeMilhares() {
+        #expect(ExplicadorDeDocumentos.valor("1.234") == 1234)
+        #expect(ExplicadorDeDocumentos.valor("1.234.567 €") == 1234567)
+        #expect(ExplicadorDeDocumentos.valor("1.234,56") == Decimal(string: "1234.56"))
+        #expect(ExplicadorDeDocumentos.valor("12.50") == Decimal(string: "12.5"))
+        #expect(ExplicadorDeDocumentos.valor("1 450,00 €") == 1450)
+    }
 }

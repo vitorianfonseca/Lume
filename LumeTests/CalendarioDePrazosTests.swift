@@ -18,7 +18,11 @@ struct CalendarioDePrazosTests {
           "mostrarSe": { "verdadeiro": "trabalhaPorContaPropria" },
           "revistoEm": "2026-10-25", "estado": "confirmada" },
         { "id": "escondido", "titulo": "X", "detalhe": "D", "mes": 11, "dia": 1,
-          "revistoEm": "2026-10-25", "estado": "porConfirmar" }
+          "revistoEm": "2026-10-25", "estado": "porConfirmar" },
+        { "id": "soEmDoisMilEVinteESeis", "titulo": "Último dia do programa", "detalhe": "D", "mes": 12, "dia": 30,
+          "ano": 2026, "revistoEm": "2026-10-25", "estado": "confirmada" },
+        { "id": "foraDePrazo", "titulo": "Regra antiga", "detalhe": "D", "mes": 1, "dia": 5,
+          "revistoEm": "2025-01-01", "validaAte": "2025-12-31", "estado": "confirmada" }
       ]
     }
     """#
@@ -70,6 +74,23 @@ struct CalendarioDePrazosTests {
     @Test("Ordenados por data")
     func ordenados() throws {
         let prazos = CalendarioDePrazos.proximos(try pacote(), respostas: Respostas(), hoje: A.data(2026, 10, 25), calendario: A.calendario)
-        #expect(prazos.map(\.prazo.id) == ["ppr", "independentes", "efatura"])
+        #expect(prazos.map(\.prazo.id) == ["soEmDoisMilEVinteESeis", "ppr", "foraDePrazo", "independentes", "efatura"])
+    }
+
+    @Test("Um prazo de um só ano não volta no ano seguinte")
+    func prazoDeUmSoAno() throws {
+        let emNovembro = CalendarioDePrazos.proximos(try pacote(), respostas: Respostas(), hoje: A.data(2026, 11, 1), calendario: A.calendario)
+        #expect(emNovembro.contains { $0.prazo.id == "soEmDoisMilEVinteESeis" })
+        let depois = CalendarioDePrazos.proximos(try pacote(), respostas: Respostas(), hoje: A.data(2026, 12, 31), calendario: A.calendario)
+        #expect(!depois.contains { $0.prazo.id == "soEmDoisMilEVinteESeis" })
+    }
+
+    @Test("Só se avisam os prazos de regras ainda válidas")
+    func naoAvisaRegrasForaDePrazo() throws {
+        let prazos = CalendarioDePrazos.proximos(try pacote(), respostas: Respostas(), hoje: A.data(2026, 12, 20), calendario: A.calendario)
+        #expect(prazos.contains { $0.prazo.id == "foraDePrazo" })
+        let aAvisar = NotificadorDePrazos.aAvisar(prazos, hoje: A.data(2026, 12, 20), calendario: A.calendario)
+        #expect(!aAvisar.contains { $0.prazo.id == "foraDePrazo" })
+        #expect(aAvisar.contains { $0.prazo.id == "ppr" })
     }
 }

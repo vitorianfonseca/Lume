@@ -233,6 +233,8 @@ nonisolated struct PrazoAnual: Decodable, Identifiable, Hashable, Sendable, Regr
     let mes: Int
     var dia: Int = 1
     var ultimoDiaDoMes = false
+    /// Um prazo que só existe num ano (ex.: o fim de um programa).
+    var ano: Int?
     var mostrarSe: Condicao?
     var fontes: [Fonte] = []
     let revistoEm: String
@@ -240,7 +242,7 @@ nonisolated struct PrazoAnual: Decodable, Identifiable, Hashable, Sendable, Regr
     let estado: EstadoDaRegra
 
     private enum Chaves: String, CodingKey {
-        case id, titulo, detalhe, tema, mes, dia, ultimoDiaDoMes, mostrarSe, fontes, revistoEm, validaAte, estado
+        case id, titulo, detalhe, tema, mes, dia, ultimoDiaDoMes, ano, mostrarSe, fontes, revistoEm, validaAte, estado
     }
 
     init(from decoder: Decoder) throws {
@@ -252,6 +254,7 @@ nonisolated struct PrazoAnual: Decodable, Identifiable, Hashable, Sendable, Regr
         mes = try c.decode(Int.self, forKey: .mes)
         dia = try c.decodeIfPresent(Int.self, forKey: .dia) ?? 1
         ultimoDiaDoMes = try c.decodeIfPresent(Bool.self, forKey: .ultimoDiaDoMes) ?? false
+        ano = try c.decodeIfPresent(Int.self, forKey: .ano)
         mostrarSe = try c.decodeIfPresent(Condicao.self, forKey: .mostrarSe)
         fontes = try c.decodeIfPresent([Fonte].self, forKey: .fontes) ?? []
         revistoEm = try c.decode(String.self, forKey: .revistoEm)

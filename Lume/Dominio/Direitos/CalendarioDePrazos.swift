@@ -25,7 +25,8 @@ nonisolated enum CalendarioDePrazos {
         let marcados: [PrazoMarcado] = pacote.visiveis(pacote.prazos).compactMap { prazo in
             // Um prazo de outro ramo esconde-se; se não sabemos, mostra-se.
             if let condicao = prazo.mostrarSe, condicao.avaliar(completas) == .nao { return nil }
-            guard let data = [anoAtual, anoAtual + 1]
+            let anos = prazo.ano.map { [$0] } ?? [anoAtual, anoAtual + 1]
+            guard let data = anos
                 .compactMap({ dataDoPrazo(prazo, ano: $0, calendario: calendario) })
                 .first(where: { $0 >= inicioDeHoje })
             else { return nil }

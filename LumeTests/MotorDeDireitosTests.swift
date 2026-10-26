@@ -27,7 +27,7 @@ struct MotorDeDireitosTests {
           "revistoEm": "2026-10-25", "estado": "confirmada" },
         { "id": "casaJovem", "tema": "casa", "titulo": "Primeira casa", "resumo": "R",
           "condicao": { "igual": ["habitacao", "propria"] },
-          "futuro": { "menorQue": ["idade", "36"] },
+          "futuro": { "menorQue": ["idade", "36"] }, "futuroTexto": "Quando comprares casa.",
           "revistoEm": "2026-10-25", "estado": "confirmada" },
         { "id": "escondido", "tema": "casa", "titulo": "Por confirmar", "resumo": "R",
           "condicao": { "igual": ["habitacao", "arrendada"] },
@@ -76,6 +76,8 @@ struct MotorDeDireitosTests {
     func futuroQuandoAindaNaoSeAplica() throws {
         let r = try avaliar(["habitacao": .texto("pais")])
         #expect(r.futuro.map(\.direito.id).contains("casaJovem"))
+        // No futuro não "falta" nada: o texto do futuro vive no direito.
+        #expect(r.futuro.allSatisfy { $0.passoEmFalta == nil })
     }
 
     @Test("Uma regra por confirmar nunca aparece")
