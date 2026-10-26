@@ -28,6 +28,8 @@ nonisolated struct CopiaDeSeguranca: Codable {
     var perfis: [PerfilFinanceiroDTO]?
     var verificacoes: [EstadoDeVerificacaoDTO]?
     var dividas: [DividaDTO]?
+    // Opcional: as cópias feitas antes da Lumi não o têm.
+    var reforcosDoLimite: [ReforcoDoLimiteDTO]?
 }
 
 nonisolated struct CategoriaDTO: Codable {
@@ -79,6 +81,16 @@ nonisolated struct ReforcoDaMetaDTO: Codable {
     var valor: Decimal
     var data: Date
     var metaId: UUID?
+}
+
+nonisolated struct ReforcoDoLimiteDTO: Codable {
+    var id: UUID
+    var ano: Int
+    var mes: Int
+    var valor: Decimal
+    var motivo: String?
+    var criadoEm: Date
+    var categoriaId: UUID?
 }
 
 nonisolated struct RecorrenteDTO: Codable {

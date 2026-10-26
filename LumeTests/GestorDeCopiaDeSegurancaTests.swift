@@ -73,6 +73,26 @@ struct GestorDeCopiaDeSegurancaTests {
         #expect(reforcos.first?.meta?.nome == "Fundo de emergência")
     }
 
+    @Test("Um reforço do limite volta com o mês, o valor e a categoria")
+    func reforcoDoLimiteSobrevive() async throws {
+        let contexto = try novoContexto()
+        let categoria = Categoria(nome: "Restauração", simbolo: "fork.knife", corHex: "C9A45A", orcamentoMensal: 100)
+        contexto.insert(categoria)
+        contexto.insert(ReforcoDoLimite(ano: 2026, mes: 10, valor: 4.5, motivo: "Extra", categoria: categoria))
+        try contexto.save()
+
+        let dados = try GestorDeCopiaDeSeguranca.exportar(de: contexto)
+        try GestorDeCopiaDeSeguranca.importar(dados, para: contexto)
+
+        let reforcos = try contexto.fetch(FetchDescriptor<ReforcoDoLimite>())
+        #expect(reforcos.count == 1)
+        let reforco = try #require(reforcos.first)
+        #expect(reforco.valor == 4.5)
+        #expect(reforco.mes == 10)
+        #expect(reforco.categoria?.nome == "Restauração")
+        #expect(reforco.categoria?.limite(ano: 2026, mes: 10) == 104.5)
+    }
+
     @Test("Importar substitui os dados antigos em vez de os somar")
     func importarSubstituiNaoSoma() async throws {
         let contexto = try novoContexto()

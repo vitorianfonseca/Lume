@@ -606,7 +606,7 @@ struct SegundaOpiniaoView: View {
             disponivelDoMes: disponivelDoMes,
             diasRestantes: diasRestantes,
             gastoNaCategoria: gastoNaCategoria,
-            orcamentoDaCategoria: categoriaEscolhida?.orcamentoMensal
+            orcamentoDaCategoria: categoriaEscolhida?.limite(em: .now)
         ))
     }
 

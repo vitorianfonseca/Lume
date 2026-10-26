@@ -160,7 +160,7 @@ struct OrcamentoView: View {
             .reduce(.zero) { $0 + $1.valor }
     }
 
-    private var comOrcamento: [Categoria] { categorias.filter { $0.orcamentoMensal != nil } }
+    private var comOrcamento: [Categoria] { categorias.filter { $0.limite(em: .now) != nil } }
 
     // MARK: - Orçamentos (ecrã 08)
 
@@ -834,7 +834,7 @@ private struct LinhaDeOrcamento: View {
         .accessibilityLabel("\(categoria.nome.traduzido): \(FormatadorDeMoeda.texto(gasto)) de \(FormatadorDeMoeda.texto(orcamento)). \(legendaDisponivel)")
     }
 
-    private var orcamento: Decimal { categoria.orcamentoMensal ?? .zero }
+    private var orcamento: Decimal { categoria.limite(em: .now) ?? .zero }
 
     private var ultrapassado: Bool { orcamento > .zero && gasto > orcamento }
 
@@ -871,7 +871,7 @@ private struct DetalheDoLimiteView: View {
     }
 
     private var gasto: Decimal { movimentosDoMes.reduce(.zero) { $0 + $1.valor } }
-    private var orcamento: Decimal { categoria.orcamentoMensal ?? .zero }
+    private var orcamento: Decimal { categoria.limite(em: .now) ?? .zero }
 
     private var fracao: Double {
         guard orcamento > .zero else { return 0 }

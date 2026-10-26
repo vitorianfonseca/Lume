@@ -900,7 +900,7 @@ struct RegistarView: View {
     private func depoisDaDespesa(_ atual: PropostaDeTransacao) -> some View {
         if atual.tipo == .despesa,
            let categoria = categorias.first(where: { $0.nome == atual.nomeDaCategoria }),
-           let orcamento = categoria.orcamentoMensal, orcamento > .zero {
+           let orcamento = categoria.limite(em: .now), orcamento > .zero {
             let calendario = Calendar.current
             let gastoAtual = transacoes
                 .filter {

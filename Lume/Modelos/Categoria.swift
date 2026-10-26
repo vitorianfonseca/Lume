@@ -21,6 +21,9 @@ final class Categoria {
     @Relationship(deleteRule: .nullify, inverse: \Recorrente.categoria)
     var recorrentes: [Recorrente]?
 
+    @Relationship(deleteRule: .cascade, inverse: \ReforcoDoLimite.categoria)
+    var reforcosDoLimite: [ReforcoDoLimite]?
+
     init(
         nome: String,
         simbolo: String,

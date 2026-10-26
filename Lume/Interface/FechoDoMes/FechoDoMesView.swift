@@ -31,7 +31,7 @@ struct FechoDoMesView: View {
     private var resultado: FechoDoMes.Resultado? {
         let (mesAnterior, anoAnterior) = mesAnterior(mes: mes, ano: ano)
         let categoriasEntrada = categorias.map {
-            FechoDoMes.Categoria(nome: $0.nome, simbolo: $0.simbolo, orcamentoMensal: $0.orcamentoMensal)
+            FechoDoMes.Categoria(nome: $0.nome, simbolo: $0.simbolo, orcamentoMensal: $0.limite(ano: ano, mes: mes))
         }
         let poupancaNoMes = reforcos(doMes: mes, ano: ano).reduce(Decimal.zero) { $0 + $1.valor }
         let objetivosEntrada = metas.compactMap { meta -> FechoDoMes.Objetivo? in

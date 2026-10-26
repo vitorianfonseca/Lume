@@ -488,7 +488,7 @@ struct HojeView: View {
     }
 
     private var temLimites: Bool {
-        categorias.contains { ($0.orcamentoMensal ?? .zero) > .zero }
+        categorias.contains { ($0.limite(em: .now) ?? .zero) > .zero }
     }
 
     private var temRegisto: Bool { !transacoes.isEmpty }
@@ -584,7 +584,7 @@ struct HojeView: View {
 
     private var linhasDeLimite: [LinhaDeLimite] {
         let linhas = categorias.compactMap { categoria -> LinhaDeLimite? in
-            guard let orcamento = categoria.orcamentoMensal, orcamento > .zero else { return nil }
+            guard let orcamento = categoria.limite(em: .now), orcamento > .zero else { return nil }
             let gasto = gastoDoMes(em: categoria)
             let fracao = (gasto as NSDecimalNumber).doubleValue / (orcamento as NSDecimalNumber).doubleValue
             return LinhaDeLimite(categoria: categoria, gasto: gasto, orcamento: orcamento, fracao: fracao)

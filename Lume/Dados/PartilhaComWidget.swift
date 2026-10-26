@@ -114,7 +114,7 @@ extension PartilhaComWidget {
         // Os limites mais apertados primeiro — é o que interessa ver de fora.
         let limites = categorias
             .compactMap { categoria -> (Limite, Double)? in
-                guard let orcamento = categoria.orcamentoMensal, orcamento > .zero else { return nil }
+                guard let orcamento = categoria.limite(em: hoje), orcamento > .zero else { return nil }
                 let gasto = despesasDoMes
                     .filter { $0.categoria?.persistentModelID == categoria.persistentModelID }
                     .reduce(Decimal.zero) { $0 + $1.valor }

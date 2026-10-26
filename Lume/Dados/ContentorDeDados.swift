@@ -8,6 +8,7 @@ enum ContentorDeDados {
         Conta.self,
         Meta.self,
         ReforcoDaMeta.self,
+        ReforcoDoLimite.self,
         Recorrente.self,
         DefinicoesDoMes.self,
         ConsultaDeCompra.self,

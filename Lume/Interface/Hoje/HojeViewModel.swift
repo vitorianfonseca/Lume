@@ -235,7 +235,7 @@ final class HojeViewModel {
     private func resumo(de transacao: Transacao) -> String {
         guard transacao.tipo == .despesa,
               let categoria = transacao.categoria,
-              let orcamento = categoria.orcamentoMensal, orcamento > .zero
+              let orcamento = categoria.limite(em: transacao.data), orcamento > .zero
         else { return String(localized: "Guardado") }
 
         let calendario = Calendar.current

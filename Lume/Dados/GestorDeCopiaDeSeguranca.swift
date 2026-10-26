@@ -34,6 +34,9 @@ enum GestorDeCopiaDeSeguranca {
         copia.reforcosDeMeta = try contexto.fetch(FetchDescriptor<ReforcoDaMeta>()).map {
             ReforcoDaMetaDTO(id: $0.id, valor: $0.valor, data: $0.data, metaId: $0.meta?.id)
         }
+        copia.reforcosDoLimite = try contexto.fetch(FetchDescriptor<ReforcoDoLimite>()).map {
+            ReforcoDoLimiteDTO(id: $0.id, ano: $0.ano, mes: $0.mes, valor: $0.valor, motivo: $0.motivo, criadoEm: $0.criadoEm, categoriaId: $0.categoria?.id)
+        }
         copia.recorrentes = try contexto.fetch(FetchDescriptor<Recorrente>()).map {
             RecorrenteDTO(
                 id: $0.id, nome: $0.nome, valor: $0.valor, diaDoMes: $0.diaDoMes, ativa: $0.ativa,
@@ -151,6 +154,15 @@ enum GestorDeCopiaDeSeguranca {
             contexto.insert(reforco)
         }
 
+        for dto in copia.reforcosDoLimite ?? [] {
+            let reforco = ReforcoDoLimite(
+                ano: dto.ano, mes: dto.mes, valor: dto.valor, motivo: dto.motivo, criadoEm: dto.criadoEm,
+                categoria: dto.categoriaId.flatMap { categorias[$0] }
+            )
+            reforco.id = dto.id
+            contexto.insert(reforco)
+        }
+
         for dto in copia.definicoesDoMes {
             let definicoes = DefinicoesDoMes(ano: dto.ano, mes: dto.mes, rendimentoEsperado: dto.rendimentoEsperado, poupancaPlaneada: dto.poupancaPlaneada)
             definicoes.id = dto.id
@@ -224,6 +236,7 @@ enum GestorDeCopiaDeSeguranca {
     private static func apagarTudo(em contexto: ModelContext) {
         try? contexto.delete(model: Transacao.self)
         try? contexto.delete(model: ReforcoDaMeta.self)
+        try? contexto.delete(model: ReforcoDoLimite.self)
         try? contexto.delete(model: Meta.self)
         try? contexto.delete(model: Recorrente.self)
         try? contexto.delete(model: Categoria.self)
