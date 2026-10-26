@@ -162,7 +162,7 @@ struct SegundaOpiniaoView: View {
                             .foregroundStyle(Tema.tintaSuave)
                     }
                     Spacer(minLength: 8)
-                    TextField(value: $precoEscrito, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+                    TextField(value: $precoEscrito, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                         Text("Preço que vais pagar")
                     }
                     .keyboardType(.decimalPad)

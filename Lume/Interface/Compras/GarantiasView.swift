@@ -254,7 +254,7 @@ private struct NovaGarantiaView: View {
                     }
                     Divider().overlay(Tema.separador)
                     campo("Valor") {
-                        TextField(value: $valor, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+                        TextField(value: $valor, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                             Text("Valor")
                         }
                         .keyboardType(.decimalPad)

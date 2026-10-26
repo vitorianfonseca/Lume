@@ -122,7 +122,7 @@ struct RecuperaView: View {
                             .font(Tema.fonte(15))
                             .foregroundStyle(Tema.tinta)
                         Spacer()
-                        Text("\(FormatadorDeMoeda.texto(recorrente.valor))/mês")
+                        Text("\(FormatadorDeMoeda.emEuros(recorrente.valor))/mês")
                             .font(Tema.fonte(14, .medium))
                             .monospacedDigit()
                             .foregroundStyle(Tema.tintaSuave)

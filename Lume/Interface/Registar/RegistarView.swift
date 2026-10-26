@@ -910,12 +910,12 @@ struct RegistarView: View {
                 Text("Depois desta despesa")
                     .font(Tema.fonte(13, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("\(categoria.nome): \(FormatadorDeMoeda.textoSimples(depois)) € de \(FormatadorDeMoeda.textoInteiroAgrupado(orcamento)) €")
+                Text("\(categoria.nome): \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(depois))) de \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(orcamento)))")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                 Text(restante >= .zero
-                    ? "Ficam \(FormatadorDeMoeda.textoSimples(restante)) € disponíveis."
-                    : "Passas o limite em \(FormatadorDeMoeda.textoSimples(-restante)) €.")
+                    ? "Ficam \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(restante))) disponíveis."
+                    : "Passas o limite em \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(-restante))).")
                     .font(Tema.fonte(13))
                     .foregroundStyle(restante >= .zero ? Tema.tintaSuave : Tema.negativo)
             }
@@ -959,7 +959,7 @@ struct RegistarView: View {
                     TextField(
                         "Valor",
                         value: ligacaoProposta.valor,
-                        format: .currency(code: "EUR").locale(FormatadorDeMoeda.localidade)
+                        format: .currency(code: Moeda.atual).locale(FormatadorDeMoeda.localidade)
                     )
                     .keyboardType(.decimalPad)
                     .font(Tema.fonte(aReverVoz ? 40 : 36, .medium))

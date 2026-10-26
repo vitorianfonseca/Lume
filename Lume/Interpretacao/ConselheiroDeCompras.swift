@@ -222,6 +222,6 @@ nonisolated struct ConselheiroDeCompras {
     }
 
     private static func texto(_ valor: Decimal) -> String {
-        valor.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "pt_PT")))
+        valor.formatted(.number.precision(.fractionLength(0...2)).locale(FormatadorDeMoeda.localidade))
     }
 }

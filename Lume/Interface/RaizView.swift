@@ -18,6 +18,8 @@ struct RaizView: View {
     @State private var abrirRendimento = false
     @State private var abrirPerfil = false
     @State private var abrirPlus = false
+    /// Ao mudar a moeda no Perfil, os ecrãs voltam a desenhar-se com ela.
+    @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var codigoDaMoeda = ""
     @State private var estadoDoDescobrir = EstadoDoDescobrir()
     @AppStorage("viuBoasVindas") private var viuBoasVindas = false
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
@@ -182,6 +184,7 @@ struct RaizView: View {
                     .modifier(ConteudoDeSeparador())
             }
         }
+        .id(codigoDaMoeda)
         .environment(estadoDoDescobrir)
         // O Descobrir recalcula ao abrir a app, quando as respostas mudam e
         // quando muda o dia (os prazos contam-se a partir de hoje).

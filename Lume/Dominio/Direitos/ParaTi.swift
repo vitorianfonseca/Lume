@@ -36,7 +36,7 @@ nonisolated enum ParaTi {
             .sorted { ($0.valorPossivel?.maximo ?? 0) > ($1.valorPossivel?.maximo ?? 0) }
             .map {
                 AvisoParaTi(id: "verificacao-\($0.id)", tipo: .recuperar, titulo: $0.titulo,
-                            detalhe: "Até \(FormatadorDeMoeda.texto($0.valorPossivel?.maximo ?? 0)) que podes recuperar.",
+                            detalhe: "Até \(FormatadorDeMoeda.emEuros($0.valorPossivel?.maximo ?? 0)) que podes recuperar.",
                             destino: .recupera)
             }
 

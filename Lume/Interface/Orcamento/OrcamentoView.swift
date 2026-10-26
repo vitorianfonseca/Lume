@@ -522,9 +522,9 @@ private struct RitmoDoObjetivo {
     /// "Faltam 2 150 € · 179 €/mês até dez. 2027".
     var frase: String {
         guard falta > .zero else { return "Objetivo cumprido" }
-        let faltam = "Faltam \(FormatadorDeMoeda.textoInteiroAgrupado(AjusteDaDivisao.arredondarParaCima(falta))) €"
+        let faltam = String(localized: "Faltam \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(AjusteDaDivisao.arredondarParaCima(falta))))")
         guard let porMes, let prazo else { return faltam + " · sem prazo" }
-        return "\(faltam) · \(FormatadorDeMoeda.textoInteiroAgrupado(porMes)) €/mês até \(Self.mesCurto(prazo))"
+        return String(localized: "\(faltam) · \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(porMes)))/mês até \(Self.mesCurto(prazo))")
     }
 
     /// "dez. 2027".
@@ -815,7 +815,7 @@ private struct LinhaDeOrcamento: View {
                 BarraDeProgresso(fracao: fracao, comEstado: true)
                 HStack {
                     // O formato partilhado com o Resumo.
-                    Text(FormatadorDeMoeda.texto(gasto) + " de " + FormatadorDeMoeda.textoInteiroAgrupado(orcamento) + " €")
+                    Text("\(FormatadorDeMoeda.texto(gasto)) de \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(orcamento)))")
                         .monospacedDigit()
                         .foregroundStyle(Tema.tinta)
                     Spacer()
@@ -1038,7 +1038,7 @@ private struct EditarLimitesView: View {
         @Bindable var selecionadas = selecionadas
         return VStack(alignment: .leading, spacing: 8) {
             Legenda("Orçamento mensal")
-            TextField(value: $selecionadas.rendimentoEsperado, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+            TextField(value: $selecionadas.rendimentoEsperado, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                 Text("Orçamento mensal")
             }
             .keyboardType(.decimalPad)
@@ -1171,7 +1171,7 @@ private struct FormularioDeObjetivo: View {
                         }
                     }
                     campo("Quanto queres juntar?") {
-                        TextField(value: $valorAlvo, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+                        TextField(value: $valorAlvo, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                             Text("Valor do objetivo")
                         }
                         .keyboardType(.decimalPad)
@@ -1194,7 +1194,7 @@ private struct FormularioDeObjetivo: View {
                         }
                     }
                     campo("Valor inicial") {
-                        TextField(value: $valorInicial, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+                        TextField(value: $valorInicial, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                             Text("Valor inicial")
                         }
                         .keyboardType(.decimalPad)
@@ -1299,7 +1299,7 @@ private struct ReforcoDeObjetivo: View {
                 }
             }
 
-            TextField(value: $valor, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+            TextField(value: $valor, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                 Text("Valor a adicionar")
             }
             .keyboardType(.decimalPad)

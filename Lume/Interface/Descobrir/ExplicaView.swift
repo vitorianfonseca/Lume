@@ -231,7 +231,7 @@ struct ExplicaView: View {
             if explicacao.valor != nil || explicacao.prazo != nil {
                 HStack(spacing: 8) {
                     if let valor = explicacao.valor {
-                        etiqueta(FormatadorDeMoeda.texto(valor), simbolo: "eurosign")
+                        etiqueta(FormatadorDeMoeda.emEuros(valor), simbolo: "eurosign")
                     }
                     if let prazo = explicacao.prazo {
                         etiqueta(prazo, simbolo: "calendar")

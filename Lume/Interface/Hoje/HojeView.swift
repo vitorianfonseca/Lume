@@ -646,7 +646,7 @@ struct HojeView: View {
 
     /// "148,58 € de 160 €" — o mesmo formato do Planear.
     private func valoresDoLimite(_ linha: LinhaDeLimite) -> some View {
-        Text("\(FormatadorDeMoeda.texto(linha.gasto)) de \(FormatadorDeMoeda.textoInteiroAgrupado(linha.orcamento)) €")
+        Text("\(FormatadorDeMoeda.texto(linha.gasto)) de \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(linha.orcamento)))")
             .font(Tema.fonte(12))
             .monospacedDigit()
             .foregroundStyle(Tema.tintaSuave)

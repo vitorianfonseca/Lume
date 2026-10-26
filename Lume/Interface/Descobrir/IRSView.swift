@@ -115,7 +115,7 @@ struct IRSView: View {
                         .font(Tema.fonte(14, .semibold))
                         .foregroundStyle(Tema.tinta)
                     Spacer()
-                    Text(FormatadorDeMoeda.texto(linha.deducao))
+                    Text(FormatadorDeMoeda.emEuros(linha.deducao))
                         .font(Tema.fonte(15, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Tema.tinta)
@@ -123,8 +123,8 @@ struct IRSView: View {
                 if let teto = linha.teto, teto > 0 {
                     BarraDeProgresso(fracao: (linha.deducao / teto as NSDecimalNumber).doubleValue)
                     Text((linha.faltaParaOTeto ?? 0) > 0
-                         ? "Faltam \(FormatadorDeMoeda.texto(linha.faltaParaOTeto ?? 0)) em despesas para o teto de \(FormatadorDeMoeda.texto(teto))"
-                         : "Teto de \(FormatadorDeMoeda.texto(teto)) atingido")
+                         ? "Faltam \(FormatadorDeMoeda.emEuros(linha.faltaParaOTeto ?? 0)) em despesas para o teto de \(FormatadorDeMoeda.emEuros(teto))"
+                         : "Teto de \(FormatadorDeMoeda.emEuros(teto)) atingido")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)

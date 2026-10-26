@@ -1,22 +1,47 @@
 import Foundation
 
-/// Formatação monetária em EUR com convenções portuguesas ("1 092,90 €").
+/// Formatação monetária na moeda escolhida (`Moeda`) e com as convenções
+/// da região do iPhone — em pt-PT, "1 092,90 €".
 nonisolated enum FormatadorDeMoeda {
-    static let localidade = Locale(identifier: "pt_PT")
+    static var localidade: Locale { .current }
 
     /// "1 092,90 €" e "−44,05 €": espaço nos milhares e o sinal de menos
     /// tipográfico (nunca o hífen).
     static func texto(_ valor: Decimal) -> String {
-        comMenos(agrupado(valor.formatted(.currency(code: "EUR").locale(localidade))))
+        texto(valor, codigo: Moeda.atual, localidade: localidade)
     }
+
+    static func texto(_ valor: Decimal, codigo: String, localidade: Locale) -> String {
+        comMenos(agrupado(valor.formatted(.currency(code: codigo).locale(localidade))))
+    }
+
+    /// Sempre em euros, seja qual for a moeda escolhida: o Descobrir fala
+    /// de regras portuguesas, e esses valores são euros.
+    static func emEuros(_ valor: Decimal) -> String {
+        texto(valor, codigo: "EUR", localidade: localidade)
+    }
+
+    /// Junta o símbolo da moeda a um texto só com números ("121 / 160"),
+    /// do lado em que a região o põe: "121 / 160 €" ou "$121 / 160".
+    static func comSimbolo(_ numeros: String, codigo: String = Moeda.atual, localidade: Locale = localidade) -> String {
+        let simbolo = Moeda.simbolo(codigo, localidade: localidade)
+        let exemplo = Decimal(1).formatted(.currency(code: codigo).locale(localidade))
+        let antes = exemplo.range(of: simbolo).map { $0.lowerBound < (exemplo.firstIndex(where: \.isNumber) ?? exemplo.endIndex) } ?? false
+        return antes ? simbolo + numeros : numeros + "\u{00A0}" + simbolo
+    }
+
+    /// Só o símbolo: "€", "$".
+    static var simbolo: String { Moeda.simbolo(Moeda.atual, localidade: localidade) }
 
     /// Troca o hífen do formatador pelo sinal de menos "−".
     static func comMenos(_ texto: String) -> String {
         texto.replacingOccurrences(of: "-", with: "\u{2212}")
     }
 
-    /// Para o VoiceOver: "quinze euros e setenta cêntimos".
+    /// Para o VoiceOver: "quinze euros e setenta cêntimos". Fora do euro em
+    /// português, o VoiceOver já lê bem o texto formatado.
     static func falado(_ valor: Decimal) -> String {
+        guard Moeda.atual == "EUR", localidade.language.languageCode == .portuguese else { return texto(valor) }
         let absoluto = valor < .zero ? -valor : valor
         let euros = (absoluto as NSDecimalNumber).intValue
         let centimos = (((absoluto - Decimal(euros)) * 100) as NSDecimalNumber).intValue
@@ -81,7 +106,7 @@ nonisolated enum FormatadorDeMoeda {
     static func textoSimples(_ valor: Decimal) -> String {
         let inteiro = Decimal((valor as NSDecimalNumber).intValue)
         guard valor != inteiro else { return textoEmEurosInteiros(valor) }
-        return valor.formatted(.number.precision(.fractionLength(2)).locale(localidade))
+        return comMenos(agrupado(valor.formatted(.number.precision(.fractionLength(2)).locale(localidade))))
     }
 }
 
@@ -95,19 +120,23 @@ nonisolated struct FormatoDeEuros: ParseableFormatStyle {
     }
 
     struct Estrategia: ParseStrategy {
+        /// Aceita "1 450,5 €", "$12.50" e "1,234.56": o último separador
+        /// é o decimal, os outros são milhares.
         func parse(_ texto: String) throws -> Decimal {
-            let limpo = texto
-                .replacingOccurrences(of: "€", with: "")
-                .replacingOccurrences(of: "\u{00A0}", with: "")
-                .replacingOccurrences(of: "\u{202F}", with: "")
-                .replacingOccurrences(of: " ", with: "")
-                .replacingOccurrences(of: "\u{2212}", with: "-")
-                .replacingOccurrences(of: ",", with: ".")
+            let negativo = texto.contains("-") || texto.contains("\u{2212}")
+            var limpo = texto.filter { $0.isNumber || $0 == "," || $0 == "." }
             guard !limpo.isEmpty else { return .zero }
+            if let ultimo = limpo.lastIndex(where: { $0 == "," || $0 == "." }) {
+                let decimais = limpo[limpo.index(after: ultimo)...]
+                let inteiros = limpo[..<ultimo].filter(\.isNumber)
+                let separador = limpo[ultimo]
+                let soMilhares = decimais.count == 3 && limpo.filter({ $0 == separador }).count > 1
+                limpo = soMilhares ? inteiros + decimais : inteiros + "." + decimais
+            }
             guard let valor = Decimal(string: limpo, locale: Locale(identifier: "en_US_POSIX")) else {
                 throw CocoaError(.formatting)
             }
-            return valor
+            return negativo ? -valor : valor
         }
     }
 }

@@ -212,7 +212,7 @@ struct CampoDeEuros: View {
     var cor: Color = Tema.tinta
 
     var body: some View {
-        TextField(value: $valor, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+        TextField(value: $valor, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
             Text("Valor")
         }
         .keyboardType(.decimalPad)

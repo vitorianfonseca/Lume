@@ -102,8 +102,26 @@ private struct Resumo: Codable {
     )
 }
 
+/// A moeda escolhida na app (Perfil → Moeda), ou a da região.
+private var codigoDaMoeda: String {
+    let escolhido = UserDefaults(suiteName: "group.com.vitoriafonseca.lume")?.string(forKey: "codigoDaMoeda")
+    if let escolhido, !escolhido.isEmpty { return escolhido }
+    return Locale.current.currency?.identifier ?? "EUR"
+}
+
 private func euros(_ valor: Decimal) -> String {
-    agrupado(valor.formatted(.currency(code: "EUR").locale(Locale(identifier: "pt_PT"))))
+    agrupado(valor.formatted(.currency(code: codigoDaMoeda).locale(.current)))
+}
+
+/// "121 / 160 €" ou "$121 / 160", conforme a região.
+private func comSimbolo(_ numeros: String) -> String {
+    let formatador = NumberFormatter()
+    formatador.numberStyle = .currency
+    formatador.currencyCode = codigoDaMoeda
+    let simbolo = formatador.currencySymbol ?? codigoDaMoeda
+    let exemplo = formatador.string(from: 1) ?? ""
+    let antes = exemplo.range(of: simbolo).map { $0.lowerBound < (exemplo.firstIndex(where: \.isNumber) ?? exemplo.endIndex) } ?? false
+    return antes ? simbolo + numeros : numeros + "\u{00A0}" + simbolo
 }
 
 /// Inteiros sem símbolo, para os pares "441 / 450 €".
@@ -115,7 +133,7 @@ private func inteiro(_ valor: Decimal) -> String {
 /// fica, o valor não. Usa-se em todo o sítio onde apareceria um euros(_:)
 /// ou inteiro(_:).
 private func euros(_ valor: Decimal, escondido: Bool) -> String {
-    escondido ? "•••• €" : euros(valor)
+    escondido ? comSimbolo("••••") : euros(valor)
 }
 
 private func inteiro(_ valor: Decimal, escondido: Bool) -> String {
@@ -273,7 +291,7 @@ private struct LinhaDeLimite: View {
                     .foregroundStyle(Paleta.tinta)
                     .lineLimit(1)
                 Spacer(minLength: 4)
-                Text("\(inteiro(limite.gasto, escondido: escondido)) / \(inteiro(limite.orcamento, escondido: escondido)) €")
+                Text(verbatim: comSimbolo("\(inteiro(limite.gasto, escondido: escondido)) / \(inteiro(limite.orcamento, escondido: escondido))"))
                     .font(Fonte.lume(10))
                     .monospacedDigit()
                     .foregroundStyle(Paleta.suave)

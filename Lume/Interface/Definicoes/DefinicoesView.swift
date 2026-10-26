@@ -47,6 +47,7 @@ struct DefinicoesView: View {
     @State private var temChaveClaude = InteligenciaView.temChave
     @State private var monitorDoICloud = MonitorDoICloud.partilhado
     @State private var loja = LojaDaLume.partilhada
+    @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var codigoDaMoeda = ""
     @AppStorage("bloqueioAtivo") private var bloqueioAtivo = false
     @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
 
@@ -110,7 +111,7 @@ struct DefinicoesView: View {
                         linhaDeNavegacao("Tema", icone: "IconePerfil-tema", valor: Tema.paleta.nome) {
                             TemasView()
                         }
-                        linhaDeNavegacao("Moeda", icone: "IconePerfil-moeda", valor: "Euro · EUR") {
+                        linhaDeNavegacao("Moeda", icone: "IconePerfil-moeda", valor: "\(Moeda.nome(codigoDaMoeda.isEmpty ? Moeda.atual : codigoDaMoeda)) · \(codigoDaMoeda.isEmpty ? Moeda.atual : codigoDaMoeda)") {
                             MoedaView()
                         }
                         linhaDeNavegacao("Notificações", icone: "IconePerfil-notificacoes", valor: recorrentes.contains(where: \.ativa) ? "Ativas" : "Desligadas") {
@@ -539,7 +540,7 @@ private struct RendimentoView: View {
                         set: { selecionadas.rendimentoEsperado = $0 ?? .zero }
                     ),
                     format: .euros,
-                    prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)
+                    prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)
                 ) {
                     Text("Rendimento do mês")
                 }
@@ -1234,23 +1235,70 @@ private struct PrivacidadeView: View {
 }
 
 private struct MoedaView: View {
+    @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var escolhido = ""
+    @State private var pesquisa = ""
+
+    private var daRegiao: String { Moeda.codigo(escolhido: nil, localidade: .current) }
+
+    /// As comuns primeiro; com pesquisa, todas as do sistema.
+    private var codigos: [String] {
+        let termo = pesquisa.trimmingCharacters(in: .whitespaces)
+        guard !termo.isEmpty else { return Moeda.comuns.filter { $0 != daRegiao } }
+        return Locale.commonISOCurrencyCodes.filter {
+            $0.localizedCaseInsensitiveContains(termo) || Moeda.nome($0).localizedCaseInsensitiveContains(termo)
+        }
+    }
+
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Moeda") {
-            HStack {
-                Text("Euro")
-                    .font(Tema.fonte(15))
-                    .foregroundStyle(Tema.tinta)
-                Spacer()
-                Text("EUR · €")
-                    .font(Tema.fonte(15))
-                    .foregroundStyle(Tema.tintaSuave)
+            VStack(spacing: 0) {
+                linha(nil, titulo: "Da região · \(Moeda.nome(daRegiao))", detalhe: Moeda.simbolo(daRegiao))
+                ForEach(codigos, id: \.self) { codigo in
+                    Divider().overlay(Tema.separador)
+                    linha(codigo, titulo: Moeda.nome(codigo), detalhe: "\(codigo) · \(Moeda.simbolo(codigo))")
+                }
             }
-            .padding(.vertical, 12)
-            Divider().overlay(Tema.separador)
-            Text("Os valores usam vírgula decimal e espaço nos milhares — \"1 092,90 €\".")
+
+            TextField("Procurar moeda", text: $pesquisa)
+                .font(Tema.fonte(15))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .padding(.horizontal, 14)
+                .frame(height: 44)
+                .background(Tema.superficie, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                .overlay(RoundedRectangle(cornerRadius: Tema.Raio.campo).strokeBorder(Tema.separador, lineWidth: 1))
+
+            Text("Muda só a forma de escrever os valores — a Lume não converte nada. Os números seguem as regras da região do iPhone: \(FormatadorDeMoeda.texto(1092.9)).")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
+                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func linha(_ codigo: String?, titulo: String, detalhe: String) -> some View {
+        let selecionada = (codigo ?? "") == escolhido
+        return Button {
+            escolhido = codigo ?? ""
+        } label: {
+            HStack(spacing: 12) {
+                Text(verbatim: titulo)
+                    .font(Tema.fonte(15, selecionada ? .semibold : .regular))
+                    .foregroundStyle(Tema.tinta)
+                Spacer(minLength: 8)
+                Text(verbatim: detalhe)
+                    .font(Tema.fonte(14))
+                    .foregroundStyle(Tema.tintaSuave)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Tema.douradoEscuro)
+                    .opacity(selecionada ? 1 : 0)
+            }
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: selecionada)
+        .accessibilityAddTraits(selecionada ? .isSelected : [])
     }
 }
 
@@ -1718,7 +1766,7 @@ func campoDeTexto(_ exemplo: String, texto: Binding<String>) -> some View {
 
 /// Um campo de euros vazio por omissão: "0,00 €" é o marcador, não um valor.
 func campoDeEuros(_ valor: Binding<Decimal?>) -> some View {
-    TextField(value: valor, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+    TextField(value: valor, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
         Text("Valor")
     }
     .keyboardType(.decimalPad)

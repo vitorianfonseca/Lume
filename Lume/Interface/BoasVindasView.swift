@@ -485,7 +485,7 @@ struct BoasVindasView: View {
 
         VStack(alignment: .leading, spacing: 8) {
             Legenda("Orçamento mensal")
-            TextField("Orçamento mensal", value: $orcamento, format: .euros, prompt: exemplo("1 450,00 €"))
+            TextField("Orçamento mensal", value: $orcamento, format: .euros, prompt: exemplo(FormatadorDeMoeda.texto(1450)))
                 .keyboardType(.decimalPad)
                 .font(Tema.fonte(34, .semibold))
                 .monospacedDigit()

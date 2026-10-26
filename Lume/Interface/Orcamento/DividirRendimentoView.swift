@@ -218,7 +218,7 @@ struct DividirRendimentoView: View {
     private var resumo: some View {
         VStack(alignment: .leading, spacing: 10) {
             Legenda("Recebido")
-            TextField(value: $total, format: .euros, prompt: Text("0,00 €").foregroundStyle(Tema.placeholder)) {
+            TextField(value: $total, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                 Text("Valor recebido")
             }
             .keyboardType(.decimalPad)

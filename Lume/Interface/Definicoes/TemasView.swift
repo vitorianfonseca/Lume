@@ -461,7 +461,7 @@ private struct ResumoEmMiniatura: View {
                         .font(Tema.fonte(14, .semibold))
                         .foregroundStyle(paleta.tinta)
                     Spacer(minLength: 4)
-                    Text("\(gasto) / \(orcamento) €")
+                    Text(verbatim: FormatadorDeMoeda.comSimbolo("\(gasto) / \(orcamento)"))
                         .font(Tema.fonte(12))
                         .monospacedDigit()
                         .foregroundStyle(paleta.tintaSuave)

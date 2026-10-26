@@ -261,7 +261,7 @@ struct CartaoDeConfirmacaoView: View {
             }
             Spacer(minLength: 4)
             if editar {
-                Text("€")
+                Text(verbatim: FormatadorDeMoeda.simbolo)
                     .font(Tema.fonte(17, .medium))
                     .foregroundStyle(Tema.tintaSuave)
             } else {
