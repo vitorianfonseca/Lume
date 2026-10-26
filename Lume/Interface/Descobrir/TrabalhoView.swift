@@ -115,7 +115,7 @@ struct TrabalhoView: View {
         }
     }
 
-    private func linhaDeValor(_ titulo: String, _ valor: Binding<Decimal>) -> some View {
+    private func linhaDeValor(_ titulo: LocalizedStringKey, _ valor: Binding<Decimal>) -> some View {
         HStack {
             Text(titulo)
                 .font(Tema.fonte(15))
@@ -145,17 +145,17 @@ struct TrabalhoView: View {
             .frame(height: 22)
             if let resultado {
                 VStack(alignment: .leading, spacing: 2) {
-                    ValorEmEuros(valor: resultado.liquido, tamanho: 22)
-                    Text(melhor ? "líquido por ano · fica mais" : "líquido por ano")
+                    ValorEmEuros(valor: resultado.liquido, tamanho: 22, emEuros: true)
+                    Text(melhor ? String(localized: "líquido por ano · fica mais") : String(localized: "líquido por ano"))
                         .font(Tema.fonte(11))
                         .foregroundStyle(Tema.tintaSuave)
                 }
                 Divisoria(recuo: 0)
-                valor("\(imposto) estimado", resultado.irsEstimado)
+                valor(String(localized: "\(imposto) estimado"), resultado.irsEstimado)
                 if resultado.segurancaSocial > 0 {
-                    valor("Segurança Social", resultado.segurancaSocial)
+                    valor(String(localized: "Segurança Social"), resultado.segurancaSocial)
                 }
-                valor("Pôr de lado / mês", resultado.reservaMensal)
+                valor(String(localized: "Pôr de lado / mês"), resultado.reservaMensal)
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(resultado.pressupostos, id: \.self) { pressuposto in
                         Text(pressuposto)

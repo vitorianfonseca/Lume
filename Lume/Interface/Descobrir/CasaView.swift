@@ -49,7 +49,7 @@ struct CasaView: View {
                     Text("Pagas por mês")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
-                    ValorEmEuros(valor: valor, tamanho: 40)
+                    ValorEmEuros(valor: valor, tamanho: 40, emEuros: true)
                         .animation(.snappy, value: valor)
                     Text("\(FormatadorDeMoeda.textoInteiroAgrupado(total)) € no total, dos quais \(FormatadorDeMoeda.textoInteiroAgrupado(juros)) € de juros")
                         .font(Tema.fonte(12))
@@ -106,7 +106,7 @@ struct CasaView: View {
         }
     }
 
-    private func linha<Valor: View>(_ titulo: String, @ViewBuilder valor: () -> Valor) -> some View {
+    private func linha<Valor: View>(_ titulo: LocalizedStringKey, @ViewBuilder valor: () -> Valor) -> some View {
         HStack {
             Text(titulo).font(Tema.fonte(15)).foregroundStyle(Tema.tinta)
             Spacer(minLength: 8)
@@ -139,13 +139,13 @@ struct CasaView: View {
     private func resultadoDoIMT(_ isento: Bool?) -> some View {
         let (simbolo, texto, destaque): (String, String, Bool) =
             if idade == nil {
-                ("questionmark.circle", "Responde à data de nascimento no questionário de Apoios para saber.", false)
+                ("questionmark.circle", String(localized: "Responde à data de nascimento no questionário de Apoios para saber."), false)
             } else if let isento {
                 isento
-                    ? ("checkmark.seal.fill", "Ficas isento de IMT e Imposto do Selo (estimativa).", true)
-                    : ("xmark.seal", "Não ficas isento por completo.", false)
+                    ? ("checkmark.seal.fill", String(localized: "Ficas isento de IMT e Imposto do Selo (estimativa)."), true)
+                    : ("xmark.seal", String(localized: "Não ficas isento por completo."), false)
             } else {
-                ("exclamationmark.circle", "Faltam os parâmetros deste ano.", false)
+                ("exclamationmark.circle", String(localized: "Faltam os parâmetros deste ano."), false)
             }
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: simbolo)

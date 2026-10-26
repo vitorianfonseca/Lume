@@ -136,8 +136,8 @@ struct DividirRendimentoView: View {
                     .disabled(!tudoDistribuido)
                 if !tudoDistribuido, total > .zero {
                     Text(porDistribuir > .zero
-                        ? "Distribui os \(FormatadorDeMoeda.texto(porDistribuir)) que faltam para guardar."
-                        : "Tira \(FormatadorDeMoeda.texto(-porDistribuir)) para não passares do recebido.")
+                        ? String(localized: "Distribui os \(FormatadorDeMoeda.texto(porDistribuir)) que faltam para guardar.")
+                        : String(localized: "Tira \(FormatadorDeMoeda.texto(-porDistribuir)) para não passares do recebido."))
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                 }
@@ -234,7 +234,7 @@ struct DividirRendimentoView: View {
             )
 
             HStack {
-                Text(porDistribuir >= .zero ? "Por distribuir" : "Distribuíste a mais")
+                Text(porDistribuir >= .zero ? String(localized: "Por distribuir") : String(localized: "Distribuíste a mais"))
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
                 Spacer()
@@ -278,7 +278,7 @@ struct DividirRendimentoView: View {
                 motivos = [:]
             }
         } label: {
-            Label(titulo, systemImage: simbolo)
+            Label(titulo.traduzido, systemImage: simbolo)
                 .font(Tema.fonte(13, .medium))
                 .textoDourado()
                 .lineLimit(1)
@@ -300,7 +300,7 @@ struct DividirRendimentoView: View {
         return HStack(alignment: .center, spacing: 12) {
             IconeDeCategoria(categoria: categoria, lado: 36)
             VStack(alignment: .leading, spacing: 3) {
-                Text(categoria.nome)
+                Text(categoria.nome.traduzido)
                     .font(Tema.fonte(14, .medium))
                     .foregroundStyle(Tema.tinta)
                 legendaDaLinha(
@@ -354,9 +354,9 @@ struct DividirRendimentoView: View {
     }
 
     private func percentagem(de valor: Decimal) -> String {
-        guard total > .zero else { return "0% do recebido" }
+        guard total > .zero else { return String(localized: "0% do recebido") }
         let fracao = (valor as NSDecimalNumber).doubleValue / (total as NSDecimalNumber).doubleValue
-        return "\(Int((fracao * 100).rounded()))% do recebido"
+        return String(localized: "\(Int((fracao * 100).rounded()))% do recebido")
     }
 
     // MARK: - Tons da barra
@@ -495,11 +495,11 @@ struct DividirRendimentoView: View {
             }
 
             VStack(spacing: 0) {
-                linhaDoResumo("Orçamento de \(resumo.mes)", FormatadorDeMoeda.texto(resumo.total))
+                linhaDoResumo(String(localized: "Orçamento de \(resumo.mes)"), FormatadorDeMoeda.texto(resumo.total))
                 Divider().overlay(Tema.separador)
-                linhaDoResumo("Categorias com limite", "\(resumo.categoriasComLimite)")
+                linhaDoResumo(String(localized: "Categorias com limite"), "\(resumo.categoriasComLimite)")
                 Divider().overlay(Tema.separador)
-                linhaDoResumo("Poupança", FormatadorDeMoeda.texto(resumo.poupanca))
+                linhaDoResumo(String(localized: "Poupança"), FormatadorDeMoeda.texto(resumo.poupanca))
             }
             .padding(.horizontal, 16)
             .cartao()
@@ -561,7 +561,7 @@ private struct BarraDaDivisao: View {
         .animation(.snappy(duration: 0.25), value: soma)
         .accessibilityElement()
         .accessibilityLabel("Divisão do recebido")
-        .accessibilityValue(base > 0 ? "\(Int(((soma as NSDecimalNumber).doubleValue / base * 100).rounded())) por cento distribuído" : "Nada distribuído")
+        .accessibilityValue(base > 0 ? String(localized: "\(Int(((soma as NSDecimalNumber).doubleValue / base * 100).rounded())) por cento distribuído") : String(localized: "Nada distribuído"))
     }
 }
 

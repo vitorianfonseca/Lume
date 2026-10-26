@@ -63,8 +63,8 @@ struct HojeView: View {
             CartaoDeConfirmacaoView(
                 proposta: PropostaDeTransacao(de: transacao),
                 categorias: categorias,
-                titulo: "EDITAR MOVIMENTO",
-                textoDeConfirmacao: "Guardar",
+                titulo: String(localized: "EDITAR MOVIMENTO"),
+                textoDeConfirmacao: String(localized: "Guardar"),
                 aoConfirmar: { proposta in
                     transacao.aplicar(proposta, categorias: categorias)
                     try? contexto.save()
@@ -91,7 +91,7 @@ struct HojeView: View {
         let semana = Date.now.formatted(.dateTime.weekday(.wide).locale(localidade))
         let dia = Date.now.formatted(.dateTime.day().locale(localidade))
         let mes = Date.now.formatted(.dateTime.month(.wide).locale(localidade))
-        return "\(semana), \(dia) \(mes)".uppercased()
+        return String(localized: "\(semana), \(dia) \(mes)", comment: "Data no cabeçalho do Resumo: dia da semana, dia, mês").uppercased(with: localidade)
     }
 
     private var cabecalho: some View {
@@ -212,8 +212,8 @@ struct HojeView: View {
     /// um vazio de um dos lados; a barra ocupa o espaço que sobra em vez de
     /// o deixar em branco.
     private func numeroDoDia(_ dia: CalculadoraDoDia.Dia) -> some View {
-        let dias = dia.diasRestantes == 1 ? "último dia do mês" : "faltam \(dia.diasRestantes) dias"
-        let legenda = dia.porDia < .zero ? "ACIMA DO ORÇAMENTO DO MÊS" : "PODES GASTAR POR DIA"
+        let dias = dia.diasRestantes == 1 ? String(localized: "último dia do mês") : String(localized: "faltam \(dia.diasRestantes) dias")
+        let legenda = dia.porDia < .zero ? String(localized: "ACIMA DO ORÇAMENTO DO MÊS") : String(localized: "PODES GASTAR POR DIA")
         let fracao = fracaoDoRendimento(dia)
         return HStack(alignment: .center, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
@@ -253,12 +253,12 @@ struct HojeView: View {
             let noRitmo = dentroDoLimite(dia)
             let conselho = noRitmo
                 ? (dia.gastoDoMes > .zero
-                    ? "Abaixo do ritmo ideal. O que sobrar pode ir para um objetivo."
-                    : "Ainda sem gastos este mês.")
-                : "Abranda um pouco nos próximos dias e voltas ao caminho."
+                    ? String(localized: "Abaixo do ritmo ideal. O que sobrar pode ir para um objetivo.")
+                    : String(localized: "Ainda sem gastos este mês."))
+                : String(localized: "Abranda um pouco nos próximos dias e voltas ao caminho.")
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(noRitmo ? "No ritmo" : "Acima do ritmo")
+                    Text(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo"))
                         .font(Tema.fonte(11, .semibold))
                         .foregroundStyle(noRitmo ? AnyShapeStyle(Tema.positivo) : Tema.ouro)
                         .padding(.horizontal, 10)
@@ -282,7 +282,7 @@ struct HojeView: View {
             .padding(16)
             .cartaoCafe()
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(noRitmo ? "No ritmo" : "Acima do ritmo"). \(conselho)")
+            .accessibilityLabel("\(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")). \(conselho)")
         }
     }
 
@@ -293,11 +293,11 @@ struct HojeView: View {
             // Duas metades iguais, separadas por um fio vertical que acompanha
             // a altura do texto (sem alturas fixas, para o Dynamic Type).
             HStack(spacing: 0) {
-                coluna("Ainda disponível", valor: dia.disponivelAgora)
+                coluna(String(localized: "Ainda disponível"), valor: dia.disponivelAgora)
                 Rectangle()
                     .fill(Tema.separador)
                     .frame(width: 1)
-                coluna("Já gastaste", valor: dia.gastoDoMes)
+                coluna(String(localized: "Já gastaste"), valor: dia.gastoDoMes)
                     .padding(.leading, 16)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -388,8 +388,8 @@ struct HojeView: View {
                     .monospacedDigit()
                     .foregroundStyle(Tema.tintaSuave)
                 Spacer(minLength: 0)
-                legendaDoGrafico("Gasto", tracejado: false)
-                legendaDoGrafico("Ideal", tracejado: true)
+                legendaDoGrafico(String(localized: "Gasto"), tracejado: false)
+                legendaDoGrafico(String(localized: "Ideal"), tracejado: true)
             }
             Chart {
                 // A referência: gastar o rendimento a ritmo constante.
@@ -426,7 +426,7 @@ struct HojeView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ritmo do mês, dia \(diaAtual) de \(diasNoMes)")
-        .accessibilityValue("Gastaste \(FormatadorDeMoeda.falado(dia.gastoDoMes)); o ritmo ideal até hoje seria \(FormatadorDeMoeda.falado(Decimal(ritmoIdealDeHoje).arredondadoACentimos())). \(dentroDoLimite(dia) ? "No ritmo" : "Acima do ritmo").")
+        .accessibilityValue("Gastaste \(FormatadorDeMoeda.falado(dia.gastoDoMes)); o ritmo ideal até hoje seria \(FormatadorDeMoeda.falado(Decimal(ritmoIdealDeHoje).arredondadoACentimos())). \(dentroDoLimite(dia) ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")).")
     }
 
     private func legendaDoGrafico(_ titulo: String, tracejado: Bool) -> some View {
@@ -451,9 +451,9 @@ struct HojeView: View {
     private var acoesRapidas: some View {
         // Três blocos de 48 pt (no mínimo — crescem com o Dynamic Type).
         HStack(spacing: 8) {
-            acao("Escrever", simbolo: nil) { aoRegistar(.texto) }
-            acao("Falar", simbolo: "mic") { aoRegistar(.voz) }
-            acao("Talão", simbolo: "camera") { aoRegistar(.talao) }
+            acao(String(localized: "Escrever"), simbolo: nil) { aoRegistar(.texto) }
+            acao(String(localized: "Falar"), simbolo: "mic") { aoRegistar(.voz) }
+            acao(String(localized: "Talão"), simbolo: "camera") { aoRegistar(.talao) }
         }
     }
 
@@ -514,11 +514,11 @@ struct HojeView: View {
                         .foregroundStyle(Tema.tintaSuave)
                 }
                 VStack(spacing: 0) {
-                    passo(1, "Definir rendimento", "Quanto esperas receber este mês.", feito: temRendimento, acao: aoDefinirRendimento)
+                    passo(1, String(localized: "Definir rendimento"), String(localized: "Quanto esperas receber este mês."), feito: temRendimento, acao: aoDefinirRendimento)
                     Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 52)
-                    passo(2, "Criar limites", "Um teto por categoria, como o supermercado.", feito: temLimites, acao: aoPlanear)
+                    passo(2, String(localized: "Criar limites"), String(localized: "Um teto por categoria, como o supermercado."), feito: temLimites, acao: aoPlanear)
                     Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 52)
-                    passo(3, "Primeiro registo", "Escreve, fala ou fotografa um talão.", feito: temRegisto) { aoRegistar(.texto) }
+                    passo(3, String(localized: "Primeiro registo"), String(localized: "Escreve, fala ou fotografa um talão."), feito: temRegisto) { aoRegistar(.texto) }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
@@ -567,7 +567,7 @@ struct HojeView: View {
         .buttonStyle(EscalaAoTocar())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Passo \(numero) de 3: \(titulo)")
-        .accessibilityValue(feito ? "Feito" : "Por fazer")
+        .accessibilityValue(feito ? String(localized: "Feito") : String(localized: "Por fazer"))
         .accessibilityHint(texto)
         .accessibilityAddTraits(.isButton)
     }
@@ -638,7 +638,7 @@ struct HojeView: View {
     }
 
     private func nomeDoLimite(_ linha: LinhaDeLimite) -> some View {
-        Text(linha.categoria.nome)
+        Text(linha.categoria.nome.traduzido)
             .font(Tema.fonte(14, .semibold))
             .foregroundStyle(Tema.tinta)
             .lineLimit(1)
@@ -656,10 +656,10 @@ struct HojeView: View {
 
     private func fraseDoLimite(_ linha: LinhaDeLimite) -> String {
         let percentagem = Int((linha.fracao * 100).rounded())
-        let estado = linha.fracao >= 1 ? "Limite ultrapassado."
-            : linha.fracao >= 0.75 ? "Perto do limite."
+        let estado = linha.fracao >= 1 ? String(localized: "Limite ultrapassado.")
+            : linha.fracao >= 0.75 ? String(localized: "Perto do limite.")
             : ""
-        return "\(linha.categoria.nome): \(FormatadorDeMoeda.falado(linha.gasto)) de \(FormatadorDeMoeda.falado(linha.orcamento)), \(percentagem) por cento. \(estado)"
+        return String(localized: "\(linha.categoria.nome.traduzido): \(FormatadorDeMoeda.falado(linha.gasto)) de \(FormatadorDeMoeda.falado(linha.orcamento)), \(percentagem) por cento. \(estado)")
     }
 
     private func gastoDoMes(em categoria: Categoria) -> Decimal {

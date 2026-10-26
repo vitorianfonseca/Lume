@@ -63,7 +63,7 @@ struct IRSView: View {
             if linhas.isEmpty {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Legenda("Este ano · \(String(ano))")
+                        Legenda(String(localized: "Este ano · \(String(ano))"))
                         Text("Quanto já deduzes")
                             .font(Tema.fonte(22, .semibold))
                             .foregroundStyle(Tema.tinta)
@@ -80,12 +80,12 @@ struct IRSView: View {
             } else {
                 let total = linhas.reduce(Decimal.zero) { $0 + $1.deducao }
                 VStack(alignment: .leading, spacing: 6) {
-                    Legenda("Este ano · \(String(ano))")
+                    Legenda(String(localized: "Este ano · \(String(ano))"))
                     Text("Já deduzes até")
                         .font(Tema.fonte(14))
                         .foregroundStyle(Tema.tintaSuave)
                         .padding(.top, 6)
-                    ValorEmEuros(valor: total, tamanho: 40)
+                    ValorEmEuros(valor: total, tamanho: 40, emEuros: true)
                 }
                 VStack(spacing: 0) {
                     ForEach(Array(linhas.enumerated()), id: \.element.id) { indice, linha in
@@ -123,8 +123,8 @@ struct IRSView: View {
                 if let teto = linha.teto, teto > 0 {
                     BarraDeProgresso(fracao: (linha.deducao / teto as NSDecimalNumber).doubleValue)
                     Text((linha.faltaParaOTeto ?? 0) > 0
-                         ? "Faltam \(FormatadorDeMoeda.emEuros(linha.faltaParaOTeto ?? 0)) em despesas para o teto de \(FormatadorDeMoeda.emEuros(teto))"
-                         : "Teto de \(FormatadorDeMoeda.emEuros(teto)) atingido")
+                         ? String(localized: "Faltam \(FormatadorDeMoeda.emEuros(linha.faltaParaOTeto ?? 0)) em despesas para o teto de \(FormatadorDeMoeda.emEuros(teto))")
+                         : String(localized: "Teto de \(FormatadorDeMoeda.emEuros(teto)) atingido"))
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
@@ -151,7 +151,7 @@ struct IRSView: View {
                         HStack(spacing: 12) {
                             IconeDeCategoria(categoria: categoria, lado: 40)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(categoria.nome)
+                                Text(categoria.nome.traduzido)
                                     .font(Tema.fonte(15, .medium))
                                     .foregroundStyle(Tema.tinta)
                                 Text("conta como \(tipo.titulo)")

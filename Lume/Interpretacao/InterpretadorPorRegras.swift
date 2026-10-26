@@ -16,8 +16,12 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
             ? .receita
             : .despesa
 
-        // "anteontem" primeiro, porque contém "ontem".
-        let palavraDeData = ["anteontem", "ontem"].first(where: minusculas.contains) ?? "hoje"
+        // "anteontem" primeiro, porque contém "ontem" (o mesmo em inglês).
+        let palavrasDeData = [
+            ("anteontem", "anteontem"), ("day before yesterday", "anteontem"),
+            ("ontem", "ontem"), ("yesterday", "ontem"),
+        ]
+        let palavraDeData = palavrasDeData.first { minusculas.contains($0.0) }?.1 ?? "hoje"
         let data = ResolutorDeDatas.resolver(palavraDeData, emRelacaoA: hoje)
 
         return PropostaDeTransacao(
@@ -49,6 +53,8 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
 
     private static let palavrasDeReceita = [
         "recebi", "salário", "salario", "ordenado", "reembolso", "prémio", "premio",
+        // Inglês
+        "received", "salary", "paycheck", "refund", "bonus", "income", "got paid",
     ]
 
     private static let palavrasIgnoradas: Set<String> = [
@@ -57,6 +63,9 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
         "€", "eur", "euro", "euros", "cêntimos", "centimos",
         "no", "na", "nos", "nas", "em", "de", "do", "da", "o", "a", "os", "as",
         "um", "uma", "por", "com", "e", "para",
+        // Inglês
+        "spent", "paid", "bought", "got", "received", "my", "on", "at", "for", "the", "an",
+        "in", "of", "with", "and", "to", "today", "yesterday", "day", "before",
     ]
 
     private static func extrairDescricao(de texto: String, tipo: TipoTransacao) -> String {
@@ -95,22 +104,24 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
     private static let palavrasPorCategoria: [(palavras: [String], categoria: String)] = [
         (["almoço", "almoco", "jantar", "café", "cafe", "bica", "galão", "pastel", "pequeno-almoço", "lanche",
           "restaurante", "pastelaria", "padaria", "pizza", "sushi", "hambúrguer", "hamburguer", "mcdonald",
-          "burger", "kfc", "cerveja", "time out", "uber eats", "glovo", "bolt food"], "Restauração"),
+          "burger", "kfc", "cerveja", "time out", "uber eats", "glovo", "bolt food",
+          "lunch", "dinner", "breakfast", "brunch", "coffee", "restaurant", "bakery", "beer", "takeaway"], "Restauração"),
         (["pingo doce", "continente", "lidl", "aldi", "auchan", "intermarché", "intermarche", "mercadona",
-          "minipreço", "supermercado", "mercearia", "mercado", "frutaria", "talho", "compras"], "Supermercado"),
+          "minipreço", "supermercado", "mercearia", "mercado", "frutaria", "talho", "compras",
+          "groceries", "grocery", "supermarket"], "Supermercado"),
         (["uber", "bolt", "táxi", "taxi", "gasolina", "gasóleo", "combustível", "galp", "repsol",
           "passe", "navegante", "metro", "comboio", "autocarro", "carris", "portagem", "via verde",
-          "estacionamento", "parque"], "Transportes"),
+          "estacionamento", "parque", "fuel", "petrol", "parking", "train", "subway", "toll"], "Transportes"),
         (["renda", "edp", "água", "luz", "gás", "condomínio", "internet", "meo", "vodafone", "nos ",
-          "ikea", "leroy", "limpeza"], "Casa"),
+          "ikea", "leroy", "limpeza", "rent", "electricity", "utilities"], "Casa"),
         (["netflix", "spotify", "hbo", "disney", "icloud", "prime video", "youtube premium",
-          "chatgpt", "subscrição", "assinatura", "mensalidade"], "Subscrições"),
+          "chatgpt", "subscrição", "assinatura", "mensalidade", "subscription"], "Subscrições"),
         (["farmácia", "farmacia", "médico", "medico", "dentista", "consulta", "hospital", "clínica",
-          "clinica", "análises", "óculos", "ginásio", "ginasio"], "Saúde"),
+          "clinica", "análises", "óculos", "ginásio", "ginasio", "pharmacy", "doctor", "dentist", "gym"], "Saúde"),
         (["cinema", "concerto", "bilhete", "livro", "teatro", "museu", "festival", "jogo", "steam",
-          "playstation", "fnac"], "Lazer"),
+          "playstation", "fnac", "movie", "concert", "museum"], "Lazer"),
         (["roupa", "zara", "h&m", "primark", "bershka", "mango", "sapatos", "ténis", "tenis",
-          "calças", "camisola", "casaco", "vestido"], "Roupa"),
+          "calças", "camisola", "casaco", "vestido", "clothes", "shoes", "jacket", "dress"], "Roupa"),
     ]
 
     /// Sugere uma categoria para um texto livre (frase, loja ou descrição),

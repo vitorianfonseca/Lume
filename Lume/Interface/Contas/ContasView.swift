@@ -24,7 +24,7 @@ struct ContasView: View {
     }
 
     private var legenda: String {
-        contas.count == 1 ? "1 conta" : "\(contas.count) contas"
+        contas.count == 1 ? String(localized: "1 conta") : String(localized: "\(contas.count) contas")
     }
 
     var body: some View {
@@ -40,8 +40,8 @@ struct ContasView: View {
                 if contas.isEmpty {
                     EstadoVazio(
                         ilustracao: .cartoes,
-                        titulo: "Sem contas",
-                        texto: "Cria contas no Perfil, em Contas e carteiras, para as veres aqui."
+                        titulo: String(localized: "Sem contas"),
+                        texto: String(localized: "Cria contas no Perfil, em Contas e carteiras, para as veres aqui.")
                     )
                     .padding(.horizontal, Tema.margemDoEcra)
                     .padding(.top, 40)
@@ -102,20 +102,20 @@ struct ContasView: View {
     private func resumo(de conta: Conta) -> some View {
         let resumo = resumoDoMes(de: conta)
         return VStack(alignment: .leading, spacing: 0) {
-            Legenda("Este mês · \(conta.nome)")
+            Legenda(String(localized: "Este mês · \(conta.nome)"))
                 .padding(.top, 16)
                 .padding(.bottom, 4)
 
-            linhaDeResumo("Saldo atual", FormatadorDeMoeda.texto(conta.saldoAtual),
+            linhaDeResumo(String(localized: "Saldo atual"), FormatadorDeMoeda.texto(conta.saldoAtual),
                           cor: conta.saldoAtual < .zero ? Tema.negativo : Tema.tinta)
             Divider().overlay(Tema.separador)
-            linhaDeResumo("Recebido",
+            linhaDeResumo(String(localized: "Recebido"),
                           resumo.recebido > .zero ? "+\(FormatadorDeMoeda.texto(resumo.recebido))" : FormatadorDeMoeda.texto(.zero),
                           cor: resumo.recebido > .zero ? Tema.positivo : Tema.tinta)
             Divider().overlay(Tema.separador)
-            linhaDeResumo("Gasto", resumo.gasto > .zero ? "−\(FormatadorDeMoeda.texto(resumo.gasto))" : FormatadorDeMoeda.texto(.zero), cor: Tema.tinta)
+            linhaDeResumo(String(localized: "Gasto"), resumo.gasto > .zero ? "−\(FormatadorDeMoeda.texto(resumo.gasto))" : FormatadorDeMoeda.texto(.zero), cor: Tema.tinta)
             Divider().overlay(Tema.separador)
-            linhaDeResumo("Movimentos", "\(resumo.quantos)", cor: Tema.tinta)
+            linhaDeResumo(String(localized: "Movimentos"), "\(resumo.quantos)", cor: Tema.tinta)
             Divider().overlay(Tema.separador)
 
             Button {
@@ -187,7 +187,7 @@ private struct MovimentosDaContaView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 CabecalhoDeEcra(
-                    legenda: movimentos.count == 1 ? "1 movimento" : "\(movimentos.count) movimentos",
+                    legenda: movimentos.count == 1 ? String(localized: "1 movimento") : String(localized: "\(movimentos.count) movimentos"),
                     titulo: conta.nome,
                     aoVoltar: { dismiss() }
                 )
@@ -195,8 +195,8 @@ private struct MovimentosDaContaView: View {
                 if movimentos.isEmpty {
                     EstadoVazio(
                         ilustracao: .carteira,
-                        titulo: "Sem movimentos",
-                        texto: "Os registos feitos nesta conta aparecem aqui."
+                        titulo: String(localized: "Sem movimentos"),
+                        texto: String(localized: "Os registos feitos nesta conta aparecem aqui.")
                     )
                     .padding(.top, 40)
                 } else {
@@ -240,8 +240,8 @@ private struct MovimentosDaContaView: View {
         let calendario = Calendar.current
         let local = FormatadorDeMoeda.localidade
         let diaEMes = "\(dia.formatted(.dateTime.day().locale(local))) \(dia.formatted(.dateTime.month(.wide).locale(local)))"
-        if calendario.isDateInToday(dia) { return "Hoje, \(diaEMes)" }
-        if calendario.isDateInYesterday(dia) { return "Ontem, \(diaEMes)" }
+        if calendario.isDateInToday(dia) { return String(localized: "Hoje, \(diaEMes)") }
+        if calendario.isDateInYesterday(dia) { return String(localized: "Ontem, \(diaEMes)") }
         let semana = dia.formatted(.dateTime.weekday(.wide).locale(local))
         return "\(semana.prefix(1).uppercased() + semana.dropFirst()), \(diaEMes)"
     }
@@ -335,7 +335,7 @@ private struct CarrosselDeCartoes: View {
 
     private var rotuloDosPontos: String {
         let posicao = (contas.firstIndex { $0.persistentModelID == atual } ?? 0) + 1
-        return "Conta \(posicao) de \(contas.count)"
+        return String(localized: "Conta \(posicao) de \(contas.count)")
     }
 }
 
@@ -425,9 +425,9 @@ struct CartaoDeConta: View {
 
     private var rotulo: String {
         var partes = [conta.nome, conta.tipo.nome]
-        if conta.principal { partes.append("conta principal") }
-        partes.append("saldo \(FormatadorDeMoeda.falado(conta.saldoAtual))")
-        if descoberto { partes.append("a descoberto") }
+        if conta.principal { partes.append(String(localized: "conta principal")) }
+        partes.append(String(localized: "saldo \(FormatadorDeMoeda.falado(conta.saldoAtual))"))
+        if descoberto { partes.append(String(localized: "a descoberto")) }
         return partes.joined(separator: ", ")
     }
 

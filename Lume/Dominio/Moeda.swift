@@ -40,6 +40,6 @@ nonisolated enum Moeda {
     }
 }
 
-private extension String {
+nonisolated private extension String {
     var capitalizedPrimeiraLetra: String { prefix(1).uppercased() + dropFirst() }
 }

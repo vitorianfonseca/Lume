@@ -22,8 +22,8 @@ struct DescobrirView: View {
                     if estado.erro != nil {
                         EstadoVazio(
                             ilustracao: .lupa,
-                            titulo: "Não foi possível carregar as regras",
-                            texto: "Volta a tentar depois de atualizar a app."
+                            titulo: String(localized: "Não foi possível carregar as regras"),
+                            texto: String(localized: "Volta a tentar depois de atualizar a app.")
                         )
                         .frame(maxWidth: .infinity)
                         .padding(.top, 24)
@@ -106,12 +106,12 @@ struct DescobrirView: View {
                             .font(Tema.fonte(14))
                             .foregroundStyle(Tema.tintaSuave)
                             .padding(.top, 6)
-                        ValorEmEuros(valor: valorMostrado, tamanho: 42)
+                        ValorEmEuros(valor: valorMostrado, tamanho: 42, emEuros: true)
                         Text("por ano, a partir das tuas respostas")
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     } else {
-                        Text(progresso > 0 ? "Continua de onde ficaste" : "Descobre a que tens direito")
+                        Text(progresso > 0 ? String(localized: "Continua de onde ficaste") : String(localized: "Descobre a que tens direito"))
                             .font(Tema.fonte(22, .semibold))
                             .foregroundStyle(Tema.tinta)
                             .fixedSize(horizontal: false, vertical: true)
@@ -150,7 +150,7 @@ struct DescobrirView: View {
             }
 
             BotaoLume(
-                titulo: valor > 0 ? "Ver os apoios" : (progresso > 0 ? "Continuar" : "Começar"),
+                titulo: valor > 0 ? String(localized: "Ver os apoios") : (progresso > 0 ? String(localized: "Continuar") : String(localized: "Começar")),
                 simbolo: "arrow.right",
                 fundoPersonalizado: Tema.superficie
             ) {
@@ -162,7 +162,7 @@ struct DescobrirView: View {
         .cartaoCafe()
     }
 
-    private func contador(_ numero: Int, _ texto: String, simbolo: String) -> some View {
+    private func contador(_ numero: Int, _ texto: LocalizedStringKey, simbolo: String) -> some View {
         HStack(spacing: 5) {
             Image(systemName: simbolo)
                 .font(.system(size: 11, weight: .semibold))

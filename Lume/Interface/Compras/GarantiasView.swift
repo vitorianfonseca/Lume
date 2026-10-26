@@ -47,19 +47,19 @@ struct GarantiasView: View {
                 if todas.isEmpty {
                     EstadoVazio(
                         ilustracao: .carteira,
-                        titulo: "Sem garantias guardadas",
-                        texto: "Compras grandes vão aparecer aqui para nunca se perder o prazo de acionar uma garantia."
+                        titulo: String(localized: "Sem garantias guardadas"),
+                        texto: String(localized: "Compras grandes vão aparecer aqui para nunca se perder o prazo de acionar uma garantia.")
                     )
                     .padding(.top, 12)
                 } else if ativas.isEmpty && expiradas.isEmpty {
-                    EstadoVazio(ilustracao: .lupa, titulo: "Nada encontrado", texto: "Tenta outra palavra: produto ou loja.")
+                    EstadoVazio(ilustracao: .lupa, titulo: String(localized: "Nada encontrado"), texto: String(localized: "Tenta outra palavra: produto ou loja."))
                         .padding(.top, 12)
                 } else {
                     if !ativas.isEmpty {
-                        secao(titulo: "Ativas", garantias: ativas)
+                        secao(titulo: String(localized: "Ativas"), garantias: ativas)
                     }
                     if !expiradas.isEmpty {
-                        secao(titulo: "Expiradas", garantias: expiradas)
+                        secao(titulo: String(localized: "Expiradas"), garantias: expiradas)
                     }
                 }
 
@@ -197,9 +197,9 @@ struct SeloDeGarantia: View {
 
     var body: some View {
         if expirada {
-            etiqueta("Expirada", cor: Tema.negativo, fundo: Tema.fundoNegativo)
+            etiqueta(String(localized: "Expirada"), cor: Tema.negativo, fundo: Tema.fundoNegativo)
         } else if aAproximarSeDoFim {
-            etiqueta("Até \(dataPorExtenso)", cor: Tema.aviso, fundo: Tema.fundoDoAviso)
+            etiqueta(String(localized: "Até \(dataPorExtenso)"), cor: Tema.aviso, fundo: Tema.fundoDoAviso)
         } else {
             Text("Até \(dataPorExtenso)")
                 .font(Tema.fonte(12))
@@ -241,19 +241,19 @@ private struct NovaGarantiaView: View {
                 )
 
                 VStack(alignment: .leading, spacing: 14) {
-                    campo("Produto") {
+                    campo(String(localized: "Produto")) {
                         TextField("Produto", text: $produto)
                             .font(Tema.fonte(16, .medium))
                             .foregroundStyle(Tema.tinta)
                     }
                     Divider().overlay(Tema.separador)
-                    campo("Loja") {
+                    campo(String(localized: "Loja")) {
                         TextField("Opcional", text: $loja)
                             .font(Tema.fonte(16))
                             .foregroundStyle(Tema.tinta)
                     }
                     Divider().overlay(Tema.separador)
-                    campo("Valor") {
+                    campo(String(localized: "Valor")) {
                         TextField(value: $valor, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                             Text("Valor")
                         }
@@ -263,13 +263,13 @@ private struct NovaGarantiaView: View {
                         .foregroundStyle(Tema.tinta)
                     }
                     Divider().overlay(Tema.separador)
-                    campo("Data da compra") {
+                    campo(String(localized: "Data da compra")) {
                         DatePicker("Data da compra", selection: $dataDaCompra, in: ...Date.now, displayedComponents: .date)
                             .labelsHidden()
                             .font(Tema.fonte(14))
                     }
                     Divider().overlay(Tema.separador)
-                    campo("Duração da garantia") {
+                    campo(String(localized: "Duração da garantia")) {
                         Stepper(value: $duracaoEmMeses, in: 1...60) {
                             Text("\(duracaoEmMeses) meses")
                                 .font(Tema.fonte(16))

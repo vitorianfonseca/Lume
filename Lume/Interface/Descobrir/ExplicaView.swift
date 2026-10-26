@@ -56,7 +56,7 @@ struct ExplicaView: View {
                                 .frame(width: 44, height: 44)
                                 .background(Tema.cafe, in: Circle())
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(linhas.isEmpty ? "A ler o documento…" : "A explicar…")
+                                Text(linhas.isEmpty ? String(localized: "A ler o documento…") : String(localized: "A explicar…"))
                                     .font(Tema.fonte(15, .semibold))
                                     .foregroundStyle(Tema.tinta)
                                 Text("Fica tudo no teu iPhone.")
@@ -146,14 +146,14 @@ struct ExplicaView: View {
         do {
             linhas = try await LeitorDeTalao.reconhecerTexto(em: dados)
         } catch {
-            erro = "Não consegui ler texto nesta imagem. Tenta com mais luz e o documento direito."
+            erro = String(localized: "Não consegui ler texto nesta imagem. Tenta com mais luz e o documento direito.")
             return
         }
         guard ExplicadorDeDocumentos.noDispositivoDisponivel else { return }
         do {
             explicacao = try await ExplicadorDeDocumentos.explicarNoDispositivo(texto: texto)
         } catch {
-            erro = "Não consegui explicar este documento. O texto lido está abaixo."
+            erro = String(localized: "Não consegui explicar este documento. O texto lido está abaixo.")
         }
     }
 
@@ -164,7 +164,7 @@ struct ExplicaView: View {
         do {
             explicacao = try await ExplicadorDeDocumentos.explicarComClaude(texto: texto, chave: chave)
         } catch {
-            erro = "O Claude não respondeu. Verifica a ligação e a chave em Perfil → Inteligência."
+            erro = String(localized: "O Claude não respondeu. Verifica a ligação e a chave em Perfil → Inteligência.")
         }
     }
 
@@ -201,7 +201,7 @@ struct ExplicaView: View {
         .cartaoCafe()
     }
 
-    private func fonteDeImagem(_ titulo: String, simbolo: String) -> some View {
+    private func fonteDeImagem(_ titulo: LocalizedStringKey, simbolo: String) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             Image(systemName: simbolo)
                 .font(.system(size: 17, weight: .semibold))
@@ -223,7 +223,7 @@ struct ExplicaView: View {
 
     private func cartao(_ explicacao: Explicacao) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Legenda(explicacao.tipo.isEmpty ? "Documento" : explicacao.tipo)
+            Legenda(explicacao.tipo.isEmpty ? String(localized: "Documento") : explicacao.tipo)
             Text(explicacao.resumo)
                 .font(Tema.fonte(16, .medium))
                 .foregroundStyle(Tema.tinta)
@@ -271,7 +271,7 @@ struct ExplicaView: View {
                 withAnimation(.snappy) { textoAberto.toggle() }
             } label: {
                 HStack {
-                    Legenda("Texto lido (\(linhas.count) linhas)")
+                    Legenda(String(localized: "Texto lido (\(linhas.count) linhas)"))
                     Spacer()
                     Image(systemName: textoAberto ? "chevron.up" : "chevron.down")
                         .font(.system(size: 12, weight: .semibold))

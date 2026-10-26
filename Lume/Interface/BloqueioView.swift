@@ -42,7 +42,7 @@ struct BloqueioView: View {
 
             VStack(spacing: 14) {
                 if mostrarTeclado {
-                    TecladoDeCodigo(titulo: "Introduz o código", aoCompletar: verificarCodigo)
+                    TecladoDeCodigo(titulo: String(localized: "Introduz o código"), aoCompletar: verificarCodigo)
                 } else if aAutenticar {
                     VStack(spacing: 10) {
                         ProgressView()

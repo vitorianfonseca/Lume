@@ -12,7 +12,7 @@ struct RegistarDespesaIntent: AppIntent {
     )
     static let openAppWhenRun = false
 
-    @Parameter(title: "O que gastaste?", requestValueDialog: "O que gastaste?")
+    @Parameter(title: "O que gastaste?", requestValueDialog: IntentDialog(LocalizedStringResource("O que gastaste?")))
     var frase: String
 
     @MainActor
@@ -32,7 +32,7 @@ struct RegistarDespesaIntent: AppIntent {
                 hoje: .now
             )
         } catch {
-            return .result(dialog: "Não encontrei um valor nessa frase. Tenta, por exemplo, \"café 1,20\".")
+            return .result(dialog: IntentDialog(LocalizedStringResource("Não encontrei um valor nessa frase. Tenta, por exemplo, \"café 1,20\".")))
         }
 
         let recorrenteLigada = Recorrente.correspondente(descricao: proposta.descricao, loja: proposta.loja, entre: recorrentes)
@@ -56,8 +56,10 @@ struct RegistarDespesaIntent: AppIntent {
         }
 
         let valor = FormatadorDeMoeda.texto(proposta.valor)
-        let categoria = proposta.nomeDaCategoria.map { " em \($0)" } ?? ""
-        return .result(dialog: "Guardado: \(valor)\(categoria).")
+        if let categoria = proposta.nomeDaCategoria {
+            return .result(dialog: IntentDialog(LocalizedStringResource("Guardado: \(valor) em \(categoria.traduzido).")))
+        }
+        return .result(dialog: IntentDialog(LocalizedStringResource("Guardado: \(valor).")))
     }
 }
 

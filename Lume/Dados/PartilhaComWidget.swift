@@ -119,7 +119,7 @@ extension PartilhaComWidget {
                     .filter { $0.categoria?.persistentModelID == categoria.persistentModelID }
                     .reduce(Decimal.zero) { $0 + $1.valor }
                 let fracao = (gasto as NSDecimalNumber).doubleValue / (orcamento as NSDecimalNumber).doubleValue
-                return (Limite(nome: categoria.nome, gasto: gasto, orcamento: orcamento), fracao)
+                return (Limite(nome: categoria.nome.traduzido, gasto: gasto, orcamento: orcamento), fracao)
             }
             .sorted { $0.1 > $1.1 }
             .prefix(3)
@@ -131,7 +131,7 @@ extension PartilhaComWidget {
             .map { transacao in
                 Movimento(
                     titulo: transacao.loja ?? transacao.descricao,
-                    detalhe: transacao.categoria?.nome ?? "Sem categoria",
+                    detalhe: transacao.categoria?.nome.traduzido ?? String(localized: "Sem categoria"),
                     valor: transacao.valor,
                     receita: transacao.tipo == .receita
                 )

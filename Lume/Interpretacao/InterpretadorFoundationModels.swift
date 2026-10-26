@@ -29,7 +29,7 @@ nonisolated struct InterpretadorFoundationModels: InterpretadorDeDespesas {
     func interpretar(_ texto: String, categorias: [String], hoje: Date) async throws -> PropostaDeTransacao {
         let sessao = LanguageModelSession(instructions: """
             Extrais os dados de UMA transação financeira a partir de uma frase \
-            em português de Portugal. Não fazes contas: só transformas texto em campos. \
+            (normalmente em português de Portugal, às vezes noutra língua). Não fazes contas: só transformas texto em campos. \
             A única conversão permitida é cêntimos para euros. \
             Categorias existentes (escolhe só destas, ou nenhuma): \
             \(categorias.joined(separator: ", ")).

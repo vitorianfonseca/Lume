@@ -25,7 +25,7 @@ struct NumeroDiarioView: View {
     private func numero(para dia: CalculadoraDoDia.Dia) -> some View {
         let partes = partesDoValor(dia.porDia)
         return VStack(alignment: .leading, spacing: 6) {
-            Text(dia.porDia < .zero ? "Acima do orçamento do mês" : "Podes gastar por dia")
+            Text(dia.porDia < .zero ? String(localized: "Acima do orçamento do mês") : String(localized: "Podes gastar por dia"))
                 .font(Tema.fonte(15))
                 .foregroundStyle(Tema.tintaSuave)
 
@@ -77,18 +77,19 @@ struct NumeroDiarioView: View {
     /// "1 092,90 €" → inteiro "1 092" e decimais ",90 €", como no Figma.
     private func partesDoValor(_ valor: Decimal) -> (inteira: String, decimais: String) {
         let texto = FormatadorDeMoeda.texto(valor)
-        guard let virgula = texto.firstIndex(of: ",") else { return (texto, "") }
+        let separador: Character = FormatadorDeMoeda.localidade.decimalSeparator?.first ?? ","
+        guard let virgula = texto.firstIndex(of: separador) else { return (texto, "") }
         return (String(texto[..<virgula]), String(texto[virgula...]))
     }
 
     private func fraseDosDias(_ dias: Int) -> String {
-        dias == 1 ? "Último dia do mês" : "Faltam \(dias) dias"
+        dias == 1 ? String(localized: "Último dia do mês") : String(localized: "Faltam \(dias) dias")
     }
 
     private func fraseCompleta(para dia: CalculadoraDoDia.Dia) -> String {
         let inicio = dia.porDia < .zero
-            ? "Estás \(FormatadorDeMoeda.falado(-dia.porDia)) por dia acima do orçamento do mês."
-            : "Podes gastar \(FormatadorDeMoeda.falado(dia.porDia)) por dia."
-        return "\(inicio) \(fraseDosDias(dia.diasRestantes)) e tens \(FormatadorDeMoeda.falado(dia.disponivelAgora)) disponíveis este mês."
+            ? String(localized: "Estás \(FormatadorDeMoeda.falado(-dia.porDia)) por dia acima do orçamento do mês.")
+            : String(localized: "Podes gastar \(FormatadorDeMoeda.falado(dia.porDia)) por dia.")
+        return String(localized: "\(inicio) \(fraseDosDias(dia.diasRestantes)) e tens \(FormatadorDeMoeda.falado(dia.disponivelAgora)) disponíveis este mês.")
     }
 }

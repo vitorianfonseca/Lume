@@ -46,7 +46,7 @@ nonisolated struct InterpretadorClaude: InterpretadorDeDespesas {
                         "properties": [
                             "valor": ["type": "string", "description": "Valor em euros, só dígitos e ponto decimal, sem símbolo. Converte cêntimos para euros: '80 cêntimos' é '0.80'."],
                             "tipo": ["type": "string", "enum": ["despesa", "receita"]],
-                            "descricao": ["type": "string", "description": "Descrição curta, 1 a 3 palavras em português."],
+                            "descricao": ["type": "string", "description": "Descrição curta, 1 a 3 palavras em \(LinguaDaApp.nomeNoPedido)."],
                             "loja": ["type": "string", "description": "Nome do estabelecimento, ou texto vazio se não for mencionado."],
                             "categoria": ["type": "string", "description": "Exatamente um nome da lista das instruções, ou texto vazio se nenhum servir."],
                             "dataRelativa": ["type": "string", "description": "'hoje', 'ontem', 'anteontem', ou a data mencionada como AAAA-MM-DD. Nunca calcules datas."],
@@ -58,7 +58,7 @@ nonisolated struct InterpretadorClaude: InterpretadorDeDespesas {
             ],
             "system": """
                 Extrais os dados de UMA transação financeira a partir de uma frase \
-                em português de Portugal. Não fazes contas: só transformas texto em campos. \
+                (normalmente em português de Portugal, às vezes noutra língua). Não fazes contas: só transformas texto em campos. \
                 A única conversão permitida é cêntimos para euros. \
                 Categorias existentes (escolhe só destas, ou nenhuma): \
                 \(categorias.joined(separator: ", ")).

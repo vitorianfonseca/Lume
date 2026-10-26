@@ -28,7 +28,7 @@ nonisolated enum ParaTi {
 
         let novos = novidades.map {
             AvisoParaTi(id: "direito-\($0.direito.id)", tipo: .novidade, titulo: $0.direito.titulo,
-                        detalhe: "Podes ter direito a isto.", destino: .apoios)
+                        detalhe: String(localized: "Podes ter direito a isto."), destino: .apoios)
         }
 
         let recuperar = verificacoesPorVer
@@ -36,7 +36,7 @@ nonisolated enum ParaTi {
             .sorted { ($0.valorPossivel?.maximo ?? 0) > ($1.valorPossivel?.maximo ?? 0) }
             .map {
                 AvisoParaTi(id: "verificacao-\($0.id)", tipo: .recuperar, titulo: $0.titulo,
-                            detalhe: "Até \(FormatadorDeMoeda.emEuros($0.valorPossivel?.maximo ?? 0)) que podes recuperar.",
+                            detalhe: String(localized: "Até \(FormatadorDeMoeda.emEuros($0.valorPossivel?.maximo ?? 0)) que podes recuperar."),
                             destino: .recupera)
             }
 
@@ -45,9 +45,9 @@ nonisolated enum ParaTi {
 
     private static func aviso(_ marcado: PrazoMarcado) -> AvisoParaTi {
         let quando = switch marcado.diasAte {
-        case 0: "Hoje"
-        case 1: "Amanhã"
-        default: "Daqui a \(marcado.diasAte) dias"
+        case 0: String(localized: "Hoje")
+        case 1: String(localized: "Amanhã")
+        default: String(localized: "Daqui a \(marcado.diasAte) dias")
         }
         return AvisoParaTi(id: "prazo-\(marcado.prazo.id)", tipo: .prazo, titulo: marcado.prazo.titulo,
                            detalhe: "\(quando) · \(marcado.prazo.detalhe)", destino: marcado.prazo.tema)

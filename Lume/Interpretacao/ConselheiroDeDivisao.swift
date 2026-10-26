@@ -11,6 +11,16 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
 
         var titulo: String {
             switch self {
+            case .sozinho: String(localized: "Sozinho/a")
+            case .casal: String(localized: "Em casal")
+            case .filhos: String(localized: "Com filhos")
+            case .familia: String(localized: "Com a família")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
+            switch self {
             case .sozinho: "Sozinho/a"
             case .casal: "Em casal"
             case .filhos: "Com filhos"
@@ -23,6 +33,17 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
         case emergencia, meta, dividas, viver, investir
 
         var titulo: String {
+            switch self {
+            case .emergencia: String(localized: "Criar um fundo de emergência")
+            case .meta: String(localized: "Juntar para um objetivo")
+            case .dividas: String(localized: "Pagar dívidas mais depressa")
+            case .viver: String(localized: "Viver o mês com mais folga")
+            case .investir: String(localized: "Começar a investir")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
             switch self {
             case .emergencia: "Criar um fundo de emergência"
             case .meta: "Juntar para um objetivo"
@@ -38,6 +59,15 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
 
         var titulo: String {
             switch self {
+            case .rigoroso: String(localized: "Rigoroso")
+            case .equilibrado: String(localized: "Equilibrado")
+            case .folgado: String(localized: "Com folga")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
+            switch self {
             case .rigoroso: "Rigoroso"
             case .equilibrado: "Equilibrado"
             case .folgado: "Com folga"
@@ -45,6 +75,15 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
         }
 
         var detalhe: String {
+            switch self {
+            case .rigoroso: String(localized: "Limites apertados, cada euro com destino.")
+            case .equilibrado: String(localized: "Algum aperto, alguma margem.")
+            case .folgado: String(localized: "Limites largos, menos preocupações.")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var detalheNoPedido: String {
             switch self {
             case .rigoroso: "Limites apertados, cada euro com destino."
             case .equilibrado: "Algum aperto, alguma margem."
@@ -58,6 +97,14 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
 
         var titulo: String {
             switch self {
+            case .fixo: String(localized: "Sempre igual")
+            case .variavel: String(localized: "Varia de mês para mês")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
+            switch self {
             case .fixo: "Sempre igual"
             case .variavel: "Varia de mês para mês"
             }
@@ -68,6 +115,15 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
         case essencial, normal, cortar
 
         var titulo: String {
+            switch self {
+            case .essencial: String(localized: "Essencial")
+            case .normal: String(localized: "Normal")
+            case .cortar: String(localized: "Posso cortar")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
             switch self {
             case .essencial: "Essencial"
             case .normal: "Normal"
@@ -149,10 +205,10 @@ nonisolated struct PropostaDeDivisao: Equatable, Sendable {
     /// Quem fez a proposta, em linguagem de pessoa, para o cartão do resumo.
     var autoria: String {
         switch autor {
-        case "Claude": "Proposta do Claude"
-        case "No iPhone": "Proposta feita no iPhone"
-        case "Regras": "Proposta pelas regras da Lume"
-        default: "Proposta · \(autor)"
+        case "Claude": String(localized: "Proposta do Claude")
+        case "No iPhone": String(localized: "Proposta feita no iPhone")
+        case "Regras": String(localized: "Proposta pelas regras da Lume")
+        default: String(localized: "Proposta · \(autor)")
         }
     }
 }
@@ -186,15 +242,15 @@ nonisolated enum PedidoDeDivisao {
         - A soma das categorias e da poupança nunca passa do total recebido.
         - Valores em euros inteiros, só dígitos.
         - Os motivos são curtos (até 12 palavras), concretos e referem os dados \
-        da pessoa. Português de Portugal, tom calmo, sem julgar.
+        da pessoa. Em \(LinguaDaApp.nomeNoPedido), tom calmo, sem julgar.
         """
 
     static func descricao(_ r: RespostasDaDivisao, _ c: ContextoDaDivisao) -> String {
         var linhas = ["Total recebido para dividir: \(euros(c.total)) €."]
-        linhas.append("Vive: \(r.agregado.titulo.lowercased()). Rendimento: \(r.rendimento.titulo.lowercased()).")
+        linhas.append("Vive: \(r.agregado.tituloNoPedido.lowercased()). Rendimento: \(r.rendimento.tituloNoPedido.lowercased()).")
         if r.habitacao > .zero { linhas.append("Renda ou prestação da casa: \(euros(r.habitacao)) € por mês.") }
         if r.dividas > .zero { linhas.append("Créditos e dívidas: \(euros(r.dividas)) € por mês.") }
-        var objetivo = "Objetivo principal: \(r.objetivo.titulo.lowercased())"
+        var objetivo = "Objetivo principal: \(r.objetivo.tituloNoPedido.lowercased())"
         if r.objetivo == .meta, let meta = r.metaEscolhida { objetivo += " (\(meta))" }
         linhas.append(objetivo + ".")
         if let pct = r.percentagemDePoupanca {
@@ -202,7 +258,7 @@ nonisolated enum PedidoDeDivisao {
         } else {
             linhas.append("Quer poupar o que sobrar.")
         }
-        linhas.append("Estilo: \(r.estilo.titulo.lowercased()) — \(r.estilo.detalhe)")
+        linhas.append("Estilo: \(r.estilo.tituloNoPedido.lowercased()) — \(r.estilo.detalheNoPedido)")
 
         linhas.append("\nCategorias (usa exatamente estes nomes):")
         for categoria in c.categorias {
@@ -210,7 +266,7 @@ nonisolated enum PedidoDeDivisao {
             if let limite = categoria.limiteAtual { linha += ", limite atual \(euros(limite)) €" }
             if categoria.fixos > .zero { linha += ", contas fixas \(euros(categoria.fixos)) €" }
             let prioridade = r.prioridades[categoria.nome] ?? .normal
-            linha += ", prioridade: \(prioridade.titulo.lowercased())"
+            linha += ", prioridade: \(prioridade.tituloNoPedido.lowercased())"
             linhas.append(linha)
         }
 
@@ -267,7 +323,7 @@ nonisolated enum AjusteDaDivisao {
             let minimo = arredondarParaCima(categoria.fixos)
             if (valores[categoria.nome] ?? .zero) < minimo {
                 valores[categoria.nome] = minimo
-                if motivos[categoria.nome]?.isEmpty ?? true { motivos[categoria.nome] = "Cobre as contas fixas." }
+                if motivos[categoria.nome]?.isEmpty ?? true { motivos[categoria.nome] = String(localized: "Cobre as contas fixas.") }
             }
         }
 
@@ -502,9 +558,9 @@ nonisolated struct DivisaoPorRegras: ConselheiroDeDivisao {
             }
             let valor = max(base * fator * margem, categoria.fixos)
             let motivo: String = switch prioridade {
-            case .essencial: "Essencial para ti: com margem sobre a média."
-            case .cortar: "Disseste que podes cortar: abaixo da média."
-            case .normal: categoria.fixos > .zero ? "Cobre as contas fixas e a média." : "Perto do que costumas gastar."
+            case .essencial: String(localized: "Essencial para ti: com margem sobre a média.")
+            case .cortar: String(localized: "Disseste que podes cortar: abaixo da média.")
+            case .normal: categoria.fixos > .zero ? String(localized: "Cobre as contas fixas e a média.") : String(localized: "Perto do que costumas gastar.")
             }
             partes.append(.init(categoria: categoria.nome, valor: AjusteDaDivisao.euros(valor), motivo: motivo))
         }
@@ -512,8 +568,8 @@ nonisolated struct DivisaoPorRegras: ConselheiroDeDivisao {
         return AjusteDaDivisao.ajustar(
             partes: escalar(partes, para: total - poupanca),
             poupanca: AjusteDaDivisao.euros(poupanca),
-            motivoDaPoupanca: respostas.percentagemDePoupanca.map { "\($0)% do recebido, como pediste." } ?? "O que sobra depois do mês.",
-            resumo: "Contas fixas primeiro, depois a poupança que escolheste, e o resto pela tua média de gastos ajustada às prioridades (\(respostas.estilo.titulo.lowercased())).",
+            motivoDaPoupanca: respostas.percentagemDePoupanca.map { String(localized: "\($0)% do recebido, como pediste.") } ?? String(localized: "O que sobra depois do mês."),
+            resumo: String(localized: "Contas fixas primeiro, depois a poupança que escolheste, e o resto pela tua média de gastos ajustada às prioridades (\(respostas.estilo.titulo.lowercased()))."),
             autor: "Regras",
             contexto: contexto
         )

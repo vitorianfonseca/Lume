@@ -42,12 +42,12 @@ nonisolated struct ExplicacaoGerada: Decodable, Sendable {
 nonisolated enum ExplicadorDeDocumentos {
     static let maximoDePassos = 5
 
-    private static let instrucoes = """
+    private static var instrucoes: String { """
         Explicas documentos (cartas, faturas, contratos, avisos) a quem não \
-        percebe de finanças, em português de Portugal, com frases curtas. \
+        percebe de finanças, em \(LinguaDaApp.nomeNoPedido), com frases curtas. \
         Não dás aconselhamento: dizes o que o documento diz e o que pede. \
         Não inventes valores nem prazos que não estejam no texto.
-        """
+        """ }
 
     /// Conversões e limites determinísticos — iguais para os dois modelos.
     static func validar(_ gerada: ExplicacaoGerada) -> Explicacao? {

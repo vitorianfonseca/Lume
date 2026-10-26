@@ -8,11 +8,11 @@ nonisolated enum TipoDeDivida: String, Codable, CaseIterable, Identifiable, Send
 
     var titulo: String {
         switch self {
-        case .credito: "Crédito pessoal"
-        case .cartao: "Cartão de crédito"
-        case .fracionado: "Pagamento fracionado"
-        case .habitacao: "Crédito à habitação"
-        case .outro: "Outra"
+        case .credito: String(localized: "Crédito pessoal")
+        case .cartao: String(localized: "Cartão de crédito")
+        case .fracionado: String(localized: "Pagamento fracionado")
+        case .habitacao: String(localized: "Crédito à habitação")
+        case .outro: String(localized: "Outra")
         }
     }
 

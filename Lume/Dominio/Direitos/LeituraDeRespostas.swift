@@ -16,14 +16,14 @@ nonisolated enum LeituraDeRespostas {
         func opcao(_ id: String) -> String { pergunta?.opcoes.first { $0.id == id }?.texto ?? id }
         switch valor {
         case .texto(let id): return opcao(id)
-        case .booleano(let valor): return valor ? "Sim" : "Não"
+        case .booleano(let valor): return valor ? String(localized: "Sim") : String(localized: "Não")
         case .numero(let numero): return numero.formatted(.number.locale(localidade))
-        case .opcoes(let ids): return ids.isEmpty ? "Nenhuma" : ids.map(opcao).joined(separator: ", ")
+        case .opcoes(let ids): return ids.isEmpty ? String(localized: "Nenhuma") : ids.map(opcao).joined(separator: ", ")
         case .data(let data):
             var estilo = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(localidade)
             estilo.timeZone = calendario.timeZone
             return data.formatted(estilo)
-        case .naoSei: return "Não sei"
+        case .naoSei: return String(localized: "Não sei")
         }
     }
 

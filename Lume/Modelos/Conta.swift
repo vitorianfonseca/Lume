@@ -8,9 +8,9 @@ nonisolated enum TipoConta: String, Codable, CaseIterable {
 
     var nome: String {
         switch self {
-        case .aOrdem: "À ordem"
-        case .poupanca: "Poupança"
-        case .dinheiro: "Dinheiro"
+        case .aOrdem: String(localized: "À ordem")
+        case .poupanca: String(localized: "Poupança")
+        case .dinheiro: String(localized: "Dinheiro")
         }
     }
 }

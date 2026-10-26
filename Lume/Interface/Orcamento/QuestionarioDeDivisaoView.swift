@@ -25,28 +25,28 @@ struct QuestionarioDeDivisaoView: View {
 
         var pergunta: String {
             switch self {
-            case .casa: "Com quem vives?"
-            case .rendimento: "O teu rendimento é…"
-            case .fixos: "O que já está comprometido todos os meses?"
-            case .objetivo: "O que é mais importante para ti agora?"
-            case .poupanca: "Quanto queres guardar do que recebes?"
-            case .prioridades: "Onde não abdicas e onde podes cortar?"
-            case .estilo: "Como gostas de gerir o mês?"
-            case .nota: "Há mais alguma coisa que a Lume deva saber?"
+            case .casa: String(localized: "Com quem vives?")
+            case .rendimento: String(localized: "O teu rendimento é…")
+            case .fixos: String(localized: "O que já está comprometido todos os meses?")
+            case .objetivo: String(localized: "O que é mais importante para ti agora?")
+            case .poupanca: String(localized: "Quanto queres guardar do que recebes?")
+            case .prioridades: String(localized: "Onde não abdicas e onde podes cortar?")
+            case .estilo: String(localized: "Como gostas de gerir o mês?")
+            case .nota: String(localized: "Há mais alguma coisa que a Lume deva saber?")
             }
         }
 
         /// Uma linha a explicar porquê — perguntar sem dizer para quê tira confiança.
         var porque: String {
             switch self {
-            case .casa: "Usamos isto para sugerir a tua divisão: uma casa maior pede mais folga."
-            case .rendimento: "Com um rendimento variável, a Lume deixa mais margem."
-            case .fixos: "Os compromissos ficam cobertos antes de tudo o resto."
-            case .objetivo: "O teu objetivo decide o peso da poupança."
-            case .poupanca: "A poupança sai primeiro, para não ficar para o fim do mês."
-            case .prioridades: "Protegemos o essencial e apertamos onde disseres."
-            case .estilo: "Muda a margem que fica em cada categoria."
-            case .nota: "Férias, uma revisão do carro, um aniversário — tudo ajuda."
+            case .casa: String(localized: "Usamos isto para sugerir a tua divisão: uma casa maior pede mais folga.")
+            case .rendimento: String(localized: "Com um rendimento variável, a Lume deixa mais margem.")
+            case .fixos: String(localized: "Os compromissos ficam cobertos antes de tudo o resto.")
+            case .objetivo: String(localized: "O teu objetivo decide o peso da poupança.")
+            case .poupanca: String(localized: "A poupança sai primeiro, para não ficar para o fim do mês.")
+            case .prioridades: String(localized: "Protegemos o essencial e apertamos onde disseres.")
+            case .estilo: String(localized: "Muda a margem que fica em cada categoria.")
+            case .nota: String(localized: "Férias, uma revisão do carro, um aniversário — tudo ajuda.")
             }
         }
     }
@@ -88,7 +88,7 @@ struct QuestionarioDeDivisaoView: View {
             }
             .frame(height: 36)
 
-            Legenda("Pergunta \(passo.rawValue + 1) de \(Passo.allCases.count)")
+            Legenda(String(localized: "Pergunta \(passo.rawValue + 1) de \(Passo.allCases.count)"))
                 .padding(.top, 4)
             BarraDeProgresso(fracao: Double(passo.rawValue + 1) / Double(Passo.allCases.count))
             Text(passo.pergunta)
@@ -186,9 +186,9 @@ struct QuestionarioDeDivisaoView: View {
         case .fixos:
             VStack(alignment: .leading, spacing: 14) {
                 VStack(spacing: 0) {
-                    campoDeValor("Renda ou prestação da casa", valor: $respostas.habitacao)
+                    campoDeValor(String(localized: "Renda ou prestação da casa"), valor: $respostas.habitacao)
                     Divider().overlay(Tema.separador)
-                    campoDeValor("Créditos e outras dívidas", valor: $respostas.dividas)
+                    campoDeValor(String(localized: "Créditos e outras dívidas"), valor: $respostas.dividas)
                 }
                 .padding(.horizontal, 16)
                 .cartao()
@@ -256,7 +256,7 @@ struct QuestionarioDeDivisaoView: View {
                         escolherEAvancar { respostas.percentagemDePoupanca = pct }
                     }
                 }
-                escolha("O que sobrar", detalhe: "No fim do mês", selecionada: respostas.percentagemDePoupanca == nil) {
+                escolha(String(localized: "O que sobrar"), detalhe: String(localized: "No fim do mês"), selecionada: respostas.percentagemDePoupanca == nil) {
                     escolherEAvancar { respostas.percentagemDePoupanca = nil }
                 }
                 Text("Sobre \(FormatadorDeMoeda.texto(total)) recebidos.")
@@ -357,7 +357,7 @@ struct QuestionarioDeDivisaoView: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 IconeDeCategoria(categoria: categoria, lado: 30)
-                Text(categoria.nome)
+                Text(categoria.nome.traduzido)
                     .font(Tema.fonte(14, .medium))
                     .foregroundStyle(Tema.tinta)
             }
@@ -377,7 +377,7 @@ struct QuestionarioDeDivisaoView: View {
                                         in: RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(categoria.nome): \(opcao.titulo)")
+                    .accessibilityLabel("\(categoria.nome.traduzido): \(opcao.titulo)")
                     .accessibilityAddTraits(atual == opcao ? [.isSelected] : [])
                 }
             }
@@ -399,7 +399,7 @@ struct QuestionarioDeDivisaoView: View {
                 aoTerminar(proposta)
                 dismiss()
             } catch {
-                erro = "Não consegui fazer a divisão. Tenta outra vez."
+                erro = String(localized: "Não consegui fazer a divisão. Tenta outra vez.")
                 aPensar = false
             }
         }

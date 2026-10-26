@@ -62,10 +62,10 @@ struct EstadoVazio: View {
         VStack(spacing: 8) {
             Ilustracao(tipo: ilustracao, escala: escala)
                 .padding(.bottom, 6)
-            Text(titulo)
+            Text(titulo.traduzido)
                 .font(Tema.fonte(17, .semibold))
                 .foregroundStyle(Tema.tinta)
-            Text(texto)
+            Text(texto.traduzido)
                 .font(Tema.fonte(13))
                 .foregroundStyle(Tema.tintaSuave)
                 .multilineTextAlignment(.center)

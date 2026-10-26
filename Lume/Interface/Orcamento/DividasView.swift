@@ -21,8 +21,8 @@ struct DividasView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if dividas.isEmpty {
-                EstadoVazio(ilustracao: .cartoes, titulo: "Sem dívidas registadas",
-                            texto: "Junta créditos, cartões e compras a prestações para ver quanto custam e quando ficas livre.")
+                EstadoVazio(ilustracao: .cartoes, titulo: String(localized: "Sem dívidas registadas"),
+                            texto: String(localized: "Junta créditos, cartões e compras a prestações para ver quanto custam e quando ficas livre."))
                     .frame(maxWidth: .infinity)
                     .padding(.top, 16)
             } else {
@@ -144,8 +144,8 @@ struct DividasView: View {
                 .foregroundStyle(Tema.tinta)
             SeletorSegmentado(opcoes: MetodoDeDividas.allCases, escolhida: $metodo, titulo: \.titulo)
             Text(metodo == .avalanche
-                 ? "Primeiro a taxa mais alta: pagas menos juros."
-                 : "Primeiro a dívida mais pequena: vitórias rápidas.")
+                 ? String(localized: "Primeiro a taxa mais alta: pagas menos juros.")
+                 : String(localized: "Primeiro a dívida mais pequena: vitórias rápidas."))
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
             HStack {

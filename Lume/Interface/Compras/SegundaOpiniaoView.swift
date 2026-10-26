@@ -185,7 +185,7 @@ struct SegundaOpiniaoView: View {
             // Com um resultado à vista, a ação principal passa a ser a
             // decisão; procurar outra vez fica secundário.
             BotaoLume(
-                titulo: aProcurar ? "A procurar…" : (conselho == nil ? "Ver se vale a pena" : "Procurar outra vez"),
+                titulo: aProcurar ? String(localized: "A procurar…") : (conselho == nil ? String(localized: "Ver se vale a pena") : String(localized: "Procurar outra vez")),
                 simbolo: "magnifyingglass",
                 estilo: conselho == nil ? .principal : .secundario
             ) {
@@ -236,9 +236,9 @@ struct SegundaOpiniaoView: View {
     private var comoFunciona: some View {
         VStack(alignment: .leading, spacing: 12) {
             Legenda("Como funciona")
-            linhaDeExplicacao(1, "A Lume procura o preço em lojas e o que dizem os compradores.")
-            linhaDeExplicacao(2, "Compara com o que vais pagar e com o que já viu antes.")
-            linhaDeExplicacao(3, "Mostra o que esta compra custa ao teu mês, em dias do teu ritmo.")
+            linhaDeExplicacao(1, String(localized: "A Lume procura o preço em lojas e o que dizem os compradores."))
+            linhaDeExplicacao(2, String(localized: "Compara com o que vais pagar e com o que já viu antes."))
+            linhaDeExplicacao(3, String(localized: "Mostra o que esta compra custa ao teu mês, em dias do teu ritmo."))
             if temChave {
                 Text("Precisa de internet. Só a pergunta sai do teu iPhone.")
                     .font(Tema.fonte(12))
@@ -304,7 +304,7 @@ struct SegundaOpiniaoView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 ValorEmEuros(valor: preco, tamanho: 38)
-                Text(precoEscrito.map { $0 > .zero } == true ? "o preço que vais pagar" : "o preço que a Lume encontrou")
+                Text(precoEscrito.map { $0 > .zero } == true ? String(localized: "o preço que vais pagar") : String(localized: "o preço que a Lume encontrou"))
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }
@@ -349,13 +349,13 @@ struct SegundaOpiniaoView: View {
     private func linhasDeComparacao(_ conselho: Conselho) -> [LinhaDePreco] {
         var linhas: [LinhaDePreco] = []
         if let normal = conselho.precoNormal {
-            linhas.append(.init(titulo: "Preço normal", valor: normal))
+            linhas.append(.init(titulo: String(localized: "Preço normal"), valor: normal))
         }
         if let barato = conselho.precoMaisBarato {
-            linhas.append(.init(titulo: "Mais barato encontrado", valor: barato, detalhe: conselho.lojaMaisBarata))
+            linhas.append(.init(titulo: String(localized: "Mais barato encontrado"), valor: barato, detalhe: conselho.lojaMaisBarata))
         }
         if let visto = menorPrecoJaVisto(para: conselho.produto) {
-            linhas.append(.init(titulo: "Menor preço que a Lume viu", valor: visto))
+            linhas.append(.init(titulo: String(localized: "Menor preço que a Lume viu"), valor: visto))
         }
         return linhas
     }
@@ -384,7 +384,7 @@ struct SegundaOpiniaoView: View {
 
     private func cartaoDosProblemas(_ conselho: Conselho) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Legenda(conselho.problemas.count == 1 ? "O que os compradores apontam" : "O que os compradores mais apontam")
+            Legenda(conselho.problemas.count == 1 ? String(localized: "O que os compradores apontam") : String(localized: "O que os compradores mais apontam"))
             ForEach(conselho.problemas, id: \.self) { problema in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "exclamationmark.triangle")
@@ -414,7 +414,7 @@ struct SegundaOpiniaoView: View {
                     .font(Tema.fonte(38, .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Tema.tinta)
-                Text(impacto.diasDoRitmo == 1 ? "dia do teu ritmo" : "dias do teu ritmo")
+                Text(impacto.diasDoRitmo == 1 ? String(localized: "dia do teu ritmo") : String(localized: "dias do teu ritmo"))
                     .font(Tema.fonte(15, .medium))
                     .foregroundStyle(Tema.tinta)
             }
@@ -428,13 +428,13 @@ struct SegundaOpiniaoView: View {
             } else {
                 // Antes e depois, lado a lado.
                 HStack(spacing: 0) {
-                    colunaDoImpacto("Por dia agora", impacto.porDiaAntes)
+                    colunaDoImpacto(String(localized: "Por dia agora"), impacto.porDiaAntes)
                     Image(systemName: "arrow.right")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Tema.tintaSuave)
                         .padding(.horizontal, 10)
                         .accessibilityHidden(true)
-                    colunaDoImpacto("Depois da compra", impacto.porDiaDepois)
+                    colunaDoImpacto(String(localized: "Depois da compra"), impacto.porDiaDepois)
                 }
                 Text("Ficavas com \(FormatadorDeMoeda.texto(impacto.disponivelDepois)) até ao fim do mês.")
                     .font(Tema.fonte(13))
@@ -449,20 +449,21 @@ struct SegundaOpiniaoView: View {
                 Picker("Categoria", selection: $categoriaEscolhida) {
                     Text("Sem categoria").tag(Categoria?.none)
                     ForEach(categorias) { categoria in
-                        Text(categoria.nome).tag(Categoria?.some(categoria))
+                        Text(categoria.nome.traduzido).tag(Categoria?.some(categoria))
                     }
                 }
             } label: {
                 LinhaDeFormulario(rotulo: "Categoria", simbolo: "square.grid.2x2") {
-                    Text(categoriaEscolhida?.nome ?? "Nenhuma")
+                    Text(categoriaEscolhida?.nome.traduzido ?? String(localized: "Nenhuma"))
                 }
             }
             .buttonStyle(.plain)
 
             if let categoria = categoriaEscolhida, let sobra = impacto.sobraNaCategoria {
                 Text(impacto.estouraACategoria
-                    ? "Passava o limite de \(categoria.nome) em \(FormatadorDeMoeda.texto(-sobra))."
-                    : "Em \(categoria.nome) sobravam \(FormatadorDeMoeda.texto(sobra)).")
+                    ? String(localized: "Passava o limite de \(categoria.nome.traduzido) em \(FormatadorDeMoeda.texto(-sobra)).")
+                    : String(localized: "Em \(categoria.nome.traduzido) sobravam \(FormatadorDeMoeda.texto(sobra)).")
+                )
                     .font(Tema.fonte(13, impacto.estouraACategoria ? .medium : .regular))
                     .foregroundStyle(impacto.estouraACategoria ? Tema.negativo : Tema.tintaSuave)
             }
@@ -492,7 +493,7 @@ struct SegundaOpiniaoView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Legenda("Alternativa")
-                Text(preco.map { "\(nome) por \(FormatadorDeMoeda.texto($0))" } ?? nome)
+                Text(preco.map { String(localized: "\(nome) por \(FormatadorDeMoeda.texto($0))") } ?? nome)
                     .font(Tema.fonte(14, .medium))
                     .foregroundStyle(Tema.tinta)
                     .fixedSize(horizontal: false, vertical: true)
@@ -508,21 +509,21 @@ struct SegundaOpiniaoView: View {
         HStack(spacing: 8) {
             if let endereco = conselho.fontes.first?.endereco, let url = URL(string: endereco) {
                 Link(destination: url) {
-                    etiqueta("Comparar", simbolo: "safari")
+                    etiqueta(String(localized: "Comparar"), simbolo: "safari")
                 }
                 .buttonStyle(EscalaAoTocar())
             }
             Button {
                 mostrarHistorico = true
             } label: {
-                etiqueta("Histórico", simbolo: "chart.line.uptrend.xyaxis")
+                etiqueta(String(localized: "Histórico"), simbolo: "chart.line.uptrend.xyaxis")
             }
             .buttonStyle(EscalaAoTocar())
             Button {
                 vigiar(conselho)
             } label: {
                 etiqueta(
-                    consultaGuardada?.aVigiar == true ? "A vigiar" : "Avisar",
+                    consultaGuardada?.aVigiar == true ? String(localized: "A vigiar") : String(localized: "Avisar"),
                     simbolo: consultaGuardada?.aVigiar == true ? "bell.fill" : "bell"
                 )
             }
@@ -620,9 +621,9 @@ struct SegundaOpiniaoView: View {
     /// O nível do preço nas cores de estado da app: positivo, aviso, negativo.
     private func estiloDoNivel(_ nivel: NivelDePreco) -> (titulo: String, simbolo: String, cor: Color, fundo: Color) {
         switch nivel {
-        case .bom: ("Bom preço", "checkmark.circle.fill", Tema.positivo, Tema.positivo.opacity(0.12))
-        case .razoavel: ("Razoável", "equal.circle.fill", Tema.aviso, Tema.fundoDoAviso)
-        case .mau: ("Caro", "exclamationmark.circle.fill", Tema.negativo, Tema.fundoNegativo)
+        case .bom: (String(localized: "Bom preço"), "checkmark.circle.fill", Tema.positivo, Tema.positivo.opacity(0.12))
+        case .razoavel: (String(localized: "Razoável"), "equal.circle.fill", Tema.aviso, Tema.fundoDoAviso)
+        case .mau: (String(localized: "Caro"), "exclamationmark.circle.fill", Tema.negativo, Tema.fundoNegativo)
         }
     }
 
@@ -654,9 +655,9 @@ struct SegundaOpiniaoView: View {
                 }
                 guardar(obtido)
             } catch ErroDeConselho.produtoNaoEncontrado {
-                mensagemDeErro = "Não consegui identificar esse produto. Tenta com a marca e o modelo."
+                mensagemDeErro = String(localized: "Não consegui identificar esse produto. Tenta com a marca e o modelo.")
             } catch {
-                mensagemDeErro = "Não consegui procurar agora. Verifica a ligação e tenta outra vez."
+                mensagemDeErro = String(localized: "Não consegui procurar agora. Verifica a ligação e tenta outra vez.")
             }
         }
     }

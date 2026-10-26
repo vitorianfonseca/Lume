@@ -69,7 +69,9 @@ struct MovimentosView: View {
     /// A legenda do cabeçalho é contexto, não slogan: "OUTUBRO · 23 MOVIMENTOS".
     private var legendaDoMes: String {
         let total = doMes.count
-        return "\(nomeDoMes) · \(total) \(total == 1 ? "movimento" : "movimentos")"
+        return total == 1
+            ? String(localized: "\(nomeDoMes) · 1 movimento")
+            : String(localized: "\(nomeDoMes) · \(total) movimentos")
     }
 
     /// Já vêm ordenadas por data; o agrupamento preserva a ordem dentro de cada dia.
@@ -106,10 +108,10 @@ struct MovimentosView: View {
                 Section {
                     EstadoVazio(
                         ilustracao: pesquisa.isEmpty ? .carteira : .lupa,
-                        titulo: pesquisa.isEmpty ? "Sem movimentos" : "Nada encontrado",
+                        titulo: pesquisa.isEmpty ? String(localized: "Sem movimentos") : String(localized: "Nada encontrado"),
                         texto: pesquisa.isEmpty
-                            ? "Regista o primeiro no separador Registar."
-                            : "Tenta outra palavra: descrição, loja ou categoria."
+                            ? String(localized: "Regista o primeiro no separador Registar.")
+                            : String(localized: "Tenta outra palavra: descrição, loja ou categoria.")
                     )
                     .padding(.top, 12)
                 }
@@ -257,7 +259,7 @@ struct MovimentosView: View {
             withAnimation(.snappy) { categoriaFiltrada = nil }
         } label: {
             HStack(spacing: 6) {
-                Text(nome)
+                Text(nome.traduzido)
                     .font(Tema.fonte(12, .semibold))
                 Image(systemName: "xmark")
                     .font(.system(size: 9, weight: .bold))
@@ -268,7 +270,7 @@ struct MovimentosView: View {
             .background(Tema.areia, in: Capsule())
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel("Filtro: \(nome). Toca para remover.")
+        .accessibilityLabel("Filtro: \(nome.traduzido). Toca para remover.")
     }
 
     /// A fila de filtros: o seletor segmentado da app e, ao lado, o filtro
@@ -284,7 +286,7 @@ struct MovimentosView: View {
                 Picker("Categoria", selection: $categoriaFiltrada) {
                     Text("Todas as categorias").tag(String?.none)
                     ForEach(categorias) { categoria in
-                        Text(categoria.nome).tag(String?.some(categoria.nome))
+                        Text(categoria.nome.traduzido).tag(String?.some(categoria.nome))
                     }
                 }
             } label: {
@@ -296,7 +298,7 @@ struct MovimentosView: View {
                     .contentShape(Circle())
             }
             .accessibilityLabel("Filtrar por categoria")
-            .accessibilityValue(categoriaFiltrada ?? "Todas as categorias")
+            .accessibilityValue(categoriaFiltrada?.traduzido ?? String(localized: "Todas as categorias"))
         }
         // Dentro de uma linha de List, só com .borderless é que cada
         // botão recebe o toque individualmente.
@@ -401,8 +403,8 @@ struct MovimentosView: View {
     private func titulo(para dia: Date) -> String {
         let calendario = Calendar.current
         let diaEMes = "\(dia.formatted(.dateTime.day().locale(FormatadorDeMoeda.localidade))) \(dia.formatted(.dateTime.month(.wide).locale(FormatadorDeMoeda.localidade)))"
-        if calendario.isDateInToday(dia) { return "Hoje, \(diaEMes)" }
-        if calendario.isDateInYesterday(dia) { return "Ontem, \(diaEMes)" }
+        if calendario.isDateInToday(dia) { return String(localized: "Hoje, \(diaEMes)") }
+        if calendario.isDateInYesterday(dia) { return String(localized: "Ontem, \(diaEMes)") }
         let semana = dia.formatted(.dateTime.weekday(.wide).locale(FormatadorDeMoeda.localidade))
         return "\(semana.prefix(1).uppercased() + semana.dropFirst()), \(diaEMes)"
     }

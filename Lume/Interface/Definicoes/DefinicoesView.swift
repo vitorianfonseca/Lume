@@ -80,7 +80,7 @@ struct DefinicoesView: View {
                     perfil
 
                     grupo("Lume Plus") {
-                        linhaDeNavegacao("Lume Plus", simbolo: "sparkles", valor: loja.temPlus ? "Ativo" : "Conhecer") {
+                        linhaDeNavegacao("Lume Plus", simbolo: "sparkles", valor: loja.temPlus ? String(localized: "Ativo") : String(localized: "Conhecer")) {
                             AssinaturaView()
                         }
                     }
@@ -89,20 +89,20 @@ struct DefinicoesView: View {
                         linhaDeNavegacao(
                             "Rendimento do mês",
                             icone: "IconePerfil-rendimento",
-                            valor: rendimentoDoMes.flatMap { $0 > .zero ? FormatadorDeMoeda.texto($0) : nil } ?? "Por definir"
+                            valor: rendimentoDoMes.flatMap { $0 > .zero ? FormatadorDeMoeda.texto($0) : nil } ?? String(localized: "Por definir")
                         ) {
                             RendimentoView()
                         }
-                        linhaDeNavegacao("Contas e carteiras", icone: "IconePerfil-contas", valor: "\(contas.count) \(contas.count == 1 ? "conta" : "contas")") {
+                        linhaDeNavegacao("Contas e carteiras", icone: "IconePerfil-contas", valor: contas.count == 1 ? String(localized: "1 conta") : String(localized: "\(contas.count) contas")) {
                             ContasECarteirasView()
                         }
-                        linhaDeNavegacao("Categorias", icone: "IconePerfil-categorias", valor: "\(categorias.count) \(categorias.count == 1 ? "categoria" : "categorias")") {
+                        linhaDeNavegacao("Categorias", icone: "IconePerfil-categorias", valor: categorias.count == 1 ? String(localized: "1 categoria") : String(localized: "\(categorias.count) categorias")) {
                             CategoriasView()
                         }
-                        linhaDeNavegacao("Contas fixas", icone: "IconePerfil-fixas", valor: recorrentes.isEmpty ? "Nenhuma" : "\(recorrentes.count) \(recorrentes.count == 1 ? "ativa" : "ativas")") {
+                        linhaDeNavegacao("Contas fixas", icone: "IconePerfil-fixas", valor: recorrentes.isEmpty ? String(localized: "Nenhuma") : recorrentes.count == 1 ? String(localized: "1 ativa") : String(localized: "\(recorrentes.count) ativas")) {
                             RecorrentesView()
                         }
-                        linhaDeNavegacao("Garantias", simbolo: "shield.lefthalf.filled", valor: garantias.isEmpty ? "Nenhuma" : "\(garantias.count) \(garantias.count == 1 ? "guardada" : "guardadas")") {
+                        linhaDeNavegacao("Garantias", simbolo: "shield.lefthalf.filled", valor: garantias.isEmpty ? String(localized: "Nenhuma") : garantias.count == 1 ? String(localized: "1 guardada") : String(localized: "\(garantias.count) guardadas")) {
                             GarantiasView()
                         }
                     }
@@ -114,11 +114,11 @@ struct DefinicoesView: View {
                         linhaDeNavegacao("Moeda", icone: "IconePerfil-moeda", valor: "\(Moeda.nome(codigoDaMoeda.isEmpty ? Moeda.atual : codigoDaMoeda)) · \(codigoDaMoeda.isEmpty ? Moeda.atual : codigoDaMoeda)") {
                             MoedaView()
                         }
-                        linhaDeNavegacao("Notificações", icone: "IconePerfil-notificacoes", valor: recorrentes.contains(where: \.ativa) ? "Ativas" : "Desligadas") {
+                        linhaDeNavegacao("Notificações", icone: "IconePerfil-notificacoes", valor: recorrentes.contains(where: \.ativa) ? String(localized: "Ativas") : String(localized: "Desligadas")) {
                             NotificacoesView()
                         }
                         // Honesto: sem chave, tudo corre no iPhone.
-                        linhaDeNavegacao("Inteligência", icone: "IconePerfil-inteligencia", valor: temChaveClaude ? "Claude" : "No iPhone") {
+                        linhaDeNavegacao("Inteligência", icone: "IconePerfil-inteligencia", valor: temChaveClaude ? "Claude" : String(localized: "No iPhone")) {
                             InteligenciaView()
                         }
                         linhaDeNavegacao("Dados", icone: "IconePerfil-dados", valor: "") {
@@ -127,13 +127,13 @@ struct DefinicoesView: View {
                         linhaDeNavegacao("Botão de Ação", simbolo: "button.programmable", valor: "") {
                             BotaoDeAcaoView()
                         }
-                        linhaDeNavegacao("Registo automático", simbolo: "wallet.pass.fill", valor: recebeuPagamentoApplePay ? "Ativo" : "Por configurar") {
+                        linhaDeNavegacao("Registo automático", simbolo: "wallet.pass.fill", valor: recebeuPagamentoApplePay ? String(localized: "Ativo") : String(localized: "Por configurar")) {
                             RegistoAutomaticoView()
                         }
                     }
 
                     grupo("Privacidade") {
-                        linhaDeNavegacao("Bloqueio", simbolo: "faceid", valor: bloqueioAtivo ? "Ativo" : "Desativado") {
+                        linhaDeNavegacao("Bloqueio", simbolo: "faceid", valor: bloqueioAtivo ? String(localized: "Ativo") : String(localized: "Desativado")) {
                             PrivacidadeView()
                         }
                     }
@@ -236,7 +236,7 @@ struct DefinicoesView: View {
             .cartao()
         }
         .buttonStyle(EscalaAoTocar())
-        .accessibilityLabel(nome.map { "\($0). Alterar o nome" } ?? "Adicionar o teu nome")
+        .accessibilityLabel(nome.map { String(localized: "\($0). Alterar o nome") } ?? String(localized: "Adicionar o teu nome"))
     }
 
     /// Privacidade em cinza-pedra, com o cadeado de ouro.
@@ -277,7 +277,7 @@ struct DefinicoesView: View {
     }
 
     private func linhaDeNavegacao(
-        _ titulo: String,
+        _ titulo: LocalizedStringKey,
         icone: String,
         valor: String,
         @ViewBuilder destino: @escaping () -> some View
@@ -297,7 +297,7 @@ struct DefinicoesView: View {
     /// mosaico dourado vazio com o símbolo do sistema em relevo, como nas
     /// categorias e nos objetivos.
     private func linhaDeNavegacao(
-        _ titulo: String,
+        _ titulo: LocalizedStringKey,
         simbolo: String,
         valor: String,
         @ViewBuilder destino: @escaping () -> some View
@@ -308,7 +308,7 @@ struct DefinicoesView: View {
     }
 
     private func linha(
-        _ titulo: String,
+        _ titulo: LocalizedStringKey,
         valor: String,
         @ViewBuilder destino: @escaping () -> some View,
         @ViewBuilder icone: () -> some View
@@ -667,7 +667,7 @@ private struct CategoriasView: View {
                         // Categorias são "coisas": ícone 3D, como no resto da app.
                         HStack(spacing: 12) {
                             IconeDeCategoria(categoria: categoria, lado: 32)
-                            Text(categoria.nome)
+                            Text(categoria.nome.traduzido)
                                 .font(Tema.fonte(15))
                                 .foregroundStyle(Tema.tinta)
                         }
@@ -927,7 +927,7 @@ private struct BotaoDeAcaoView: View {
         }
     }
 
-    private func passo(numero: Int, texto: String) -> some View {
+    private func passo(numero: Int, texto: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("\(numero)")
                 .font(Tema.fonte(13, .semibold))
@@ -952,7 +952,7 @@ private struct RegistoAutomaticoView: View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Registo automático") {
             VStack(alignment: .leading, spacing: 6) {
                 Label {
-                    Text(recebeuPagamentoApplePay ? "Ativo" : "Ainda por configurar")
+                    Text(recebeuPagamentoApplePay ? String(localized: "Ativo") : String(localized: "Ainda por configurar"))
                         .font(Tema.fonte(15, .semibold))
                         .foregroundStyle(Tema.tinta)
                 } icon: {
@@ -1004,7 +1004,7 @@ private struct RegistoAutomaticoView: View {
         }
     }
 
-    private func passo(numero: Int, texto: String) -> some View {
+    private func passo(numero: Int, texto: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("\(numero)")
                 .font(Tema.fonte(13, .semibold))
@@ -1035,7 +1035,7 @@ private struct RegistoAutomaticoView: View {
                     }
                 }
             } label: {
-                Text(cartao.conta?.nome ?? "Escolher")
+                Text(cartao.conta?.nome ?? String(localized: "Escolher"))
                     .font(Tema.fonte(13, .medium))
                     .textoDourado()
             }
@@ -1063,7 +1063,7 @@ private struct DefinirCodigoView: View {
 
             Spacer()
             if let primeiroCodigo {
-                TecladoDeCodigo(titulo: "Confirma o código") { segundo in
+                TecladoDeCodigo(titulo: String(localized: "Confirma o código")) { segundo in
                     guard segundo == primeiroCodigo else { return false }
                     CofreDeChaves.guardar(segundo, para: CofreDeChaves.contaCodigoDeBloqueio)
                     codigoAtivo = true
@@ -1072,7 +1072,7 @@ private struct DefinirCodigoView: View {
                 }
                 .id("confirmar")
             } else {
-                TecladoDeCodigo(titulo: "Cria um código de 4 dígitos") { codigo in
+                TecladoDeCodigo(titulo: String(localized: "Cria um código de 4 dígitos")) { codigo in
                     primeiroCodigo = codigo
                     return true
                 }
@@ -1160,7 +1160,7 @@ private struct PrivacidadeView: View {
                                 .font(Tema.fonte(15))
                                 .foregroundStyle(Tema.tinta)
                             Spacer()
-                            Text(codigoAtivo ? "Definido" : "Por definir")
+                            Text(codigoAtivo ? String(localized: "Definido") : String(localized: "Por definir"))
                                 .font(Tema.fonte(13))
                                 .foregroundStyle(Tema.tintaSuave)
                             Image(systemName: "chevron.right")
@@ -1252,7 +1252,7 @@ private struct MoedaView: View {
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Moeda") {
             VStack(spacing: 0) {
-                linha(nil, titulo: "Da região · \(Moeda.nome(daRegiao))", detalhe: Moeda.simbolo(daRegiao))
+                linha(nil, titulo: String(localized: "Da região · \(Moeda.nome(daRegiao))"), detalhe: Moeda.simbolo(daRegiao))
                 ForEach(codigos, id: \.self) { codigo in
                     Divider().overlay(Tema.separador)
                     linha(codigo, titulo: Moeda.nome(codigo), detalhe: "\(codigo) · \(Moeda.simbolo(codigo))")
@@ -1381,12 +1381,12 @@ struct InteligenciaView: View {
                 .background(Tema.superficie, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(comChave ? "Análise inteligente ligada" : "Tudo no teu iPhone")
+                Text(comChave ? String(localized: "Análise inteligente ligada") : String(localized: "Tudo no teu iPhone"))
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
                 Text(comChave
-                    ? "O Claude interpreta os registos e responde ao \"Vale a pena?\". Se falhar, a Lume volta ao que corre no iPhone."
-                    : "A Lume percebe os teus registos sem enviar nada para fora. Para usar o \"Vale a pena?\", adiciona uma chave da Anthropic.")
+                    ? String(localized: "O Claude interpreta os registos e responde ao \"Vale a pena?\". Se falhar, a Lume volta ao que corre no iPhone.")
+                    : String(localized: "A Lume percebe os teus registos sem enviar nada para fora. Para usar o \"Vale a pena?\", adiciona uma chave da Anthropic."))
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1398,7 +1398,7 @@ struct InteligenciaView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func linha(_ simbolo: String, _ titulo: String, _ texto: String) -> some View {
+    private func linha(_ simbolo: String, _ titulo: LocalizedStringKey, _ texto: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: simbolo)
                 .font(.system(size: 14, weight: .medium))
@@ -1469,8 +1469,8 @@ private struct DadosView: View {
                     confirmarDadosDeTeste = true
                 }
                 Text(dadosDeTesteCarregados
-                    ? "Dados de teste carregados. Vê o Resumo."
-                    : "Substitui tudo por dados realistas: três meses de movimentos, limites, contas e objetivos.")
+                    ? String(localized: "Dados de teste carregados. Vê o Resumo.")
+                    : String(localized: "Substitui tudo por dados realistas: três meses de movimentos, limites, contas e objetivos."))
                     .font(Tema.fonte(12))
                     .foregroundStyle(dadosDeTesteCarregados ? AnyShapeStyle(Tema.positivo) : AnyShapeStyle(Tema.tintaSuave))
             }
@@ -1517,7 +1517,7 @@ private struct DadosView: View {
             contentType: .lumeCopiaDeSeguranca,
             defaultFilename: "Lume-\(Date.now.formatted(.iso8601.year().month().day()))"
         ) { resultado in
-            if case .failure(let erro) = resultado { erroDeExportacao = "Não foi possível exportar: \(erro.localizedDescription)" }
+            if case .failure(let erro) = resultado { erroDeExportacao = String(localized: "Não foi possível exportar: \(erro.localizedDescription)") }
         }
         .fileImporter(isPresented: $mostrarImportador, allowedContentTypes: [.lumeCopiaDeSeguranca, .json]) { resultado in
             switch resultado {
@@ -1528,10 +1528,10 @@ private struct DadosView: View {
                     dadosParaImportar = try Data(contentsOf: url)
                     confirmarImportacao = true
                 } catch {
-                    erroDeImportacao = "Não foi possível ler o ficheiro: \(error.localizedDescription)"
+                    erroDeImportacao = String(localized: "Não foi possível ler o ficheiro: \(error.localizedDescription)")
                 }
             case .failure(let erro):
-                erroDeImportacao = "Não foi possível abrir o ficheiro: \(erro.localizedDescription)"
+                erroDeImportacao = String(localized: "Não foi possível abrir o ficheiro: \(erro.localizedDescription)")
             }
         }
     }
@@ -1542,7 +1542,7 @@ private struct DadosView: View {
             documentoDeExportacao = CopiaDeSegurancaDocument(dados: try GestorDeCopiaDeSeguranca.exportar(de: contexto))
             mostrarExportador = true
         } catch {
-            erroDeExportacao = "Não foi possível preparar a cópia: \(error.localizedDescription)"
+            erroDeExportacao = String(localized: "Não foi possível preparar a cópia: \(error.localizedDescription)")
         }
     }
 
@@ -1553,7 +1553,7 @@ private struct DadosView: View {
             try GestorDeCopiaDeSeguranca.importar(dadosParaImportar, para: contexto)
             importacaoConcluida = true
         } catch {
-            erroDeImportacao = "Não foi possível importar: o ficheiro pode estar corrompido ou ser de uma versão mais recente da Lume."
+            erroDeImportacao = String(localized: "Não foi possível importar: o ficheiro pode estar corrompido ou ser de uma versão mais recente da Lume.")
         }
     }
 
@@ -1794,7 +1794,7 @@ private struct FormularioDeConta: View {
             }
         ) {
             CampoDeFormulario(legenda: "NOME") {
-                campoDeTexto("Ex.: Revolut", texto: $nome)
+                campoDeTexto(String(localized: "Ex.: Revolut"), texto: $nome)
             }
             CampoDeFormulario(legenda: "TIPO") {
                 Picker("Tipo", selection: $tipo) {
@@ -1849,7 +1849,7 @@ private struct FormularioDeCategoria: View {
             }
         ) {
             CampoDeFormulario(legenda: "NOME") {
-                campoDeTexto("Ex.: Animais", texto: $nome)
+                campoDeTexto(String(localized: "Ex.: Animais"), texto: $nome)
             }
             CampoDeFormulario(legenda: "SÍMBOLO") {
                 Picker("Símbolo", selection: $simbolo) {
@@ -1912,7 +1912,7 @@ private struct FormularioDeRecorrente: View {
             }
         ) {
             CampoDeFormulario(legenda: "NOME") {
-                campoDeTexto("Ex.: Ginásio", texto: $nome)
+                campoDeTexto(String(localized: "Ex.: Ginásio"), texto: $nome)
             }
             CampoDeFormulario(legenda: "VALOR") {
                 campoDeEuros($valor)
@@ -1926,7 +1926,7 @@ private struct FormularioDeRecorrente: View {
                 Picker("Categoria", selection: $categoria) {
                     Text("Sem categoria").tag(Categoria?.none)
                     ForEach(categorias) { categoria in
-                        Text(categoria.nome).tag(Categoria?.some(categoria))
+                        Text(categoria.nome.traduzido).tag(Categoria?.some(categoria))
                     }
                 }
                 .labelsHidden()

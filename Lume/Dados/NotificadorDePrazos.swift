@@ -29,7 +29,7 @@ enum NotificadorDePrazos {
                 guard let quando = calendario.date(from: componentes), quando > .now else { continue }
 
                 let conteudo = UNMutableNotificationContent()
-                conteudo.title = antecedencia == 0 ? "Hoje: \(marcado.prazo.titulo)" : "Daqui a uma semana: \(marcado.prazo.titulo)"
+                conteudo.title = antecedencia == 0 ? String(localized: "Hoje: \(marcado.prazo.titulo)") : String(localized: "Daqui a uma semana: \(marcado.prazo.titulo)")
                 conteudo.body = marcado.prazo.detalhe
                 conteudo.sound = .default
                 try? await centro.add(UNNotificationRequest(

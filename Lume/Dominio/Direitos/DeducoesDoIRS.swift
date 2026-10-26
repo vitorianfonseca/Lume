@@ -7,12 +7,12 @@ nonisolated enum TipoDeDeducao: String, Codable, CaseIterable, Identifiable, Sen
 
     var titulo: String {
         switch self {
-        case .saude: "Saúde"
-        case .educacao: "Educação"
-        case .rendas: "Rendas da casa"
-        case .gerais: "Despesas gerais familiares"
-        case .ivaFatura: "IVA por exigir fatura"
-        case .ppr: "PPR"
+        case .saude: String(localized: "Saúde")
+        case .educacao: String(localized: "Educação")
+        case .rendas: String(localized: "Rendas da casa")
+        case .gerais: String(localized: "Despesas gerais familiares")
+        case .ivaFatura: String(localized: "IVA por exigir fatura")
+        case .ppr: String(localized: "PPR")
         }
     }
 

@@ -29,43 +29,43 @@ nonisolated enum EstadoDoICloud {
         ultimaSincronizacao: Date?,
         ultimoErro: Bool,
         agora: Date,
-        localidade: Locale = Locale(identifier: "pt_PT")
+        localidade: Locale = .current
     ) -> Descricao {
         guard armazenamento == .iCloud else {
-            return Descricao(texto: "Só neste iPhone · iCloud indisponível", simbolo: "icloud.slash", aviso: true)
+            return Descricao(texto: String(localized: "Só neste iPhone · iCloud indisponível"), simbolo: "icloud.slash", aviso: true)
         }
         switch conta {
         case .semConta:
-            return Descricao(texto: "Sem conta iCloud · os dados ficam neste iPhone", simbolo: "icloud.slash", aviso: true)
+            return Descricao(texto: String(localized: "Sem conta iCloud · os dados ficam neste iPhone"), simbolo: "icloud.slash", aviso: true)
         case .indisponivel:
-            return Descricao(texto: "iCloud indisponível de momento", simbolo: "exclamationmark.icloud", aviso: true)
+            return Descricao(texto: String(localized: "iCloud indisponível de momento"), simbolo: "exclamationmark.icloud", aviso: true)
         case .aVerificar, .disponivel:
             break
         }
         if ultimoErro {
-            return Descricao(texto: "iCloud com um erro · vai tentar de novo", simbolo: "exclamationmark.icloud", aviso: true)
+            return Descricao(texto: String(localized: "iCloud com um erro · vai tentar de novo"), simbolo: "exclamationmark.icloud", aviso: true)
         }
         guard let ultimaSincronizacao else {
-            return Descricao(texto: "iCloud ativo · a sincronizar", simbolo: "arrow.triangle.2.circlepath.icloud", aviso: false)
+            return Descricao(texto: String(localized: "iCloud ativo · a sincronizar"), simbolo: "arrow.triangle.2.circlepath.icloud", aviso: false)
         }
         let segundos = agora.timeIntervalSince(ultimaSincronizacao)
         let quando: String
         if segundos < 60 {
-            quando = "há instantes"
+            quando = String(localized: "há instantes")
         } else {
             let formatador = RelativeDateTimeFormatter()
             formatador.locale = localidade
             formatador.unitsStyle = .full
             quando = formatador.localizedString(for: ultimaSincronizacao, relativeTo: agora)
         }
-        return Descricao(texto: "iCloud atualizado · \(quando)", simbolo: "checkmark.icloud", aviso: false)
+        return Descricao(texto: String(localized: "iCloud atualizado · \(quando)"), simbolo: "checkmark.icloud", aviso: false)
     }
 
     /// "versão 1.2 (7)", a partir do Info.plist.
     static func versao(_ info: [String: Any]) -> String {
-        guard let curta = info["CFBundleShortVersionString"] as? String else { return "versão desconhecida" }
-        if let compilacao = info["CFBundleVersion"] as? String { return "versão \(curta) (\(compilacao))" }
-        return "versão \(curta)"
+        guard let curta = info["CFBundleShortVersionString"] as? String else { return String(localized: "versão desconhecida") }
+        if let compilacao = info["CFBundleVersion"] as? String { return String(localized: "versão \(curta) (\(compilacao))") }
+        return String(localized: "versão \(curta)")
     }
 }
 

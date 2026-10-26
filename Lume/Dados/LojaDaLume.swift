@@ -54,7 +54,7 @@ final class LojaDaLume {
             produtos = try await Product.products(for: LumePlus.produtos)
                 .sorted { $0.price > $1.price }
         } catch {
-            erro = "Não foi possível falar com a App Store. Tenta de novo daqui a pouco."
+            erro = String(localized: "Não foi possível falar com a App Store. Tenta de novo daqui a pouco.")
         }
     }
 
@@ -78,14 +78,14 @@ final class LojaDaLume {
             switch try await produto.purchase() {
             case .success(let verificacao):
                 guard case .verified(let transacao) = verificacao else {
-                    erro = "A App Store não conseguiu confirmar a compra."
+                    erro = String(localized: "A App Store não conseguiu confirmar a compra.")
                     return false
                 }
                 await transacao.finish()
                 await atualizarComprados()
                 return true
             case .pending:
-                erro = "A compra está à espera de aprovação. O Plus fica ativo assim que for aprovada."
+                erro = String(localized: "A compra está à espera de aprovação. O Plus fica ativo assim que for aprovada.")
                 return false
             case .userCancelled:
                 return false
@@ -93,7 +93,7 @@ final class LojaDaLume {
                 return false
             }
         } catch {
-            erro = "A compra não foi feita. Tenta de novo."
+            erro = String(localized: "A compra não foi feita. Tenta de novo.")
             return false
         }
     }
@@ -103,9 +103,9 @@ final class LojaDaLume {
         do {
             try await AppStore.sync()
             await atualizarComprados()
-            if !temPlus { erro = "Não encontrámos nenhuma assinatura nesta conta Apple." }
+            if !temPlus { erro = String(localized: "Não encontrámos nenhuma assinatura nesta conta Apple.") }
         } catch {
-            erro = "Não foi possível restaurar. Confirma a ligação e tenta de novo."
+            erro = String(localized: "Não foi possível restaurar. Confirma a ligação e tenta de novo.")
         }
     }
 }

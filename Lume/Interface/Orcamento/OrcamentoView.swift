@@ -183,8 +183,8 @@ struct OrcamentoView: View {
         if comOrcamento.isEmpty {
             EstadoVazio(
                 ilustracao: .graficos,
-                titulo: "Sem limites definidos",
-                texto: "Toca em \"Editar limites\" para distribuir o orçamento pelas categorias."
+                titulo: String(localized: "Sem limites definidos"),
+                texto: String(localized: "Toca em \"Editar limites\" para distribuir o orçamento pelas categorias.")
             )
         } else {
             TituloDeSeccao(titulo: "Limites por categoria")
@@ -232,7 +232,7 @@ struct OrcamentoView: View {
     private var cartaoDoMes: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Legenda("Orçamento de \(nomeDoMes)")
+                Legenda(String(localized: "Orçamento de \(nomeDoMes)"))
                 Spacer()
                 Button("Editar limites") { mostrarEditarLimites = true }
                     .font(Tema.fonte(12, .medium))
@@ -257,10 +257,10 @@ struct OrcamentoView: View {
                     .padding(.vertical, 2)
 
                 HStack(alignment: .top, spacing: 8) {
-                    parcela("Gasto", dia.gastoDoMes)
-                    parcela("Reservado", dia.reservado)
+                    parcela(String(localized: "Gasto"), dia.gastoDoMes)
+                    parcela(String(localized: "Reservado"), dia.reservado)
                     parcela(
-                        "Disponível",
+                        String(localized: "Disponível"),
                         dia.disponivelAgora,
                         cor: dia.disponivelAgora < .zero ? Tema.negativo : Tema.tinta
                     )
@@ -299,7 +299,7 @@ struct OrcamentoView: View {
         let dias = calendario.range(of: .day, in: .month, for: .now)?.count ?? 30
         let hoje = calendario.component(.day, from: .now)
         let percentagem = Int((fracao(dia.gastoDoMes, de: rendimentoDoMes) * 100).rounded())
-        return "\(percentagem)% gasto · hoje é dia \(hoje) de \(dias)"
+        return String(localized: "\(percentagem)% gasto · hoje é dia \(hoje) de \(dias)")
     }
 
     private func fracao(_ parte: Decimal, de todo: Decimal) -> Double {
@@ -369,14 +369,14 @@ struct OrcamentoView: View {
                 if passado > .zero {
                     let diferenca = atual - passado
                     Text(diferenca <= .zero
-                        ? "Levas menos \(FormatadorDeMoeda.texto(-diferenca)) do que no mês passado por esta altura."
-                        : "Levas mais \(FormatadorDeMoeda.texto(diferenca)) do que no mês passado por esta altura.")
+                        ? String(localized: "Levas menos \(FormatadorDeMoeda.texto(-diferenca)) do que no mês passado por esta altura.")
+                        : String(localized: "Levas mais \(FormatadorDeMoeda.texto(diferenca)) do que no mês passado por esta altura."))
                         .font(Tema.fonte(13))
                         .foregroundStyle(diferenca <= .zero ? Tema.positivo : Tema.tinta)
                 }
 
                 if let crescimento = categoriaQueMaisCresce {
-                    Text("\(crescimento.nome) é onde mais cresces: +\(FormatadorDeMoeda.texto(crescimento.diferenca)).")
+                    Text("\(crescimento.nome.traduzido) é onde mais cresces: +\(FormatadorDeMoeda.texto(crescimento.diferenca)).")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                 }
@@ -423,7 +423,7 @@ struct OrcamentoView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Legenda("Já reservaste")
                 ValorEmEuros(valor: totalReservado, tamanho: 35, peso: .medium)
-                Text(metas.count == 1 ? "para o teu objetivo" : "para os teus \(metas.count) objetivos")
+                Text(metas.count == 1 ? String(localized: "para o teu objetivo") : String(localized: "para os teus \(metas.count) objetivos"))
                     .font(Tema.fonte(12, .medium))
                     .foregroundStyle(Tema.tintaSuave)
             }
@@ -440,8 +440,8 @@ struct OrcamentoView: View {
         if metas.isEmpty {
             EstadoVazio(
                 ilustracao: .frasco,
-                titulo: "Ainda sem objetivos",
-                texto: "Uma viagem, um fundo de emergência, um portátil novo. Começa por um pequeno."
+                titulo: String(localized: "Ainda sem objetivos"),
+                texto: String(localized: "Uma viagem, um fundo de emergência, um portátil novo. Começa por um pequeno.")
             )
         }
 
@@ -481,10 +481,10 @@ private struct RitmoDoObjetivo {
 
         var titulo: String {
             switch self {
-            case .concluido: "Concluído"
-            case .noRitmo: "No ritmo"
-            case .atrasado: "Atrasado"
-            case .semPrazo: "Sem prazo"
+            case .concluido: String(localized: "Concluído")
+            case .noRitmo: String(localized: "No ritmo")
+            case .atrasado: String(localized: "Atrasado")
+            case .semPrazo: String(localized: "Sem prazo")
             }
         }
     }
@@ -521,9 +521,9 @@ private struct RitmoDoObjetivo {
 
     /// "Faltam 2 150 € · 179 €/mês até dez. 2027".
     var frase: String {
-        guard falta > .zero else { return "Objetivo cumprido" }
+        guard falta > .zero else { return String(localized: "Objetivo cumprido") }
         let faltam = String(localized: "Faltam \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(AjusteDaDivisao.arredondarParaCima(falta))))")
-        guard let porMes, let prazo else { return faltam + " · sem prazo" }
+        guard let porMes, let prazo else { return String(localized: "\(faltam) · sem prazo") }
         return String(localized: "\(faltam) · \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(porMes)))/mês até \(Self.mesCurto(prazo))")
     }
 
@@ -695,16 +695,18 @@ private struct DetalheDoObjetivo: View {
                 .cartao()
 
                 VStack(spacing: 0) {
-                    linha("Falta", FormatadorDeMoeda.texto(ritmo.falta))
+                    linha(String(localized: "Falta"), FormatadorDeMoeda.texto(ritmo.falta))
                     Divider().overlay(Tema.separador)
-                    linha("Prazo", meta.dataLimite.map {
+                    linha(String(localized: "Prazo"), meta.dataLimite.map {
                         $0.formatted(.dateTime.day().month(.wide).year().locale(FormatadorDeMoeda.localidade))
-                    } ?? "Sem prazo")
+                    } ?? String(localized: "Sem prazo"))
                     if let porMes = ritmo.porMes, let meses = ritmo.meses {
                         Divider().overlay(Tema.separador)
-                        linha("Por mês", "\(FormatadorDeMoeda.texto(porMes)) · \(meses) \(meses == 1 ? "mês" : "meses")")
+                        linha(String(localized: "Por mês"), meses == 1
+                              ? String(localized: "\(FormatadorDeMoeda.texto(porMes)) · 1 mês")
+                              : String(localized: "\(FormatadorDeMoeda.texto(porMes)) · \(meses) meses"))
                         Divider().overlay(Tema.separador)
-                        linha("Poupança do mês para este objetivo", FormatadorDeMoeda.texto(poupancaPorObjetivo.arredondadoACentimos()))
+                        linha(String(localized: "Poupança do mês para este objetivo"), FormatadorDeMoeda.texto(poupancaPorObjetivo.arredondadoACentimos()))
                     }
                 }
                 .padding(.horizontal, 16)
@@ -771,10 +773,10 @@ private struct DetalheDoObjetivo: View {
 
     private var explicacao: String {
         switch ritmo.estado {
-        case .concluido: "Chegaste ao valor. Podes manter o objetivo ou criar um novo."
-        case .noRitmo: "A poupança planeada para este mês chega para o ritmo que o prazo pede."
-        case .atrasado: "A poupança planeada não chega para o prazo. Reforça, aumenta a poupança do mês ou adia a data."
-        case .semPrazo: "Define uma data para a Lume calcular quanto precisas de guardar por mês."
+        case .concluido: String(localized: "Chegaste ao valor. Podes manter o objetivo ou criar um novo.")
+        case .noRitmo: String(localized: "A poupança planeada para este mês chega para o ritmo que o prazo pede.")
+        case .atrasado: String(localized: "A poupança planeada não chega para o prazo. Reforça, aumenta a poupança do mês ou adia a data.")
+        case .semPrazo: String(localized: "Define uma data para a Lume calcular quanto precisas de guardar por mês.")
         }
     }
 
@@ -806,7 +808,7 @@ private struct LinhaDeOrcamento: View {
             IconeDeCategoria(categoria: categoria, lado: 38)
             VStack(alignment: .leading, spacing: 7) {
                 HStack(alignment: .center) {
-                    Text(categoria.nome)
+                    Text(categoria.nome.traduzido)
                         .font(Tema.fonte(15, .semibold))
                         .foregroundStyle(Tema.tinta)
                     Spacer()
@@ -829,7 +831,7 @@ private struct LinhaDeOrcamento: View {
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(categoria.nome): \(FormatadorDeMoeda.texto(gasto)) de \(FormatadorDeMoeda.texto(orcamento)). \(legendaDisponivel)")
+        .accessibilityLabel("\(categoria.nome.traduzido): \(FormatadorDeMoeda.texto(gasto)) de \(FormatadorDeMoeda.texto(orcamento)). \(legendaDisponivel)")
     }
 
     private var orcamento: Decimal { categoria.orcamentoMensal ?? .zero }
@@ -844,9 +846,9 @@ private struct LinhaDeOrcamento: View {
     private var legendaDisponivel: String {
         let restante = orcamento - gasto
         guard restante >= .zero else {
-            return "Passaste \(FormatadorDeMoeda.texto(-restante))"
+            return String(localized: "Passaste \(FormatadorDeMoeda.texto(-restante))")
         }
-        return "\(FormatadorDeMoeda.texto(restante)) disponíveis"
+        return String(localized: "\(FormatadorDeMoeda.texto(restante)) disponíveis")
     }
 }
 
@@ -878,8 +880,8 @@ private struct DetalheDoLimiteView: View {
 
     private var legendaDisponivel: String {
         let restante = orcamento - gasto
-        guard restante >= .zero else { return "Passaste \(FormatadorDeMoeda.texto(-restante))" }
-        return "\(FormatadorDeMoeda.texto(restante)) disponíveis"
+        guard restante >= .zero else { return String(localized: "Passaste \(FormatadorDeMoeda.texto(-restante))") }
+        return String(localized: "\(FormatadorDeMoeda.texto(restante)) disponíveis")
     }
 
     var body: some View {
@@ -910,8 +912,8 @@ private struct DetalheDoLimiteView: View {
                 if movimentosDoMes.isEmpty {
                     EstadoVazio(
                         ilustracao: .lupa,
-                        titulo: "Sem movimentos",
-                        texto: "Ainda não há despesas em \(categoria.nome) este mês."
+                        titulo: String(localized: "Sem movimentos"),
+                        texto: String(localized: "Ainda não há despesas em \(categoria.nome.traduzido) este mês.")
                     )
                 } else {
                     TituloDeSeccao(titulo: "Movimentos do mês")
@@ -987,7 +989,7 @@ private struct EditarLimitesView: View {
                         .disabled(deslocacaoDeMes <= -1)
                         .accessibilityLabel("Mês anterior")
                     Spacer()
-                    Text(deslocacaoDeMes == 0 ? "Este mês" : dataSelecionada.formatted(.dateTime.month(.wide).locale(FormatadorDeMoeda.localidade)).capitalized)
+                    Text(deslocacaoDeMes == 0 ? String(localized: "Este mês") : dataSelecionada.formatted(.dateTime.month(.wide).locale(FormatadorDeMoeda.localidade)).capitalized)
                         .font(Tema.fonte(15, .medium))
                         .foregroundStyle(Tema.tinta)
                     Spacer()
@@ -1065,7 +1067,7 @@ private struct EditarLimitesView: View {
         @Bindable var categoria = categoria
         return HStack(spacing: 12) {
             IconeDeCategoria(categoria: categoria, lado: 32)
-            Text(categoria.nome)
+            Text(categoria.nome.traduzido)
                 .font(Tema.fonte(15))
                 .foregroundStyle(Tema.tinta)
             Spacer()

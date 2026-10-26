@@ -77,9 +77,9 @@ struct RecuperaView: View {
                             .font(Tema.fonte(14))
                             .foregroundStyle(Tema.tintaSuave)
                             .padding(.top, 6)
-                        ValorEmEuros(valor: total, tamanho: 40)
+                        ValorEmEuros(valor: total, tamanho: 40, emEuros: true)
                     }
-                    Text(porVer.isEmpty ? "Já viste tudo" : (porVer.count == 1 ? "1 verificação por ver" : "\(porVer.count) verificações por ver"))
+                    Text(porVer.isEmpty ? String(localized: "Já viste tudo") : (porVer.count == 1 ? String(localized: "1 verificação por ver") : String(localized: "\(porVer.count) verificações por ver")))
                         .font(Tema.fonte(total > 0 ? 13 : 22, total > 0 ? .regular : .semibold))
                         .foregroundStyle(total > 0 ? Tema.tintaSuave : Tema.tinta)
                         .padding(.top, total > 0 ? 0 : 6)
@@ -172,7 +172,7 @@ private struct CartaoDeVerificacao: View {
                 Text(verificacao.titulo)
                     .font(Tema.fonte(15, .medium))
                     .foregroundStyle(Tema.tintaSuave)
-                Text(estado == .feito ? "Verificado" : "Não se aplica")
+                Text(estado == .feito ? String(localized: "Verificado") : String(localized: "Não se aplica"))
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }

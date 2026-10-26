@@ -12,9 +12,11 @@ struct ValorEmEuros: View {
     var tamanho: CGFloat = 38
     var peso: Font.Weight = .semibold
     var cor: Color = Tema.tinta
+    /// Sempre em euros (o Descobrir), seja qual for a moeda escolhida.
+    var emEuros = false
 
     var body: some View {
-        let texto = FormatadorDeMoeda.texto(valor)
+        let texto = emEuros ? FormatadorDeMoeda.emEuros(valor) : FormatadorDeMoeda.texto(valor)
         let partes = dividir(texto)
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(partes.inteiro)
@@ -34,7 +36,8 @@ struct ValorEmEuros: View {
 
     /// "1 059,76 €" → ("1 059", ",76 €"). Sem vírgula, fica tudo grande.
     private func dividir(_ texto: String) -> (inteiro: String, resto: String) {
-        guard let virgula = texto.lastIndex(of: ",") else { return (texto, "") }
+        let separador: Character = FormatadorDeMoeda.localidade.decimalSeparator?.first ?? ","
+        guard let virgula = texto.lastIndex(of: separador) else { return (texto, "") }
         return (String(texto[..<virgula]), String(texto[virgula...]))
     }
 }
@@ -158,9 +161,9 @@ struct AnelDoMes: View {
     let fracao: Double
     var lado: CGFloat = 64
     /// A palavra por baixo da percentagem.
-    var rotulo = "usado"
+    var rotulo = String(localized: "usado")
     /// O que o VoiceOver diz a seguir à percentagem.
-    var descricao = "do orçamento usado"
+    var descricao = String(localized: "do orçamento usado")
 
     var body: some View {
         let limitada = min(max(fracao, 0), 1)
@@ -191,7 +194,7 @@ struct AnelDoMes: View {
         }
         .frame(width: lado, height: lado)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Int((fracao * 100).rounded())) por cento \(descricao)")
+        .accessibilityLabel("\(Int((fracao * 100).rounded())) por cento \(descricao.traduzido)")
     }
 }
 

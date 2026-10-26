@@ -9,10 +9,10 @@ struct ApoiosView: View {
 
         var titulo: String {
             switch self {
-            case .temDireito: "Tens direito"
-            case .quase: "Quase"
-            case .talvez: "Talvez"
-            case .futuro: "Futuro"
+            case .temDireito: String(localized: "Tens direito")
+            case .quase: String(localized: "Quase")
+            case .talvez: String(localized: "Talvez")
+            case .futuro: String(localized: "Futuro")
             }
         }
     }
@@ -93,12 +93,16 @@ struct ApoiosView: View {
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(completo ? "Questionário completo" : (progresso > 0 ? "Questionário a meio" : "Começa pelo questionário"))
+                    Group {
+                        if completo { Text("Questionário completo") }
+                        else if progresso > 0 { Text("Questionário a meio") }
+                        else { Text("Começa pelo questionário") }
+                    }
                         .font(Tema.fonte(18, .semibold))
                         .foregroundStyle(Tema.tinta)
                     Text(completo
-                         ? "Mudou alguma coisa na tua vida? Revê as respostas."
-                         : "Quanto mais respondes, mais certo fica o resultado.")
+                         ? String(localized: "Mudou alguma coisa na tua vida? Revê as respostas.")
+                         : String(localized: "Quanto mais respondes, mais certo fica o resultado."))
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
@@ -107,7 +111,7 @@ struct ApoiosView: View {
                 AnelDoMes(fracao: progresso, lado: 62, rotulo: "feito", descricao: "do questionário respondido")
             }
             BotaoLume(
-                titulo: completo ? "Rever respostas" : (progresso > 0 ? "Continuar" : "Começar"),
+                titulo: completo ? String(localized: "Rever respostas") : (progresso > 0 ? String(localized: "Continuar") : String(localized: "Começar")),
                 simbolo: completo ? "pencil" : "arrow.right",
                 fundoPersonalizado: Tema.superficie
             ) {
@@ -159,10 +163,10 @@ struct ApoiosView: View {
 
     private var textoVazio: String {
         switch segmento {
-        case .temDireito: "Ainda nada confirmado.\nResponde ao questionário para descobrir."
-        case .quase: "Nada a um passo de distância."
-        case .talvez: "Nada à espera de respostas."
-        case .futuro: "Nada para mais tarde, por agora."
+        case .temDireito: String(localized: "Ainda nada confirmado.\nResponde ao questionário para descobrir.")
+        case .quase: String(localized: "Nada a um passo de distância.")
+        case .talvez: String(localized: "Nada à espera de respostas.")
+        case .futuro: String(localized: "Nada para mais tarde, por agora.")
         }
     }
 
@@ -170,12 +174,12 @@ struct ApoiosView: View {
     private func nota(_ resultado: ResultadoDeDireito) -> String? {
         switch segmento {
         case .temDireito: return nil
-        case .quase: return resultado.passoEmFalta.map { "Falta: \($0)" }
+        case .quase: return resultado.passoEmFalta.map { String(localized: "Falta: \($0)") }
         case .talvez:
             guard let pacote = estado.pacote,
                   let pergunta = LeituraDeRespostas.emFalta(resultado.direito, pacote: pacote, respostas: estado.respostas).first
-            else { return "Faltam respostas para saber." }
-            return "Responde a «\(pergunta.texto)» para saber."
+            else { return String(localized: "Faltam respostas para saber.") }
+            return String(localized: "Responde a «\(pergunta.texto)» para saber.")
         case .futuro: return resultado.direito.futuroTexto
         }
     }

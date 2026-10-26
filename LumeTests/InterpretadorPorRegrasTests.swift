@@ -116,4 +116,37 @@ struct InterpretadorPorRegrasTests {
     func semSugestao() {
         #expect(InterpretadorPorRegras.sugerirCategoria(para: "coisa 12", entre: categorias) == nil)
     }
+
+    // MARK: - Em inglês
+
+    @Test("'spent 12.50 on lunch yesterday' — inglês: data, descrição e categoria")
+    func almocoEmIngles() async throws {
+        let proposta = try await interpretador.interpretar("spent 12.50 on lunch yesterday", categorias: categorias, hoje: hoje)
+
+        let ontem = calendario.date(byAdding: .day, value: -1, to: hoje)!
+        #expect(proposta.valor == eur("12.50"))
+        #expect(proposta.tipo == .despesa)
+        #expect(proposta.descricao == "Lunch")
+        #expect(proposta.nomeDaCategoria == "Restauração")
+        #expect(calendario.isDate(proposta.data, inSameDayAs: ontem))
+    }
+
+    @Test("'got my salary 1450' — inglês: receita")
+    func salarioEmIngles() async throws {
+        let proposta = try await interpretador.interpretar("got my salary 1450", categorias: categorias, hoje: hoje)
+
+        #expect(proposta.valor == 1450)
+        #expect(proposta.tipo == .receita)
+        #expect(proposta.descricao == "Salary")
+    }
+
+    @Test("'groceries 23.41 the day before yesterday' — inglês: anteontem e supermercado")
+    func comprasEmIngles() async throws {
+        let proposta = try await interpretador.interpretar("groceries 23.41 the day before yesterday", categorias: categorias, hoje: hoje)
+
+        let anteontem = calendario.date(byAdding: .day, value: -2, to: hoje)!
+        #expect(proposta.nomeDaCategoria == "Supermercado")
+        #expect(proposta.descricao == "Groceries")
+        #expect(calendario.isDate(proposta.data, inSameDayAs: anteontem))
+    }
 }

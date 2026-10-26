@@ -294,8 +294,8 @@ struct LinhaDeTransacao: View {
 
     private var detalhe: String? {
         let partes: [String?] = switch estilo {
-        case .resumo: [dataCurta, transacao.categoria?.nome]
-        case .extrato: [transacao.categoria?.nome, hora, transacao.conta?.nome]
+        case .resumo: [dataCurta, transacao.categoria?.nome.traduzido]
+        case .extrato: [transacao.categoria?.nome.traduzido, hora, transacao.conta?.nome]
         }
         let visiveis = partes.compactMap { $0 }.filter { !$0.isEmpty }
         return visiveis.isEmpty ? nil : visiveis.joined(separator: " · ")
@@ -313,8 +313,8 @@ struct LinhaDeTransacao: View {
 
     private var dataCurta: String? {
         let calendario = Calendar.current
-        if calendario.isDateInToday(transacao.data) { return "Hoje" }
-        if calendario.isDateInYesterday(transacao.data) { return "Ontem" }
+        if calendario.isDateInToday(transacao.data) { return String(localized: "Hoje") }
+        if calendario.isDateInYesterday(transacao.data) { return String(localized: "Ontem") }
         return transacao.data.formatted(
             .dateTime.day().month(.abbreviated).locale(FormatadorDeMoeda.localidade)
         )
@@ -566,9 +566,9 @@ extension OrigemTransacao {
     var nome: String? {
         switch self {
         case .manual: nil
-        case .texto: "Texto"
-        case .voz: "Voz"
-        case .talao: "Talão"
+        case .texto: String(localized: "Texto")
+        case .voz: String(localized: "Voz")
+        case .talao: String(localized: "Talão")
         case .applePay: "Apple Pay"
         }
     }

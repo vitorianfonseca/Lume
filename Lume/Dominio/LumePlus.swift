@@ -20,19 +20,19 @@ nonisolated enum LumePlus {
 
         var titulo: String {
             switch self {
-            case .explica: "Explica-me isto"
-            case .simuladores: "Simuladores de trabalho e casa"
-            case .planoDeDividas: "Plano para sair das dívidas"
-            case .temasExtra: "Todos os temas"
+            case .explica: String(localized: "Explica-me isto")
+            case .simuladores: String(localized: "Simuladores de trabalho e casa")
+            case .planoDeDividas: String(localized: "Plano para sair das dívidas")
+            case .temasExtra: String(localized: "Todos os temas")
             }
         }
 
         var descricao: String {
             switch self {
-            case .explica: "Fotografa uma carta ou fatura e percebe o que diz e o que tens de fazer."
-            case .simuladores: "Recibos verdes ou empresa, a prestação do crédito e o IMT Jovem."
-            case .planoDeDividas: "A ordem certa para pagar, e quando ficas livre."
-            case .temasExtra: "Vinte paletas, claras e escuras."
+            case .explica: String(localized: "Fotografa uma carta ou fatura e percebe o que diz e o que tens de fazer.")
+            case .simuladores: String(localized: "Recibos verdes ou empresa, a prestação do crédito e o IMT Jovem.")
+            case .planoDeDividas: String(localized: "A ordem certa para pagar, e quando ficas livre.")
+            case .temasExtra: String(localized: "Vinte paletas, claras e escuras.")
             }
         }
 

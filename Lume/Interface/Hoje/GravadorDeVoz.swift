@@ -3,7 +3,8 @@ import Foundation
 import Observation
 import Speech
 
-/// Captura voz e transforma-a em texto (pt-PT), preferindo o modelo local.
+/// Captura voz e transforma-a em texto (na língua da app, ou pt-PT se o
+/// reconhecimento não a suportar), preferindo o modelo local.
 /// A voz é só outra forma de escrever: a interpretação continua no
 /// interpretador de texto, e nada é gravado sem confirmação no cartão.
 @Observable @MainActor
@@ -62,16 +63,16 @@ final class GravadorDeVoz {
             SFSpeechRecognizer.requestAuthorization { continuacao.resume(returning: $0) }
         }
         guard autorizacao == .authorized else {
-            estado = .semPermissao("Para ditares registos, autoriza o reconhecimento de voz nas Definições.")
+            estado = .semPermissao(String(localized: "Para ditares registos, autoriza o reconhecimento de voz nas Definições."))
             return
         }
         guard await AVAudioApplication.requestRecordPermission() else {
-            estado = .semPermissao("Para ditares registos, autoriza o microfone nas Definições.")
+            estado = .semPermissao(String(localized: "Para ditares registos, autoriza o microfone nas Definições."))
             return
         }
-        guard let reconhecedor = SFSpeechRecognizer(locale: FormatadorDeMoeda.localidade),
+        guard let reconhecedor = SFSpeechRecognizer(locale: Self.localidadeDoReconhecimento),
               reconhecedor.isAvailable else {
-            estado = .indisponivel("O reconhecimento de voz não está disponível neste momento.")
+            estado = .indisponivel(String(localized: "O reconhecimento de voz não está disponível neste momento."))
             return
         }
 
@@ -118,15 +119,37 @@ final class GravadorDeVoz {
                     if terminou, aGravar {
                         parar()
                         if transcricao.isEmpty {
-                            estado = .indisponivel("Não consegui ouvir nada. Fala um pouco mais perto do iPhone.")
+                            estado = .indisponivel(String(localized: "Não consegui ouvir nada. Fala um pouco mais perto do iPhone."))
                         }
                     }
                 }
             }
         } catch {
             parar()
-            estado = .indisponivel("Não consegui começar a gravar.")
+            estado = .indisponivel(String(localized: "Não consegui começar a gravar."))
         }
+    }
+
+    /// A língua da app, se o reconhecimento de voz a suportar (a mesma
+    /// localidade, ou outra variante da mesma língua); senão, pt-PT.
+    private static var localidadeDoReconhecimento: Locale {
+        let reserva = Locale(identifier: "pt-PT")
+        let atual = Locale.current
+        let suportadas = SFSpeechRecognizer.supportedLocales()
+        if let exata = suportadas.first(where: { $0.identifier(.bcp47) == atual.identifier(.bcp47) }) {
+            return exata
+        }
+        guard let lingua = atual.language.languageCode else { return reserva }
+        // Português: fica o pt-PT (a app é de Portugal), não o pt-BR.
+        if lingua == reserva.language.languageCode { return reserva }
+        let mesmaLingua = suportadas.filter { $0.language.languageCode == lingua }
+        // A mesma região da pessoa; senão, a região habitual da língua
+        // (en → en-US); senão, qualquer variante.
+        let regiaoHabitual = Locale.Language(identifier: Locale.Language(languageCode: lingua).maximalIdentifier).region
+        return mesmaLingua.first { $0.region == atual.region }
+            ?? mesmaLingua.first { $0.region == regiaoHabitual }
+            ?? mesmaLingua.min { $0.identifier < $1.identifier }
+            ?? reserva
     }
 
     func parar() {

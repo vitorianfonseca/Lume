@@ -43,7 +43,7 @@ struct NovaDividaView: View {
             aoGuardar: guardar
         ) {
             CampoDeFormulario(legenda: "NOME") {
-                campoDeTexto("Ex.: Cartão do banco", texto: $nome)
+                campoDeTexto(String(localized: "Ex.: Cartão do banco"), texto: $nome)
             }
             CampoDeFormulario(legenda: "TIPO") {
                 Picker("Tipo", selection: $tipo) {
@@ -81,8 +81,8 @@ struct NovaDividaView: View {
                         .font(Tema.fonte(15, .semibold))
                         .foregroundStyle(Tema.tinta)
                     Text(custo.extra > 0
-                         ? "\(FormatadorDeMoeda.texto(custo.extra)) a mais do que pagar de uma vez."
-                         : "Sem custo a mais do que pagar de uma vez.")
+                         ? String(localized: "\(FormatadorDeMoeda.texto(custo.extra)) a mais do que pagar de uma vez.")
+                         : String(localized: "Sem custo a mais do que pagar de uma vez."))
                         .font(Tema.fonte(13))
                         .foregroundStyle(custo.extra > 0 ? Tema.aviso : Tema.positivo)
                 }

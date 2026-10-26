@@ -23,9 +23,9 @@ enum ModoDeRegisto: String, CaseIterable, Identifiable {
     /// não slogan (auditoria UX). O título fica sempre "Registar".
     var legenda: String {
         switch self {
-        case .texto: "ESCREVE. CONFIRMA. FEITO."
-        case .voz: "FALA. CONFIRMA. FEITO."
-        case .talao: "FOTOGRAFA. CONFIRMA. FEITO."
+        case .texto: String(localized: "ESCREVE. CONFIRMA. FEITO.")
+        case .voz: String(localized: "FALA. CONFIRMA. FEITO.")
+        case .talao: String(localized: "FOTOGRAFA. CONFIRMA. FEITO.")
         }
     }
 }
@@ -80,8 +80,14 @@ struct RegistarView: View {
     @FocusState private var campoFocado: Bool
 
     /// Exemplos tocáveis do modo texto — incluem uma receita, para se ver
-    /// que também se regista dinheiro a entrar.
-    private let exemplos = ["café 1,20", "jantar 25 ontem", "Uber 8,40", "Recebi 1450 de salário"]
+    /// que também se regista dinheiro a entrar. Na língua da app: o
+    /// interpretador por regras percebe português e inglês.
+    private let exemplos = [
+        String(localized: "café 1,20", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
+        String(localized: "jantar 25 ontem", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
+        String(localized: "Uber 8,40", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
+        String(localized: "Recebi 1450 de salário", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
+    ]
 
     var body: some View {
         ScrollView {
@@ -218,8 +224,8 @@ struct RegistarView: View {
                 CartaoDeConfirmacaoView(
                     proposta: atual,
                     categorias: categorias,
-                    titulo: "EDITAR DETALHES",
-                    textoDeConfirmacao: "Aplicar",
+                    titulo: String(localized: "EDITAR DETALHES"),
+                    textoDeConfirmacao: String(localized: "Aplicar"),
                     aoConfirmar: { editada in
                         proposta = editada
                         mostrarEdicaoDoTalao = false
@@ -245,7 +251,7 @@ struct RegistarView: View {
     private var cabecalho: some View {
         // Título fixo: é o seletor que diz em que modo se está.
         CabecalhoDeEcra(
-            legenda: aReverVoz ? "REGISTADO POR VOZ" : modo.legenda,
+            legenda: aReverVoz ? String(localized: "REGISTADO POR VOZ") : modo.legenda,
             titulo: "Registar"
         )
     }
@@ -406,8 +412,8 @@ struct RegistarView: View {
     private func previsao(_ lida: PropostaDeTransacao) -> some View {
         let receita = lida.tipo == .receita
         let detalhe = [
-            receita ? "Receita" : nil,
-            lida.nomeDaCategoria ?? (receita ? nil : "Sem categoria"),
+            receita ? String(localized: "Receita") : nil,
+            lida.nomeDaCategoria?.traduzido ?? (receita ? nil : String(localized: "Sem categoria")),
             dataCurta(lida.data),
         ].compactMap { $0 }.joined(separator: " · ")
         return HStack(spacing: 8) {
@@ -430,8 +436,8 @@ struct RegistarView: View {
 
     private func dataCurta(_ data: Date) -> String {
         let calendario = Calendar.current
-        if calendario.isDateInToday(data) { return "Hoje" }
-        if calendario.isDateInYesterday(data) { return "Ontem" }
+        if calendario.isDateInToday(data) { return String(localized: "Hoje") }
+        if calendario.isDateInYesterday(data) { return String(localized: "Ontem") }
         return data.formatted(.dateTime.day().month(.abbreviated).locale(FormatadorDeMoeda.localidade))
     }
 
@@ -553,7 +559,7 @@ struct RegistarView: View {
         if let motivo = gravador.mensagem { return .erro(motivo) }
         // A análise falhou (sem valor): a mensagem do texto, dita para a voz.
         if viewModel.mensagemDeErro != nil, viewModel.origemDoRegisto == .voz {
-            return .erro("Não encontrei um valor no que disseste. Experimenta dizer “café 1,20”.")
+            return .erro(String(localized: "Não encontrei um valor no que disseste. Experimenta dizer “café 1,20”."))
         }
         return .inicial
     }
@@ -577,14 +583,14 @@ struct RegistarView: View {
             case .semPermissao(let motivo):
                 cartaoDeProblema(
                     simbolo: "mic.slash",
-                    titulo: "Sem acesso ao microfone",
+                    titulo: String(localized: "Sem acesso ao microfone"),
                     mensagem: motivo,
                     botao: BotaoLume(titulo: "Abrir Definições", simbolo: "gear") { abrirDefinicoes() }
                 )
             case .erro(let motivo):
                 cartaoDeProblema(
                     simbolo: "exclamationmark.bubble",
-                    titulo: "Não deu para perceber",
+                    titulo: String(localized: "Não deu para perceber"),
                     mensagem: motivo,
                     botao: BotaoLume(titulo: "Tentar outra vez", simbolo: "arrow.clockwise") { alternarVoz() }
                 )
@@ -652,7 +658,7 @@ struct RegistarView: View {
             if estado == .aPerceber {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 52)
             } else {
-                BotaoLume(titulo: estado == .aOuvir ? "Terminar e rever" : "Começar a falar", simbolo: estado == .aOuvir ? "stop.fill" : "mic.fill") {
+                BotaoLume(titulo: estado == .aOuvir ? String(localized: "Terminar e rever") : String(localized: "Começar a falar"), simbolo: estado == .aOuvir ? "stop.fill" : "mic.fill") {
                     alternarVoz()
                 }
             }
@@ -707,7 +713,7 @@ struct RegistarView: View {
     private var exemplosFalados: some View {
         VStack(alignment: .leading, spacing: 10) {
             Legenda("Experimenta dizer")
-            ForEach(["“Gastei 12,50 no almoço”", "“Uber 8,40 ontem”", "“Recebi 1450 de salário”"], id: \.self) { frase in
+            ForEach([String(localized: "“Gastei 12,50 no almoço”"), String(localized: "“Uber 8,40 ontem”"), String(localized: "“Recebi 1450 de salário”")], id: \.self) { frase in
                 HStack(spacing: 10) {
                     Image(systemName: "quote.bubble")
                         .font(.system(size: 13, weight: .medium))
@@ -745,7 +751,7 @@ struct RegistarView: View {
                     }
                     .buttonStyle(EscalaAoTocar())
                     .disabled(viewModel.aInterpretar)
-                    .accessibilityLabel(viewModel.aInterpretar ? "A ler o talão" : "Fotografar talão")
+                    .accessibilityLabel(viewModel.aInterpretar ? String(localized: "A ler o talão") : String(localized: "Fotografar talão"))
                     .transition(.opacity)
                 }
             }
@@ -824,8 +830,8 @@ struct RegistarView: View {
 
     private func resumoDaLeitura(_ atual: PropostaDeTransacao) -> String {
         let conta = contaEscolhida ?? contas.first(where: \.principal) ?? contas.first
-        let nomeDaConta = conta.map { $0.principal ? "Conta principal" : $0.nome }
-        return [atual.nomeDaCategoria ?? "Sem categoria", nomeDaConta]
+        let nomeDaConta = conta.map { $0.principal ? String(localized: "Conta principal") : $0.nome }
+        return [atual.nomeDaCategoria?.traduzido ?? String(localized: "Sem categoria"), nomeDaConta]
             .compactMap { $0 }
             .joined(separator: " · ")
     }
@@ -839,7 +845,7 @@ struct RegistarView: View {
         let data = (leitura?.data ?? atual.data)
             .formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(FormatadorDeMoeda.localidade))
         return PapelDeTalao {
-            Text((atual.loja ?? "Talão").uppercased())
+            Text((atual.loja ?? String(localized: "Talão")).uppercased())
                 .font(.system(size: 15, weight: .bold, design: .monospaced))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -880,12 +886,12 @@ struct RegistarView: View {
     // MARK: - Confirmar
 
     private var tituloDoReconhecimento: String {
-        viewModel.origemDoRegisto == .manual ? "A repetir. Confirma os detalhes." : "Confirma os detalhes."
+        viewModel.origemDoRegisto == .manual ? String(localized: "A repetir. Confirma os detalhes.") : String(localized: "Confirma os detalhes.")
     }
 
     private var textoDoBotaoGuardar: String {
-        if viewModel.origemDoRegisto == .talao { return "Confirmar e guardar" }
-        return proposta?.tipo == .receita ? "Guardar receita" : "Guardar despesa"
+        if viewModel.origemDoRegisto == .talao { return String(localized: "Confirmar e guardar") }
+        return proposta?.tipo == .receita ? String(localized: "Guardar receita") : String(localized: "Guardar despesa")
     }
 
     /// O cartão "Depois desta despesa": o limite da categoria depois de
@@ -910,12 +916,13 @@ struct RegistarView: View {
                 Text("Depois desta despesa")
                     .font(Tema.fonte(13, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("\(categoria.nome): \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(depois))) de \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(orcamento)))")
+                Text("\(categoria.nome.traduzido): \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(depois))) de \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(orcamento)))")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                 Text(restante >= .zero
-                    ? "Ficam \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(restante))) disponíveis."
-                    : "Passas o limite em \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(-restante))).")
+                    ? String(localized: "Ficam \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(restante))) disponíveis.")
+                    : String(localized: "Passas o limite em \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoSimples(-restante))).")
+                )
                     .font(Tema.fonte(13))
                     .foregroundStyle(restante >= .zero ? Tema.tintaSuave : Tema.negativo)
             }
@@ -944,7 +951,7 @@ struct RegistarView: View {
                     SeletorSegmentado(
                         opcoes: TipoTransacao.allCases,
                         escolhida: ligacaoProposta.tipo,
-                        titulo: { $0 == .despesa ? "Despesa" : "Receita" },
+                        titulo: { $0 == .despesa ? String(localized: "Despesa") : String(localized: "Receita") },
                         altura: 34
                     )
 
@@ -968,11 +975,11 @@ struct RegistarView: View {
 
                     Divider().overlay(Tema.separador)
 
-                    linhaDeDetalhe("Categoria", simbolo: "square.grid.2x2") {
+                    linhaDeDetalhe(String(localized: "Categoria"), simbolo: "square.grid.2x2") {
                         Picker("Categoria", selection: ligacaoProposta.nomeDaCategoria) {
                             Text("Sem categoria").tag(String?.none)
                             ForEach(categorias) { categoria in
-                                Text(categoria.nome).tag(String?.some(categoria.nome))
+                                Text(categoria.nome.traduzido).tag(String?.some(categoria.nome))
                             }
                         }
                         .labelsHidden()
@@ -980,13 +987,13 @@ struct RegistarView: View {
                         .fixedSize()
                     }
 
-                    linhaDeDetalhe("Data", simbolo: "calendar") {
+                    linhaDeDetalhe(String(localized: "Data"), simbolo: "calendar") {
                         DatePicker("", selection: ligacaoProposta.data, displayedComponents: .date)
                             .labelsHidden()
                             .environment(\.locale, FormatadorDeMoeda.localidade)
                     }
 
-                    linhaDeDetalhe("Conta", simbolo: "creditcard") {
+                    linhaDeDetalhe(String(localized: "Conta"), simbolo: "creditcard") {
                         Picker("Conta", selection: $contaEscolhida) {
                             ForEach(contas) { conta in
                                 Text(conta.nome).tag(Conta?.some(conta))
@@ -1280,7 +1287,7 @@ private struct TalaoADigitalizar: View {
             }
             Picotado()
             HStack(spacing: 8) {
-                Text(aLer ? "A ler o talão…" : "À espera do talão")
+                Text(aLer ? String(localized: "A ler o talão…") : String(localized: "À espera do talão"))
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundStyle(aLer ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
                 Spacer()

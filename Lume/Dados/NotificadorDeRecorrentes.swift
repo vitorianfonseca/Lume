@@ -31,7 +31,7 @@ enum NotificadorDeRecorrentes {
                 componentes.hour = 9
                 if let disparo = calendario.date(from: componentes), disparo > .now {
                     let conteudo = UNMutableNotificationContent()
-                    conteudo.title = "Conta fixa amanhã"
+                    conteudo.title = String(localized: "Conta fixa amanhã")
                     conteudo.body = "\(recorrente.nome) · \(FormatadorDeMoeda.texto(recorrente.valor))"
                     conteudo.sound = .default
                     let pedido = UNNotificationRequest(
@@ -49,9 +49,9 @@ enum NotificadorDeRecorrentes {
                 var componentes = calendario.dateComponents([.year, .month, .day], from: aviso)
                 componentes.hour = 9
                 let conteudo = UNMutableNotificationContent()
-                conteudo.title = "Fidelização a acabar"
+                conteudo.title = String(localized: "Fidelização a acabar")
                 let dataPorExtenso = fim.formatted(.dateTime.day().month(.wide).locale(FormatadorDeMoeda.localidade))
-                conteudo.body = "A fidelização de \(recorrente.nome) acaba a \(dataPorExtenso) — é a altura de negociar ou mudar."
+                conteudo.body = String(localized: "A fidelização de \(recorrente.nome) acaba a \(dataPorExtenso) — é a altura de negociar ou mudar.")
                 conteudo.sound = .default
                 let pedido = UNNotificationRequest(
                     identifier: "\(prefixoDeFidelizacao)\(recorrente.nome)",
@@ -69,9 +69,9 @@ enum NotificadorDeRecorrentes {
         let centro = UNUserNotificationCenter.current()
         guard await centro.pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
-        conteudo.title = "\(recorrente.nome) ficou mais cara"
+        conteudo.title = String(localized: "\(recorrente.nome) ficou mais cara")
         let percentagem = Int((subida.fracao * 100).rounded())
-        conteudo.body = "Subiu \(FormatadorDeMoeda.texto(subida.diferenca)) (+\(percentagem)%), para \(FormatadorDeMoeda.texto(subida.valorDepois))."
+        conteudo.body = String(localized: "Subiu \(FormatadorDeMoeda.texto(subida.diferenca)) (+\(percentagem)%), para \(FormatadorDeMoeda.texto(subida.valorDepois)).")
         conteudo.sound = .default
         try? await centro.add(UNNotificationRequest(identifier: UUID().uuidString, content: conteudo, trigger: nil))
     }

@@ -82,7 +82,7 @@ struct QuestionarioView: View {
     private var barraDeCima: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                BotaoRedondo(simbolo: pergunta == nil ? "xmark" : "chevron.left", rotulo: pergunta == nil ? "Fechar" : "Voltar") {
+                BotaoRedondo(simbolo: pergunta == nil ? "xmark" : "chevron.left", rotulo: pergunta == nil ? String(localized: "Fechar") : String(localized: "Voltar")) {
                     pergunta == nil ? dismiss() : voltar()
                 }
                 Spacer()
@@ -128,7 +128,7 @@ struct QuestionarioView: View {
                                     .font(Tema.fonte(14))
                                     .foregroundStyle(Tema.tintaSuave)
                                     .padding(.top, 6)
-                                ValorEmEuros(valor: resultado.valorEstimadoMaximo, tamanho: 40)
+                                ValorEmEuros(valor: resultado.valorEstimadoMaximo, tamanho: 40, emEuros: true)
                                 Text("por ano")
                                     .font(Tema.fonte(12))
                                     .foregroundStyle(Tema.tintaSuave)
@@ -205,7 +205,7 @@ struct QuestionarioView: View {
         }
     }
 
-    private func contador(_ titulo: String, _ valor: Int, simbolo: String) -> some View {
+    private func contador(_ titulo: LocalizedStringKey, _ valor: Int, simbolo: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: simbolo)
                 .font(.system(size: 12, weight: .semibold))
@@ -309,10 +309,10 @@ private struct EcraDePergunta: View {
             }
         case .simNao:
             HStack(spacing: 10) {
-                opcaoBotao("Sim", simbolo: "checkmark", selecionada: marcada("sim", resposta == .booleano(true))) {
+                opcaoBotao(String(localized: "Sim"), simbolo: "checkmark", selecionada: marcada("sim", resposta == .booleano(true))) {
                     escolher("sim", .booleano(true))
                 }
-                opcaoBotao("Não", simbolo: "xmark", selecionada: marcada("nao", resposta == .booleano(false))) {
+                opcaoBotao(String(localized: "Não"), simbolo: "xmark", selecionada: marcada("nao", resposta == .booleano(false))) {
                     escolher("nao", .booleano(false))
                 }
             }
@@ -323,7 +323,7 @@ private struct EcraDePergunta: View {
                         if escolhidas.contains(opcao.id) { escolhidas.remove(opcao.id) } else { escolhidas.insert(opcao.id) }
                     }
                 }
-                BotaoLume(titulo: escolhidas.isEmpty ? "Nenhuma destas" : "Seguinte") {
+                BotaoLume(titulo: escolhidas.isEmpty ? String(localized: "Nenhuma destas") : String(localized: "Seguinte")) {
                     aoResponder(.opcoes(pergunta.opcoes.map(\.id).filter(escolhidas.contains)))
                 }
                 .padding(.top, 6)

@@ -96,7 +96,7 @@ struct TemasView: View {
     private func galeria(_ grupo: Paleta.Grupo) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                TituloDeSeccao(titulo: grupo.rawValue)
+                TituloDeSeccao(titulo: grupo.titulo)
                 Text(grupo.descricao)
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
@@ -154,7 +154,7 @@ struct TemasView: View {
         }
         .buttonStyle(EscalaAoTocar())
         .accessibilityLabel("\(paleta.nome): \(paleta.descricao)")
-        .accessibilityValue(paleta.id == paletaEscolhida ? "Em uso" : "")
+        .accessibilityValue(paleta.id == paletaEscolhida ? String(localized: "Em uso") : "")
         .accessibilityAddTraits(escolhida ? [.isSelected] : [])
     }
 }
@@ -323,7 +323,7 @@ private struct ResumoEmMiniatura: View {
         .lineLimit(1)
     }
 
-    private func coluna(_ titulo: String, _ inteiro: String, _ resto: String) -> some View {
+    private func coluna(_ titulo: LocalizedStringKey, _ inteiro: String, _ resto: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(titulo)
                 .font(Tema.fonte(11))
@@ -389,7 +389,7 @@ private struct ResumoEmMiniatura: View {
         }
     }
 
-    private func acao(_ titulo: String, simbolo: String?) -> some View {
+    private func acao(_ titulo: LocalizedStringKey, simbolo: String?) -> some View {
         HStack(spacing: 8) {
             Group {
                 if let simbolo {
@@ -451,7 +451,7 @@ private struct ResumoEmMiniatura: View {
 
     /// Um limite como no Resumo: ícone dourado verdadeiro, nome, valores,
     /// cápsula de percentagem (âmbar a partir de 75%) e barra.
-    private func limite(_ nome: String, simbolo: String, gasto: String, orcamento: String, fracao: Double) -> some View {
+    private func limite(_ nome: LocalizedStringKey, simbolo: String, gasto: String, orcamento: String, fracao: Double) -> some View {
         let cor = Tema.corDoLimite(fracao)
         return HStack(spacing: 12) {
             IconeDourado(simbolo: simbolo, lado: 38)
@@ -516,7 +516,7 @@ private struct ResumoEmMiniatura: View {
         .padding(.horizontal, 20)
     }
 
-    private func separador(_ titulo: String, simbolo: String, ativo: Bool = false) -> some View {
+    private func separador(_ titulo: LocalizedStringKey, simbolo: String, ativo: Bool = false) -> some View {
         VStack(spacing: 3) {
             Image(systemName: simbolo)
                 .font(.system(size: 17, weight: .medium))

@@ -16,18 +16,18 @@ enum AutenticadorLocal {
         let contexto = LAContext()
         var erro: NSError?
         guard contexto.canEvaluatePolicy(.deviceOwnerAuthentication, error: &erro) else {
-            return .falhou("Este iPhone não tem Face ID, Touch ID nem código configurado.")
+            return .falhou(String(localized: "Este iPhone não tem Face ID, Touch ID nem código configurado."))
         }
         do {
             let sucesso = try await contexto.evaluatePolicy(
                 .deviceOwnerAuthentication,
-                localizedReason: "Desbloquear a Lume"
+                localizedReason: String(localized: "Desbloquear a Lume")
             )
-            return sucesso ? .sucesso : .falhou("Não foi possível confirmar quem és.")
+            return sucesso ? .sucesso : .falhou(String(localized: "Não foi possível confirmar quem és."))
         } catch let erroDeAutenticacao as LAError where erroDeAutenticacao.code == .userCancel {
             return .falhou("")
         } catch {
-            return .falhou("Não foi possível confirmar quem és. Toca para tentar outra vez.")
+            return .falhou(String(localized: "Não foi possível confirmar quem és. Toca para tentar outra vez."))
         }
     }
 }

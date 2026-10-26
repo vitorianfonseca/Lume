@@ -123,21 +123,21 @@ struct BoasVindasView: View {
 
     private var legendaDoPasso: (String, String) {
         switch passo {
-        case .boasVindas: ("Boas-vindas à Lume", "Menos contas na cabeça. Mais espaço para viver.")
-        case .entrar: ("Entrar", "É bom ter-te de volta")
-        case .criarConta: ("Criar conta", "Cria o teu espaço")
-        case .recuperar: ("Palavra-passe", "Recuperar acesso")
-        case .ritmo: ("Passo 1 de 3", "Ao teu ritmo")
-        case .limite: ("Passo 2 de 3", "Um limite confortável")
-        case .notificacoes: ("Passo 3 de 3", "Só o que importa")
-        case .pronto: ("O teu espaço está pronto", "Tudo pronto, \(nomeParaSaudacao)")
+        case .boasVindas: (String(localized: "Boas-vindas à Lume"), String(localized: "Menos contas na cabeça. Mais espaço para viver."))
+        case .entrar: (String(localized: "Entrar"), String(localized: "É bom ter-te de volta"))
+        case .criarConta: (String(localized: "Criar conta"), String(localized: "Cria o teu espaço"))
+        case .recuperar: (String(localized: "Palavra-passe"), String(localized: "Recuperar acesso"))
+        case .ritmo: (String(localized: "Passo 1 de 3"), String(localized: "Ao teu ritmo"))
+        case .limite: (String(localized: "Passo 2 de 3"), String(localized: "Um limite confortável"))
+        case .notificacoes: (String(localized: "Passo 3 de 3"), String(localized: "Só o que importa"))
+        case .pronto: (String(localized: "O teu espaço está pronto"), String(localized: "Tudo pronto, \(nomeParaSaudacao)"))
         }
     }
 
     private var nomeParaSaudacao: String {
         let limpo = nome.trimmingCharacters(in: .whitespaces)
         if !limpo.isEmpty { return limpo }
-        return nomeDePerfil == "O teu nome" ? "estás em casa" : nomeDePerfil
+        return nomeDePerfil == "O teu nome" ? String(localized: "estás em casa") : nomeDePerfil
     }
 
     private var cabecalho: some View {
@@ -174,7 +174,7 @@ struct BoasVindasView: View {
             switch passo {
             case .boasVindas:
                 BotaoLume(titulo: "Começar") { ir(para: .ritmo) }
-                alternativa("Já tenho conta") { ir(para: .entrar) }
+                alternativa(String(localized: "Já tenho conta")) { ir(para: .entrar) }
 
             case .entrar:
                 BotaoLume(titulo: "Entrar") {
@@ -182,7 +182,7 @@ struct BoasVindasView: View {
                     ir(para: .ritmo)
                 }
                 .disabled(email.isEmpty)
-                alternativa("Continuar sem conta") { ir(para: .ritmo) }
+                alternativa(String(localized: "Continuar sem conta")) { ir(para: .ritmo) }
 
             case .criarConta:
                 BotaoLume(titulo: "Criar conta") {
@@ -190,28 +190,28 @@ struct BoasVindasView: View {
                     ir(para: .ritmo)
                 }
                 .disabled(nome.isEmpty || email.isEmpty)
-                alternativa("Prefiro começar sem conta") { ir(para: .ritmo) }
+                alternativa(String(localized: "Prefiro começar sem conta")) { ir(para: .ritmo) }
 
             case .recuperar:
                 BotaoLume(titulo: "Pedir ligação de recuperação") {
                     recuperacaoPedida = true
                 }
                 .disabled(email.isEmpty)
-                alternativa("Voltar a entrar") { voltar() }
+                alternativa(String(localized: "Voltar a entrar")) { voltar() }
 
             case .ritmo:
                 BotaoLume(titulo: "Continuar") {
                     aplicarRitmo()
                     ir(para: .limite)
                 }
-                alternativa("Configurar mais tarde") { concluir() }
+                alternativa(String(localized: "Configurar mais tarde")) { concluir() }
 
             case .limite:
                 BotaoLume(titulo: "Guardar e continuar") {
                     aplicarLimite()
                     ir(para: .notificacoes)
                 }
-                alternativa("Saltar por agora") { ir(para: .notificacoes) }
+                alternativa(String(localized: "Saltar por agora")) { ir(para: .notificacoes) }
 
             case .notificacoes:
                 BotaoLume(titulo: "Ativar notificações") {
@@ -221,7 +221,7 @@ struct BoasVindasView: View {
                         ir(para: .pronto)
                     }
                 }
-                alternativa("Agora não") { ir(para: .pronto) }
+                alternativa(String(localized: "Agora não")) { ir(para: .pronto) }
 
             case .pronto:
                 BotaoLume(titulo: "Entrar na minha Lume") { concluir() }
@@ -256,8 +256,8 @@ struct BoasVindasView: View {
     }
 
     private func campoDeEmail() -> some View {
-        campo("Email") {
-            TextField("Email", text: $email, prompt: exemplo("nome@exemplo.pt"))
+        campo(String(localized: "Email")) {
+            TextField("Email", text: $email, prompt: exemplo(String(localized: "nome@exemplo.pt")))
                 .keyboardType(.emailAddress)
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
@@ -342,9 +342,9 @@ struct BoasVindasView: View {
         .frame(maxWidth: .infinity)
 
         VStack(alignment: .leading, spacing: 16) {
-            vantagem(.balao, "Escreve como falas", "Ou fala, ou fotografa um talão.")
-            vantagem(.cartoes, "Percebe para onde vai", "Movimentos, contas e limites num só lugar.")
-            vantagem(.cadeado, "O teu espaço, privado", "Podes começar sem criar conta.")
+            vantagem(.balao, String(localized: "Escreve como falas"), String(localized: "Ou fala, ou fotografa um talão."))
+            vantagem(.cartoes, String(localized: "Percebe para onde vai"), String(localized: "Movimentos, contas e limites num só lugar."))
+            vantagem(.cadeado, String(localized: "O teu espaço, privado"), String(localized: "Podes começar sem criar conta."))
         }
         .padding(.top, 16)
     }
@@ -373,8 +373,8 @@ struct BoasVindasView: View {
             .foregroundStyle(Tema.tintaSuave)
 
         campoDeEmail()
-        campo("Palavra-passe") {
-            SecureField("Palavra-passe", text: $palavraPasse, prompt: exemplo("Introduz a tua palavra-passe"))
+        campo(String(localized: "Palavra-passe")) {
+            SecureField("Palavra-passe", text: $palavraPasse, prompt: exemplo(String(localized: "Introduz a tua palavra-passe")))
                 .textContentType(.password)
         }
 
@@ -385,7 +385,7 @@ struct BoasVindasView: View {
                 .accessibilityLabel("Esqueci-me da palavra-passe")
         }
 
-        nota("A entrada é opcional. Podes usar a Lume localmente e configurar a conta mais tarde.")
+        nota(String(localized: "A entrada é opcional. Podes usar a Lume localmente e configurar a conta mais tarde."))
     }
 
     @ViewBuilder
@@ -394,14 +394,14 @@ struct BoasVindasView: View {
             .font(Tema.fonte(15))
             .foregroundStyle(Tema.tintaSuave)
 
-        campo("Nome") {
-            TextField("Nome", text: $nome, prompt: exemplo("Como te podemos chamar?"))
+        campo(String(localized: "Nome")) {
+            TextField("Nome", text: $nome, prompt: exemplo(String(localized: "Como te podemos chamar?")))
                 .textContentType(.givenName)
         }
         campoDeEmail()
         VStack(alignment: .leading, spacing: 6) {
-            campo("Palavra-passe") {
-                SecureField("Palavra-passe", text: $palavraPasse, prompt: exemplo("Cria uma palavra-passe"))
+            campo(String(localized: "Palavra-passe")) {
+                SecureField("Palavra-passe", text: $palavraPasse, prompt: exemplo(String(localized: "Cria uma palavra-passe")))
                     .textContentType(.newPassword)
             }
             Text("Usa pelo menos 12 caracteres.")
@@ -409,23 +409,23 @@ struct BoasVindasView: View {
                 .foregroundStyle(Tema.tintaSuave)
         }
 
-        nota("Ao criar conta, aceitas os Termos de utilização e a Política de privacidade.")
+        nota(String(localized: "Ao criar conta, aceitas os Termos de utilização e a Política de privacidade."))
     }
 
     @ViewBuilder
     private var recuperar: some View {
         cartaoDeDestaque(
             ilustracao: .cadeado,
-            titulo: "Vamos ajudar-te a voltar a entrar.",
-            texto: "Indica o email associado à tua conta para pedires uma ligação de recuperação."
+            titulo: String(localized: "Vamos ajudar-te a voltar a entrar."),
+            texto: String(localized: "Indica o email associado à tua conta para pedires uma ligação de recuperação.")
         )
 
         campoDeEmail()
 
         nota(
             recuperacaoPedida
-                ? "Pedido enviado. Verifica a tua caixa de entrada."
-                : "Se existir uma conta com este email, receberás as instruções na tua caixa de entrada.",
+                ? String(localized: "Pedido enviado. Verifica a tua caixa de entrada.")
+                : String(localized: "Se existir uma conta com este email, receberás as instruções na tua caixa de entrada."),
             cor: recuperacaoPedida ? Tema.positivo : Tema.tintaSuave
         )
     }
@@ -438,23 +438,23 @@ struct BoasVindasView: View {
             .font(Tema.fonte(15))
             .foregroundStyle(Tema.tintaSuave)
 
-        campo("Como te podemos chamar?") {
-            TextField("Nome", text: $nome, prompt: exemplo("O teu nome"))
+        campo(String(localized: "Como te podemos chamar?")) {
+            TextField("Nome", text: $nome, prompt: exemplo(String(localized: "O teu nome")))
                 .textContentType(.givenName)
         }
-        campo("Moeda principal") {
+        campo(String(localized: "Moeda principal")) {
             Text("Euro · EUR")
                 .foregroundStyle(Tema.tintaSuave)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        campo("Nome da primeira conta") {
-            TextField("Nome da conta", text: $nomeDaConta, prompt: exemplo("Conta principal"))
+        campo(String(localized: "Nome da primeira conta")) {
+            TextField("Nome da conta", text: $nomeDaConta, prompt: exemplo(String(localized: "Conta principal")))
         }
 
         cartaoDeDestaque(
             ilustracao: .cartoes,
-            titulo: "Começa com o que já sabes.",
-            texto: "Esta conta organiza os teus registos. Não precisas de ligar o teu banco."
+            titulo: String(localized: "Começa com o que já sabes."),
+            texto: String(localized: "Esta conta organiza os teus registos. Não precisas de ligar o teu banco.")
         )
     }
 
@@ -502,7 +502,7 @@ struct BoasVindasView: View {
         if !categorias.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Legenda("Começamos com")
-                FluxoDeChips(nomes: categorias.map(\.nome))
+                FluxoDeChips(nomes: categorias.map(\.nome.traduzido))
             }
         }
     }
@@ -528,19 +528,19 @@ struct BoasVindasView: View {
     private var notificacoes: some View {
         cartaoDeDestaque(
             simbolo: "bell",
-            titulo: "Um lembrete na altura certa.",
-            texto: "Recebe avisos quando estiveres perto de um limite e um resumo no fim da semana."
+            titulo: String(localized: "Um lembrete na altura certa."),
+            texto: String(localized: "Recebe avisos quando estiveres perto de um limite e um resumo no fim da semana.")
         )
 
         VStack(alignment: .leading, spacing: 0) {
-            linhaDeNotificacao("Limites de orçamento", "Sabe quando uma categoria precisa de atenção.")
+            linhaDeNotificacao(String(localized: "Limites de orçamento"), String(localized: "Sabe quando uma categoria precisa de atenção."))
             Divider().overlay(Tema.separador)
-            linhaDeNotificacao("Resumo semanal", "Vê os teus gastos e o que ainda tens disponível.")
+            linhaDeNotificacao(String(localized: "Resumo semanal"), String(localized: "Vê os teus gastos e o que ainda tens disponível."))
         }
         .padding(.horizontal, 18)
         .cartao()
 
-        nota("Podes alterar esta escolha no Perfil.")
+        nota(String(localized: "Podes alterar esta escolha no Perfil."))
     }
 
     private func linhaDeNotificacao(_ titulo: String, _ texto: String) -> some View {
@@ -587,11 +587,11 @@ struct BoasVindasView: View {
         .frame(maxWidth: .infinity)
 
         VStack(spacing: 0) {
-            linhaDeResumo("Moeda", "Euro · EUR")
+            linhaDeResumo(String(localized: "Moeda"), String(localized: "Euro · EUR"))
             Divider().overlay(Tema.separador)
-            linhaDeResumo("Conta", contas.first(where: \.principal)?.nome ?? nomeDaConta)
+            linhaDeResumo(String(localized: "Conta"), contas.first(where: \.principal)?.nome ?? nomeDaConta)
             Divider().overlay(Tema.separador)
-            linhaDeResumo("Orçamento mensal", orcamento > .zero ? FormatadorDeMoeda.texto(orcamento) : "Por definir")
+            linhaDeResumo(String(localized: "Orçamento mensal"), orcamento > .zero ? FormatadorDeMoeda.texto(orcamento) : String(localized: "Por definir"))
         }
         .padding(.horizontal, 18)
         .cartao()

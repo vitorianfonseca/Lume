@@ -32,7 +32,13 @@ nonisolated enum LeitorDeTalao {
     /// com o "Explica-me isto".
     static func reconhecerTexto(em dados: Data) async throws -> [String] {
         var pedido = RecognizeTextRequest()
-        pedido.recognitionLanguages = [Locale.Language(identifier: "pt-PT")]
+        // Os talões são portugueses; a língua da app entra a seguir, para
+        // talões de outros países (ex.: em viagem).
+        let portugues = Locale.Language(identifier: "pt-PT")
+        let atual = Locale.current.language
+        pedido.recognitionLanguages = atual.languageCode == portugues.languageCode
+            ? [portugues]
+            : [portugues, atual]
         pedido.usesLanguageCorrection = true
 
         let observacoes = try await pedido.perform(on: dados)

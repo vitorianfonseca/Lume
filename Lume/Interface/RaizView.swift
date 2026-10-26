@@ -390,11 +390,11 @@ private struct BarraDeSeparadores: View {
     }
 
     private let itens: [Item] = [
-        Item(separador: .resumo, titulo: "Resumo", simbolo: "house"),
-        Item(separador: .movimentos, titulo: "Movimentos", simbolo: "list.bullet"),
-        Item(separador: .registar, titulo: "Registar", simbolo: "plus.square.fill"),
-        Item(separador: .planear, titulo: "Planear", simbolo: "creditcard"),
-        Item(separador: .descobrir, titulo: "Descobrir", simbolo: "sparkle.magnifyingglass"),
+        Item(separador: .resumo, titulo: String(localized: "Resumo"), simbolo: "house"),
+        Item(separador: .movimentos, titulo: String(localized: "Movimentos"), simbolo: "list.bullet"),
+        Item(separador: .registar, titulo: String(localized: "Registar"), simbolo: "plus.square.fill"),
+        Item(separador: .planear, titulo: String(localized: "Planear"), simbolo: "creditcard"),
+        Item(separador: .descobrir, titulo: String(localized: "Descobrir"), simbolo: "sparkle.magnifyingglass"),
     ]
 
     var body: some View {

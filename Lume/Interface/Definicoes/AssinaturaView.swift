@@ -88,7 +88,7 @@ struct AssinaturaView: View {
             if loja.produtos.isEmpty {
                 HStack(spacing: 10) {
                     if loja.aCarregar { ProgressView().tint(Tema.castanho) }
-                    Text(loja.aCarregar ? "A falar com a App Store…" : "Os planos não estão disponíveis agora.")
+                    Text(loja.aCarregar ? String(localized: "A falar com a App Store…") : String(localized: "Os planos não estão disponíveis agora."))
                         .font(Tema.fonte(14))
                         .foregroundStyle(Tema.tintaSuave)
                 }
@@ -110,7 +110,7 @@ struct AssinaturaView: View {
             }
 
             BotaoLume(
-                titulo: loja.aComprar ? "A comprar…" : textoDoBotao,
+                titulo: loja.aComprar ? String(localized: "A comprar…") : textoDoBotao,
                 simbolo: loja.aComprar ? nil : "sparkles"
             ) {
                 guard let produto else { return }
@@ -124,11 +124,11 @@ struct AssinaturaView: View {
     }
 
     private var textoDoBotao: String {
-        guard let produto else { return "Assinar" }
+        guard let produto else { return String(localized: "Assinar") }
         if let oferta = produto.subscription?.introductoryOffer, oferta.paymentMode == .freeTrial {
-            return "Experimentar \(Self.periodo(oferta.period)) grátis"
+            return String(localized: "Experimentar \(Self.periodo(oferta.period)) grátis")
         }
-        return "Assinar por \(produto.displayPrice)"
+        return String(localized: "Assinar por \(produto.displayPrice)")
     }
 
     private func cartaoDoPlano(_ produto: Product) -> some View {
@@ -148,7 +148,7 @@ struct AssinaturaView: View {
                 .frame(width: 22, height: 22)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
-                        Text(anual ? "Anual" : "Mensal")
+                        Text(anual ? String(localized: "Anual") : String(localized: "Mensal"))
                             .font(Tema.fonte(16, .semibold))
                             .foregroundStyle(Tema.tinta)
                         if let poupanca {
@@ -165,7 +165,7 @@ struct AssinaturaView: View {
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     } else {
-                        Text(anual ? "Pagas uma vez por ano" : "Cancelas quando quiseres")
+                        Text(anual ? String(localized: "Pagas uma vez por ano") : String(localized: "Cancelas quando quiseres"))
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     }
@@ -176,7 +176,7 @@ struct AssinaturaView: View {
                         .font(Tema.fonte(17, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Tema.tinta)
-                    Text(anual ? "por ano" : "por mês")
+                    Text(anual ? String(localized: "por ano") : String(localized: "por mês"))
                         .font(Tema.fonte(11))
                         .foregroundStyle(Tema.tintaSuave)
                 }
@@ -230,10 +230,10 @@ struct AssinaturaView: View {
     static func periodo(_ periodo: Product.SubscriptionPeriod) -> String {
         let n = periodo.value
         return switch periodo.unit {
-        case .day: n == 7 ? "1 semana" : "\(n) \(n == 1 ? "dia" : "dias")"
-        case .week: "\(n) \(n == 1 ? "semana" : "semanas")"
-        case .month: "\(n) \(n == 1 ? "mês" : "meses")"
-        case .year: "\(n) \(n == 1 ? "ano" : "anos")"
+        case .day: n == 7 ? String(localized: "1 semana") : n == 1 ? String(localized: "1 dia") : String(localized: "\(n) dias")
+        case .week: n == 1 ? String(localized: "1 semana") : String(localized: "\(n) semanas")
+        case .month: n == 1 ? String(localized: "1 mês") : String(localized: "\(n) meses")
+        case .year: n == 1 ? String(localized: "1 ano") : String(localized: "\(n) anos")
         @unknown default: "\(n)"
         }
     }

@@ -28,7 +28,7 @@ struct SugerirGarantiaView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 CabecalhoDeEcra(
-                    legenda: "Compra de \(FormatadorDeMoeda.texto(transacao.valor))",
+                    legenda: String(localized: "Compra de \(FormatadorDeMoeda.texto(transacao.valor))"),
                     titulo: "Guardar a garantia?",
                     aoVoltar: { dismiss() },
                     simboloDeVoltar: "xmark"

@@ -11,18 +11,18 @@ nonisolated enum AtrasoDoBloqueio: Int, CaseIterable, Identifiable, Codable {
     /// Frase completa, para contexto (VoiceOver, texto corrido).
     var nome: String {
         switch self {
-        case .imediato: "Imediatamente"
-        case .umMinuto: "Depois de 1 minuto"
-        case .cincoMinutos: "Depois de 5 minutos"
+        case .imediato: String(localized: "Imediatamente")
+        case .umMinuto: String(localized: "Depois de 1 minuto")
+        case .cincoMinutos: String(localized: "Depois de 5 minutos")
         }
     }
 
     /// Curto, para caber no seletor segmentado — "PEDIR OUTRA VEZ" já dá o contexto.
     var nomeCurto: String {
         switch self {
-        case .imediato: "Imediato"
-        case .umMinuto: "1 min"
-        case .cincoMinutos: "5 min"
+        case .imediato: String(localized: "Imediato")
+        case .umMinuto: String(localized: "1 min")
+        case .cincoMinutos: String(localized: "5 min")
         }
     }
 }

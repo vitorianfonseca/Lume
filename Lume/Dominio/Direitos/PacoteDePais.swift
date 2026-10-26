@@ -21,16 +21,16 @@ nonisolated enum TemaDoDescobrir: String, Codable, CaseIterable, Identifiable, S
 
     var titulo: String {
         switch self {
-        case .apoios: "Apoios e direitos"
-        case .recupera: "Recupera"
-        case .irs: "IRS"
-        case .trabalho: "Trabalho e empresa"
-        case .casa: "Casa"
-        case .poupar: "Poupar e investir"
-        case .momentos: "Momentos de vida"
-        case .contratos: "Contratos e consumo"
-        case .protecao: "Proteção"
-        case .explica: "Explica-me isto"
+        case .apoios: String(localized: "Apoios e direitos")
+        case .recupera: String(localized: "Recupera")
+        case .irs: String(localized: "IRS")
+        case .trabalho: String(localized: "Trabalho e empresa")
+        case .casa: String(localized: "Casa")
+        case .poupar: String(localized: "Poupar e investir")
+        case .momentos: String(localized: "Momentos de vida")
+        case .contratos: String(localized: "Contratos e consumo")
+        case .protecao: String(localized: "Proteção")
+        case .explica: String(localized: "Explica-me isto")
         }
     }
 

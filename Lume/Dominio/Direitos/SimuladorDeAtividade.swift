@@ -38,9 +38,9 @@ nonisolated enum SimuladorDeAtividade {
             liquido: liquido,
             reservaMensal: Arredondar.centimos((ss + irs) / 12),
             pressupostos: [
-                "Regime simplificado, prestação de serviços.",
-                "Sem outros rendimentos nem deduções à coleta.",
-                entrada.primeiroAno ? "Primeiro ano de atividade: isento de Segurança Social." : "Segurança Social sobre o rendimento relevante.",
+                String(localized: "Regime simplificado, prestação de serviços."),
+                String(localized: "Sem outros rendimentos nem deduções à coleta."),
+                entrada.primeiroAno ? String(localized: "Primeiro ano de atividade: isento de Segurança Social.") : String(localized: "Segurança Social sobre o rendimento relevante."),
             ]
         )
     }
@@ -60,8 +60,8 @@ nonisolated enum SimuladorDeAtividade {
             liquido: lucro - irc,
             reservaMensal: Arredondar.centimos(irc / 12),
             pressupostos: [
-                "Lucro = faturação − despesas, com IRC de PME.",
-                "Não inclui o salário do gerente, os dividendos nem a contabilidade organizada (obrigatória).",
+                String(localized: "Lucro = faturação − despesas, com IRC de PME."),
+                String(localized: "Não inclui o salário do gerente, os dividendos nem a contabilidade organizada (obrigatória)."),
             ]
         )
     }

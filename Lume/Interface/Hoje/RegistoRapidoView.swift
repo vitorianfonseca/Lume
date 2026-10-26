@@ -101,7 +101,7 @@ struct RegistoRapidoView: View {
                 .frame(width: 30, height: 30)
                 .contentTransition(.symbolEffect(.replace))
         }
-        .accessibilityLabel(gravador.aGravar ? "Parar e registar o que disseste" : "Ditar despesa")
+        .accessibilityLabel(gravador.aGravar ? String(localized: "Parar e registar o que disseste") : String(localized: "Ditar despesa"))
     }
 
     private var botaoDeEnviar: some View {

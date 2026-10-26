@@ -24,16 +24,16 @@ extension TemaDoDescobrir {
     /// A frase por baixo do título, na grelha de temas.
     var subtitulo: String {
         switch self {
-        case .apoios: "O que o Estado te pode dar"
-        case .recupera: "Dinheiro esquecido em teu nome"
-        case .irs: "Deduções e prazos do ano"
-        case .trabalho: "Recibos verdes ou empresa"
-        case .casa: "Comprar, arrendar, crédito"
-        case .poupar: "Fundo de emergência e PPR"
-        case .momentos: "Bebé, casamento, mudança"
-        case .contratos: "Fidelizações e garantias"
-        case .protecao: "Seguros e burlas"
-        case .explica: "Uma carta ou fatura, em simples"
+        case .apoios: String(localized: "O que o Estado te pode dar")
+        case .recupera: String(localized: "Dinheiro esquecido em teu nome")
+        case .irs: String(localized: "Deduções e prazos do ano")
+        case .trabalho: String(localized: "Recibos verdes ou empresa")
+        case .casa: String(localized: "Comprar, arrendar, crédito")
+        case .poupar: String(localized: "Fundo de emergência e PPR")
+        case .momentos: String(localized: "Bebé, casamento, mudança")
+        case .contratos: String(localized: "Fidelizações e garantias")
+        case .protecao: String(localized: "Seguros e burlas")
+        case .explica: String(localized: "Uma carta ou fatura, em simples")
         }
     }
 }
@@ -132,9 +132,9 @@ struct FolhaDeCalendario: View {
 /// "Hoje", "Amanhã", "Daqui a 12 dias".
 func textoDeQuando(_ dias: Int) -> String {
     switch dias {
-    case 0: "Hoje"
-    case 1: "Amanhã"
-    default: "Daqui a \(dias) dias"
+    case 0: String(localized: "Hoje")
+    case 1: String(localized: "Amanhã")
+    default: String(localized: "Daqui a \(dias) dias")
     }
 }
 
@@ -199,10 +199,10 @@ enum SituacaoDoDireito {
 
     var titulo: String {
         switch self {
-        case .temDireito: "Tens direito"
-        case .quase: "Quase"
-        case .talvez: "Talvez"
-        case .futuro: "Mais tarde"
+        case .temDireito: String(localized: "Tens direito")
+        case .quase: String(localized: "Quase")
+        case .talvez: String(localized: "Talvez")
+        case .futuro: String(localized: "Mais tarde")
         }
     }
 
@@ -285,14 +285,14 @@ struct EtiquetaDeEstimativa: View {
 
     static func sufixo(_ estimativa: Estimativa) -> String {
         switch estimativa.periodo {
-        case "mes": "/mês"
-        case "ano": "/ano"
+        case "mes": String(localized: "/mês")
+        case "ano": String(localized: "/ano")
         default: ""
         }
     }
 
     static func texto(_ estimativa: Estimativa) -> String {
-        "até \(FormatadorDeMoeda.textoInteiroAgrupado(estimativa.maximo)) €\(sufixo(estimativa)) · estimativa"
+        String(localized: "até \(FormatadorDeMoeda.textoInteiroAgrupado(estimativa.maximo)) €\(sufixo(estimativa)) · estimativa")
     }
 
     var body: some View {

@@ -12,7 +12,7 @@ final class HojeViewModel {
     /// Incrementado a cada gravação — dispara o haptic e o toast na view.
     private(set) var gravacoes = 0
     /// "Guardado · Restauração a 61%" quando a categoria tem orçamento.
-    private(set) var resumoDaGravacao = "Guardado"
+    private(set) var resumoDaGravacao = String(localized: "Guardado")
 
     /// Como o registo em curso entrou (texto, voz ou talão) — gravado
     /// na transação ao confirmar.
@@ -60,7 +60,7 @@ final class HojeViewModel {
             )
             proposta = interpretada
         } catch {
-            mensagemDeErro = "Não encontrei um valor nessa frase. Tenta, por exemplo, \"café 1,20\"."
+            mensagemDeErro = String(localized: "Não encontrei um valor nessa frase. Tenta, por exemplo, \"café 1,20\".")
         }
     }
 
@@ -127,7 +127,7 @@ final class HojeViewModel {
             )
             proposta = lida
         } catch {
-            mensagemDeErro = "Não consegui ler um total nesse talão. Tenta uma foto mais nítida."
+            mensagemDeErro = String(localized: "Não consegui ler um total nesse talão. Tenta uma foto mais nítida.")
         }
     }
 
@@ -236,14 +236,14 @@ final class HojeViewModel {
         guard transacao.tipo == .despesa,
               let categoria = transacao.categoria,
               let orcamento = categoria.orcamentoMensal, orcamento > .zero
-        else { return "Guardado" }
+        else { return String(localized: "Guardado") }
 
         let calendario = Calendar.current
         let gasto = (categoria.transacoes ?? [])
             .filter { $0.tipo == .despesa && calendario.isDate($0.data, equalTo: transacao.data, toGranularity: .month) }
             .reduce(Decimal.zero) { $0 + $1.valor }
         let percentagem = ((gasto / orcamento * 100) as NSDecimalNumber).intValue
-        return "Guardado · \(categoria.nome) a \(percentagem)%"
+        return String(localized: "Guardado · \(categoria.nome.traduzido) a \(percentagem)%")
     }
 
     /// Ponte entre os modelos SwiftData e a calculadora pura.

@@ -160,15 +160,15 @@ struct CartaoDeConfirmacaoView: View {
     /// recebido em maiúsculas passa a frase normal ("Editar movimento").
     private var tituloDaBarra: String {
         if titulo == "PERCEBIDO" {
-            return proposta.tipo == .receita ? "Confirmar receita" : "Confirmar despesa"
+            return proposta.tipo == .receita ? String(localized: "Confirmar receita") : String(localized: "Confirmar despesa")
         }
-        let minusculas = titulo.lowercased(with: FormatadorDeMoeda.localidade)
+        let minusculas = titulo.traduzido.lowercased(with: FormatadorDeMoeda.localidade)
         return minusculas.prefix(1).uppercased() + minusculas.dropFirst()
     }
 
     /// "Guardar" em vez do genérico "Confirmar"; "Aplicar" e afins ficam.
     private var textoDoBotao: String {
-        textoDeConfirmacao == "Confirmar" ? "Guardar" : textoDeConfirmacao
+        textoDeConfirmacao == "Confirmar" ? String(localized: "Guardar") : textoDeConfirmacao.traduzido
     }
 
     private var podeConfirmar: Bool {
@@ -335,7 +335,7 @@ struct CartaoDeConfirmacaoView: View {
             Picker("Categoria", selection: $proposta.nomeDaCategoria) {
                 Text("Sem categoria").tag(String?.none)
                 ForEach(categorias) { categoria in
-                    Label(categoria.nome, systemImage: categoria.simbolo)
+                    Label(categoria.nome.traduzido, systemImage: categoria.simbolo)
                         .tag(String?.some(categoria.nome))
                 }
             }
@@ -347,7 +347,7 @@ struct CartaoDeConfirmacaoView: View {
                         // O nome com "sugerido" por baixo, para caber
                         // inteiro mesmo em categorias de nome comprido.
                         VStack(alignment: .trailing, spacing: 1) {
-                            Text(categoria.nome)
+                            Text(categoria.nome.traduzido)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                             if categoria.nome == categoriaSugerida {
@@ -364,8 +364,9 @@ struct CartaoDeConfirmacaoView: View {
         }
         .accessibilityLabel("Categoria")
         .accessibilityValue(
-            (proposta.nomeDaCategoria ?? "Sem categoria")
-                + (proposta.nomeDaCategoria != nil && proposta.nomeDaCategoria == categoriaSugerida ? ", sugerida" : "")
+            proposta.nomeDaCategoria != nil && proposta.nomeDaCategoria == categoriaSugerida
+                ? String(localized: "\(proposta.nomeDaCategoria?.traduzido ?? ""), sugerida")
+                : proposta.nomeDaCategoria?.traduzido ?? String(localized: "Sem categoria")
         )
     }
 
@@ -387,11 +388,11 @@ struct CartaoDeConfirmacaoView: View {
             }
         } label: {
             LinhaDeFormulario(rotulo: "Tipo", simbolo: "arrow.up.arrow.down") {
-                Text(proposta.tipo == .receita ? "Receita" : "Despesa")
+                Text(proposta.tipo == .receita ? String(localized: "Receita") : String(localized: "Despesa"))
             }
         }
         .accessibilityLabel("Tipo")
-        .accessibilityValue(proposta.tipo == .receita ? "Receita" : "Despesa")
+        .accessibilityValue(proposta.tipo == .receita ? String(localized: "Receita") : String(localized: "Despesa"))
     }
 
     private var linhaDaData: some View {
@@ -412,8 +413,8 @@ struct CartaoDeConfirmacaoView: View {
     private var textoDaData: String {
         let calendario = Calendar.current
         let data = proposta.data
-        if calendario.isDateInToday(data) { return "Hoje" }
-        if calendario.isDateInYesterday(data) { return "Ontem" }
+        if calendario.isDateInToday(data) { return String(localized: "Hoje") }
+        if calendario.isDateInYesterday(data) { return String(localized: "Ontem") }
         let localidade = FormatadorDeMoeda.localidade
         if calendario.isDate(data, equalTo: .now, toGranularity: .year) {
             return data.formatted(.dateTime.day().month(.abbreviated).locale(localidade))
@@ -452,7 +453,7 @@ struct CartaoDeConfirmacaoView: View {
             }
         }
         .accessibilityLabel("Conta")
-        .accessibilityValue(contaEscolhida?.nome ?? "Nenhuma")
+        .accessibilityValue(contaEscolhida?.nome ?? String(localized: "Nenhuma"))
     }
 
     private var linhaDaNota: some View {
@@ -475,7 +476,7 @@ struct CartaoDeConfirmacaoView: View {
                     simbolo: "camera",
                     mostrarChevron: false
                 ) {
-                    Text(proposta.fotoDoTalao == nil ? "Anexar" : "Substituir")
+                    Text(proposta.fotoDoTalao == nil ? String(localized: "Anexar") : String(localized: "Substituir"))
                         .foregroundStyle(Tema.tintaSuave)
                 }
             }

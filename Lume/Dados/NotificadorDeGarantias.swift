@@ -37,8 +37,8 @@ enum NotificadorDeGarantias {
             var componentes = calendario.dateComponents([.year, .month, .day], from: aviso)
             componentes.hour = 10
             let conteudo = UNMutableNotificationContent()
-            conteudo.title = "Uma garantia a acabar"
-            conteudo.body = "A garantia de \(garantia.produto) acaba dentro de 30 dias."
+            conteudo.title = String(localized: "Uma garantia a acabar")
+            conteudo.body = String(localized: "A garantia de \(garantia.produto) acaba dentro de 30 dias.")
             conteudo.sound = .default
             try? await centro.add(UNNotificationRequest(
                 identifier: "\(prefixoDeFim)\(garantia.id.uuidString)",
@@ -52,8 +52,8 @@ enum NotificadorDeGarantias {
             var componentes = calendario.dateComponents([.year, .month, .day], from: aviso)
             componentes.hour = 10
             let conteudo = UNMutableNotificationContent()
-            conteudo.title = "Prazo de devolução a acabar"
-            conteudo.body = "Faltam 2 dias para devolveres \(garantia.produto), se precisares."
+            conteudo.title = String(localized: "Prazo de devolução a acabar")
+            conteudo.body = String(localized: "Faltam 2 dias para devolveres \(garantia.produto), se precisares.")
             conteudo.sound = .default
             try? await centro.add(UNNotificationRequest(
                 identifier: "\(prefixoDeDevolucao)\(garantia.id.uuidString)",

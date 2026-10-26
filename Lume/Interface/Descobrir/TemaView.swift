@@ -46,8 +46,8 @@ struct ConteudoDoTema: View {
     private var direitos: [(ResultadoDeDireito, String?)] {
         let r = estado.resultado
         return r.temDireito.map { ($0, nil) }
-            + r.quase.map { ($0, $0.passoEmFalta.map { "Falta: \($0)" }) }
-            + r.talvez.map { ($0, "Faltam respostas para saber.") }
+            + r.quase.map { ($0, $0.passoEmFalta.map { String(localized: "Falta: \($0)") }) }
+            + r.talvez.map { ($0, String(localized: "Faltam respostas para saber.")) }
             + r.futuro.map { ($0, $0.direito.futuroTexto) }
     }
 
@@ -56,7 +56,7 @@ struct ConteudoDoTema: View {
 
     var body: some View {
         if guias.isEmpty && direitosDoTema.isEmpty && prazos.isEmpty {
-            EstadoVazio(ilustracao: .lupa, titulo: "Em breve", texto: "Ainda não há conteúdo confirmado para este tema.")
+            EstadoVazio(ilustracao: .lupa, titulo: String(localized: "Em breve"), texto: String(localized: "Ainda não há conteúdo confirmado para este tema."))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
         }

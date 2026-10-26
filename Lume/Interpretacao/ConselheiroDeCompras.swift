@@ -78,7 +78,7 @@ nonisolated struct ConselheiroDeCompras {
             "precoMaisBarato": ["type": "string", "description": "O preço mais baixo que encontraste agora, com IVA e sem contar portes. Vazio se não encontrares."],
             "lojaMaisBarata": ["type": "string", "description": "Nome da loja do preço mais baixo. Vazio se não encontraste preço."],
             "nivel": ["type": "string", "enum": ["bom", "razoavel", "mau"], "description": "Compara o preço que a pessoa vai pagar com o que encontraste."],
-            "veredicto": ["type": "string", "description": "Uma frase curta em português de Portugal, calma e direta, com o porquê. Exemplo: 'Bom preço, mas já esteve 40 € mais barato.'"],
+            "veredicto": ["type": "string", "description": "Uma frase curta em \(LinguaDaApp.nomeNoPedido), calma e direta, com o porquê. Exemplo: 'Bom preço, mas já esteve 40 € mais barato.'"],
             "problemas": [
                 "type": "array",
                 "items": ["type": "string"],
@@ -107,7 +107,7 @@ nonisolated struct ConselheiroDeCompras {
         "additionalProperties": false,
     ]
 
-    private static let instrucoes = """
+    private static var instrucoes: String { """
         És o conselheiro de compras da Lume. A pessoa está numa loja ou num site, \
         prestes a pagar, e quer uma segunda opinião em segundos.
 
@@ -119,9 +119,9 @@ nonisolated struct ConselheiroDeCompras {
         - Preços em euros, com IVA, sem contar portes.
         - Cita sempre as páginas onde viste os preços e as análises.
         - As queixas são as mais repetidas por compradores reais, não defeitos teóricos.
-        - Escreves em português de Portugal, num tom calmo e direto. Nunca julgas \
+        - Escreves em \(LinguaDaApp.nomeNoPedido), num tom calmo e direto. Nunca julgas \
         a pessoa nem lhe dizes o que fazer: dás-lhe os factos e ela decide.
-        """
+        """ }
 
     func avaliar(_ descricao: String, precoDaPessoa: Decimal?) async throws -> Conselho {
         let pergunta: String

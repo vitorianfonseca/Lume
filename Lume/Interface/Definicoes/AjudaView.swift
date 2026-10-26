@@ -13,32 +13,32 @@ struct AjudaView: View {
 
     static let perguntas: [Pergunta] = [
         Pergunta(
-            pergunta: "Onde ficam os meus dados?",
-            resposta: "No teu iPhone e no teu iCloud privado. A Lume não tem servidores: ninguém além de ti vê os teus movimentos."
+            pergunta: String(localized: "Onde ficam os meus dados?"),
+            resposta: String(localized: "No teu iPhone e no teu iCloud privado. A Lume não tem servidores: ninguém além de ti vê os teus movimentos.")
         ),
         Pergunta(
-            pergunta: "Como faço uma cópia de segurança?",
-            resposta: "Em Perfil → Dados → Exportar cópia de segurança. Fica um ficheiro .lume que podes guardar onde quiseres e importar noutro iPhone."
+            pergunta: String(localized: "Como faço uma cópia de segurança?"),
+            resposta: String(localized: "Em Perfil → Dados → Exportar cópia de segurança. Fica um ficheiro .lume que podes guardar onde quiseres e importar noutro iPhone.")
         ),
         Pergunta(
-            pergunta: "A Lume envia alguma coisa para a internet?",
-            resposta: "Só se escolheres. A leitura de talões e frases é feita no iPhone. O Claude só é usado se puseres a tua chave em Perfil → Inteligência, e só quando tocas para o usar."
+            pergunta: String(localized: "A Lume envia alguma coisa para a internet?"),
+            resposta: String(localized: "Só se escolheres. A leitura de talões e frases é feita no iPhone. O Claude só é usado se puseres a tua chave em Perfil → Inteligência, e só quando tocas para o usar.")
         ),
         Pergunta(
-            pergunta: "O Descobrir é aconselhamento financeiro?",
-            resposta: "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial — cada regra tem a ligação."
+            pergunta: String(localized: "O Descobrir é aconselhamento financeiro?"),
+            resposta: String(localized: "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial — cada regra tem a ligação.")
         ),
         Pergunta(
-            pergunta: "As minhas respostas do questionário saem do iPhone?",
-            resposta: "Não. Ficam no teu perfil, no iPhone e no teu iCloud, e entram na cópia de segurança. Podes revê-las a qualquer momento em Descobrir → Apoios e direitos."
+            pergunta: String(localized: "As minhas respostas do questionário saem do iPhone?"),
+            resposta: String(localized: "Não. Ficam no teu perfil, no iPhone e no teu iCloud, e entram na cópia de segurança. Podes revê-las a qualquer momento em Descobrir → Apoios e direitos.")
         ),
         Pergunta(
-            pergunta: "Como protejo a app com Face ID?",
-            resposta: "Em Perfil → Bloqueio. Escolhes também quanto tempo pode passar fora da app antes de pedir outra vez."
+            pergunta: String(localized: "Como protejo a app com Face ID?"),
+            resposta: String(localized: "Em Perfil → Bloqueio. Escolhes também quanto tempo pode passar fora da app antes de pedir outra vez.")
         ),
         Pergunta(
-            pergunta: "O iCloud diz que não está a sincronizar.",
-            resposta: "Confirma que tens sessão iniciada no iCloud em Definições do iPhone e que o iCloud Drive está ligado. Os dados continuam guardados no iPhone e sincronizam quando o iCloud voltar."
+            pergunta: String(localized: "O iCloud diz que não está a sincronizar."),
+            resposta: String(localized: "Confirma que tens sessão iniciada no iCloud em Definições do iPhone e que o iCloud Drive está ligado. Os dados continuam guardados no iPhone e sincronizam quando o iCloud voltar.")
         ),
     ]
 
@@ -106,6 +106,6 @@ struct AjudaView: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: aberto)
-        .accessibilityHint(aberto ? "Toca para fechar" : "Toca para ver a resposta")
+        .accessibilityHint(aberto ? String(localized: "Toca para fechar") : String(localized: "Toca para ver a resposta"))
     }
 }

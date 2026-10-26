@@ -16,12 +16,12 @@ enum NotificadorDePagamentos {
     static func registarCategorias() {
         let anular = UNNotificationAction(
             identifier: acaoDeAnular,
-            title: "Anular",
+            title: String(localized: "Anular"),
             options: [.destructive]
         )
         let mudarCategoria = UNNotificationAction(
             identifier: acaoDeMudarCategoria,
-            title: "Mudar categoria",
+            title: String(localized: "Mudar categoria"),
             options: [.foreground]
         )
         let categoria = UNNotificationCategory(
@@ -36,8 +36,8 @@ enum NotificadorDePagamentos {
     static func avisarRegistado(_ transacao: Transacao) async {
         guard await UNUserNotificationCenter.current().pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
-        conteudo.title = "Registado"
-        let categoria = transacao.categoria.map { " · \($0.nome)" } ?? ""
+        conteudo.title = String(localized: "Registado")
+        let categoria = transacao.categoria.map { " · \($0.nome.traduzido)" } ?? ""
         let sinal = transacao.tipo == .receita ? "+" : "−"
         conteudo.body = "\(transacao.loja ?? transacao.descricao) \(sinal)\(FormatadorDeMoeda.texto(transacao.valor))\(categoria)"
         conteudo.sound = .default
@@ -54,8 +54,8 @@ enum NotificadorDePagamentos {
     static func avisarValorIlegivel(comerciante: String) async {
         guard await UNUserNotificationCenter.current().pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
-        conteudo.title = "Não consegui ler o valor"
-        conteudo.body = "\(comerciante) · toca para registar à mão."
+        conteudo.title = String(localized: "Não consegui ler o valor")
+        conteudo.body = String(localized: "\(comerciante) · toca para registar à mão.")
         conteudo.sound = .default
         try? await UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: UUID().uuidString, content: conteudo, trigger: nil)
@@ -65,8 +65,8 @@ enum NotificadorDePagamentos {
     static func avisarCartaoDesconhecido(nomeDoCartao: String) async {
         guard await UNUserNotificationCenter.current().pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
-        conteudo.title = "Novo cartão"
-        conteudo.body = "Associa \"\(nomeDoCartao)\" a uma conta em Perfil → Registo automático."
+        conteudo.title = String(localized: "Novo cartão")
+        conteudo.body = String(localized: "Associa \"\(nomeDoCartao)\" a uma conta em Perfil → Registo automático.")
         conteudo.sound = .default
         try? await UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: UUID().uuidString, content: conteudo, trigger: nil)

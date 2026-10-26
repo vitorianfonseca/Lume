@@ -16,8 +16,8 @@ nonisolated enum MetodoDeDividas: String, CaseIterable, Sendable {
 
     var titulo: String {
         switch self {
-        case .bolaDeNeve: "Bola de neve"
-        case .avalanche: "Avalanche"
+        case .bolaDeNeve: String(localized: "Bola de neve")
+        case .avalanche: String(localized: "Avalanche")
         }
     }
 }

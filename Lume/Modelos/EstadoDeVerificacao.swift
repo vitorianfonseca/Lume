@@ -6,9 +6,9 @@ nonisolated enum EstadoDaVerificacao: String, Codable, CaseIterable, Sendable {
 
     var titulo: String {
         switch self {
-        case .porVer: "Por ver"
-        case .feito: "Feito"
-        case .naoSeAplica: "Não se aplica"
+        case .porVer: String(localized: "Por ver")
+        case .feito: String(localized: "Feito")
+        case .naoSeAplica: String(localized: "Não se aplica")
         }
     }
 }

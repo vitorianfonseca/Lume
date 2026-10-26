@@ -89,14 +89,14 @@ private struct Resumo: Codable {
                     848, 902, 944, 1002, 1060, 1092.90],
         dentroDoLimite: true,
         limites: [
-            Limite(nome: "Casa", gasto: 441, orcamento: 450),
-            Limite(nome: "Supermercado", gasto: 128, orcamento: 220),
-            Limite(nome: "Transportes", gasto: 142.80, orcamento: 180),
+            Limite(nome: String(localized: "Casa"), gasto: 441, orcamento: 450),
+            Limite(nome: String(localized: "Supermercado"), gasto: 128, orcamento: 220),
+            Limite(nome: String(localized: "Transportes"), gasto: 142.80, orcamento: 180),
         ],
         movimentos: [
-            Movimento(titulo: "Pingo Doce", detalhe: "Supermercado", valor: 28.64, receita: false),
-            Movimento(titulo: "Café", detalhe: "Restaurantes", valor: 3.40, receita: false),
-            Movimento(titulo: "Galp", detalhe: "Transportes", valor: 20, receita: false),
+            Movimento(titulo: "Pingo Doce", detalhe: String(localized: "Supermercado"), valor: 28.64, receita: false),
+            Movimento(titulo: String(localized: "Café"), detalhe: String(localized: "Restaurantes"), valor: 3.40, receita: false),
+            Movimento(titulo: "Galp", detalhe: String(localized: "Transportes"), valor: 20, receita: false),
         ],
         atualizadoEm: .now
     )
@@ -252,7 +252,7 @@ private struct AcoesDeRegisto: View {
     /// As três no mesmo cinza-pedra — o verde e o pêssego ficam só para o
     /// estado do ritmo, para não repetir a mesma cor com dois significados
     /// (ela achou o widget com muitos pastéis diferentes, "enjoativo").
-    private func acao(_ titulo: String, simbolo: String?, ligacao: URL) -> some View {
+    private func acao(_ titulo: LocalizedStringKey, simbolo: String?, ligacao: URL) -> some View {
         Link(destination: ligacao) {
             HStack(spacing: 5) {
                 if let simbolo {
@@ -341,8 +341,8 @@ private struct VistaDoMes: View {
                 case .accessoryRectangular: retangular(resumo)
                 case .accessoryInline: Text(
                     resumo.valoresEscondidos
-                        ? "Lume · valores escondidos"
-                        : "\(euros(resumo.porDia))/dia · \(euros(resumo.disponivelDoMes))"
+                        ? String(localized: "Lume · valores escondidos")
+                        : String(localized: "\(euros(resumo.porDia))/dia · \(euros(resumo.disponivelDoMes))")
                 )
                 default: pequeno(resumo)
                 }
@@ -364,11 +364,11 @@ private struct VistaDoMes: View {
     }
 
     private func diasEmFalta(_ resumo: Resumo) -> String {
-        resumo.diasRestantes == 1 ? "falta 1 dia" : "faltam \(resumo.diasRestantes) dias"
+        resumo.diasRestantes == 1 ? String(localized: "falta 1 dia") : String(localized: "faltam \(resumo.diasRestantes) dias")
     }
 
     private func estado(_ resumo: Resumo) -> some View {
-        Text(resumo.dentroDoLimite ? "Bom ritmo" : "Acima do ritmo")
+        Text(resumo.dentroDoLimite ? String(localized: "Bom ritmo") : String(localized: "Acima do ritmo"))
             .font(Fonte.lume(10, .semibold))
             .foregroundStyle(resumo.dentroDoLimite ? AnyShapeStyle(Paleta.positivo) : AnyShapeStyle(CoresDoWidget.castanho))
             .lineLimit(1)
@@ -450,8 +450,8 @@ private struct VistaDoMes: View {
                     .lineLimit(1)
                 Text(
                     resumo.valoresEscondidos
-                        ? "Valores escondidos"
-                        : "Gasto \(euros(resumo.gastoDoMes)) de \(euros(resumo.rendimento))"
+                        ? String(localized: "Valores escondidos")
+                        : String(localized: "Gasto \(euros(resumo.gastoDoMes)) de \(euros(resumo.rendimento))")
                 )
                     .font(Fonte.lume(9))
                     .foregroundStyle(Paleta.suave)
@@ -520,8 +520,8 @@ private struct VistaDoMes: View {
             HStack {
                 Text(
                     resumo.valoresEscondidos
-                        ? "Valores escondidos"
-                        : "Gasto \(euros(resumo.gastoDoMes)) de \(euros(resumo.rendimento))"
+                        ? String(localized: "Valores escondidos")
+                        : String(localized: "Gasto \(euros(resumo.gastoDoMes)) de \(euros(resumo.rendimento))")
                 )
                     .font(Fonte.lume(10))
                     .foregroundStyle(Paleta.suave)
@@ -608,8 +608,9 @@ private struct VistaDoMes: View {
                 .font(.system(size: 18, weight: .medium))
                 .monospacedDigit()
             Text(
-                "Disponível \(euros(resumo.disponivelDoMes, escondido: resumo.valoresEscondidos)) · "
-                    + "\(resumo.diasRestantes) \(resumo.diasRestantes == 1 ? "dia" : "dias")"
+                resumo.diasRestantes == 1
+                    ? String(localized: "Disponível \(euros(resumo.disponivelDoMes, escondido: resumo.valoresEscondidos)) · 1 dia")
+                    : String(localized: "Disponível \(euros(resumo.disponivelDoMes, escondido: resumo.valoresEscondidos)) · \(resumo.diasRestantes) dias")
             )
                 .font(.system(size: 11))
         }

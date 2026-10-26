@@ -30,8 +30,8 @@ enum NotificadorDoFecho {
         let nomeDoMes = mesQueFechou.formatted(.dateTime.month(.wide).locale(FormatadorDeMoeda.localidade))
 
         let conteudo = UNMutableNotificationContent()
-        conteudo.title = "O teu resumo está pronto"
-        conteudo.body = "O teu \(nomeDoMes) está pronto — gastos, categorias e objetivos."
+        conteudo.title = String(localized: "O teu resumo está pronto")
+        conteudo.body = String(localized: "O teu \(nomeDoMes) está pronto — gastos, categorias e objetivos.")
         conteudo.sound = .default
 
         let disparoComponentes = calendario.dateComponents([.year, .month, .day, .hour], from: disparo)

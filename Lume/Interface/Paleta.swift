@@ -33,12 +33,22 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
         case destaque = "Com destaque escuro"
         case escuros = "Escuros"
 
+        /// O nome mostrado (o `rawValue` fica igual, em português).
+        var titulo: String {
+            switch self {
+            case .claros: String(localized: "Claros")
+            case .clarinhos: String(localized: "Clarinhos")
+            case .destaque: String(localized: "Com destaque escuro")
+            case .escuros: String(localized: "Escuros")
+            }
+        }
+
         var descricao: String {
             switch self {
-            case .claros: "Brancos e neutros, com o dourado nos acentos."
-            case .clarinhos: "Tons pastel, suaves e luminosos."
-            case .destaque: "Fundo claro com o cartão do mês num tom profundo."
-            case .escuros: "Sempre escuros, também com o iPhone em modo claro."
+            case .claros: String(localized: "Brancos e neutros, com o dourado nos acentos.")
+            case .clarinhos: String(localized: "Tons pastel, suaves e luminosos.")
+            case .destaque: String(localized: "Fundo claro com o cartão do mês num tom profundo.")
+            case .escuros: String(localized: "Sempre escuros, também com o iPhone em modo claro.")
             }
         }
     }
@@ -161,7 +171,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
 
     /// Branco com dourado só nos acentos: limpo e sóbrio. O tema de origem.
     static let ouroBranco = Paleta(
-        id: "ouro-branco", nome: "Ouro no branco", descricao: "Branco e cinzentos neutros; o dourado só onde importa.",
+        id: "ouro-branco", nome: String(localized: "Ouro no branco"), descricao: String(localized: "Branco e cinzentos neutros; o dourado só onde importa."),
         fundo: Par(0xFFFFFF, 0x1C1C1E), superficie: Par(0xFFFFFF, 0x2A2A2D),
         // bege = cinza-pedra das áreas de apoio; areia = seleção (chips,
         // separador ativo), no mesmo neutro quente, sem o bege-pêssego que
@@ -175,7 +185,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
 
     /// O tema original do Figma: creme, areia e dourado.
     static let marfim = Paleta(
-        id: "marfim", nome: "Marfim", descricao: "O original: creme, areia e dourado.",
+        id: "marfim", nome: String(localized: "Marfim"), descricao: String(localized: "O original: creme, areia e dourado."),
         fundo: Par(0xFFFFFF, 0x1E1D1B), superficie: Par(0xFFFFFF, 0x2B2A27),
         bege: Par(0xF0EBE1, 0x383632), areia: Par(0xF7EEDB, 0x33302B),
         douradoBotao: Par(0xE8CD91, 0xD2B06A), textoNoBotao: Par(0x302B24, 0x1E1D1B),
@@ -189,7 +199,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
         ouroBranco,
         marfim,
         Paleta(
-            id: "salva", nome: "Salva", descricao: "Verde acinzentado; fresco e tranquilo.",
+            id: "salva", nome: String(localized: "Salva"), descricao: String(localized: "Verde acinzentado; fresco e tranquilo."),
             fundo: Par(0xF4F6F2, 0x1C201D), superficie: Par(0xFFFFFF, 0x282D29),
             bege: Par(0xE6EBE2, 0x343B36), areia: Par(0xE9EFE5, 0x2F3531),
             douradoBotao: Par(0xE5C986, 0xD2B06A), textoNoBotao: Par(0x26302A, 0x1C201D),
@@ -198,7 +208,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             positivo: Par(0x3F6B4E, 0x93CFA4), separador: Par(0xDDE3D8, 0x3A423C)
         ),
         Paleta(
-            id: "terracota", nome: "Terracota", descricao: "Acentos cor de barro; mediterrânico.",
+            id: "terracota", nome: String(localized: "Terracota"), descricao: String(localized: "Acentos cor de barro; mediterrânico."),
             fundo: Par(0xFBF8F5, 0x201B18), superficie: Par(0xFFFFFF, 0x2D2622),
             bege: Par(0xF1E6DD, 0x3A312B), areia: Par(0xF6E7DC, 0x352C26),
             douradoBotao: Par(0xE9B99A, 0xD39A78), textoNoBotao: Par(0x2F2320, 0x201B18),
@@ -208,7 +218,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             acentoDourado: false
         ),
         Paleta(
-            id: "nevoa", nome: "Névoa", descricao: "Azul frio e claro; o dourado ganha contraste.",
+            id: "nevoa", nome: String(localized: "Névoa"), descricao: String(localized: "Azul frio e claro; o dourado ganha contraste."),
             fundo: Par(0xF4F6F9, 0x1C1F25), superficie: Par(0xFFFFFF, 0x282C34),
             bege: Par(0xE7ECF2, 0x343A44), areia: Par(0xE9EEF5, 0x2F343D),
             douradoBotao: Par(0xE3C47E, 0xD7B46C), textoNoBotao: Par(0x1E2633, 0x1C1F25),
@@ -219,37 +229,37 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
 
         // MARK: Clarinhos (pastel)
         pastel(
-            id: "rosa-po", nome: "Rosa-pó", descricao: "Rosa muito suave, delicado.",
+            id: "rosa-po", nome: String(localized: "Rosa-pó"), descricao: String(localized: "Rosa muito suave, delicado."),
             fundo: 0xFDF8F8, painel: 0xF9E9EC, neutro: 0xF4E6E9, linha: 0xF0E0E3,
             botao: 0xF2C9D1, acento: 0xA2566A, acentoEscuro: 0xE7A3B3,
             tinta: 0x3A2A2E, suave: 0x8A767B
         ),
         pastel(
-            id: "lavanda", nome: "Lavanda", descricao: "Lilás clarinho, calmo e sonhador.",
+            id: "lavanda", nome: String(localized: "Lavanda"), descricao: String(localized: "Lilás clarinho, calmo e sonhador."),
             fundo: 0xF9F8FD, painel: 0xEDEAF9, neutro: 0xE8E4F5, linha: 0xE4E0F1,
             botao: 0xD3CAF3, acento: 0x6A5AAE, acentoEscuro: 0xB7A9EE,
             tinta: 0x2C2840, suave: 0x7A7690
         ),
         pastel(
-            id: "menta", nome: "Menta", descricao: "Verde-água leve e fresco.",
+            id: "menta", nome: String(localized: "Menta"), descricao: String(localized: "Verde-água leve e fresco."),
             fundo: 0xF6FBF8, painel: 0xE3F4EB, neutro: 0xDFF0E6, linha: 0xD8EBE0,
             botao: 0xC3E7D3, acento: 0x2F7A58, acentoEscuro: 0x8FD6B2,
             tinta: 0x1F332A, suave: 0x6B8277
         ),
         pastel(
-            id: "ceu", nome: "Céu", descricao: "Azul-bebé, limpo e luminoso.",
+            id: "ceu", nome: String(localized: "Céu"), descricao: String(localized: "Azul-bebé, limpo e luminoso."),
             fundo: 0xF6FAFD, painel: 0xE3F0FA, neutro: 0xDEEBF6, linha: 0xD7E5F1,
             botao: 0xC3DEF5, acento: 0x2E6FA3, acentoEscuro: 0x94C4EC,
             tinta: 0x1D2E3D, suave: 0x687C8E
         ),
         pastel(
-            id: "pessego", nome: "Pêssego", descricao: "Pêssego quente e macio.",
+            id: "pessego", nome: String(localized: "Pêssego"), descricao: String(localized: "Pêssego quente e macio."),
             fundo: 0xFFF9F5, painel: 0xFCEADF, neutro: 0xF7E4D8, linha: 0xF2DDD0,
             botao: 0xF6CFB6, acento: 0xB0643A, acentoEscuro: 0xF0AE87,
             tinta: 0x3A2A22, suave: 0x8C766A
         ),
         pastel(
-            id: "baunilha", nome: "Baunilha", descricao: "Amarelo-manteiga, o mais próximo do dourado.",
+            id: "baunilha", nome: String(localized: "Baunilha"), descricao: String(localized: "Amarelo-manteiga, o mais próximo do dourado."),
             fundo: 0xFFFDF4, painel: 0xFBF3D4, neutro: 0xF5EED2, linha: 0xEEE7C8,
             botao: 0xF2E094, acento: 0x8A7419, acentoEscuro: 0xE6CF70,
             tinta: 0x33301F, suave: 0x858068
@@ -257,7 +267,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
 
         // MARK: Com destaque escuro
         Paleta(
-            id: "noite", nome: "Noite", descricao: "Cartão do mês azul-noite com dourado.",
+            id: "noite", nome: String(localized: "Noite"), descricao: String(localized: "Cartão do mês azul-noite com dourado."),
             fundo: Par(0xF7F7F5, 0x1A202A), superficie: Par(0xFFFFFF, 0x243042),
             bege: Par(0xEEEEEA, 0x2F3B4E), areia: Par(0xF1F0EC, 0x2A3649),
             douradoBotao: Par(0xE3C47E, 0xE3C47E), textoNoBotao: Par(0x1F2A3A, 0x1F2A3A),
@@ -267,7 +277,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             cartaoPrincipalEscuro: true
         ),
         Paleta(
-            id: "esmeralda", nome: "Esmeralda", descricao: "Verde-garrafa no destaque, como uma nota antiga.",
+            id: "esmeralda", nome: String(localized: "Esmeralda"), descricao: String(localized: "Verde-garrafa no destaque, como uma nota antiga."),
             fundo: Par(0xF6F7F4, 0x18211E), superficie: Par(0xFFFFFF, 0x21392F),
             bege: Par(0xE9EEE8, 0x2D4640), areia: Par(0xEEF2EC, 0x28413A),
             douradoBotao: Par(0xE3C47E, 0xE3C47E), textoNoBotao: Par(0x1D2B25, 0x1D2B25),
@@ -277,7 +287,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             cartaoPrincipalEscuro: true
         ),
         Paleta(
-            id: "carvao", nome: "Carvão", descricao: "Grafite no destaque; moderno e minimalista.",
+            id: "carvao", nome: String(localized: "Carvão"), descricao: String(localized: "Grafite no destaque; moderno e minimalista."),
             fundo: Par(0xF5F5F4, 0x1C1C1E), superficie: Par(0xFFFFFF, 0x2C2D31),
             bege: Par(0xECECEA, 0x38393E), areia: Par(0xEFEFED, 0x333439),
             douradoBotao: Par(0xE3C47E, 0xE3C47E), textoNoBotao: Par(0x1C1C1E, 0x1C1C1E),
@@ -287,7 +297,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             cartaoPrincipalEscuro: true
         ),
         Paleta(
-            id: "bordo", nome: "Bordô", descricao: "Vinho no destaque; quente e elegante.",
+            id: "bordo", nome: String(localized: "Bordô"), descricao: String(localized: "Vinho no destaque; quente e elegante."),
             fundo: Par(0xFAF7F6, 0x211A1C), superficie: Par(0xFFFFFF, 0x4A2230),
             bege: Par(0xF1E8E8, 0x582C3B), areia: Par(0xF6EDED, 0x522836),
             douradoBotao: Par(0xE6C585, 0xE6C585), textoNoBotao: Par(0x2E1F23, 0x2E1F23),
@@ -299,27 +309,27 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
 
         // MARK: Escuros (sempre escuros, sem preto puro)
         escura(
-            id: "obsidiana", nome: "Grafite", descricao: "Cinzento-grafite fosco com dourado.",
+            id: "obsidiana", nome: String(localized: "Grafite"), descricao: String(localized: "Cinzento-grafite fosco com dourado."),
             fundo: 0x1C1C1F, superficie: 0x28292D, neutro: 0x35363B, painel: 0x303136, linha: 0x3B3C42,
             botao: 0xD8B46A, acento: 0xE0BD72, tinta: 0xF2F0EB, suave: 0xA7A7AF
         ),
         escura(
-            id: "meia-noite", nome: "Meia-noite", descricao: "Azul muito escuro, profundo e sereno.",
+            id: "meia-noite", nome: String(localized: "Meia-noite"), descricao: String(localized: "Azul muito escuro, profundo e sereno."),
             fundo: 0x161D2A, superficie: 0x1F2838, neutro: 0x2A3548, painel: 0x253043, linha: 0x303C51,
             botao: 0xE3C47E, acento: 0xE3C47E, tinta: 0xEEF2F8, suave: 0x9EAABE
         ),
         escura(
-            id: "floresta", nome: "Floresta", descricao: "Verde escuro, natural e rico.",
+            id: "floresta", nome: String(localized: "Floresta"), descricao: String(localized: "Verde escuro, natural e rico."),
             fundo: 0x152019, superficie: 0x1D2B23, neutro: 0x28392F, painel: 0x23342A, linha: 0x2D4035,
             botao: 0xE3C47E, acento: 0xE3C47E, tinta: 0xEEF4F0, suave: 0xA0B5AA
         ),
         escura(
-            id: "vinho", nome: "Vinho", descricao: "Tinto escuro, aveludado.",
+            id: "vinho", nome: String(localized: "Vinho"), descricao: String(localized: "Tinto escuro, aveludado."),
             fundo: 0x1F1519, superficie: 0x2B1D23, neutro: 0x3A2830, painel: 0x33232A, linha: 0x432E37,
             botao: 0xE6C585, acento: 0xE6C585, tinta: 0xF6EEF0, suave: 0xBEA6AD
         ),
         escura(
-            id: "cafe", nome: "Café", descricao: "Castanho-café, quente e acolhedor.",
+            id: "cafe", nome: String(localized: "Café"), descricao: String(localized: "Castanho-café, quente e acolhedor."),
             fundo: 0x1E1914, superficie: 0x2A231C, neutro: 0x382F26, painel: 0x322920, linha: 0x40362C,
             botao: 0xE3C47E, acento: 0xE3C47E, tinta: 0xF4EDE4, suave: 0xB5A796
         ),
@@ -336,9 +346,9 @@ nonisolated enum ModoDeAparencia: String, CaseIterable, Identifiable, Sendable {
 
     var nome: String {
         switch self {
-        case .automatico: "Automático"
-        case .claro: "Claro"
-        case .escuro: "Escuro"
+        case .automatico: String(localized: "Automático")
+        case .claro: String(localized: "Claro")
+        case .escuro: String(localized: "Escuro")
         }
     }
 

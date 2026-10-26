@@ -14,7 +14,7 @@ struct DetalheDaGarantiaView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 CabecalhoDeEcra(
-                    legenda: garantia.loja ?? "Garantia",
+                    legenda: garantia.loja ?? String(localized: "Garantia"),
                     titulo: garantia.produto,
                     aoVoltar: { dismiss() },
                     simboloDeVoltar: "xmark"
@@ -24,22 +24,22 @@ struct DetalheDaGarantiaView: View {
 
                 if garantia.expirada {
                     aviso(
-                        titulo: "Garantia expirada",
-                        texto: "Já não é possível acionar esta garantia pela via normal.",
+                        titulo: String(localized: "Garantia expirada"),
+                        texto: String(localized: "Já não é possível acionar esta garantia pela via normal."),
                         cor: Tema.negativo,
                         fundo: Tema.fundoNegativo
                     )
                 } else if Garantias.aAproximarSeDoFim(dataFim: garantia.dataFim) {
                     aviso(
-                        titulo: "Preciso de acionar?",
-                        texto: "Contacta a loja ou o fabricante o quanto antes, com o talão e a descrição do problema. Em Portugal tens direito a reparação, substituição, redução do preço ou devolução do dinheiro.",
+                        titulo: String(localized: "Preciso de acionar?"),
+                        texto: String(localized: "Contacta a loja ou o fabricante o quanto antes, com o talão e a descrição do problema. Em Portugal tens direito a reparação, substituição, redução do preço ou devolução do dinheiro."),
                         cor: Tema.aviso,
                         fundo: Tema.fundoDoAviso
                     )
                 }
 
                 if let prazo = garantia.prazoDeDevolucao {
-                    linhaDeData("Prazo de devolução da loja", prazo)
+                    linhaDeData(String(localized: "Prazo de devolução da loja"), prazo)
                 }
 
                 if let fotoDoTalao = garantia.fotoDoTalao, let imagem = UIImage(data: fotoDoTalao) {
@@ -77,9 +77,9 @@ struct DetalheDaGarantiaView: View {
 
     private var resumo: some View {
         VStack(spacing: 0) {
-            linhaDoResumo("Valor", FormatadorDeMoeda.texto(garantia.valor))
+            linhaDoResumo(String(localized: "Valor"), FormatadorDeMoeda.texto(garantia.valor))
             Divider().overlay(Tema.separador)
-            linhaDoResumo("Comprado a", garantia.dataDaCompra.formatted(.dateTime.day().month(.wide).year().locale(FormatadorDeMoeda.localidade)))
+            linhaDoResumo(String(localized: "Comprado a"), garantia.dataDaCompra.formatted(.dateTime.day().month(.wide).year().locale(FormatadorDeMoeda.localidade)))
             Divider().overlay(Tema.separador)
             HStack {
                 Text("Garantia até")

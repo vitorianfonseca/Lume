@@ -42,8 +42,8 @@ struct MesesAnterioresView: View {
                 if mesesComDados.isEmpty {
                     EstadoVazio(
                         ilustracao: .graficos,
-                        titulo: "Ainda não há meses fechados",
-                        texto: "Volta aqui depois do fim do primeiro mês com movimentos registados."
+                        titulo: String(localized: "Ainda não há meses fechados"),
+                        texto: String(localized: "Volta aqui depois do fim do primeiro mês com movimentos registados.")
                     )
                 } else {
                     VStack(spacing: 0) {

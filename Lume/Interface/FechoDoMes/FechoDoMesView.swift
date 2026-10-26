@@ -151,8 +151,8 @@ struct FechoDoMesView: View {
             } else {
                 EstadoVazio(
                     ilustracao: .graficos,
-                    titulo: "Ainda sem dados neste mês",
-                    texto: "O fecho aparece depois do primeiro movimento registado em \(nomeDoMes)."
+                    titulo: String(localized: "Ainda sem dados neste mês"),
+                    texto: String(localized: "O fecho aparece depois do primeiro movimento registado em \(nomeDoMes).")
                 )
                 .padding(.horizontal, Tema.margemDoEcra)
                 .frame(maxHeight: .infinity)
@@ -282,8 +282,8 @@ private struct CartaoDeComparacao: View {
         guard let diferenca = resultado.diferencaVsMesAnterior else { return "" }
         let valorAbsoluto = FormatadorDeMoeda.textoAbsoluto(diferenca)
         return gastouMenos
-            ? "Gastaste menos \(valorAbsoluto) do que no mês passado."
-            : "Gastaste mais \(valorAbsoluto) do que no mês passado."
+            ? String(localized: "Gastaste menos \(valorAbsoluto) do que no mês passado.")
+            : String(localized: "Gastaste mais \(valorAbsoluto) do que no mês passado.")
     }
 
     private var percentagem: Int {
@@ -300,12 +300,14 @@ private struct CartaoDeComparacao: View {
                     .font(Tema.fonte(22, .semibold))
                     .foregroundStyle(Tema.tinta)
                     .multilineTextAlignment(.center)
-                Text("\(percentagem)% \(gastouMenos ? "a menos" : "a mais")")
+                Text(gastouMenos ? String(localized: "\(percentagem)% a menos") : String(localized: "\(percentagem)% a mais"))
                     .font(Tema.fonte(14))
                     .foregroundStyle(Tema.tintaSuave)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(frase) \(percentagem)% \(gastouMenos ? "a menos" : "a mais").")
+            .accessibilityLabel(gastouMenos
+                ? String(localized: "\(frase) \(percentagem)% a menos.")
+                : String(localized: "\(frase) \(percentagem)% a mais."))
         }
     }
 }
@@ -321,7 +323,7 @@ private struct CartaoDeCategoria: View {
                 if let principal = resultado.categoriaPrincipal {
                     VStack(spacing: 10) {
                         IconeDourado(simbolo: principal.simbolo, lado: 64)
-                        Text("\(principal.nome) foi a categoria que mais pesou")
+                        Text("\(principal.nome.traduzido) foi a categoria que mais pesou")
                             .font(Tema.fonte(20, .semibold))
                             .foregroundStyle(Tema.tinta)
                             .multilineTextAlignment(.center)
@@ -330,7 +332,7 @@ private struct CartaoDeCategoria: View {
                             .foregroundStyle(Tema.tintaSuave)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(principal.nome) foi a categoria que mais pesou: \(FormatadorDeMoeda.falado(principal.valor)), \(Int((principal.fracaoDoTotal * 100).rounded())) por cento do mês.")
+                    .accessibilityLabel("\(principal.nome.traduzido) foi a categoria que mais pesou: \(FormatadorDeMoeda.falado(principal.valor)), \(Int((principal.fracaoDoTotal * 100).rounded())) por cento do mês.")
                 }
 
                 if let subiu = resultado.categoriaQueMaisSubiu {
@@ -340,14 +342,14 @@ private struct CartaoDeCategoria: View {
                             .foregroundStyle(Tema.ouro)
                         HStack(spacing: 8) {
                             IconeDourado(simbolo: subiu.simbolo, lado: 28)
-                            Text("\(subiu.nome): +\(FormatadorDeMoeda.texto(subiu.diferenca))")
+                            Text("\(subiu.nome.traduzido): +\(FormatadorDeMoeda.texto(subiu.diferenca))")
                                 .font(Tema.fonte(15, .medium))
                                 .foregroundStyle(Tema.tinta)
                         }
                     }
                     .padding(.top, 8)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("A categoria que mais subiu foi \(subiu.nome), mais \(FormatadorDeMoeda.falado(subiu.diferenca)) do que no mês passado.")
+                    .accessibilityLabel("A categoria que mais subiu foi \(subiu.nome.traduzido), mais \(FormatadorDeMoeda.falado(subiu.diferenca)) do que no mês passado.")
                 }
             }
         }
@@ -367,10 +369,10 @@ private struct CartaoDeDias: View {
         FundoDoCartao {
             VStack(spacing: 28) {
                 if let caro = resultado.diaMaisCaro {
-                    linha(titulo: "O teu dia mais caro", dia: caro, cor: Tema.negativo)
+                    linha(titulo: String(localized: "O teu dia mais caro"), dia: caro, cor: Tema.negativo)
                 }
                 if let poupado = resultado.diaMaisPoupado {
-                    linha(titulo: "O teu dia mais poupado", dia: poupado, cor: Tema.positivo)
+                    linha(titulo: String(localized: "O teu dia mais poupado"), dia: poupado, cor: Tema.positivo)
                 }
             }
         }
@@ -411,7 +413,7 @@ private struct CartaoDeLimites: View {
                         .font(Tema.fonte(16))
                         .foregroundStyle(Tema.tintaSuave)
                     if let categoria = limites.categoriaMaisExcedida {
-                        Text("Passaste o de \(categoria) em \(FormatadorDeMoeda.texto(limites.excesso)) — sem drama, é só para saberes.")
+                        Text("Passaste o de \(categoria.traduzido) em \(FormatadorDeMoeda.texto(limites.excesso)) — sem drama, é só para saberes.")
                             .font(Tema.fonte(13))
                             .foregroundStyle(Tema.tintaSuave)
                             .multilineTextAlignment(.center)
@@ -420,8 +422,9 @@ private struct CartaoDeLimites: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(
-                    "Respeitaste \(limites.respeitados) de \(limites.total) limites este mês."
-                        + (limites.categoriaMaisExcedida.map { " Passaste o de \($0) em \(FormatadorDeMoeda.falado(limites.excesso))." } ?? "")
+                    limites.categoriaMaisExcedida.map {
+                        String(localized: "Respeitaste \(limites.respeitados) de \(limites.total) limites este mês. Passaste o de \($0.traduzido) em \(FormatadorDeMoeda.falado(limites.excesso)).")
+                    } ?? String(localized: "Respeitaste \(limites.respeitados) de \(limites.total) limites este mês.")
                 )
             }
         }
@@ -602,7 +605,7 @@ private struct ImagemDoResumo: View {
                     Text("\(Int((fracao * 100).rounded().magnitude))%")
                         .font(Tema.fonte(52, .semibold))
                         .foregroundStyle(Tema.tinta)
-                    Text(fracao <= 0 ? "a menos do que no mês passado" : "a mais do que no mês passado")
+                    Text(fracao <= 0 ? String(localized: "a menos do que no mês passado") : String(localized: "a mais do que no mês passado"))
                         .font(Tema.fonte(14))
                         .foregroundStyle(Tema.tintaSuave)
                 } else {
@@ -616,8 +619,8 @@ private struct ImagemDoResumo: View {
                 HStack(spacing: 8) {
                     IconeDourado(simbolo: principal.simbolo, lado: 24)
                     Text(soPercentagens
-                        ? "\(principal.nome) · \(Int((principal.fracaoDoTotal * 100).rounded()))%"
-                        : "\(principal.nome) · \(FormatadorDeMoeda.texto(principal.valor))")
+                        ? "\(principal.nome.traduzido) · \(Int((principal.fracaoDoTotal * 100).rounded()))%"
+                        : "\(principal.nome.traduzido) · \(FormatadorDeMoeda.texto(principal.valor))")
                         .font(Tema.fonte(13, .medium))
                         .foregroundStyle(Tema.tinta)
                 }

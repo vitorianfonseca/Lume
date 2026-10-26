@@ -110,7 +110,7 @@ struct DetalheDoDireitoView: View {
 
     /// O que falta (Quase) ou quando passa a valer (Mais tarde).
     private var notaDoDestaque: (texto: String, simbolo: String)? {
-        if let passo = resultado.passoEmFalta { return ("Falta: \(passo)", "arrow.turn.down.right") }
+        if let passo = resultado.passoEmFalta { return (String(localized: "Falta: \(passo)"), "arrow.turn.down.right") }
         if SituacaoDoDireito(resultado, em: estado.resultado) == .futuro, let texto = direito.futuroTexto {
             return (texto, "hourglass")
         }

@@ -54,7 +54,7 @@ struct MovimentoView: View {
                 // O mesmo padrão de linha do editor, aqui só de leitura.
                 VStack(alignment: .leading, spacing: 0) {
                     LinhaDeFormulario(rotulo: "Categoria", simbolo: "square.grid.2x2", mostrarChevron: false) {
-                        Text(transacao.categoria?.nome ?? "Sem categoria")
+                        Text(transacao.categoria?.nome.traduzido ?? String(localized: "Sem categoria"))
                             .foregroundStyle(transacao.categoria == nil ? Tema.tintaSuave : Tema.tinta)
                     }
                     divisor
@@ -68,7 +68,7 @@ struct MovimentoView: View {
                     }
                     divisor
                     LinhaDeFormulario(rotulo: "Registado por", simbolo: simboloDaOrigem, mostrarChevron: false) {
-                        Text(transacao.origem.nome ?? "Manual")
+                        Text(transacao.origem.nome ?? String(localized: "Manual"))
                     }
                     if let nota = transacao.nota, !nota.isEmpty {
                         divisor
