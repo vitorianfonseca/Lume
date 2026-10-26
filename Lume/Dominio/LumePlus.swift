@@ -1,0 +1,67 @@
+import Foundation
+
+/// O que é pago na Lume — tudo num sítio só, para mudar sem procurar.
+/// O essencial (registar, orçamento, direitos, cópia de segurança, o tema
+/// base) é sempre grátis; o Plus junta as ferramentas que vão mais longe.
+nonisolated enum LumePlus {
+    static let mensal = "com.vitoriafonseca.lume.plus.mensal"
+    static let anual = "com.vitoriafonseca.lume.plus.anual"
+    static let produtos = [anual, mensal]
+
+    enum Funcionalidade: CaseIterable, Sendable {
+        /// "Explica-me isto": cartas, faturas e contratos em simples.
+        case explica
+        /// Recibos verdes ou empresa, e a prestação da casa.
+        case simuladores
+        /// O plano para sair das dívidas.
+        case planoDeDividas
+        /// Todos os temas além dos dois base.
+        case temasExtra
+
+        var titulo: String {
+            switch self {
+            case .explica: "Explica-me isto"
+            case .simuladores: "Simuladores de trabalho e casa"
+            case .planoDeDividas: "Plano para sair das dívidas"
+            case .temasExtra: "Todos os temas"
+            }
+        }
+
+        var descricao: String {
+            switch self {
+            case .explica: "Fotografa uma carta ou fatura e percebe o que diz e o que tens de fazer."
+            case .simuladores: "Recibos verdes ou empresa, a prestação do crédito e o IMT Jovem."
+            case .planoDeDividas: "A ordem certa para pagar, e quando ficas livre."
+            case .temasExtra: "Vinte paletas, claras e escuras."
+            }
+        }
+
+        var simbolo: String {
+            switch self {
+            case .explica: "text.viewfinder"
+            case .simuladores: "slider.horizontal.3"
+            case .planoDeDividas: "chart.line.downtrend.xyaxis"
+            case .temasExtra: "paintpalette"
+            }
+        }
+    }
+
+    static func precisaDePlus(_ funcionalidade: Funcionalidade) -> Bool { true }
+
+    /// Os temas grátis: o padrão e o original.
+    static let temasGratis: Set<String> = ["ouro-branco", "marfim"]
+
+    static func temaPrecisaDePlus(_ id: String) -> Bool { !temasGratis.contains(id) }
+
+    static func temPlus(comprados: Set<String>) -> Bool {
+        !comprados.isDisjoint(with: produtos)
+    }
+
+    /// Quanto se poupa, em %, no anual face a 12 meses do mensal.
+    static func poupancaDoAnual(mensal: Decimal, anual: Decimal) -> Int? {
+        let doze = mensal * 12
+        guard doze > 0, anual < doze else { return nil }
+        let fracao = (doze - anual) / doze * 100
+        return Int((fracao as NSDecimalNumber).doubleValue.rounded(.down))
+    }
+}

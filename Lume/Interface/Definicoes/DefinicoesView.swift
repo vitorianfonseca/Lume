@@ -46,6 +46,7 @@ struct DefinicoesView: View {
     /// O Keychain não avisa quando muda: relê-se ao voltar ao Perfil.
     @State private var temChaveClaude = InteligenciaView.temChave
     @State private var monitorDoICloud = MonitorDoICloud.partilhado
+    @State private var loja = LojaDaLume.partilhada
     @AppStorage("bloqueioAtivo") private var bloqueioAtivo = false
     @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
 
@@ -76,6 +77,12 @@ struct DefinicoesView: View {
                     CabecalhoDeEcra(legenda: "Perfil", titulo: "O teu espaço", aoVoltar: aoFechar, simboloDeVoltar: "xmark")
 
                     perfil
+
+                    grupo("Lume Plus") {
+                        linhaDeNavegacao("Lume Plus", simbolo: "sparkles", valor: loja.temPlus ? "Ativo" : "Conhecer") {
+                            AssinaturaView()
+                        }
+                    }
 
                     grupo("O teu dinheiro") {
                         linhaDeNavegacao(

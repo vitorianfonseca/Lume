@@ -10,6 +10,8 @@ struct TemasView: View {
     @AppStorage(Paleta.chave) private var paletaEscolhida = Paleta.padrao.id
     @AppStorage(ModoDeAparencia.chave) private var modo = ModoDeAparencia.automatico
     @State private var selecionada = Tema.paleta
+    @State private var loja = LojaDaLume.partilhada
+    @State private var aAssinar = false
 
     private var eAtual: Bool { selecionada.id == paletaEscolhida }
 
@@ -60,7 +62,12 @@ struct TemasView: View {
 
                 // Só quando há algo para mudar — o estado "atual" já se lê
                 // na cápsula "Em uso".
-                if !eAtual {
+                if !eAtual && LumePlus.temaPrecisaDePlus(selecionada.id) && !loja.temPlus {
+                    BotaoLume(titulo: "Usar com o Lume Plus", simbolo: "lock.fill") {
+                        aAssinar = true
+                    }
+                    .transition(.opacity)
+                } else if !eAtual {
                     BotaoLume(titulo: "Usar este tema", simbolo: "paintbrush") {
                         // A paleta muda antes de a interface se reconstruir
                         // (`LumeApp` usa `.id(paletaEscolhida)`).
@@ -82,6 +89,7 @@ struct TemasView: View {
         .toolbarBackground(Tema.fundo, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .tint(Tema.douradoEscuro)
+        .sheet(isPresented: $aAssinar) { AssinaturaView() }
     }
 
     /// Uma família de temas numa fila horizontal.
@@ -130,11 +138,18 @@ struct TemasView: View {
                                 .padding(5)
                         }
                     }
-                Text(paleta.nome)
-                    .font(Tema.fonte(12, escolhida ? .semibold : .medium))
-                    .foregroundStyle(escolhida ? Tema.tinta : Tema.tintaSuave)
-                    .lineLimit(1)
-                    .frame(width: 96)
+                HStack(spacing: 3) {
+                    if LumePlus.temaPrecisaDePlus(paleta.id) && !loja.temPlus {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 8, weight: .semibold))
+                            .foregroundStyle(Tema.castanho)
+                    }
+                    Text(paleta.nome)
+                        .font(Tema.fonte(12, escolhida ? .semibold : .medium))
+                        .foregroundStyle(escolhida ? Tema.tinta : Tema.tintaSuave)
+                        .lineLimit(1)
+                }
+                .frame(width: 96)
             }
         }
         .buttonStyle(EscalaAoTocar())

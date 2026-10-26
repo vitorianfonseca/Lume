@@ -20,8 +20,11 @@ struct CasaView: View {
                 CabecalhoDeEcra(legenda: "Descobrir", titulo: "Casa", aoVoltar: { dismiss() }) {
                     IconeDeTema(tema: .casa, lado: 48)
                 }
-                prestacao
-                imtJovem
+                VStack(alignment: .leading, spacing: 24) {
+                    prestacao
+                    imtJovem
+                }
+                .exigePlus(.simuladores)
                 ConteudoDoTema(tema: .casa)
                 AvisoInformativo()
             }

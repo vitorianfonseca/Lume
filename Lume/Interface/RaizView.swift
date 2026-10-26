@@ -17,6 +17,7 @@ struct RaizView: View {
     @State private var tecladoVisivel = false
     @State private var abrirRendimento = false
     @State private var abrirPerfil = false
+    @State private var abrirPlus = false
     @State private var estadoDoDescobrir = EstadoDoDescobrir()
     @AppStorage("viuBoasVindas") private var viuBoasVindas = false
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
@@ -193,6 +194,7 @@ struct RaizView: View {
                 hoje = Calendar.current.startOfDay(for: .now)
             }
         }
+        .sheet(isPresented: $abrirPlus) { AssinaturaView() }
         .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
             DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
                 .environment(estadoDoDescobrir)
@@ -289,7 +291,7 @@ struct RaizView: View {
     }
 
     /// As ligações do widget e do Centro de Controlo: lume://registar/voz,
-    /// lume://movimentos, lume://planear, lume://descobrir, lume://resumo.
+    /// lume://movimentos, lume://planear, lume://descobrir, lume://plus, lume://resumo.
     private func abrir(_ url: URL) {
         guard url.scheme == "lume" else { return }
         let destino = url.host() ?? ""
@@ -314,6 +316,7 @@ struct RaizView: View {
             case "perfil":
                 irPara(.resumo)
                 abrirPerfil = true
+            case "plus": abrirPlus = true
             default: irPara(.resumo)
             }
         }

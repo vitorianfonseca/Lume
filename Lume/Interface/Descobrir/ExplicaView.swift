@@ -28,75 +28,78 @@ struct ExplicaView: View {
                     IconeDeTema(tema: .explica, lado: 48)
                 }
 
-                if linhas.isEmpty && !aTrabalhar && explicacao == nil {
-                    convite
-                }
+                VStack(alignment: .leading, spacing: 20) {
+                    if linhas.isEmpty && !aTrabalhar && explicacao == nil {
+                        convite
+                    }
 
-                HStack(spacing: 12) {
-                    if CamaraDoTalao.disponivel {
-                        Button { aFotografar = true } label: {
-                            fonteDeImagem("Fotografar", simbolo: "camera.fill")
+                    HStack(spacing: 12) {
+                        if CamaraDoTalao.disponivel {
+                            Button { aFotografar = true } label: {
+                                fonteDeImagem("Fotografar", simbolo: "camera.fill")
+                            }
+                            .buttonStyle(ToqueDeCartao())
+                        }
+                        PhotosPicker(selection: $fotoEscolhida, matching: .images) {
+                            fonteDeImagem("Escolher da galeria", simbolo: "photo.on.rectangle")
                         }
                         .buttonStyle(ToqueDeCartao())
                     }
-                    PhotosPicker(selection: $fotoEscolhida, matching: .images) {
-                        fonteDeImagem("Escolher da galeria", simbolo: "photo.on.rectangle")
-                    }
-                    .buttonStyle(ToqueDeCartao())
-                }
-                .disabled(aTrabalhar)
+                    .disabled(aTrabalhar)
 
-                if aTrabalhar {
-                    HStack(spacing: 14) {
-                        Image(systemName: "text.viewfinder")
-                            .font(.system(size: 20, weight: .medium))
-                            .foregroundStyle(Tema.castanho)
-                            .symbolEffect(.pulse, isActive: aTrabalhar)
-                            .frame(width: 44, height: 44)
-                            .background(Tema.cafe, in: Circle())
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(linhas.isEmpty ? "A ler o documento…" : "A explicar…")
-                                .font(Tema.fonte(15, .semibold))
-                                .foregroundStyle(Tema.tinta)
-                            Text("Fica tudo no teu iPhone.")
-                                .font(Tema.fonte(12))
-                                .foregroundStyle(Tema.tintaSuave)
+                    if aTrabalhar {
+                        HStack(spacing: 14) {
+                            Image(systemName: "text.viewfinder")
+                                .font(.system(size: 20, weight: .medium))
+                                .foregroundStyle(Tema.castanho)
+                                .symbolEffect(.pulse, isActive: aTrabalhar)
+                                .frame(width: 44, height: 44)
+                                .background(Tema.cafe, in: Circle())
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(linhas.isEmpty ? "A ler o documento…" : "A explicar…")
+                                    .font(Tema.fonte(15, .semibold))
+                                    .foregroundStyle(Tema.tinta)
+                                Text("Fica tudo no teu iPhone.")
+                                    .font(Tema.fonte(12))
+                                    .foregroundStyle(Tema.tintaSuave)
+                            }
+                            Spacer(minLength: 0)
+                            ProgressView().tint(Tema.castanho)
                         }
-                        Spacer(minLength: 0)
-                        ProgressView().tint(Tema.castanho)
+                        .padding(16)
+                        .cartao()
+                        .transition(.opacity)
                     }
-                    .padding(16)
-                    .cartao()
-                    .transition(.opacity)
-                }
 
-                if let erro {
-                    Label(erro, systemImage: "exclamationmark.triangle.fill")
-                        .font(Tema.fonte(14, .medium))
-                        .foregroundStyle(Tema.negativo)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Tema.fundoNegativo, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-
-                if let explicacao { cartao(explicacao) }
-
-                if !linhas.isEmpty {
-                    if explicacao == nil && !aTrabalhar && !ExplicadorDeDocumentos.noDispositivoDisponivel {
-                        Label("A explicação precisa do Apple Intelligence ativo. Aqui está o texto que a Lume leu.",
-                              systemImage: "sparkles")
-                            .font(Tema.fonte(13, .medium))
-                            .foregroundStyle(Tema.tintaSuave)
+                    if let erro {
+                        Label(erro, systemImage: "exclamationmark.triangle.fill")
+                            .font(Tema.fonte(14, .medium))
+                            .foregroundStyle(Tema.negativo)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Tema.fundoNegativo, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    textoReconhecido
-                    if let chaveClaude, !aTrabalhar {
-                        BotaoLume(titulo: "Usar o Claude para uma explicação melhor", simbolo: "sparkles", estilo: .secundario) {
-                            Task { await explicarComClaude(chave: chaveClaude) }
+
+                    if let explicacao { cartao(explicacao) }
+
+                    if !linhas.isEmpty {
+                        if explicacao == nil && !aTrabalhar && !ExplicadorDeDocumentos.noDispositivoDisponivel {
+                            Label("A explicação precisa do Apple Intelligence ativo. Aqui está o texto que a Lume leu.",
+                                  systemImage: "sparkles")
+                                .font(Tema.fonte(13, .medium))
+                                .foregroundStyle(Tema.tintaSuave)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        textoReconhecido
+                        if let chaveClaude, !aTrabalhar {
+                            BotaoLume(titulo: "Usar o Claude para uma explicação melhor", simbolo: "sparkles", estilo: .secundario) {
+                                Task { await explicarComClaude(chave: chaveClaude) }
+                            }
                         }
                     }
                 }
+                .exigePlus(.explica)
 
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "lock.fill")

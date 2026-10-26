@@ -59,6 +59,7 @@ struct TrabalhoView: View {
                     IconeDeTema(tema: .trabalho, lado: 48)
                 }
                 simulador
+                    .exigePlus(.simuladores)
                 gerirAtividade
                 ConteudoDoTema(tema: .trabalho)
                 AvisoInformativo()

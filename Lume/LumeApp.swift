@@ -37,6 +37,7 @@ struct LumeApp: App {
             RaizView()
                 .id(paletaEscolhida)
                 .preferredColorScheme(esquema)
+                .task { await LojaDaLume.partilhada.comecar() }
         }
         .modelContainer(contentor)
     }

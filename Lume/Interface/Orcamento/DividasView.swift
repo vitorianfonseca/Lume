@@ -30,6 +30,7 @@ struct DividasView: View {
                 if fracionados >= 2 { alertaDeFracionados }
                 lista
                 plano
+                    .exigePlus(.planoDeDividas)
             }
             BotaoLume(titulo: "Adicionar dívida", simbolo: "plus", estilo: dividas.isEmpty ? .principal : .secundario) {
                 aCriar = true
