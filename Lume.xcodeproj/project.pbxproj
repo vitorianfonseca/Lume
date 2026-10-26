@@ -230,9 +230,10 @@
 				};
 			};
 			buildConfigurationList = B3495A143063EF4B0020D159 /* Build configuration list for PBXProject "Lume" */;
-			developmentRegion = en;
+			developmentRegion = "pt-PT";
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				"pt-PT",
 				en,
 				Base,
 			);

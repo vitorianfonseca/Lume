@@ -27,7 +27,7 @@ struct CabecalhoDeEcra<Acessorio: View>: View {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 3) {
                     Legenda(legenda)
-                    Text(titulo)
+                    Text(titulo.traduzido)
                         .font(Tema.fonte(27, .semibold))
                         .foregroundStyle(Tema.tinta)
                         .accessibilityAddTraits(.isHeader)
@@ -62,7 +62,7 @@ struct Legenda: View {
     var body: some View {
         // Tracking mais contido do que tinha com a Instrument Sans — a SF
         // Pro já tem a abertura própria das legendas da Apple.
-        Text(texto.uppercased())
+        Text(texto.traduzido.uppercased())
             .font(Tema.fonte(11, .medium))
             .tracking(0.8)
             .foregroundStyle(Tema.tintaSuave)
@@ -85,7 +85,7 @@ struct BotaoRedondo: View {
                 .contentShape(Circle())
         }
         .buttonStyle(EscalaAoTocar())
-        .accessibilityLabel(rotulo)
+        .accessibilityLabel(rotulo.traduzido)
     }
 }
 
@@ -103,12 +103,12 @@ struct BarraDeEdicao: View {
                 .font(Tema.fonte(15))
                 .foregroundStyle(Tema.tintaSuave)
             Spacer()
-            Text(titulo)
+            Text(titulo.traduzido)
                 .font(Tema.fonte(16, .semibold))
                 .foregroundStyle(Tema.tinta)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            Button(textoDeConfirmar, action: aoConfirmar)
+            Button(textoDeConfirmar.traduzido, action: aoConfirmar)
                 .font(Tema.fonte(15, .semibold))
                 .foregroundStyle(podeConfirmar ? Tema.ouro : AnyShapeStyle(Tema.placeholder))
                 .disabled(!podeConfirmar)
@@ -141,7 +141,7 @@ struct SeletorSegmentado<Opcao: Hashable>: View {
                             Image(systemName: nome)
                                 .font(.system(size: 12, weight: .semibold))
                         }
-                        Text(titulo(opcao))
+                        Text(titulo(opcao).traduzido)
                             .font(Tema.fonte(13, selecionada ? .semibold : .regular))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -185,7 +185,7 @@ struct LinhaDeFormulario<Valor: View>: View {
                     .foregroundStyle(Tema.tintaSuave)
                     .frame(width: 20)
             }
-            Text(rotulo)
+            Text(rotulo.traduzido)
                 .font(Tema.fonte(15))
                 .foregroundStyle(Tema.tinta)
             Spacer(minLength: 8)
@@ -234,12 +234,12 @@ struct TituloDeSeccao: View {
 
     var body: some View {
         HStack {
-            Text(titulo)
+            Text(titulo.traduzido)
                 .font(Tema.fonte(17, .semibold))
                 .foregroundStyle(Tema.tinta)
             Spacer()
             if let acao, let aoTocar {
-                Button(acao) { aoTocar() }
+                Button(acao.traduzido) { aoTocar() }
                     .font(Tema.fonte(12, .medium))
                     .textoDourado()
             }
@@ -469,7 +469,7 @@ struct BotaoLume: View {
                         .font(.system(size: 14, weight: .semibold))
                         .symbolEffect(.bounce, value: toques)
                 }
-                Text(titulo)
+                Text(titulo.traduzido)
                     .font(Tema.fonte(15, .semibold))
             }
             .frame(maxWidth: estilo == .texto ? nil : .infinity, minHeight: estilo == .principal ? 52 : (estilo == .texto ? 36 : 48))

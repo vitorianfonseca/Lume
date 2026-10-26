@@ -355,7 +355,7 @@ struct CartaoDeSeccao<Conteudo: View>: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Tema.castanho)
                 }
-                Text(titulo)
+                Text(titulo.traduzido)
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
             }

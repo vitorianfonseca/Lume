@@ -184,7 +184,7 @@ struct AnelDoMes: View {
                     .monospacedDigit()
                     .foregroundStyle(Tema.tinta)
                     .contentTransition(.numericText())
-                Text(rotulo)
+                Text(rotulo.traduzido)
                     .font(Tema.fonte(lado * 0.13))
                     .foregroundStyle(Tema.tintaSuave)
             }
