@@ -12,11 +12,7 @@ struct CasaView: View {
     @State private var primeiraHabitacao = true
 
     /// A idade vem do questionário (data de nascimento), se respondida.
-    private var idade: Int? {
-        let completas = estado.respostas.comDerivados(hoje: .now, calendario: .current)
-        guard case .numero(let valor) = completas["idade"] else { return nil }
-        return (valor as NSDecimalNumber).intValue
-    }
+    private var idade: Int? { estado.idade() }
 
     var body: some View {
         ScrollView {

@@ -34,10 +34,6 @@ PERGUNTAS = [
                       ("desempregado", "Desempregado/a"), ("outro", "Outra situação"))},
     sim_nao("primeiroAnoDeAtividade", "Trabalho", "Abriste atividade há menos de 12 meses?",
             mostrarSe={"igual": ["situacao", "contaPropria"]}),
-    {"id": "faturacaoAnualEscalao", "bloco": "Trabalho", "texto": "Quanto faturas por ano, mais ou menos?",
-     "tipo": "escolha", "mostrarSe": {"igual": ["situacao", "contaPropria"]},
-     "opcoes": opcoes(("ate15000", "Até 15 000 €"), ("15000a50000", "15 000 € a 50 000 €"),
-                      ("50000a200000", "50 000 € a 200 000 €"), ("mais200000", "Mais de 200 000 €"))},
 
     # Casa
     {"id": "habitacao", "bloco": "Casa", "texto": "Onde vives?", "tipo": "escolha",
@@ -55,10 +51,6 @@ PERGUNTAS = [
      "opcoes": opcoes(("solteiro", "Solteiro/a"), ("casado", "Casado/a"), ("uniaoDeFacto", "Em união de facto"),
                       ("divorciado", "Divorciado/a ou separado/a"), ("viuvo", "Viúvo/a"))},
     sim_nao("temDependentes", "Agregado", "Tens filhos ou outros dependentes a cargo?"),
-    {"id": "numeroDeDependentes", "bloco": "Agregado", "texto": "Quantos dependentes?", "tipo": "numero",
-     "mostrarSe": {"verdadeiro": "temDependentes"}},
-    {"id": "idadeDoDependenteMaisNovo", "bloco": "Agregado", "texto": "Que idade tem o mais novo?", "tipo": "numero",
-     "ajuda": "Em anos. Um bebé com menos de um ano conta como 0.", "mostrarSe": {"verdadeiro": "temDependentes"}},
 
     # Rendimento
     {"id": "rendimentoMensalEscalao", "bloco": "Rendimento",
@@ -68,9 +60,6 @@ PERGUNTAS = [
                       ("1500a2000", "1 500 € a 2 000 €"), ("2000a3000", "2 000 € a 3 000 €"), ("mais3000", "Mais de 3 000 €"))},
 
     # Especiais
-    sim_nao("deficiencia60", "Situações especiais", "Tens incapacidade igual ou superior a 60%?",
-            "Com atestado médico de incapacidade multiuso."),
-    sim_nao("trabalhadorEstudante", "Situações especiais", "Trabalhas e estudas ao mesmo tempo?"),
     sim_nao("regressouDoEstrangeiro", "Situações especiais", "Voltaste a viver em Portugal depois de anos fora?"),
     sim_nao("investeEmCorretoraEstrangeira", "Situações especiais",
             "Tens dinheiro numa corretora ou banco estrangeiro (ex.: Trading 212, Degiro, Revolut)?"),

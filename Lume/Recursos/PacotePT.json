@@ -25,6 +25,8 @@
     "irs.ivaFatura.teto": "250",
     "irs.ppr.taxa": "0.20",
     "irs.ppr.teto": "300",
+    "irs.ppr.teto.menos35": "400",
+    "irs.ppr.teto.ate50": "350",
     "irs.escalao.1.limite": "8342",
     "irs.escalao.1.taxa": "0.125",
     "irs.escalao.2.limite": "12587",
@@ -187,36 +189,6 @@
       }
     },
     {
-      "id": "faturacaoAnualEscalao",
-      "bloco": "Trabalho",
-      "texto": "Quanto faturas por ano, mais ou menos?",
-      "tipo": "escolha",
-      "mostrarSe": {
-        "igual": [
-          "situacao",
-          "contaPropria"
-        ]
-      },
-      "opcoes": [
-        {
-          "id": "ate15000",
-          "texto": "Até 15 000 €"
-        },
-        {
-          "id": "15000a50000",
-          "texto": "15 000 € a 50 000 €"
-        },
-        {
-          "id": "50000a200000",
-          "texto": "50 000 € a 200 000 €"
-        },
-        {
-          "id": "mais200000",
-          "texto": "Mais de 200 000 €"
-        }
-      ]
-    },
-    {
       "id": "habitacao",
       "bloco": "Casa",
       "texto": "Onde vives?",
@@ -304,25 +276,6 @@
       "tipo": "simNao"
     },
     {
-      "id": "numeroDeDependentes",
-      "bloco": "Agregado",
-      "texto": "Quantos dependentes?",
-      "tipo": "numero",
-      "mostrarSe": {
-        "verdadeiro": "temDependentes"
-      }
-    },
-    {
-      "id": "idadeDoDependenteMaisNovo",
-      "bloco": "Agregado",
-      "texto": "Que idade tem o mais novo?",
-      "tipo": "numero",
-      "ajuda": "Em anos. Um bebé com menos de um ano conta como 0.",
-      "mostrarSe": {
-        "verdadeiro": "temDependentes"
-      }
-    },
-    {
       "id": "rendimentoMensalEscalao",
       "bloco": "Rendimento",
       "texto": "Quanto ganhas por mês, em bruto?",
@@ -354,19 +307,6 @@
           "texto": "Mais de 3 000 €"
         }
       ]
-    },
-    {
-      "id": "deficiencia60",
-      "bloco": "Situações especiais",
-      "texto": "Tens incapacidade igual ou superior a 60%?",
-      "tipo": "simNao",
-      "ajuda": "Com atestado médico de incapacidade multiuso."
-    },
-    {
-      "id": "trabalhadorEstudante",
-      "bloco": "Situações especiais",
-      "texto": "Trabalhas e estudas ao mesmo tempo?",
-      "tipo": "simNao"
     },
     {
       "id": "regressouDoEstrangeiro",
@@ -456,7 +396,7 @@
       "id": "porta65Jovem",
       "tema": "casa",
       "titulo": "Porta 65 Jovem",
-      "resumo": "Um apoio mensal à renda para quem tem entre 18 e 35 anos (num casal, um pode ter até 37). Paga uma parte da renda — até 50% no primeiro ano — se a renda não passar o máximo do teu concelho e não for mais de 60% do rendimento da casa.",
+      "resumo": "Um apoio mensal à renda para quem tem pelo menos 18 anos e ainda não fez 35 (num casal, um pode ter até 37). Paga uma parte da renda — até 50% no primeiro ano — se a renda não passar o máximo do teu concelho e não for mais de 60% do rendimento da casa.",
       "condicao": {
         "todas": [
           {
@@ -500,6 +440,9 @@
                   "idade",
                   "35"
                 ]
+              },
+              {
+                "verdadeiro": "residenteEmPortugal"
               },
               {
                 "igual": [
@@ -781,7 +724,7 @@
       "id": "deducaoPPR",
       "tema": "poupar",
       "titulo": "Dedução do PPR no IRS",
-      "resumo": "20% do que pões no PPR desconta no IRS: até 400 € até aos 35 anos, 350 € até aos 50 e 300 € depois.",
+      "resumo": "20% do que pões no PPR desconta no IRS: até 400 € abaixo dos 35 anos, 350 € dos 35 aos 50 e 300 € depois.",
       "condicao": {
         "verdadeiro": "temPPR"
       },
@@ -860,6 +803,17 @@
                 "contaPropria"
               ]
             ]
+          },
+          {
+            "nao": {
+              "em": [
+                "distrito",
+                [
+                  "acores",
+                  "madeira"
+                ]
+              ]
+            }
           }
         ]
       },

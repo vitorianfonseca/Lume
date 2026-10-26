@@ -17,7 +17,7 @@ struct IRSView: View {
             guard transacao.tipo == .despesa, let tipo = transacao.categoria?.deducao else { return nil }
             return DespesaParaIRS(tipo: tipo, valor: abs(transacao.valor), data: transacao.data)
         }
-        return DeducoesDoIRS.calcular(despesas, ano: ano, parametros: estado.pacote?.parametros ?? [:], calendario: .current)
+        return DeducoesDoIRS.calcular(despesas, ano: ano, parametros: estado.pacote?.parametros ?? [:], calendario: .current, idade: estado.idade())
     }
 
     /// Categorias por ligar que têm uma sugestão óbvia pelo nome.

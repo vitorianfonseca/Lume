@@ -32,6 +32,12 @@ final class EstadoDoDescobrir {
         return Questionario.progresso(pacote, respostas)
     }
 
+    /// A idade de hoje, a partir da data de nascimento do questionário.
+    func idade(hoje: Date = .now, calendario: Calendar = .current) -> Int? {
+        guard case .numero(let valor) = respostas.comDerivados(hoje: hoje, calendario: calendario)["idade"] else { return nil }
+        return (valor as NSDecimalNumber).intValue
+    }
+
     func recalcular(perfil: PerfilFinanceiro, estados: [EstadoDeVerificacao], hoje: Date, calendario: Calendar = .current) {
         guard let pacote else { return }
         respostas = perfil.respostas

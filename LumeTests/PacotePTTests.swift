@@ -118,4 +118,41 @@ struct PacotePTTests {
         let estimativa = try #require(estagio.estimativa)
         #expect(estimativa.maximoAnual == Decimal(string: "8379.24"))
     }
+
+    @Test("Porta 65 Jovem: quem não vive em Portugal não fica a «um passo»")
+    func porta65QuaseExigeResidencia() throws {
+        var r = Respostas()
+        r["dataDeNascimento"] = .data(A.data(1999, 5, 10))
+        r["residenteEmPortugal"] = .booleano(false)
+        r["habitacao"] = .texto("arrendada")
+        r["contratoRegistado"] = .booleano(false)
+        let resultado = MotorDeDireitos.avaliar(try pacote, respostas: r, hoje: A.data(2026, 10, 25), calendario: A.calendario)
+        #expect(!resultado.quase.map(\.id).contains("porta65Jovem"))
+    }
+
+    @Test("O apoio ao regresso do IEFP é só para o continente")
+    func regressarSoNoContinente() throws {
+        var r = Respostas()
+        r["regressouDoEstrangeiro"] = .booleano(true)
+        r["situacao"] = .texto("contaDeOutrem")
+        r["residenteEmPortugal"] = .booleano(true)
+        r["distrito"] = .texto("madeira")
+        let resultado = MotorDeDireitos.avaliar(try pacote, respostas: r, hoje: A.data(2026, 10, 25), calendario: A.calendario)
+        #expect(!resultado.temDireito.map(\.id).contains("regressarIEFP"))
+        r["distrito"] = .texto("porto")
+        let noPorto = MotorDeDireitos.avaliar(try pacote, respostas: r, hoje: A.data(2026, 10, 25), calendario: A.calendario)
+        #expect(noPorto.temDireito.map(\.id).contains("regressarIEFP"))
+    }
+
+    @Test("Cada pergunta do questionário é usada por alguma regra — não se pergunta à toa")
+    func todasAsPerguntasSaoUsadas() throws {
+        let p = try pacote
+        var condicoes: [Condicao] = p.direitos.flatMap { [$0.condicao] + $0.quase.map(\.condicao) + [$0.futuro].compactMap { $0 } }
+        condicoes += p.verificacoes.compactMap(\.mostrarSe) + p.prazos.compactMap(\.mostrarSe) + p.perguntas.compactMap(\.mostrarSe)
+        var usados = condicoes.reduce(into: Set<String>()) { $0.formUnion($1.campos) }
+        // A idade calcula-se a partir da data de nascimento.
+        if usados.contains("idade") { usados.insert("dataDeNascimento") }
+        let porUsar = p.perguntas.map(\.id).filter { !usados.contains($0) }
+        #expect(porUsar.isEmpty, "Perguntas que nenhuma regra usa: \(porUsar)")
+    }
 }

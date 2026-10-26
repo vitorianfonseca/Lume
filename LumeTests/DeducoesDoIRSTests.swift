@@ -62,4 +62,22 @@ struct DeducoesDoIRSTests {
         #expect(categoria.deducaoRaw == "saude")
         #expect(categoria.deducao == .saude)
     }
+
+    @Test("O teto do PPR depende da idade: 400 € abaixo dos 35, 350 € até aos 50, 300 € depois")
+    func tetoDoPPRPelaIdade() throws {
+        let ppr: [String: Decimal] = [
+            "irs.ppr.taxa": A.dec("0.20"), "irs.ppr.teto": 300,
+            "irs.ppr.teto.menos35": 400, "irs.ppr.teto.ate50": 350,
+        ]
+        let despesas = [DespesaParaIRS(tipo: .ppr, valor: 5000, data: A.data(2026, 3, 1))]
+        func teto(_ idade: Int?) throws -> Decimal? {
+            try #require(DeducoesDoIRS.calcular(despesas, ano: 2026, parametros: ppr, calendario: A.calendario, idade: idade).first).teto
+        }
+        #expect(try teto(27) == 400)
+        #expect(try teto(35) == 350)
+        #expect(try teto(50) == 350)
+        #expect(try teto(51) == 300)
+        // Sem idade, fica o mais baixo — para não prometer de mais.
+        #expect(try teto(nil) == 300)
+    }
 }

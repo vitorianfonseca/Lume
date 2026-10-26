@@ -52,7 +52,8 @@ nonisolated enum DeducoesDoIRS {
         _ despesas: [DespesaParaIRS],
         ano: Int,
         parametros: [String: Decimal],
-        calendario: Calendar
+        calendario: Calendar,
+        idade: Int? = nil
     ) -> [LinhaDeDeducao] {
         let doAno = despesas.filter { calendario.component(.year, from: $0.data) == ano }
         return TipoDeDeducao.allCases.compactMap { tipo in
@@ -60,7 +61,7 @@ nonisolated enum DeducoesDoIRS {
             let total = doAno.filter { $0.tipo == tipo }.reduce(Decimal.zero) { $0 + $1.valor }
             guard total > 0 else { return nil }
 
-            let teto = parametros["irs.\(tipo.rawValue).teto"]
+            let teto = Self.teto(tipo, parametros: parametros, idade: idade)
             var deducao = Arredondar.centimos(total * taxa)
             var falta: Decimal?
             if let teto {
@@ -69,6 +70,18 @@ nonisolated enum DeducoesDoIRS {
             }
             return LinhaDeDeducao(tipo: tipo, despesa: total, deducao: deducao, teto: teto, faltaParaOTeto: falta)
         }
+    }
+
+    /// O teto de um tipo. O do PPR depende da idade (EBF, art. 21.º):
+    /// abaixo dos 35, até aos 50, e depois. Sem idade, fica o geral (o mais
+    /// baixo), para não prometer de mais.
+    static func teto(_ tipo: TipoDeDeducao, parametros: [String: Decimal], idade: Int?) -> Decimal? {
+        let base = "irs.\(tipo.rawValue).teto"
+        if tipo == .ppr, let idade {
+            if idade < 35, let valor = parametros["\(base).menos35"] { return valor }
+            if idade <= 50, let valor = parametros["\(base).ate50"] { return valor }
+        }
+        return parametros[base]
     }
 
     /// Uma sugestão para ligar uma categoria ao IRS, pelo nome.

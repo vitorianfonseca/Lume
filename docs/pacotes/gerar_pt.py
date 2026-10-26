@@ -127,6 +127,8 @@ def nao(c): return {"nao": c}
 RESIDENTE = sim("residenteEmPortugal")
 ATE_35 = menor("idade", 36)  # "até aos 35 anos" inclusive
 TRABALHA = em("situacao", ["contaDeOutrem", "contaPropria"])
+# O apoio ao regresso do IEFP é para o continente; os Açores e a Madeira têm os seus.
+CONTINENTE = nao(em("distrito", ["acores", "madeira"]))
 ARRENDA = igual("habitacao", "arrendada")
 CASA_PROPRIA = em("habitacao", ["propria", "creditoHabitacao"])
 # O mesmo ramo da pergunta "primeiraHabitacao": uma resposta antiga não conta.
@@ -172,9 +174,10 @@ PARAMETROS = {
     # A lei dá 15% do IVA suportado; sobre a despesa (IVA de 13% incluído, o
     # da restauração) isso dá cerca de 1,73%.
     "irs.ivaFatura.taxa": "0.0173", "irs.ivaFatura.teto": "250",
-    # O teto do PPR é 400 € até aos 35 anos, 350 € até aos 50 e 300 € depois:
-    # fica o mais baixo, para não prometer de mais.
+    # O teto do PPR é 400 € abaixo dos 35 anos, 350 € dos 35 aos 50 e 300 €
+    # depois. A app escolhe pela idade; sem idade, fica o mais baixo.
     "irs.ppr.taxa": "0.20", "irs.ppr.teto": "300",
+    "irs.ppr.teto.menos35": "400", "irs.ppr.teto.ate50": "350",
 }
 for n, (limite, taxa) in enumerate(ESCALOES, start=1):
     if limite:
@@ -199,11 +202,11 @@ DIREITOS = [
     }, fontes("irs12b", "ias")),
     regra({
         "id": "porta65Jovem", "tema": "casa", "titulo": "Porta 65 Jovem",
-        "resumo": "Um apoio mensal à renda para quem tem entre 18 e 35 anos (num casal, um pode ter até 37). "
+        "resumo": "Um apoio mensal à renda para quem tem pelo menos 18 anos e ainda não fez 35 (num casal, um pode ter até 37). "
                   "Paga uma parte da renda — até 50% no primeiro ano — se a renda não passar o máximo do teu "
                   "concelho e não for mais de 60% do rendimento da casa.",
         "condicao": todas(maior_ou_igual("idade", 18), menor("idade", 35), RESIDENTE, ARRENDA, sim("contratoRegistado")),
-        "quase": [{"condicao": todas(maior_ou_igual("idade", 18), menor("idade", 35), ARRENDA, nao(sim("contratoRegistado"))),
+        "quase": [{"condicao": todas(maior_ou_igual("idade", 18), menor("idade", 35), RESIDENTE, ARRENDA, nao(sim("contratoRegistado"))),
                    "passoEmFalta": "o contrato tem de estar registado nas Finanças"}],
         "futuro": todas(maior_ou_igual("idade", 18), menor("idade", 35), igual("habitacao", "pais")),
         "futuroTexto": "Quando arrendares casa, a renda pode ter apoio.",
@@ -254,7 +257,7 @@ DIREITOS = [
     }, fontes("irs78e")),
     regra({
         "id": "deducaoPPR", "tema": "poupar", "titulo": "Dedução do PPR no IRS",
-        "resumo": "20% do que pões no PPR desconta no IRS: até 400 € até aos 35 anos, 350 € até aos 50 e 300 € depois.",
+        "resumo": "20% do que pões no PPR desconta no IRS: até 400 € abaixo dos 35 anos, 350 € dos 35 aos 50 e 300 € depois.",
         "condicao": sim("temPPR"),
         "estimativa": estimativa("400", "ano"),
         "passos": ["Pede à seguradora ou ao banco a declaração das entregas do ano.",
@@ -273,7 +276,7 @@ DIREITOS = [
         "id": "regressarIEFP", "tema": "trabalho", "titulo": "Apoio ao regresso de emigrantes",
         "resumo": "Quem viveu pelo menos 12 meses fora e voltou para trabalhar no continente pode receber até 7 vezes o IAS, "
                   "mais apoios para a viagem e a mudança.",
-        "condicao": todas(sim("regressouDoEstrangeiro"), TRABALHA),
+        "condicao": todas(sim("regressouDoEstrangeiro"), TRABALHA, CONTINENTE),
         "estimativa": estimativa("3759.91", "unico"),
         "passos": ["Candidata-te no portal do Programa Regressar.", "Junta o contrato de trabalho ou o início de atividade."],
         "prazo": "Para quem começa a trabalhar até ao fim do Programa Regressar (2026).",
