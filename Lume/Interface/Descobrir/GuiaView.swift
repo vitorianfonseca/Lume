@@ -27,55 +27,35 @@ struct GuiaView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: guia.tema.titulo, titulo: guia.titulo, aoVoltar: { dismiss() })
+                CabecalhoDeEcra(legenda: guia.tema.titulo, titulo: guia.titulo, aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: guia.tema, lado: 48)
+                }
 
                 Text(guia.resumo)
-                    .font(Tema.fonte(15))
+                    .font(Tema.fonte(16))
                     .foregroundStyle(Tema.tinta)
+                    .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 4)
 
                 ForEach(guia.seccoes, id: \.self) { seccao in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Legenda(seccao.titulo)
+                    CartaoDeSeccao(titulo: seccao.titulo) {
                         Text(seccao.texto)
                             .font(Tema.fonte(14))
                             .foregroundStyle(Tema.tinta)
+                            .lineSpacing(3)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(18)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .cartao()
                 }
 
                 if !guia.checklist.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Legenda("Lista")
-                        ForEach(Array(guia.checklist.enumerated()), id: \.offset) { indice, item in
-                            let feito = marcados.contains(indice)
-                            Button { alternar(indice) } label: {
-                                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                    Image(systemName: feito ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(feito ? Tema.ouro : AnyShapeStyle(Tema.tintaFosca))
-                                    Text(item)
-                                        .font(Tema.fonte(14))
-                                        .foregroundStyle(feito ? Tema.tintaSuave : Tema.tinta)
-                                        .strikethrough(feito)
-                                        .multilineTextAlignment(.leading)
-                                    Spacer(minLength: 0)
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .sensoryFeedback(.selection, trigger: feito)
-                        }
-                    }
-                    .padding(18)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .cartao()
+                    lista
                 }
 
                 RodapeDeFontes(fontes: guia.fontes, revistoEm: guia.revistoEm, aRever: guia.aRever(hoje: .now))
+                    .padding(.horizontal, 4)
                 AvisoInformativo()
+                    .padding(.horizontal, 4)
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 4)
@@ -85,6 +65,64 @@ struct GuiaView: View {
         .navigationTitle(guia.titulo)
         .toolbar(.hidden, for: .navigationBar)
     }
+
+    /// A lista para ir marcando, com quantos já estão feitos.
+    private var lista: some View {
+        let feitos = marcados.filter { guia.checklist.indices.contains($0) }.count
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Label("A tua lista", systemImage: "checklist")
+                    .font(Tema.fonte(15, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                Spacer()
+                Text("\(feitos) de \(guia.checklist.count)")
+                    .font(Tema.fonte(12, .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Tema.castanho)
+                    .contentTransition(.numericText())
+            }
+            BarraDeProgresso(fracao: Double(feitos) / Double(guia.checklist.count), altura: 5)
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Array(guia.checklist.enumerated()), id: \.offset) { indice, item in
+                    let feito = marcados.contains(indice)
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) { alternar(indice) }
+                    } label: {
+                        HStack(alignment: .top, spacing: 12) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .strokeBorder(feito ? Tema.castanho : Tema.tintaSuave.opacity(0.45), lineWidth: 1.5)
+                                if feito {
+                                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Tema.castanho)
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(Tema.superficie)
+                                        .transition(.scale.combined(with: .opacity))
+                                }
+                            }
+                            .frame(width: 22, height: 22)
+                            Text(item)
+                                .font(Tema.fonte(14))
+                                .foregroundStyle(feito ? Tema.tintaSuave : Tema.tinta)
+                                .strikethrough(feito, color: Tema.tintaSuave)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 2)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .sensoryFeedback(.selection, trigger: feito)
+                    .accessibilityAddTraits(feito ? [.isSelected] : [])
+                }
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cartao()
+    }
 }
 
 /// Uma linha que abre um guia.
@@ -93,6 +131,7 @@ struct LinhaDeGuia: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            IconeDourado(simbolo: "book.closed.fill", lado: 38)
             VStack(alignment: .leading, spacing: 3) {
                 Text(guia.titulo)
                     .font(Tema.fonte(15, .medium))

@@ -36,18 +36,25 @@ struct ApoiosView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Apoios e direitos", aoVoltar: { dismiss() })
-                cartaoDoQuestionario
-                SeletorSegmentado(opcoes: Segmento.allCases, escolhida: $segmento) { opcao in
-                    "\(opcao.titulo) \(lista(opcao).count)"
+            VStack(alignment: .leading, spacing: 24) {
+                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Apoios e direitos", aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: .apoios, lado: 48)
                 }
-                linhas
+                cartaoDoQuestionario
+                VStack(alignment: .leading, spacing: 14) {
+                    SeletorSegmentado(opcoes: Segmento.allCases, escolhida: $segmento) { opcao in
+                        let total = lista(opcao).count
+                        return total > 0 ? "\(opcao.titulo) \(total)" : opcao.titulo
+                    }
+                    linhas
+                        .id(segmento)
+                        .transition(.opacity.combined(with: .offset(y: 6)))
+                }
                 AvisoInformativo()
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 4)
-            .padding(.bottom, 16)
+            .padding(.bottom, 24)
         }
         .background(Tema.fundo)
         .navigationTitle("Apoios")
@@ -82,28 +89,32 @@ struct ApoiosView: View {
 
     private var cartaoDoQuestionario: some View {
         let progresso = estado.progressoDoQuestionario
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(progresso >= 1 ? "Questionário completo" : (progresso > 0 ? "Questionário a meio" : "Começa pelo questionário"))
-                .font(Tema.fonte(17, .semibold))
-                .foregroundStyle(Tema.tinta)
-            Text(progresso >= 1
-                 ? "Mudou alguma coisa na tua vida? Revê as respostas."
-                 : "Quanto mais respondes, mais certo fica o resultado.")
-                .font(Tema.fonte(13))
-                .foregroundStyle(Tema.tintaSuave)
-            if progresso < 1 {
-                BarraDeProgresso(fracao: progresso)
+        let completo = progresso >= 1
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(completo ? "Questionário completo" : (progresso > 0 ? "Questionário a meio" : "Começa pelo questionário"))
+                        .font(Tema.fonte(18, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                    Text(completo
+                         ? "Mudou alguma coisa na tua vida? Revê as respostas."
+                         : "Quanto mais respondes, mais certo fica o resultado.")
+                        .font(Tema.fonte(13))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                AnelDoMes(fracao: progresso, lado: 62, rotulo: "feito", descricao: "do questionário respondido")
             }
             BotaoLume(
-                titulo: progresso >= 1 ? "Rever respostas" : (progresso > 0 ? "Continuar" : "Começar"),
-                simbolo: progresso >= 1 ? "pencil" : "arrow.right",
-                estilo: progresso >= 1 ? .secundario : .principal,
+                titulo: completo ? "Rever respostas" : (progresso > 0 ? "Continuar" : "Começar"),
+                simbolo: completo ? "pencil" : "arrow.right",
                 fundoPersonalizado: Tema.superficie
             ) {
                 aResponder = true
             }
         }
-        .padding(20)
+        .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartaoCafe()
     }
@@ -114,22 +125,31 @@ struct ApoiosView: View {
     private var linhas: some View {
         let resultados = lista(segmento)
         if resultados.isEmpty {
-            Text(textoVazio)
-                .font(Tema.fonte(14))
-                .foregroundStyle(Tema.tintaSuave)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .multilineTextAlignment(.center)
-                .padding(.vertical, 28)
+            VStack(spacing: 6) {
+                Image(systemName: segmento == .temDireito ? "sparkle.magnifyingglass" : "tray")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(Tema.castanho)
+                    .frame(width: 52, height: 52)
+                    .background(Tema.bege, in: Circle())
+                    .padding(.bottom, 6)
+                Text(textoVazio)
+                    .font(Tema.fonte(14))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 32)
+            .padding(.horizontal, 24)
+            .cartao()
         } else {
             VStack(spacing: 0) {
                 ForEach(Array(resultados.enumerated()), id: \.element.id) { indice, resultado in
-                    if indice > 0 {
-                        Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 16)
-                    }
+                    if indice > 0 { Divisoria(recuo: 70) }
                     Button { direitoAberto = resultado } label: {
                         LinhaDeDireito(resultado: resultado, nota: nota(resultado))
                     }
-                    .buttonStyle(EscalaAoTocar())
+                    .buttonStyle(ToqueDeCartao())
                 }
             }
             .padding(.vertical, 4)
@@ -139,7 +159,7 @@ struct ApoiosView: View {
 
     private var textoVazio: String {
         switch segmento {
-        case .temDireito: "Ainda nada confirmado. Responde ao questionário para descobrir."
+        case .temDireito: "Ainda nada confirmado.\nResponde ao questionário para descobrir."
         case .quase: "Nada a um passo de distância."
         case .talvez: "Nada à espera de respostas."
         case .futuro: "Nada para mais tarde, por agora."
@@ -214,8 +234,9 @@ struct LinhaDeDireito: View {
     let nota: String?
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(alignment: .center, spacing: 14) {
+            IconeDeTema(tema: resultado.direito.tema, lado: 40)
+            VStack(alignment: .leading, spacing: 5) {
                 Text(resultado.direito.titulo)
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
@@ -225,16 +246,20 @@ struct LinhaDeDireito: View {
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                HStack(spacing: 6) {
-                    if let estimativa = resultado.direito.estimativa {
-                        EtiquetaDeEstimativa(estimativa)
+                if resultado.direito.estimativa != nil || resultado.aRever {
+                    HStack(spacing: 6) {
+                        if let estimativa = resultado.direito.estimativa {
+                            EtiquetaDeEstimativa(estimativa)
+                        }
+                        if resultado.aRever {
+                            Text("A rever")
+                                .font(Tema.fonte(11, .semibold))
+                                .foregroundStyle(Tema.aviso)
+                        }
                     }
-                    if resultado.aRever {
-                        Text("A rever")
-                            .font(Tema.fonte(11, .semibold))
-                            .foregroundStyle(Tema.aviso)
-                    }
+                    .padding(.top, 2)
                 }
             }
             Spacer(minLength: 0)

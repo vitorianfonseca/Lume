@@ -3,14 +3,20 @@ import SwiftUI
 /// O separador Descobrir: o mundo à volta do teu dinheiro.
 struct DescobrirView: View {
     @Environment(EstadoDoDescobrir.self) private var estado
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
     @State private var caminho = NavigationPath()
+    /// O valor do destaque sobe de 0 na primeira vez que o ecrã aparece.
+    @State private var valorMostrado: Decimal = 0
 
-    private let colunas = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    private let colunas = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+
+    /// Os temas da grelha: Apoios já tem o destaque, Explica tem cartão próprio.
+    private let temasDaGrelha: [TemaDoDescobrir] = TemaDoDescobrir.allCases.filter { $0 != .apoios && $0 != .explica }
 
     var body: some View {
         NavigationStack(path: $caminho) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 28) {
                     CabecalhoDeEcra(legenda: "O mundo à volta do teu dinheiro", titulo: "Descobrir")
 
                     if estado.erro != nil {
@@ -30,7 +36,7 @@ struct DescobrirView: View {
                 }
                 .padding(.horizontal, Tema.margemDoEcra)
                 .padding(.top, 4)
-                .padding(.bottom, 16)
+                .padding(.bottom, 24)
             }
             .background(Tema.fundo)
             .navigationTitle("Descobrir")
@@ -41,8 +47,12 @@ struct DescobrirView: View {
             .navigationDestination(for: Guia.self) { GuiaView(guia: $0) }
             .navigationDestination(for: ResultadoDeDireito.self) { DetalheDoDireitoView(resultado: $0) }
         }
-        .onAppear(perform: atenderPedido)
+        .onAppear {
+            atenderPedido()
+            mostrarValor()
+        }
         .onChange(of: estado.temaPedido) { atenderPedido() }
+        .onChange(of: estado.resultado.valorEstimadoMaximo) { mostrarValor() }
     }
 
     /// O ecrã de cada tema.
@@ -66,70 +76,136 @@ struct DescobrirView: View {
         estado.temaPedido = nil
     }
 
+    private func abrir(_ tema: TemaDoDescobrir) {
+        caminho = NavigationPath([tema])
+    }
+
+    /// O único momento animado do ecrã: o valor encontrado a subir.
+    private func mostrarValor() {
+        let valor = estado.resultado.valorEstimadoMaximo
+        guard valorMostrado != valor else { return }
+        if reduzirMovimento || valorMostrado != 0 {
+            valorMostrado = valor
+        } else {
+            withAnimation(.smooth(duration: 0.9).delay(0.15)) { valorMostrado = valor }
+        }
+    }
+
     // MARK: - Destaque
 
     private var destaque: some View {
-        let valor = estado.resultado.valorEstimadoMaximo
+        let resultado = estado.resultado
+        let valor = resultado.valorEstimadoMaximo
         let progresso = estado.progressoDoQuestionario
-        return VStack(alignment: .leading, spacing: 14) {
-            Legenda("Apoios e direitos")
-            if valor > 0 {
-                Text("Encontrámos até \(FormatadorDeMoeda.textoInteiroAgrupado(valor)) € para ti")
-                    .font(Tema.fonte(24, .semibold))
-                    .foregroundStyle(Tema.tinta)
-                Text("Estimativa por ano, a partir das tuas respostas.")
-                    .font(Tema.fonte(13))
-                    .foregroundStyle(Tema.tintaSuave)
-            } else {
-                Text(progresso > 0 ? "Continua o questionário" : "Descobre a que tens direito")
-                    .font(Tema.fonte(22, .semibold))
-                    .foregroundStyle(Tema.tinta)
-                Text("Umas perguntas rápidas. As respostas ficam só no teu iPhone.")
-                    .font(Tema.fonte(13))
-                    .foregroundStyle(Tema.tintaSuave)
-            }
-            if progresso < 1 {
+        return VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
-                    BarraDeProgresso(fracao: progresso)
-                    Text("\(Int((progresso * 100).rounded()))% respondido")
-                        .font(Tema.fonte(12))
-                        .foregroundStyle(Tema.tintaSuave)
+                    Legenda("Apoios e direitos")
+                    if valor > 0 {
+                        Text("Podes ter direito a até")
+                            .font(Tema.fonte(14))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .padding(.top, 6)
+                        ValorEmEuros(valor: valorMostrado, tamanho: 42)
+                        Text("por ano, a partir das tuas respostas")
+                            .font(Tema.fonte(12))
+                            .foregroundStyle(Tema.tintaSuave)
+                    } else {
+                        Text(progresso > 0 ? "Continua de onde ficaste" : "Descobre a que tens direito")
+                            .font(Tema.fonte(22, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 6)
+                        Text("Umas perguntas rápidas. As respostas ficam só no teu iPhone.")
+                            .font(Tema.fonte(13))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 8)
+                Ilustracao(tipo: valor > 0 ? .frasco : .lupa, escala: 0.56)
+                    .padding(.trailing, -12)
+            }
+
+            if valor > 0 {
+                HStack(spacing: 8) {
+                    contador(resultado.temDireito.count, "confirmados", simbolo: "checkmark.seal.fill")
+                    let porConfirmar = resultado.quase.count + resultado.talvez.count
+                    if porConfirmar > 0 {
+                        contador(porConfirmar, "por confirmar", simbolo: "questionmark.circle")
+                    }
                 }
             }
+
+            if progresso < 1 {
+                HStack(spacing: 12) {
+                    BarraDeProgresso(fracao: progresso, altura: 5, trilho: Tema.superficie.opacity(0.8))
+                    Text("\(Int((progresso * 100).rounded()))%")
+                        .font(Tema.fonte(12, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Tema.castanho)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Questionário \(Int((progresso * 100).rounded())) por cento respondido")
+            }
+
             BotaoLume(
                 titulo: valor > 0 ? "Ver os apoios" : (progresso > 0 ? "Continuar" : "Começar"),
                 simbolo: "arrow.right",
                 fundoPersonalizado: Tema.superficie
             ) {
-                caminho = NavigationPath([TemaDoDescobrir.apoios])
+                abrir(.apoios)
             }
         }
-        .padding(20)
+        .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartaoCafe()
+    }
+
+    private func contador(_ numero: Int, _ texto: String, simbolo: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: simbolo)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Tema.castanho)
+            Text("\(numero)")
+                .font(Tema.fonte(13, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Tema.tinta)
+            Text(texto)
+                .font(Tema.fonte(12))
+                .foregroundStyle(Tema.tintaSuave)
+        }
+        .padding(.horizontal, 11)
+        .frame(height: 30)
+        .background(Tema.superficie.opacity(0.75), in: Capsule())
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Próximos prazos
 
     @ViewBuilder
     private var proximosPrazos: some View {
-        let prazos = Array(estado.prazos.prefix(3))
+        let prazos = Array(estado.prazos.prefix(6))
         if !prazos.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 TituloDeSeccao(titulo: "Próximos prazos")
-                VStack(spacing: 0) {
-                    ForEach(Array(prazos.enumerated()), id: \.element.id) { indice, marcado in
-                        if indice > 0 {
-                            Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 64)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(prazos) { marcado in
+                            Button { abrir(marcado.prazo.tema) } label: {
+                                CartaoDePrazo(marcado: marcado)
+                            }
+                            .buttonStyle(ToqueDeCartao())
                         }
-                        Button { caminho = NavigationPath([marcado.prazo.tema]) } label: {
-                            LinhaDePrazo(marcado: marcado)
-                        }
-                        .buttonStyle(EscalaAoTocar())
                     }
+                    .scrollTargetLayout()
+                    // Espaço para as sombras, que a ScrollView cortaria.
+                    .padding(.vertical, 14)
                 }
-                .padding(.vertical, 4)
-                .cartao()
+                .scrollTargetBehavior(.viewAligned)
+                .contentMargins(.horizontal, Tema.margemDoEcra, for: .scrollContent)
+                .padding(.horizontal, -Tema.margemDoEcra)
+                .padding(.vertical, -6)
             }
         }
     }
@@ -137,76 +213,110 @@ struct DescobrirView: View {
     // MARK: - Temas
 
     private var grelhaDeTemas: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             TituloDeSeccao(titulo: "Temas")
-            LazyVGrid(columns: colunas, spacing: 12) {
-                ForEach(TemaDoDescobrir.allCases) { tema in
-                    Button { caminho = NavigationPath([tema]) } label: {
-                        CartaoDeTema(tema: tema, subtitulo: Self.subtitulo(tema))
+            Button { abrir(.explica) } label: { cartaoExplica }
+                .buttonStyle(ToqueDeCartao())
+            LazyVGrid(columns: colunas, spacing: 14) {
+                ForEach(temasDaGrelha) { tema in
+                    Button { abrir(tema) } label: {
+                        CartaoDeTema(tema: tema)
                     }
-                    .buttonStyle(EscalaAoTocar())
+                    .buttonStyle(ToqueDeCartao())
                 }
             }
         }
     }
 
-    static func subtitulo(_ tema: TemaDoDescobrir) -> String {
-        switch tema {
-        case .apoios: "O que o Estado te pode dar"
-        case .recupera: "Dinheiro esquecido em teu nome"
-        case .irs: "Deduções e prazos do ano"
-        case .trabalho: "Recibos verdes ou empresa"
-        case .casa: "Comprar, arrendar, crédito"
-        case .poupar: "Fundo de emergência e PPR"
-        case .momentos: "Bebé, casamento, mudança"
-        case .contratos: "Fidelizações e garantias"
-        case .protecao: "Seguros e burlas"
-        case .explica: "Uma carta ou fatura, em simples"
+    /// "Explica-me isto" é uma ferramenta, não um tema: tem cartão largo.
+    private var cartaoExplica: some View {
+        HStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Explica-me isto")
+                    .font(Tema.fonte(17, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                Text("Fotografa uma carta, fatura ou contrato e percebe o que diz.")
+                    .font(Tema.fonte(13))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 5) {
+                    Text("Experimentar")
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 11, weight: .bold))
+                }
+                .font(Tema.fonte(13, .semibold))
+                .foregroundStyle(Tema.castanho)
+                .padding(.top, 6)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Ilustracao(tipo: .balao, escala: 0.56)
+                .padding(.trailing, -14)
         }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cartao()
+        .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao))
     }
 }
 
-/// "15 NOV · Entrega do IRS · daqui a 20 dias".
-struct LinhaDePrazo: View {
+/// Um prazo no carrossel do Descobrir: folha de calendário, o que é e
+/// quanto falta.
+struct CartaoDePrazo: View {
     let marcado: PrazoMarcado
 
-    private var quando: String {
-        switch marcado.diasAte {
-        case 0: "Hoje"
-        case 1: "Amanhã"
-        default: "Daqui a \(marcado.diasAte) dias"
+    var body: some View {
+        let urgente = marcado.diasAte <= 7
+        VStack(alignment: .leading, spacing: 0) {
+            FolhaDeCalendario(data: marcado.data, urgente: urgente)
+            Spacer(minLength: 12)
+            Text(marcado.prazo.titulo)
+                .font(Tema.fonte(15, .semibold))
+                .foregroundStyle(Tema.tinta)
+                .lineLimit(3)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(textoDeQuando(marcado.diasAte))
+                .font(Tema.fonte(12, urgente ? .semibold : .regular))
+                .foregroundStyle(urgente ? Tema.aviso : Tema.tintaSuave)
+                .padding(.top, 4)
         }
+        .padding(16)
+        .frame(width: 164, height: 146, alignment: .topLeading)
+        .cartao()
+        .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao))
+        .accessibilityElement(children: .combine)
     }
+}
+
+/// Um prazo numa lista: folha de calendário, título e quanto falta.
+struct LinhaDePrazo: View {
+    let marcado: PrazoMarcado
+    var mostrarSeta = true
 
     var body: some View {
+        let urgente = marcado.diasAte <= 7
         HStack(spacing: 14) {
-            VStack(spacing: 0) {
-                Text(marcado.data.formatted(.dateTime.day().locale(FormatadorDeMoeda.localidade)))
-                    .font(Tema.fonte(17, .semibold))
-                    .foregroundStyle(Tema.tinta)
-                Text(marcado.data.formatted(.dateTime.month(.abbreviated).locale(FormatadorDeMoeda.localidade)).uppercased())
-                    .font(Tema.fonte(10, .medium))
-                    .foregroundStyle(Tema.tintaSuave)
-            }
-            .frame(width: 38, height: 42)
-            .background(Tema.bege, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 2) {
+            FolhaDeCalendario(data: marcado.data, urgente: urgente, lado: 40)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(marcado.prazo.titulo)
                     .font(Tema.fonte(15, .medium))
                     .foregroundStyle(Tema.tinta)
                     .multilineTextAlignment(.leading)
-                Text(quando)
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(marcado.diasAte <= 7 ? Tema.aviso : Tema.tintaSuave)
+                Text(textoDeQuando(marcado.diasAte))
+                    .font(Tema.fonte(12, urgente ? .semibold : .regular))
+                    .foregroundStyle(urgente ? Tema.aviso : Tema.tintaSuave)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Tema.tintaFosca)
+            if mostrarSeta {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Tema.tintaFosca)
+            }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

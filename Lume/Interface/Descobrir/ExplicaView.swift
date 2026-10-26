@@ -24,39 +24,60 @@ struct ExplicaView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Explica-me isto", aoVoltar: { dismiss() })
-
-                Text("Uma carta das Finanças, uma fatura, um contrato: fotografa e a Lume explica o que diz e o que tens de fazer.")
-                    .font(Tema.fonte(14))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 10) {
-                    if CamaraDoTalao.disponivel {
-                        BotaoLume(titulo: "Fotografar", simbolo: "camera", estilo: .secundario) { aFotografar = true }
-                    }
-                    PhotosPicker(selection: $fotoEscolhida, matching: .images) {
-                        Label("Escolher da galeria", systemImage: "photo")
-                            .font(Tema.fonte(15, .semibold))
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .buttonStyle(EstiloDeBotaoLume(estilo: .secundario, fundoPersonalizado: nil))
+                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Explica-me isto", aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: .explica, lado: 48)
                 }
 
-                if aTrabalhar {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text(linhas.isEmpty ? "A ler o documento…" : "A explicar…")
-                            .font(Tema.fonte(14))
-                            .foregroundStyle(Tema.tintaSuave)
+                if linhas.isEmpty && !aTrabalhar && explicacao == nil {
+                    convite
+                }
+
+                HStack(spacing: 12) {
+                    if CamaraDoTalao.disponivel {
+                        Button { aFotografar = true } label: {
+                            fonteDeImagem("Fotografar", simbolo: "camera.fill")
+                        }
+                        .buttonStyle(ToqueDeCartao())
                     }
+                    PhotosPicker(selection: $fotoEscolhida, matching: .images) {
+                        fonteDeImagem("Escolher da galeria", simbolo: "photo.on.rectangle")
+                    }
+                    .buttonStyle(ToqueDeCartao())
+                }
+                .disabled(aTrabalhar)
+
+                if aTrabalhar {
+                    HStack(spacing: 14) {
+                        Image(systemName: "text.viewfinder")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(Tema.castanho)
+                            .symbolEffect(.pulse, isActive: aTrabalhar)
+                            .frame(width: 44, height: 44)
+                            .background(Tema.cafe, in: Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(linhas.isEmpty ? "A ler o documento…" : "A explicar…")
+                                .font(Tema.fonte(15, .semibold))
+                                .foregroundStyle(Tema.tinta)
+                            Text("Fica tudo no teu iPhone.")
+                                .font(Tema.fonte(12))
+                                .foregroundStyle(Tema.tintaSuave)
+                        }
+                        Spacer(minLength: 0)
+                        ProgressView().tint(Tema.castanho)
+                    }
+                    .padding(16)
+                    .cartao()
+                    .transition(.opacity)
                 }
 
                 if let erro {
-                    Text(erro)
+                    Label(erro, systemImage: "exclamationmark.triangle.fill")
                         .font(Tema.fonte(14, .medium))
-                        .foregroundStyle(Tema.aviso)
+                        .foregroundStyle(Tema.negativo)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Tema.fundoNegativo, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
 
                 if let explicacao { cartao(explicacao) }
@@ -77,9 +98,16 @@ struct ExplicaView: View {
                     }
                 }
 
-                Label("Nada sai do iPhone sem tu tocares em Usar o Claude.", systemImage: "lock")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .padding(.top, 1)
+                    Text("Nada sai do iPhone sem tu tocares em Usar o Claude.")
+                        .font(Tema.fonte(12))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Tema.tintaSuave)
+                .padding(.top, 4)
                 AvisoInformativo()
             }
             .padding(.horizontal, Tema.margemDoEcra)
@@ -90,6 +118,7 @@ struct ExplicaView: View {
         .navigationTitle("Explica-me isto")
         .toolbar(.hidden, for: .navigationBar)
         .animation(.snappy, value: explicacao)
+        .animation(.snappy, value: aTrabalhar)
         .onChange(of: fotoEscolhida) {
             guard let fotoEscolhida else { return }
             Task {
@@ -147,6 +176,48 @@ struct ExplicaView: View {
 
     // MARK: - Partes
 
+    /// Antes de haver documento: o que isto faz, com exemplos.
+    private var convite: some View {
+        HStack(alignment: .center, spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Uma carta, uma fatura, um contrato")
+                    .font(Tema.fonte(18, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Fotografa e a Lume diz-te, em simples, o que diz e o que tens de fazer.")
+                    .font(Tema.fonte(13))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Ilustracao(tipo: .lupa, escala: 0.56)
+                .padding(.trailing, -12)
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cartaoCafe()
+    }
+
+    private func fonteDeImagem(_ titulo: String, simbolo: String) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Image(systemName: simbolo)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Tema.castanho)
+                .frame(width: 42, height: 42)
+                .background(Tema.cafe, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            Text(titulo)
+                .font(Tema.fonte(15, .semibold))
+                .foregroundStyle(Tema.tinta)
+                .multilineTextAlignment(.leading)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
+        .cartao()
+        .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao))
+    }
+
     private func cartao(_ explicacao: Explicacao) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Legenda(explicacao.tipo.isEmpty ? "Documento" : explicacao.tipo)
@@ -165,20 +236,13 @@ struct ExplicaView: View {
                 }
             }
             if !explicacao.oQueFazer.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 12) {
                     Legenda("O que fazer")
-                    ForEach(Array(explicacao.oQueFazer.enumerated()), id: \.offset) { indice, passo in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("\(indice + 1).")
-                                .font(Tema.fonte(14, .semibold))
-                                .foregroundStyle(Tema.castanho)
-                            Text(passo)
-                                .font(Tema.fonte(14))
-                                .foregroundStyle(Tema.tinta)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+                    PassosLigados(passos: explicacao.oQueFazer)
                 }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             Text("Explicação automática — confirma sempre no documento original.")
                 .font(Tema.fonte(11))
@@ -193,9 +257,9 @@ struct ExplicaView: View {
         Label(texto, systemImage: simbolo)
             .font(Tema.fonte(12, .semibold))
             .foregroundStyle(Tema.castanho)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(Tema.bege, in: Capsule())
+            .padding(.horizontal, 10)
+            .frame(height: 26)
+            .background(Tema.superficie.opacity(0.75), in: Capsule())
     }
 
     private var textoReconhecido: some View {
@@ -220,7 +284,7 @@ struct ExplicaView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(16)
+        .padding(18)
         .cartao()
     }
 }

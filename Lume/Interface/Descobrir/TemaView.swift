@@ -11,8 +11,10 @@ struct TemaView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: tema.titulo, aoVoltar: { dismiss() })
+            VStack(alignment: .leading, spacing: 24) {
+                CabecalhoDeEcra(legenda: "Descobrir", titulo: tema.titulo, aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: tema, lado: 48)
+                }
                 ConteudoDoTema(tema: tema)
                 if tema == .contratos {
                     Fidelizacoes()
@@ -61,33 +63,29 @@ struct ConteudoDoTema: View {
         if !guias.isEmpty {
             seccao("Guias") {
                 ForEach(Array(guias.enumerated()), id: \.element.id) { indice, guia in
-                    if indice > 0 { divisoria }
+                    if indice > 0 { Divisoria(recuo: 66) }
                     NavigationLink(value: guia) { LinhaDeGuia(guia: guia) }
-                        .buttonStyle(EscalaAoTocar())
+                        .buttonStyle(ToqueDeCartao())
                 }
             }
         }
         if !direitosDoTema.isEmpty {
             seccao("Apoios e direitos") {
                 ForEach(Array(direitosDoTema.enumerated()), id: \.element.0.id) { indice, par in
-                    if indice > 0 { divisoria }
+                    if indice > 0 { Divisoria(recuo: 70) }
                     NavigationLink(value: par.0) { LinhaDeDireito(resultado: par.0, nota: par.1) }
-                        .buttonStyle(EscalaAoTocar())
+                        .buttonStyle(ToqueDeCartao())
                 }
             }
         }
         if !prazos.isEmpty {
             seccao("Prazos") {
                 ForEach(Array(prazos.enumerated()), id: \.element.id) { indice, marcado in
-                    if indice > 0 { divisoria }
-                    LinhaDePrazo(marcado: marcado)
+                    if indice > 0 { Divisoria(recuo: 70) }
+                    LinhaDePrazo(marcado: marcado, mostrarSeta: false)
                 }
             }
         }
-    }
-
-    private var divisoria: some View {
-        Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 16)
     }
 
     private func seccao<Conteudo: View>(_ titulo: String, @ViewBuilder conteudo: () -> Conteudo) -> some View {
@@ -113,7 +111,7 @@ private struct Fidelizacoes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TituloDeSeccao(titulo: "Fidelizações")
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 14) {
                 if comFidelizacao.isEmpty {
                     Text("Nenhuma conta fixa com fidelização. Junta a data de fim em Contas fixas e a Lume avisa-te 30 dias antes — boa altura para comparar e negociar.")
                         .font(Tema.fonte(13))
@@ -121,7 +119,11 @@ private struct Fidelizacoes: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     ForEach(comFidelizacao) { recorrente in
-                        HStack {
+                        HStack(spacing: 12) {
+                            Image(systemName: "signature")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(Tema.castanho)
+                                .frame(width: 18)
                             Text(recorrente.nome)
                                 .font(Tema.fonte(15))
                                 .foregroundStyle(Tema.tinta)
@@ -145,7 +147,7 @@ private struct Fidelizacoes: View {
                     .foregroundStyle(Tema.castanho)
                 }
             }
-            .padding(18)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cartao()
         }

@@ -157,6 +157,10 @@ struct IconeEmMosaico: View {
 struct AnelDoMes: View {
     let fracao: Double
     var lado: CGFloat = 64
+    /// A palavra por baixo da percentagem.
+    var rotulo = "usado"
+    /// O que o VoiceOver diz a seguir à percentagem.
+    var descricao = "do orçamento usado"
 
     var body: some View {
         let limitada = min(max(fracao, 0), 1)
@@ -180,14 +184,14 @@ struct AnelDoMes: View {
                     .monospacedDigit()
                     .foregroundStyle(Tema.tinta)
                     .contentTransition(.numericText())
-                Text("usado")
+                Text(rotulo)
                     .font(Tema.fonte(lado * 0.13))
                     .foregroundStyle(Tema.tintaSuave)
             }
         }
         .frame(width: lado, height: lado)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Int((fracao * 100).rounded())) por cento do orçamento usado")
+        .accessibilityLabel("\(Int((fracao * 100).rounded())) por cento \(descricao)")
     }
 }
 

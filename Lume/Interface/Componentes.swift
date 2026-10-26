@@ -687,6 +687,8 @@ struct BarraDeProgresso: View {
     var comEstado = false
     /// Um traço vertical a marcar onde o mês vai (fração do tempo).
     var marcador: Double?
+    /// O fundo da barra. Sobre os cartões de destaque, o branco lê-se melhor.
+    var trilho: Color = Tema.bege
 
     private var limitada: CGFloat { CGFloat(min(max(fracao, 0), 1)) }
 
@@ -699,7 +701,7 @@ struct BarraDeProgresso: View {
         GeometryReader { geometria in
             ZStack(alignment: .leading) {
                 // Cápsula em vez de retângulo quase quadrado — mais delicada.
-                Capsule().fill(Tema.bege)
+                Capsule().fill(trilho)
                 Capsule()
                     .fill(preenchimento)
                     .frame(width: geometria.size.width * limitada)

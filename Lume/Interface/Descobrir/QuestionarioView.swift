@@ -95,15 +95,18 @@ struct QuestionarioView: View {
             if let pergunta {
                 let bloco = Questionario.blocos(pacote, respostas).first { $0.bloco == pergunta.bloco }
                 let indice = visiveis.filter { $0.bloco == pergunta.bloco }.firstIndex { $0.id == pergunta.id } ?? 0
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     Legenda(pergunta.bloco)
                     Spacer()
                     Text("\(indice + 1) de \(bloco?.total ?? 1)")
-                        .font(Tema.fonte(12))
+                        .font(Tema.fonte(12, .medium))
+                        .monospacedDigit()
                         .foregroundStyle(Tema.tintaSuave)
+                        .contentTransition(.numericText())
                 }
+                .padding(.top, 8)
                 // A barra mostra o questionário todo; o bloco vai por cima.
-                BarraDeProgresso(fracao: Questionario.progresso(pacote, respostas))
+                BarraDeProgresso(fracao: Questionario.progresso(pacote, respostas), altura: 6)
             }
         }
         .padding(.horizontal, Tema.margemDoEcra)
@@ -116,24 +119,43 @@ struct QuestionarioView: View {
         let resultado = MotorDeDireitos.avaliar(pacote, respostas: respostas, hoje: .now, calendario: .current)
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Legenda("Feito")
-                    Text(resultado.valorEstimadoMaximo > 0
-                         ? "Até \(FormatadorDeMoeda.textoInteiroAgrupado(resultado.valorEstimadoMaximo)) € por ano"
-                         : "Respostas guardadas")
-                        .font(Tema.fonte(28, .semibold))
-                        .foregroundStyle(Tema.tinta)
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Legenda("Feito")
+                            if resultado.valorEstimadoMaximo > 0 {
+                                Text("Podes ter direito a até")
+                                    .font(Tema.fonte(14))
+                                    .foregroundStyle(Tema.tintaSuave)
+                                    .padding(.top, 6)
+                                ValorEmEuros(valor: resultado.valorEstimadoMaximo, tamanho: 40)
+                                Text("por ano")
+                                    .font(Tema.fonte(12))
+                                    .foregroundStyle(Tema.tintaSuave)
+                            } else {
+                                Text("Respostas guardadas")
+                                    .font(Tema.fonte(24, .semibold))
+                                    .foregroundStyle(Tema.tinta)
+                                    .padding(.top, 6)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Ilustracao(tipo: .frasco, escala: 0.56)
+                            .padding(.trailing, -12)
+                    }
                     Text("Estimativa a partir das tuas respostas. Ficam só no teu iPhone.")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        contador("Tens direito", resultado.temDireito.count, simbolo: "checkmark.seal.fill")
+                        contador("Quase", resultado.quase.count, simbolo: "circle.lefthalf.filled")
+                        contador("Talvez", resultado.talvez.count, simbolo: "questionmark.circle.fill")
+                    }
                 }
-                .padding(.top, 12)
-
-                HStack(spacing: 10) {
-                    contador("Tens direito", resultado.temDireito.count)
-                    contador("Quase", resultado.quase.count)
-                    contador("Talvez", resultado.talvez.count)
-                }
+                .padding(22)
+                .cartaoCafe()
+                .padding(.top, 16)
 
                 BotaoLume(titulo: "Ver os apoios", simbolo: "arrow.right") { dismiss() }
 
@@ -142,21 +164,26 @@ struct QuestionarioView: View {
                     VStack(spacing: 0) {
                         let blocos = Questionario.blocos(pacote, respostas)
                         ForEach(Array(blocos.enumerated()), id: \.element.bloco) { indice, bloco in
-                            if indice > 0 {
-                                Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 16)
-                            }
+                            if indice > 0 { Divisoria() }
                             Button {
                                 aRever = bloco.bloco
                                 atual = visiveis.first { $0.bloco == bloco.bloco }?.id
                             } label: {
-                                HStack {
+                                HStack(spacing: 12) {
                                     Text(bloco.bloco)
                                         .font(Tema.fonte(15, .medium))
                                         .foregroundStyle(Tema.tinta)
                                     Spacer()
-                                    Text("\(bloco.respondidas) de \(bloco.total)")
-                                        .font(Tema.fonte(13))
-                                        .foregroundStyle(Tema.tintaSuave)
+                                    if bloco.respondidas >= bloco.total {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.system(size: 15))
+                                            .foregroundStyle(Tema.castanho)
+                                    } else {
+                                        Text("\(bloco.respondidas) de \(bloco.total)")
+                                            .font(Tema.fonte(13))
+                                            .monospacedDigit()
+                                            .foregroundStyle(Tema.tintaSuave)
+                                    }
                                     Image(systemName: "chevron.right")
                                         .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(Tema.tintaFosca)
@@ -165,9 +192,10 @@ struct QuestionarioView: View {
                                 .padding(.vertical, 14)
                                 .contentShape(Rectangle())
                             }
-                            .buttonStyle(EscalaAoTocar())
+                            .buttonStyle(ToqueDeCartao())
                         }
                     }
+                    .padding(.vertical, 4)
                     .cartao()
                 }
                 AvisoInformativo()
@@ -177,18 +205,25 @@ struct QuestionarioView: View {
         }
     }
 
-    private func contador(_ titulo: String, _ valor: Int) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func contador(_ titulo: String, _ valor: Int, simbolo: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: simbolo)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Tema.castanho)
             Text("\(valor)")
-                .font(Tema.fonte(24, .semibold))
+                .font(Tema.fonte(22, .semibold))
+                .monospacedDigit()
                 .foregroundStyle(Tema.tinta)
             Text(titulo)
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        .padding(14)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cartao()
+        .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -201,30 +236,46 @@ private struct EcraDePergunta: View {
     @State private var numero = ""
     @State private var data = Calendar.current.date(byAdding: .year, value: -30, to: .now) ?? .now
     @State private var escolhidas: Set<String> = []
+    /// A opção tocada fica marcada um instante antes de passar à seguinte.
+    @State private var tocada: String?
     @FocusState private var focado: Bool
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text(pergunta.texto)
-                        .font(Tema.fonte(26, .semibold))
+                        .font(Tema.fonte(28, .semibold))
+                        .tracking(-0.3)
                         .foregroundStyle(Tema.tinta)
                         .fixedSize(horizontal: false, vertical: true)
                     if let ajuda = pergunta.ajuda {
                         Text(ajuda)
-                            .font(Tema.fonte(14))
+                            .font(Tema.fonte(15))
                             .foregroundStyle(Tema.tintaSuave)
+                            .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(.top, 20)
+                .padding(.top, 28)
 
                 resposta(para: pergunta.tipo)
 
                 if pergunta.permiteNaoSei {
-                    BotaoLume(titulo: "Não sei", estilo: .texto) { aoResponder(.naoSei) }
-                        .frame(maxWidth: .infinity)
+                    Button { escolher("naoSei", .naoSei) } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "questionmark.circle")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text("Não sei")
+                                .font(Tema.fonte(14, .semibold))
+                        }
+                        .foregroundStyle(Tema.castanho)
+                        .padding(.horizontal, 16)
+                        .frame(height: 38)
+                        .background(Tema.bege, in: Capsule())
+                    }
+                    .buttonStyle(ToqueDeCartao())
+                    .frame(maxWidth: .infinity)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
@@ -251,13 +302,19 @@ private struct EcraDePergunta: View {
         case .escolha:
             VStack(spacing: 10) {
                 ForEach(pergunta.opcoes) { opcao in
-                    opcaoBotao(opcao.texto, selecionada: resposta == .texto(opcao.id)) { aoResponder(.texto(opcao.id)) }
+                    opcaoBotao(opcao.texto, selecionada: marcada(opcao.id, resposta == .texto(opcao.id))) {
+                        escolher(opcao.id, .texto(opcao.id))
+                    }
                 }
             }
         case .simNao:
-            VStack(spacing: 10) {
-                opcaoBotao("Sim", selecionada: resposta == .booleano(true)) { aoResponder(.booleano(true)) }
-                opcaoBotao("Não", selecionada: resposta == .booleano(false)) { aoResponder(.booleano(false)) }
+            HStack(spacing: 10) {
+                opcaoBotao("Sim", simbolo: "checkmark", selecionada: marcada("sim", resposta == .booleano(true))) {
+                    escolher("sim", .booleano(true))
+                }
+                opcaoBotao("Não", simbolo: "xmark", selecionada: marcada("nao", resposta == .booleano(false))) {
+                    escolher("nao", .booleano(false))
+                }
             }
         case .multipla:
             VStack(spacing: 10) {
@@ -276,10 +333,17 @@ private struct EcraDePergunta: View {
                 TextField("0", text: $numero)
                     .keyboardType(.decimalPad)
                     .focused($focado)
-                    .font(Tema.fonte(32, .semibold))
+                    .font(Tema.fonte(36, .semibold))
+                    .monospacedDigit()
                     .foregroundStyle(Tema.tinta)
-                    .padding(18)
-                    .cartao(raio: Tema.Raio.campo)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 18)
+                    .cartao(raio: 20)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20)
+                            .strokeBorder(focado ? Tema.castanho.opacity(0.45) : .clear, lineWidth: 1.5)
+                    }
+                    .animation(.snappy(duration: 0.2), value: focado)
                 BotaoLume(titulo: "Seguinte") {
                     if let valor = Self.decimal(numero) { aoResponder(.numero(valor)) }
                 }
@@ -306,27 +370,75 @@ private struct EcraDePergunta: View {
         return Decimal(string: limpo, locale: Locale(identifier: "en_US_POSIX"))
     }
 
-    private func opcaoBotao(_ texto: String, selecionada: Bool, marcavel: Bool = false, acao: @escaping () -> Void) -> some View {
+    /// Ao tocar, a opção fica marcada antes de a resposta avançar.
+    private func marcada(_ id: String, _ jaRespondida: Bool) -> Bool {
+        tocada.map { $0 == id } ?? jaRespondida
+    }
+
+    private func escolher(_ id: String, _ valor: ValorDeResposta) {
+        guard tocada == nil else { return }
+        withAnimation(.snappy(duration: 0.18)) { tocada = id }
+        Task {
+            try? await Task.sleep(for: .milliseconds(240))
+            aoResponder(valor)
+        }
+    }
+
+    private func opcaoBotao(_ texto: String, simbolo: String? = nil, selecionada: Bool, marcavel: Bool = false, acao: @escaping () -> Void) -> some View {
         Button(action: acao) {
-            HStack(spacing: 12) {
+            HStack(spacing: 14) {
+                if let simbolo {
+                    Image(systemName: simbolo)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(selecionada ? Tema.castanho : Tema.tintaSuave)
+                } else {
+                    Marca(selecionada: selecionada, quadrada: marcavel)
+                }
                 Text(texto)
                     .font(Tema.fonte(16, selecionada ? .semibold : .regular))
                     .foregroundStyle(Tema.tinta)
                     .multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                if marcavel || selecionada {
-                    Image(systemName: selecionada ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 18))
-                        .foregroundStyle(selecionada ? Tema.ouro : AnyShapeStyle(Tema.tintaFosca))
-                }
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 18)
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cartao(raio: Tema.Raio.campo)
-            .contentShape(Rectangle())
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+            .cartao(selecionada ? Tema.cafe : Tema.superficie, raio: 18)
+            .overlay {
+                RoundedRectangle(cornerRadius: 18)
+                    .strokeBorder(selecionada ? Tema.castanho.opacity(0.55) : .clear, lineWidth: 1.5)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 18))
         }
-        .buttonStyle(EscalaAoTocar())
+        .buttonStyle(ToqueDeCartao())
+        .animation(.snappy(duration: 0.18), value: selecionada)
         .sensoryFeedback(.selection, trigger: selecionada)
+        .accessibilityAddTraits(selecionada ? [.isSelected] : [])
+    }
+}
+
+/// O círculo (ou quadrado, nas escolhas múltiplas) à esquerda de cada opção.
+private struct Marca: View {
+    let selecionada: Bool
+    var quadrada = false
+
+    var body: some View {
+        let forma = RoundedRectangle(cornerRadius: quadrada ? 6 : 11, style: .continuous)
+        ZStack {
+            forma.strokeBorder(selecionada ? Tema.castanho : Tema.tintaSuave.opacity(0.45), lineWidth: 1.5)
+            if selecionada {
+                if quadrada {
+                    forma.fill(Tema.castanho)
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Tema.superficie)
+                } else {
+                    Circle()
+                        .fill(Tema.castanho)
+                        .frame(width: 10, height: 10)
+                }
+            }
+        }
+        .frame(width: 22, height: 22)
+        .transition(.scale)
     }
 }

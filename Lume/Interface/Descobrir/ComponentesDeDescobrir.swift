@@ -1,5 +1,238 @@
 import SwiftUI
 
+// As peças do Descobrir. A regra da Lume vale aqui também: linha para a
+// interface (ações, setas), ouro 3D para as coisas (temas, direitos,
+// deduções) — nada de mosaicos bege com um símbolo solto.
+
+extension TemaDoDescobrir {
+    /// O símbolo do ícone dourado. Casa, trabalho e poupar têm render próprio.
+    var simboloDourado: String {
+        switch self {
+        case .apoios: "hand.raised.fill"
+        case .recupera: "arrow.uturn.backward"
+        case .irs: "doc.text.fill"
+        case .trabalho: "briefcase.fill"
+        case .casa: "house.fill"
+        case .poupar: "banknote.fill"
+        case .momentos: "sparkles"
+        case .contratos: "signature"
+        case .protecao: "shield.fill"
+        case .explica: "text.viewfinder"
+        }
+    }
+
+    /// A frase por baixo do título, na grelha de temas.
+    var subtitulo: String {
+        switch self {
+        case .apoios: "O que o Estado te pode dar"
+        case .recupera: "Dinheiro esquecido em teu nome"
+        case .irs: "Deduções e prazos do ano"
+        case .trabalho: "Recibos verdes ou empresa"
+        case .casa: "Comprar, arrendar, crédito"
+        case .poupar: "Fundo de emergência e PPR"
+        case .momentos: "Bebé, casamento, mudança"
+        case .contratos: "Fidelizações e garantias"
+        case .protecao: "Seguros e burlas"
+        case .explica: "Uma carta ou fatura, em simples"
+        }
+    }
+}
+
+/// O ícone dourado de um tema.
+struct IconeDeTema: View {
+    let tema: TemaDoDescobrir
+    var lado: CGFloat = 44
+
+    /// Casa, trabalho e poupar têm render próprio do Descobrir, no mesmo
+    /// mosaico dourado com símbolo marfim dos outros temas.
+    private var render: String? {
+        switch tema {
+        case .casa: "IconeDescobrir-casa"
+        case .trabalho: "IconeDescobrir-trabalho"
+        case .poupar: "IconeDescobrir-poupar"
+        default: nil
+        }
+    }
+
+    var body: some View {
+        if let render {
+            Image(render)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: lado, height: lado)
+                .shadow(color: Tema.sombraDoOuro.opacity(0.15), radius: 2, y: 1)
+                .accessibilityHidden(true)
+        } else {
+            IconeDourado(simbolo: tema.simboloDourado, lado: lado)
+        }
+    }
+}
+
+/// Toque nos cartões e linhas do Descobrir: afunda com mola e dá um toque
+/// leve, como os botões da Lume.
+struct ToqueDeCartao: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.975 : 1)
+            .brightness(configuration.isPressed ? -0.015 : 0)
+            .animation(.spring(response: 0.26, dampingFraction: 0.68), value: configuration.isPressed)
+            .sensoryFeedback(trigger: configuration.isPressed) { _, carregado in
+                carregado ? .impact(weight: .light, intensity: 0.6) : nil
+            }
+    }
+}
+
+// MARK: - Datas
+
+/// Uma folha de calendário: o mês numa faixa castanha, o dia grande.
+/// Fica âmbar quando o prazo está a menos de uma semana.
+struct FolhaDeCalendario: View {
+    let data: Date
+    var urgente = false
+    var lado: CGFloat = 44
+
+    private var mes: String {
+        data.formatted(.dateTime.month(.abbreviated).locale(FormatadorDeMoeda.localidade))
+            .replacingOccurrences(of: ".", with: "")
+            .uppercased()
+    }
+
+    private var dia: String {
+        data.formatted(.dateTime.day().locale(FormatadorDeMoeda.localidade))
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(mes)
+                .font(Tema.fonte(lado * 0.2, .bold))
+                .tracking(0.6)
+                .foregroundStyle(Color(claro: 0xFFFBF2, escuro: 0x1C1A17))
+                .frame(maxWidth: .infinity)
+                .frame(height: lado * 0.34)
+                .background(urgente ? Tema.aviso : Tema.castanho)
+            Text(dia)
+                .font(Tema.fonte(lado * 0.42, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Tema.tinta)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Tema.superficie)
+        }
+        .frame(width: lado, height: lado * 1.06)
+        .clipShape(RoundedRectangle(cornerRadius: lado * 0.26, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: lado * 0.26, style: .continuous)
+                .strokeBorder(Tema.separador, lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.06), radius: 3, y: 2)
+        .accessibilityHidden(true)
+    }
+}
+
+/// "Hoje", "Amanhã", "Daqui a 12 dias".
+func textoDeQuando(_ dias: Int) -> String {
+    switch dias {
+    case 0: "Hoje"
+    case 1: "Amanhã"
+    default: "Daqui a \(dias) dias"
+    }
+}
+
+// MARK: - Passos
+
+/// Passos ligados por um fio fino — só para o que é mesmo uma sequência
+/// (como pedir, como verificar, o que fazer).
+struct PassosLigados: View {
+    let passos: [String]
+    var tamanho: CGFloat = 14
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(passos.enumerated()), id: \.offset) { indice, passo in
+                let ultimo = indice == passos.count - 1
+                HStack(alignment: .top, spacing: 12) {
+                    Text("\(indice + 1)")
+                        .font(Tema.fonte(12, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Tema.castanho)
+                        .frame(width: 24, height: 24)
+                        .background(Tema.cafe, in: Circle())
+                        .overlay(Circle().strokeBorder(Tema.castanho.opacity(0.22), lineWidth: 0.75))
+                    Text(passo)
+                        .font(Tema.fonte(tamanho))
+                        .foregroundStyle(Tema.tinta)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 3)
+                        .padding(.bottom, ultimo ? 0 : 18)
+                    Spacer(minLength: 0)
+                }
+                .background(alignment: .leading) {
+                    if !ultimo {
+                        Rectangle()
+                            .fill(Tema.castanho.opacity(0.2))
+                            .frame(width: 1.5)
+                            .padding(.top, 28)
+                            .padding(.bottom, 4)
+                            .padding(.leading, 11.25)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Direitos
+
+/// Em que lista está um direito.
+enum SituacaoDoDireito {
+    case temDireito, quase, talvez, futuro
+
+    init?(_ resultado: ResultadoDeDireito, em lista: ResultadoDosDireitos) {
+        if lista.temDireito.contains(where: { $0.id == resultado.id }) { self = .temDireito }
+        else if lista.quase.contains(where: { $0.id == resultado.id }) { self = .quase }
+        else if lista.talvez.contains(where: { $0.id == resultado.id }) { self = .talvez }
+        else if lista.futuro.contains(where: { $0.id == resultado.id }) { self = .futuro }
+        else { return nil }
+    }
+
+    var titulo: String {
+        switch self {
+        case .temDireito: "Tens direito"
+        case .quase: "Quase"
+        case .talvez: "Talvez"
+        case .futuro: "Mais tarde"
+        }
+    }
+
+    var simbolo: String {
+        switch self {
+        case .temDireito: "checkmark.seal.fill"
+        case .quase: "circle.lefthalf.filled"
+        case .talvez: "questionmark.circle.fill"
+        case .futuro: "hourglass"
+        }
+    }
+}
+
+/// A cápsula com a situação de um direito.
+struct CapsulaDeSituacao: View {
+    let situacao: SituacaoDoDireito
+
+    var body: some View {
+        Label(situacao.titulo, systemImage: situacao.simbolo)
+            .font(Tema.fonte(12, .semibold))
+            .foregroundStyle(Tema.castanho)
+            .padding(.horizontal, 10)
+            .frame(height: 26)
+            .background(
+                situacao == .temDireito ? Tema.cafe : Tema.bege,
+                in: Capsule()
+            )
+    }
+}
+
 /// "Fonte: …" e "Revisto em …" no fim de cada regra — sempre à vista. Uma
 /// regra fora do prazo de validade leva a etiqueta "A rever".
 struct RodapeDeFontes: View {
@@ -8,9 +241,9 @@ struct RodapeDeFontes: View {
     var aRever = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if aRever {
-                Text("A rever")
+                Label("A rever", systemImage: "exclamationmark.triangle.fill")
                     .font(Tema.fonte(11, .semibold))
                     .foregroundStyle(Tema.aviso)
                     .padding(.horizontal, 8)
@@ -19,17 +252,20 @@ struct RodapeDeFontes: View {
             }
             ForEach(fontes, id: \.url) { fonte in
                 Link(destination: fonte.url) {
-                    HStack(spacing: 4) {
-                        Text("Fonte: \(fonte.titulo)")
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: "building.columns")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(fonte.titulo)
+                            .multilineTextAlignment(.leading)
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.system(size: 9, weight: .bold))
                     }
                     .font(Tema.fonte(12, .medium))
                     .foregroundStyle(Tema.castanho)
                 }
             }
             Text("Revisto em \(Self.dataLegivel(revistoEm))")
-                .font(Tema.fonte(12))
+                .font(Tema.fonte(11))
                 .foregroundStyle(Tema.tintaSuave)
         }
     }
@@ -47,52 +283,97 @@ struct EtiquetaDeEstimativa: View {
 
     init(_ estimativa: Estimativa) { self.estimativa = estimativa }
 
-    static func texto(_ estimativa: Estimativa) -> String {
-        let sufixo = switch estimativa.periodo {
+    static func sufixo(_ estimativa: Estimativa) -> String {
+        switch estimativa.periodo {
         case "mes": "/mês"
         case "ano": "/ano"
         default: ""
         }
-        return "até \(FormatadorDeMoeda.textoInteiroAgrupado(estimativa.maximo)) €\(sufixo) · estimativa"
+    }
+
+    static func texto(_ estimativa: Estimativa) -> String {
+        "até \(FormatadorDeMoeda.textoInteiroAgrupado(estimativa.maximo)) €\(sufixo(estimativa)) · estimativa"
     }
 
     var body: some View {
-        Text(Self.texto(estimativa))
-            .font(Tema.fonte(12, .semibold))
-            .foregroundStyle(Tema.castanho)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(Tema.bege, in: Capsule())
+        HStack(spacing: 4) {
+            Text("até \(FormatadorDeMoeda.textoInteiroAgrupado(estimativa.maximo)) €\(Self.sufixo(estimativa))")
+                .font(Tema.fonte(12, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Tema.castanho)
+            Text("estimativa")
+                .font(Tema.fonte(11))
+                .foregroundStyle(Tema.tintaSuave)
+        }
+        .padding(.horizontal, 9)
+        .frame(height: 24)
+        .background(Tema.cafe, in: Capsule())
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Um dos dez temas na grelha do Descobrir.
+// MARK: - Cartões
+
+/// Um dos temas na grelha do Descobrir.
 struct CartaoDeTema: View {
     let tema: TemaDoDescobrir
-    let subtitulo: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: tema.simbolo)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Tema.castanho)
-                .frame(width: 38, height: 38)
-                .background(Tema.bege, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(tema.titulo)
+        VStack(alignment: .leading, spacing: 0) {
+            IconeDeTema(tema: tema, lado: 46)
+            Spacer(minLength: 18)
+            Text(tema.titulo)
+                .font(Tema.fonte(15, .semibold))
+                .foregroundStyle(Tema.tinta)
+                .lineLimit(2)
+                .padding(.bottom, 4)
+            Text(tema.subtitulo)
+                .font(Tema.fonte(12))
+                .foregroundStyle(Tema.tintaSuave)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 156, alignment: .topLeading)
+        .cartao()
+        .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao))
+    }
+}
+
+/// Uma secção num cartão branco: título pequeno e o conteúdo por baixo.
+struct CartaoDeSeccao<Conteudo: View>: View {
+    let titulo: String
+    var simbolo: String?
+    @ViewBuilder var conteudo: () -> Conteudo
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 7) {
+                if let simbolo {
+                    Image(systemName: simbolo)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Tema.castanho)
+                }
+                Text(titulo)
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
-                    .lineLimit(2)
-                Text(subtitulo)
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .lineLimit(2)
             }
+            .accessibilityAddTraits(.isHeader)
+            conteudo()
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 138, alignment: .leading)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
+    }
+}
+
+/// Uma divisória entre linhas de um cartão, a começar depois do ícone.
+struct Divisoria: View {
+    var recuo: CGFloat = 16
+
+    var body: some View {
+        Rectangle().fill(Tema.separador).frame(height: 0.5).padding(.leading, recuo)
     }
 }
 
@@ -102,10 +383,13 @@ struct AvisoInformativo: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle")
                 .font(.system(size: 12, weight: .medium))
+                .padding(.top, 1)
             Text("Isto é informação, não aconselhamento. Confirma sempre na fonte oficial.")
                 .font(Tema.fonte(12))
+                .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(Tema.tintaSuave)
+        .padding(.top, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

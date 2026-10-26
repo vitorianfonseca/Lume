@@ -36,8 +36,10 @@ struct IRSView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "IRS", aoVoltar: { dismiss() })
+            VStack(alignment: .leading, spacing: 24) {
+                CabecalhoDeEcra(legenda: "Descobrir", titulo: "IRS", aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: .irs, lado: 48)
+                }
                 esteAno
                 ligarCategorias
                 prazosDoIRS
@@ -57,47 +59,79 @@ struct IRSView: View {
     // MARK: - Este ano
 
     private var esteAno: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Legenda("Este ano · \(String(ano))")
+        VStack(alignment: .leading, spacing: 18) {
             if linhas.isEmpty {
-                Text("Liga categorias ao IRS para ver aqui quanto já deduzes.")
-                    .font(Tema.fonte(14))
-                    .foregroundStyle(Tema.tintaSuave)
+                HStack(alignment: .top, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Legenda("Este ano · \(String(ano))")
+                        Text("Quanto já deduzes")
+                            .font(Tema.fonte(22, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .padding(.top, 4)
+                        Text("Liga categorias ao IRS e a Lume conta as tuas despesas nas deduções.")
+                            .font(Tema.fonte(13))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Ilustracao(tipo: .graficos, escala: 0.56)
+                        .padding(.trailing, -12)
+                }
             } else {
                 let total = linhas.reduce(Decimal.zero) { $0 + $1.deducao }
-                Text("até \(FormatadorDeMoeda.texto(total)) de deduções")
-                    .font(Tema.fonte(22, .semibold))
-                    .foregroundStyle(Tema.tinta)
-                ForEach(linhas) { linha in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Label(linha.tipo.titulo, systemImage: linha.tipo.simbolo)
-                                .font(Tema.fonte(14, .medium))
-                                .foregroundStyle(Tema.tinta)
-                            Spacer()
-                            Text(FormatadorDeMoeda.texto(linha.deducao))
-                                .font(Tema.fonte(14, .semibold))
-                                .monospacedDigit()
-                                .foregroundStyle(Tema.tinta)
-                        }
-                        if let teto = linha.teto, teto > 0 {
-                            BarraDeProgresso(fracao: (linha.deducao / teto as NSDecimalNumber).doubleValue)
-                            Text((linha.faltaParaOTeto ?? 0) > 0
-                                 ? "Faltam \(FormatadorDeMoeda.texto(linha.faltaParaOTeto ?? 0)) em despesas para o teto de \(FormatadorDeMoeda.texto(teto))"
-                                 : "Teto de \(FormatadorDeMoeda.texto(teto)) atingido")
-                                .font(Tema.fonte(12))
-                                .foregroundStyle(Tema.tintaSuave)
-                        }
+                VStack(alignment: .leading, spacing: 6) {
+                    Legenda("Este ano · \(String(ano))")
+                    Text("Já deduzes até")
+                        .font(Tema.fonte(14))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .padding(.top, 6)
+                    ValorEmEuros(valor: total, tamanho: 40)
+                }
+                VStack(spacing: 0) {
+                    ForEach(Array(linhas.enumerated()), id: \.element.id) { indice, linha in
+                        if indice > 0 { Divisoria(recuo: 50).padding(.vertical, 12) }
+                        linhaDeDeducao(linha)
                     }
                 }
-                Text("Estimativa a partir dos teus movimentos. O valor certo está no e-fatura e no Portal das Finanças.")
+                .padding(16)
+                .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                Text("Estimativa a partir dos teus movimentos. O valor certo está no e-Fatura e no Portal das Finanças.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(20)
+        .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartaoCafe()
+    }
+
+    private func linhaDeDeducao(_ linha: LinhaDeDeducao) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            IconeDourado(simbolo: linha.tipo.simbolo, lado: 38)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(linha.tipo.titulo)
+                        .font(Tema.fonte(14, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                    Spacer()
+                    Text(FormatadorDeMoeda.texto(linha.deducao))
+                        .font(Tema.fonte(15, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Tema.tinta)
+                }
+                if let teto = linha.teto, teto > 0 {
+                    BarraDeProgresso(fracao: (linha.deducao / teto as NSDecimalNumber).doubleValue)
+                    Text((linha.faltaParaOTeto ?? 0) > 0
+                         ? "Faltam \(FormatadorDeMoeda.texto(linha.faltaParaOTeto ?? 0)) em despesas para o teto de \(FormatadorDeMoeda.texto(teto))"
+                         : "Teto de \(FormatadorDeMoeda.texto(teto)) atingido")
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Ligar categorias
@@ -105,31 +139,44 @@ struct IRSView: View {
     @ViewBuilder
     private var ligarCategorias: some View {
         if !sugestoes.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Ligar categorias ao IRS")
-                    .font(Tema.fonte(16, .semibold))
-                    .foregroundStyle(Tema.tinta)
+            CartaoDeSeccao(titulo: "Ligar categorias ao IRS", simbolo: "link") {
                 Text("Assim a Lume conta estas despesas nas deduções. Podes mudar em Perfil → Categorias.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
-                ForEach(sugestoes, id: \.0.id) { categoria, tipo in
-                    HStack {
-                        Text("\(categoria.nome) → \(tipo.titulo)")
-                            .font(Tema.fonte(14))
-                            .foregroundStyle(Tema.tinta)
-                        Spacer()
-                        Button("Ligar") {
-                            categoria.deducao = tipo
-                            try? contexto.save()
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    ForEach(Array(sugestoes.enumerated()), id: \.element.0.id) { indice, par in
+                        let (categoria, tipo) = par
+                        if indice > 0 { Divisoria(recuo: 52).padding(.vertical, 10) }
+                        HStack(spacing: 12) {
+                            IconeDeCategoria(categoria: categoria, lado: 40)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(categoria.nome)
+                                    .font(Tema.fonte(15, .medium))
+                                    .foregroundStyle(Tema.tinta)
+                                Text("conta como \(tipo.titulo)")
+                                    .font(Tema.fonte(12))
+                                    .foregroundStyle(Tema.tintaSuave)
+                            }
+                            Spacer(minLength: 8)
+                            Button {
+                                withAnimation(.snappy) {
+                                    categoria.deducao = tipo
+                                    try? contexto.save()
+                                }
+                            } label: {
+                                Text("Ligar")
+                                    .font(Tema.fonte(13, .semibold))
+                                    .foregroundStyle(Tema.castanho)
+                                    .padding(.horizontal, 14)
+                                    .frame(height: 32)
+                                    .background(Tema.cafe, in: Capsule())
+                            }
+                            .buttonStyle(ToqueDeCartao())
                         }
-                        .font(Tema.fonte(13, .semibold))
-                        .foregroundStyle(Tema.castanho)
                     }
                 }
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cartao()
         }
     }
 
@@ -140,26 +187,32 @@ struct IRSView: View {
         if !prazos.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 TituloDeSeccao(titulo: "Prazos")
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(prazos) { marcado in
-                        HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(prazos.enumerated()), id: \.element.id) { indice, marcado in
+                        if indice > 0 { Divisoria(recuo: 54).padding(.vertical, 12) }
+                        HStack(alignment: .top, spacing: 14) {
+                            FolhaDeCalendario(data: marcado.data, urgente: marcado.diasAte <= 7, lado: 40)
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(marcado.prazo.titulo)
-                                    .font(Tema.fonte(15, .medium))
+                                    .font(Tema.fonte(15, .semibold))
                                     .foregroundStyle(Tema.tinta)
                                 Text(marcado.prazo.detalhe)
                                     .font(Tema.fonte(12))
                                     .foregroundStyle(Tema.tintaSuave)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(textoDeQuando(marcado.diasAte))
+                                    .font(Tema.fonte(12, .medium))
+                                    .foregroundStyle(marcado.diasAte <= 7 ? Tema.aviso : Tema.castanho)
+                                    .padding(.top, 2)
                             }
-                            Spacer()
-                            Text(marcado.data.formatted(.dateTime.day().month(.abbreviated).locale(FormatadorDeMoeda.localidade)))
-                                .font(Tema.fonte(13, .semibold))
-                                .foregroundStyle(marcado.diasAte <= 7 ? Tema.aviso : Tema.castanho)
                         }
+                        .accessibilityElement(children: .combine)
                     }
                     RodapeDeFontes(fontes: prazos.flatMap(\.prazo.fontes).unicos(por: \.url), revistoEm: estado.pacote?.revistoEm ?? "")
+                        .padding(.top, 18)
                 }
-                .padding(18)
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .cartao()
             }
         }
@@ -172,11 +225,9 @@ struct IRSView: View {
                 TituloDeSeccao(titulo: "Escolhas que poupam")
                 VStack(spacing: 0) {
                     ForEach(Array(guias.enumerated()), id: \.element.id) { indice, guia in
-                        if indice > 0 {
-                            Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 16)
-                        }
+                        if indice > 0 { Divisoria(recuo: 66) }
                         NavigationLink(value: guia) { LinhaDeGuia(guia: guia) }
-                            .buttonStyle(EscalaAoTocar())
+                            .buttonStyle(ToqueDeCartao())
                     }
                 }
                 .padding(.vertical, 4)

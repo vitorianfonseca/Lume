@@ -22,8 +22,10 @@ struct TrabalhoView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Trabalho e empresa", aoVoltar: { dismiss() })
+            VStack(alignment: .leading, spacing: 24) {
+                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Trabalho e empresa", aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: .trabalho, lado: 48)
+                }
                 simulador
                 gerirAtividade
                 ConteudoDoTema(tema: .trabalho)
@@ -42,27 +44,37 @@ struct TrabalhoView: View {
     // MARK: - Simulador
 
     private var simulador: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let recibos = SimuladorDeAtividade.recibosVerdes(entrada, parametros: parametros)
+        let sociedade = SimuladorDeAtividade.sociedade(entrada, parametros: parametros)
+        let melhor: String? = {
+            guard let recibos, let sociedade, recibos.liquido != sociedade.liquido else { return nil }
+            return recibos.liquido > sociedade.liquido ? "Recibos verdes" : "Sociedade"
+        }()
+        return VStack(alignment: .leading, spacing: 14) {
             TituloDeSeccao(titulo: "Recibos verdes ou empresa?")
-            VStack(spacing: 12) {
+            VStack(spacing: 14) {
                 linhaDeValor("Faturação por ano", $faturacao)
+                Divisoria(recuo: 0)
                 linhaDeValor("Despesas por ano", $despesas)
+                Divisoria(recuo: 0)
                 Toggle("Primeiro ano de atividade", isOn: $primeiroAno)
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tinta)
                     .tint(Tema.dourado)
             }
-            .padding(16)
+            .padding(20)
             .cartao()
 
-            HStack(alignment: .top, spacing: 10) {
-                cartaoDeResultado("Recibos verdes", SimuladorDeAtividade.recibosVerdes(entrada, parametros: parametros), imposto: "IRS")
-                cartaoDeResultado("Sociedade", SimuladorDeAtividade.sociedade(entrada, parametros: parametros), imposto: "IRC")
+            HStack(alignment: .top, spacing: 12) {
+                cartaoDeResultado("Recibos verdes", recibos, imposto: "IRS", melhor: melhor == "Recibos verdes")
+                cartaoDeResultado("Sociedade", sociedade, imposto: "IRC", melhor: melhor == "Sociedade")
             }
+            .animation(.snappy, value: melhor)
 
-            Text("Em casos complexos, fala com um contabilista certificado.")
+            Label("Em casos complexos, fala com um contabilista certificado.", systemImage: "person.crop.circle.badge.questionmark")
                 .font(Tema.fonte(13, .medium))
                 .foregroundStyle(Tema.castanho)
+                .padding(.horizontal, 4)
         }
     }
 
@@ -76,20 +88,32 @@ struct TrabalhoView: View {
         }
     }
 
-    private func cartaoDeResultado(_ titulo: String, _ resultado: ResultadoDeAtividade?, imposto: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Legenda(titulo)
+    private func cartaoDeResultado(_ titulo: String, _ resultado: ResultadoDeAtividade?, imposto: String, melhor: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 4) {
+                Legenda(titulo)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                if melhor {
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(Tema.castanho)
+                        .frame(width: 22, height: 22)
+                        .background(Tema.cafe, in: Circle())
+                        .transition(.scale.combined(with: .opacity))
+                        .accessibilityLabel("Fica com mais")
+                }
+            }
+            .frame(height: 22)
             if let resultado {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(FormatadorDeMoeda.texto(resultado.liquido))
-                        .font(Tema.fonte(19, .semibold))
-                        .foregroundStyle(Tema.tinta)
-                        .minimumScaleFactor(0.7)
-                        .lineLimit(1)
-                    Text("líquido por ano")
+                    ValorEmEuros(valor: resultado.liquido, tamanho: 22)
+                    Text(melhor ? "líquido por ano · fica mais" : "líquido por ano")
                         .font(Tema.fonte(11))
                         .foregroundStyle(Tema.tintaSuave)
                 }
+                Divisoria(recuo: 0)
                 valor("\(imposto) estimado", resultado.irsEstimado)
                 if resultado.segurancaSocial > 0 {
                     valor("Segurança Social", resultado.segurancaSocial)
@@ -97,25 +121,30 @@ struct TrabalhoView: View {
                 valor("Pôr de lado / mês", resultado.reservaMensal)
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(resultado.pressupostos, id: \.self) { pressuposto in
-                        Text("· \(pressuposto)")
+                        Text(pressuposto)
                             .font(Tema.fonte(11))
                             .foregroundStyle(Tema.tintaSuave)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .padding(.top, 2)
             } else {
                 Text("Faltam os parâmetros deste ano.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
             }
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .cartao()
+        .overlay {
+            RoundedRectangle(cornerRadius: Tema.Raio.cartao)
+                .strokeBorder(melhor ? Tema.castanho.opacity(0.5) : .clear, lineWidth: 1.5)
+        }
     }
 
     private func valor(_ titulo: String, _ quantia: Decimal) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(titulo)
                 .font(Tema.fonte(11))
                 .foregroundStyle(Tema.tintaSuave)
@@ -123,6 +152,7 @@ struct TrabalhoView: View {
                 .font(Tema.fonte(14, .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Tema.tinta)
+                .contentTransition(.numericText())
         }
     }
 
@@ -169,7 +199,7 @@ struct TrabalhoView: View {
                     .tint(Tema.castanho)
                 }
                 if conta != nil {
-                    Rectangle().fill(Tema.separador).frame(height: 1)
+                    Divisoria(recuo: 0)
                     HStack {
                         Text("Recebido este ano")
                             .font(Tema.fonte(14))
@@ -193,7 +223,7 @@ struct TrabalhoView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(16)
+            .padding(20)
             .cartao()
         }
     }

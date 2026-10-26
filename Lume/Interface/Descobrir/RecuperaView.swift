@@ -16,6 +16,11 @@ struct RecuperaView: View {
 
     private var porVer: [Verificacao] { estado.verificacoes.filter { estadoDe($0) == .porVer } }
 
+    /// As por ver primeiro; as já vistas descem e recolhem-se.
+    private var ordenadas: [Verificacao] {
+        porVer + estado.verificacoes.filter { estadoDe($0) != .porVer }
+    }
+
     private var esquecidas: [Recorrente] {
         recorrentes.filter {
             AnaliseDeRecorrentes.usoPorConfirmar(eSubscricao: $0.eSubscricao, ativa: $0.ativa, ultimaPergunta: $0.ultimaPerguntaDeUso, hoje: .now)
@@ -24,10 +29,13 @@ struct RecuperaView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Recupera", aoVoltar: { dismiss() })
+            VStack(alignment: .leading, spacing: 16) {
+                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Recupera", aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: .recupera, lado: 48)
+                }
                 resumo
-                ForEach(estado.verificacoes) { verificacao in
+                    .padding(.bottom, 8)
+                ForEach(ordenadas) { verificacao in
                     CartaoDeVerificacao(verificacao: verificacao, estado: estadoDe(verificacao)) { novo in
                         marcar(verificacao, novo)
                     }
@@ -59,21 +67,37 @@ struct RecuperaView: View {
 
     private var resumo: some View {
         let total = porVer.reduce(Decimal.zero) { $0 + ($1.valorPossivel?.maximo ?? 0) }
-        return VStack(alignment: .leading, spacing: 8) {
-            Legenda("Dinheiro à tua espera")
-            Text(porVer.count == 1 ? "1 verificação por ver" : "\(porVer.count) verificações por ver")
-                .font(Tema.fonte(22, .semibold))
-                .foregroundStyle(Tema.tinta)
-            if total > 0 {
-                Text("até \(FormatadorDeMoeda.textoInteiroAgrupado(total)) € · estimativa")
-                    .font(Tema.fonte(14, .medium))
-                    .foregroundStyle(Tema.castanho)
+        let vistas = estado.verificacoes.count - porVer.count
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 0) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Legenda("Dinheiro à tua espera")
+                    if total > 0 {
+                        Text("Pode haver até")
+                            .font(Tema.fonte(14))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .padding(.top, 6)
+                        ValorEmEuros(valor: total, tamanho: 40)
+                    }
+                    Text(porVer.isEmpty ? "Já viste tudo" : (porVer.count == 1 ? "1 verificação por ver" : "\(porVer.count) verificações por ver"))
+                        .font(Tema.fonte(total > 0 ? 13 : 22, total > 0 ? .regular : .semibold))
+                        .foregroundStyle(total > 0 ? Tema.tintaSuave : Tema.tinta)
+                        .padding(.top, total > 0 ? 0 : 6)
+                }
+                Spacer(minLength: 0)
+                Ilustracao(tipo: .carteira, escala: 0.56)
+                    .padding(.trailing, -12)
             }
-            Text("Cada uma leva poucos minutos. Marca o que já viste.")
-                .font(Tema.fonte(13))
-                .foregroundStyle(Tema.tintaSuave)
+            if !estado.verificacoes.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    BarraDeProgresso(fracao: Double(vistas) / Double(estado.verificacoes.count), altura: 5, trilho: Tema.superficie.opacity(0.8))
+                    Text("\(vistas) de \(estado.verificacoes.count) vistas · cada uma leva poucos minutos")
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                }
+            }
         }
-        .padding(20)
+        .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartaoCafe()
     }
@@ -85,7 +109,7 @@ struct RecuperaView: View {
         if !esquecidas.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Subscrições esquecidas")
+                    Label("Subscrições esquecidas", systemImage: "play.rectangle.on.rectangle")
                         .font(Tema.fonte(16, .semibold))
                         .foregroundStyle(Tema.tinta)
                     Text("Ativas, e sem confirmares que ainda as usas há mais de 3 meses.")
@@ -115,9 +139,10 @@ struct RecuperaView: View {
                     .foregroundStyle(Tema.castanho)
                 }
             }
-            .padding(18)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cartao()
+            .padding(.top, 8)
         }
     }
 }
@@ -128,61 +153,70 @@ private struct CartaoDeVerificacao: View {
     let aoMudar: (EstadoDaVerificacao) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
+        Group {
+            if estado == .porVer { aberto } else { fechado }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cartao()
+        .sensoryFeedback(.success, trigger: estado) { _, novo in novo == .feito }
+    }
+
+    /// Já vista: uma linha só, com o estado e "Desfazer".
+    private var fechado: some View {
+        HStack(spacing: 12) {
+            Image(systemName: estado == .feito ? "checkmark.circle.fill" : "minus.circle.fill")
+                .font(.system(size: 20))
+                .foregroundStyle(estado == .feito ? Tema.castanho : Tema.tintaSuave)
+                .symbolEffect(.bounce, value: estado)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(verificacao.titulo)
-                    .font(Tema.fonte(16, .semibold))
-                    .foregroundStyle(estado == .porVer ? Tema.tinta : Tema.tintaSuave)
-                Spacer(minLength: 8)
-                Menu {
-                    ForEach([EstadoDaVerificacao.porVer, .feito, .naoSeAplica], id: \.self) { opcao in
-                        Button {
-                            aoMudar(opcao)
-                        } label: {
-                            if opcao == estado { Label(opcao.titulo, systemImage: "checkmark") } else { Text(opcao.titulo) }
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(estado.titulo)
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
-                    }
-                    .font(Tema.fonte(12, .semibold))
-                    .foregroundStyle(estado == .feito ? Tema.positivo : Tema.castanho)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Tema.bege, in: Capsule())
-                }
-            }
-            if estado == .porVer {
-                Text(verificacao.porque)
-                    .font(Tema.fonte(13))
+                    .font(Tema.fonte(15, .medium))
                     .foregroundStyle(Tema.tintaSuave)
+                Text(estado == .feito ? "Verificado" : "Não se aplica")
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
+            Spacer(minLength: 8)
+            Button("Desfazer") { aoMudar(.porVer) }
+                .font(Tema.fonte(13, .semibold))
+                .foregroundStyle(Tema.castanho)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+    }
+
+    private var aberto: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verificacao.titulo)
+                    .font(Tema.fonte(17, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                Text(verificacao.porque)
+                    .font(Tema.fonte(14))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if let valor = verificacao.valorPossivel {
                     EtiquetaDeEstimativa(valor)
+                        .padding(.top, 2)
                 }
-                if !verificacao.comoVerificar.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Legenda("Como verificar")
-                        ForEach(Array(verificacao.comoVerificar.enumerated()), id: \.offset) { indice, passo in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("\(indice + 1).")
-                                    .font(Tema.fonte(13, .semibold))
-                                    .foregroundStyle(Tema.castanho)
-                                Text(passo)
-                                    .font(Tema.fonte(13))
-                                    .foregroundStyle(Tema.tinta)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
+            }
+            if !verificacao.comoVerificar.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Legenda("Como verificar")
+                    PassosLigados(passos: verificacao.comoVerificar, tamanho: 13)
                 }
-                RodapeDeFontes(fontes: verificacao.fontes, revistoEm: verificacao.revistoEm, aRever: verificacao.aRever(hoje: .now))
+            }
+            RodapeDeFontes(fontes: verificacao.fontes, revistoEm: verificacao.revistoEm, aRever: verificacao.aRever(hoje: .now))
+            HStack(spacing: 10) {
+                BotaoLume(titulo: "Já verifiquei", simbolo: "checkmark", estilo: .secundario) { aoMudar(.feito) }
+                Button("Não se aplica") { aoMudar(.naoSeAplica) }
+                    .font(Tema.fonte(14, .semibold))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .padding(.horizontal, 8)
+                    .frame(minHeight: 48)
             }
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cartao()
+        .padding(20)
     }
 }
