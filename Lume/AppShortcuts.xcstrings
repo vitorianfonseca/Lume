@@ -1,0 +1,67 @@
+{
+  "sourceLanguage": "pt-PT",
+  "strings": {
+    "Apontar um gasto no ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Note a purchase in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Regista por voz no ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Log by voice in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Regista uma despesa no ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Log an expense in ${applicationName}",
+              "Add an expense in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Registar despesa no ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add expense in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Registar por voz no ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add by voice in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,6 +1,7 @@
 import Charts
 import PhotosUI
 import SwiftUI
+import WidgetKit
 import SwiftData
 import UniformTypeIdentifiers
 
@@ -1272,6 +1273,10 @@ private struct MoedaView: View {
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        .onChange(of: escolhido) {
+            // O widget escreve com a moeda na próxima vez que desenhar.
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 

@@ -11,7 +11,7 @@ nonisolated struct Explicacao: Equatable, Sendable {
 }
 
 /// O que o modelo devolve: só texto. O valor é lido em Swift.
-@Generable(description: "A explicação simples de um documento em português de Portugal")
+@Generable(description: "A explicação simples de um documento, na língua pedida nas instruções")
 nonisolated struct ExplicacaoGerada: Decodable, Sendable {
     @Guide(description: "Que documento é, em poucas palavras. Ex.: 'Carta das Finanças', 'Fatura da luz', 'Contrato de telemóvel'.")
     var tipo: String

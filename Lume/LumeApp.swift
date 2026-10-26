@@ -9,6 +9,8 @@ struct LumeApp: App {
     /// (pelo `.id`), porque as cores do `Tema` não são observáveis.
     @AppStorage(Paleta.chave) private var paletaEscolhida = Paleta.padrao.id
     @AppStorage(ModoDeAparencia.chave) private var modo = ModoDeAparencia.automatico
+    @Environment(\.scenePhase) private var fase
+    @State private var loja = LojaDaLume.partilhada
 
     /// Os temas escuros são sempre escuros; os outros seguem o modo escolhido.
     private var esquema: ColorScheme? {
@@ -37,7 +39,19 @@ struct LumeApp: App {
             RaizView()
                 .id(paletaEscolhida)
                 .preferredColorScheme(esquema)
-                .task { await LojaDaLume.partilhada.comecar() }
+                .task { await loja.comecar() }
+                // Uma assinatura que expira com a app aberta não avisa:
+                // relê-se ao voltar à app.
+                .onChange(of: fase) { _, nova in
+                    if nova == .active { Task { await loja.atualizarComprados() } }
+                }
+                // Sem o Plus, um tema pago volta ao de origem — mas só depois
+                // de se saber mesmo o que a conta comprou.
+                .onChange(of: loja.comprasLidas && !loja.temPlus, initial: true) { _, semPlus in
+                    if semPlus && LumePlus.temaPrecisaDePlus(paletaEscolhida) {
+                        paletaEscolhida = Paleta.padrao.id
+                    }
+                }
         }
         .modelContainer(contentor)
     }

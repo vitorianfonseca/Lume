@@ -125,7 +125,7 @@ struct AssinaturaView: View {
 
     private var textoDoBotao: String {
         guard let produto else { return String(localized: "Assinar") }
-        if let oferta = produto.subscription?.introductoryOffer, oferta.paymentMode == .freeTrial {
+        if loja.elegivelParaOferta, let oferta = produto.subscription?.introductoryOffer, oferta.paymentMode == .freeTrial {
             return String(localized: "Experimentar \(Self.periodo(oferta.period)) grátis")
         }
         return String(localized: "Assinar por \(produto.displayPrice)")
@@ -160,7 +160,7 @@ struct AssinaturaView: View {
                                 .background(Tema.cafe, in: Capsule())
                         }
                     }
-                    if let oferta = produto.subscription?.introductoryOffer, oferta.paymentMode == .freeTrial {
+                    if loja.elegivelParaOferta, let oferta = produto.subscription?.introductoryOffer, oferta.paymentMode == .freeTrial {
                         Text("\(Self.periodo(oferta.period).capitalized) grátis, depois \(produto.displayPrice)/ano")
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)

@@ -41,4 +41,14 @@ struct MoedaTests {
         #expect(try estrategia.parse("$12.50") == Decimal(string: "12.5"))
         #expect(try estrategia.parse("1,234.56") == Decimal(string: "1234.56"))
     }
+
+    @Test("Um só separador com três dígitos: decide a região se é decimal ou milhares")
+    func separadorAmbiguo() throws {
+        let emPortugal = FormatoDeEuros.Estrategia(localidade: pt)
+        let nosEUA = FormatoDeEuros.Estrategia(localidade: us)
+        #expect(try emPortugal.parse("1.500") == 1500)
+        #expect(try emPortugal.parse("1,234") == Decimal(string: "1.234"))
+        #expect(try nosEUA.parse("¥1,092") == 1092)
+        #expect(try nosEUA.parse("1.250") == Decimal(string: "1.25"))
+    }
 }

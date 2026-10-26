@@ -494,7 +494,7 @@ nonisolated struct ParteGerada {
     var categoria: String
     @Guide(description: "Euros inteiros, só dígitos.")
     var valor: String
-    @Guide(description: "Porquê, em até 12 palavras, em português de Portugal.")
+    @Guide(description: "Porquê, em até 12 palavras, na língua pedida nas instruções.")
     var motivo: String
 }
 

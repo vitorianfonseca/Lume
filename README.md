@@ -12,7 +12,7 @@ Finanças pessoais para iOS — regista uma despesa numa frase, por voz ou com u
 [![iOS 27](https://img.shields.io/badge/iOS-27-000000?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-blue)](https://developer.apple.com/xcode/swiftui/)
 [![SwiftData](https://img.shields.io/badge/Dados-SwiftData%20%2B%20CloudKit-6E56CF)](https://developer.apple.com/xcode/swiftdata/)
-[![Tests](https://img.shields.io/badge/Testes-186%20passing-30A46C?logo=testinglibrary&logoColor=white)](#testes)
+[![Tests](https://img.shields.io/badge/Testes-187%20passing-30A46C?logo=testinglibrary&logoColor=white)](#testes)
 [![Privacidade](https://img.shields.io/badge/Servidores-nenhum-8A6A4C)](#arquitetura)
 
 </div>
@@ -205,7 +205,7 @@ LumeTests/          Swift Testing
 
 ## Testes
 
-186 testes com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT. Cobrem o início e o fim do mês, meses de 28, 30 e 31 dias, dias sem gastos, gastos acima do limite, recorrentes que não podem contar duas vezes, garantias perto do fim e já expiradas, a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos, o motor de direitos (lógica de três valores), os simuladores de IRS, IRC e crédito, o plano de dívidas, a moeda e a formatação por região, o que é do Lume Plus e a coerência do pacote PT — toda a regra confirmada tem fonte oficial.
+187 testes com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT. Cobrem o início e o fim do mês, meses de 28, 30 e 31 dias, dias sem gastos, gastos acima do limite, recorrentes que não podem contar duas vezes, garantias perto do fim e já expiradas, a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos, o motor de direitos (lógica de três valores), os simuladores de IRS, IRC e crédito, o plano de dívidas, a moeda e a formatação por região, o que é do Lume Plus e a coerência do pacote PT — toda a regra confirmada tem fonte oficial.
 
 ```
 ⌘U no Xcode

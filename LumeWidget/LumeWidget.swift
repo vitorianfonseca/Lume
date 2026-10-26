@@ -113,6 +113,13 @@ private func euros(_ valor: Decimal) -> String {
     agrupado(valor.formatted(.currency(code: codigoDaMoeda).locale(.current)))
 }
 
+private var simboloDaMoeda: String {
+    let formatador = NumberFormatter()
+    formatador.numberStyle = .currency
+    formatador.currencyCode = codigoDaMoeda
+    return formatador.currencySymbol ?? codigoDaMoeda
+}
+
 /// "121 / 160 €" ou "$121 / 160", conforme a região.
 private func comSimbolo(_ numeros: String) -> String {
     let formatador = NumberFormatter()
@@ -591,7 +598,7 @@ private struct VistaDoMes: View {
     private func circular(_ resumo: Resumo) -> some View {
         // Escondido, o aro fica vazio em vez de denunciar a percentagem.
         Gauge(value: resumo.valoresEscondidos ? 0 : resumo.fracaoUsada) {
-            Image(systemName: "eurosign")
+            Text(verbatim: simboloDaMoeda)
         } currentValueLabel: {
             Text(inteiro(resumo.disponivelDoMes, escondido: resumo.valoresEscondidos))
                 .minimumScaleFactor(0.6)

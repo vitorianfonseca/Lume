@@ -3,7 +3,7 @@ import FoundationModels
 
 /// O que o modelo devolve: só texto estruturado. Valores, datas e validação
 /// de categorias são resolvidos em Swift determinístico.
-@Generable(description: "Uma transação extraída de uma frase em português")
+@Generable(description: "Uma transação extraída de uma frase")
 nonisolated struct DespesaInterpretada {
     @Guide(description: "Valor em euros, só dígitos e ponto decimal, sem símbolo. Converte cêntimos para euros: '80 cêntimos' é '0.80'.")
     var valor: String
@@ -11,7 +11,7 @@ nonisolated struct DespesaInterpretada {
     @Guide(description: "'despesa' se saiu dinheiro, 'receita' se entrou.")
     var tipo: String
 
-    @Guide(description: "Descrição curta, 1 a 3 palavras em português.")
+    @Guide(description: "Descrição curta, 1 a 3 palavras, na língua pedida nas instruções.")
     var descricao: String
 
     @Guide(description: "Nome do estabelecimento, se for mencionado.")
@@ -29,7 +29,7 @@ nonisolated struct InterpretadorFoundationModels: InterpretadorDeDespesas {
     func interpretar(_ texto: String, categorias: [String], hoje: Date) async throws -> PropostaDeTransacao {
         let sessao = LanguageModelSession(instructions: """
             Extrais os dados de UMA transação financeira a partir de uma frase \
-            (normalmente em português de Portugal, às vezes noutra língua). Não fazes contas: só transformas texto em campos. \
+            (normalmente em português de Portugal, às vezes noutra língua). A descrição escreve-se em \(LinguaDaApp.nomeNoPedido). Não fazes contas: só transformas texto em campos. \
             A única conversão permitida é cêntimos para euros. \
             Categorias existentes (escolhe só destas, ou nenhuma): \
             \(categorias.joined(separator: ", ")).

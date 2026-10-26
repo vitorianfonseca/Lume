@@ -120,6 +120,10 @@ nonisolated struct FormatoDeEuros: ParseableFormatStyle {
     }
 
     struct Estrategia: ParseStrategy {
+        /// Para decidir "1.500" (um só separador e três dígitos): é decimal
+        /// se for o separador decimal da região, senão é de milhares.
+        var localidade: Locale = FormatadorDeMoeda.localidade
+
         /// Aceita "1 450,5 €", "$12.50" e "1,234.56": o último separador
         /// é o decimal, os outros são milhares.
         func parse(_ texto: String) throws -> Decimal {
@@ -130,7 +134,9 @@ nonisolated struct FormatoDeEuros: ParseableFormatStyle {
                 let decimais = limpo[limpo.index(after: ultimo)...]
                 let inteiros = limpo[..<ultimo].filter(\.isNumber)
                 let separador = limpo[ultimo]
-                let soMilhares = decimais.count == 3 && limpo.filter({ $0 == separador }).count > 1
+                let decimalDaRegiao = localidade.decimalSeparator?.first ?? ","
+                let soMilhares = decimais.count == 3
+                    && (limpo.filter({ $0 == separador }).count > 1 || separador != decimalDaRegiao)
                 limpo = soMilhares ? inteiros + decimais : inteiros + "." + decimais
             }
             guard let valor = Decimal(string: limpo, locale: Locale(identifier: "en_US_POSIX")) else {

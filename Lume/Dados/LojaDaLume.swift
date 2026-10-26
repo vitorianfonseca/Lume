@@ -13,6 +13,11 @@ final class LojaDaLume {
     private(set) var comprados: Set<String> = []
     private(set) var aCarregar = false
     private(set) var aComprar = false
+    /// Se esta conta ainda pode usar a semana grátis (quem já a usou não pode).
+    private(set) var elegivelParaOferta = false
+    /// Já se leram as compras desta conta pelo menos uma vez — antes disso,
+    /// `temPlus` é falso para toda a gente e não se deve tirar nada a ninguém.
+    private(set) var comprasLidas = false
     var erro: String?
 
     private var aOuvir = false
@@ -53,6 +58,7 @@ final class LojaDaLume {
         do {
             produtos = try await Product.products(for: LumePlus.produtos)
                 .sorted { $0.price > $1.price }
+            elegivelParaOferta = await produtos.first?.subscription?.isEligibleForIntroOffer ?? false
         } catch {
             erro = String(localized: "Não foi possível falar com a App Store. Tenta de novo daqui a pouco.")
         }
@@ -66,6 +72,10 @@ final class LojaDaLume {
             ativos.insert(transacao.productID)
         }
         comprados = ativos
+        comprasLidas = true
+        if let subscricao = produtos.first?.subscription {
+            elegivelParaOferta = await subscricao.isEligibleForIntroOffer
+        }
     }
 
     /// Devolve verdadeiro quando a compra ficou feita.

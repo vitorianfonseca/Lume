@@ -44,6 +44,7 @@ struct MovimentosView: View {
             return transacao.descricao.localizedStandardContains(pesquisa)
                 || (transacao.loja?.localizedStandardContains(pesquisa) ?? false)
                 || (transacao.categoria?.nome.localizedStandardContains(pesquisa) ?? false)
+                || (transacao.categoria?.nome.traduzido.localizedStandardContains(pesquisa) ?? false)
         }
     }
 
