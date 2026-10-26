@@ -12,7 +12,7 @@ Finanças pessoais para iOS — regista uma despesa numa frase, por voz ou com u
 [![iOS 27](https://img.shields.io/badge/iOS-27-000000?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-blue)](https://developer.apple.com/xcode/swiftui/)
 [![SwiftData](https://img.shields.io/badge/Dados-SwiftData%20%2B%20CloudKit-6E56CF)](https://developer.apple.com/xcode/swiftdata/)
-[![Tests](https://img.shields.io/badge/Testes-164%20passing-30A46C?logo=testinglibrary&logoColor=white)](#testes)
+[![Tests](https://img.shields.io/badge/Testes-186%20passing-30A46C?logo=testinglibrary&logoColor=white)](#testes)
 [![Privacidade](https://img.shields.io/badge/Servidores-nenhum-8A6A4C)](#arquitetura)
 
 </div>
@@ -199,11 +199,13 @@ LumeTests/          Swift Testing
 - **Regras externas em JSON, não em código.** Coisas como a duração legal de uma garantia vivem em `RegrasDeGarantia.json`, com um valor de reserva se o ficheiro faltar — para nunca bloquear a app, e para serem fáceis de rever quando a lei mudar.
 - **A lei é dados.** Os direitos de cada país chegam num pacote JSON com condições declarativas (`{"menorQue":["idade","36"]}`), nunca código. Uma resposta em falta dá "talvez", nunca um sim ou não inventado.
 - **Nada de estado derivado guardado.** Saldos e totais são sempre calculados a partir dos movimentos.
-- **Dinheiro em `Decimal`**, criado sempre a partir de texto e formatado em pt-PT: `1 092,90 €`.
+- **Dinheiro em `Decimal`**, criado sempre a partir de texto e formatado pela região do iPhone, na moeda escolhida no Perfil (em pt-PT: `1 092,90 €`). A Lume não converte valores; o Descobrir fala sempre em euros.
+- **Duas línguas.** Português de Portugal é a língua de origem e há tradução completa para inglês (`Localizable.xcstrings`, `InfoPlist.xcstrings` e o catálogo do widget). O interpretador por regras percebe frases nas duas, e os modelos respondem na língua da app. O conteúdo do pacote de regras do Descobrir é português, como a lei a que se refere.
+- **Lume Plus com StoreKit 2.** O essencial é grátis; o Plus (mensal ou anual, com uma semana grátis) abre o "Explica-me isto", os simuladores de trabalho e casa, o plano de dívidas e os temas extra. Para testar compras no Xcode, o esquema partilhado já aponta para `Lume.storekit`.
 
 ## Testes
 
-164 testes com Swift Testing, num calendário fixo em `Europe/Lisbon`. Cobrem o início e o fim do mês, meses de 28, 30 e 31 dias, dias sem gastos, gastos acima do limite, recorrentes que não podem contar duas vezes, garantias perto do fim e já expiradas, a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos, o motor de direitos (lógica de três valores), os simuladores de IRS, IRC e crédito, o plano de dívidas e a coerência do pacote PT — toda a regra confirmada tem fonte oficial.
+186 testes com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT. Cobrem o início e o fim do mês, meses de 28, 30 e 31 dias, dias sem gastos, gastos acima do limite, recorrentes que não podem contar duas vezes, garantias perto do fim e já expiradas, a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos, o motor de direitos (lógica de três valores), os simuladores de IRS, IRC e crédito, o plano de dívidas, a moeda e a formatação por região, o que é do Lume Plus e a coerência do pacote PT — toda a regra confirmada tem fonte oficial.
 
 ```
 ⌘U no Xcode
