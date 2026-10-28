@@ -43,14 +43,21 @@ struct RaizView: View {
     @AppStorage("codigoDeBloqueioAtivo") private var codigoAtivo = false
     @AppStorage("preferirCodigo") private var preferirCodigo = false
     @State private var autenticado: Bool
-    @State private var aAutenticar = false
+    @State private var aAutenticar: Bool
     @State private var erroDeAutenticacao: String?
-    @State private var mostrarTeclado = false
+    @State private var mostrarTeclado: Bool
     /// Só um `.background` a sério conta como "saiu da app". O ecrã do
     /// sistema do Face ID/código também passa a app por `.inactive`, e sem
     /// esta marca isso lia-se como "voltou da rua" e voltava a bloquear —
     /// um ciclo sem saída (ela ficou presa fora da própria app por isto).
     @State private var foiParaSegundoPlano = false
+    /// O estalo dourado entre o "sim" do Face ID e a saída do ecrã.
+    @State private var aAbrir = false
+    /// Logo a seguir a desbloquear, o painel do Face ID ainda está a fechar
+    /// e a app continua `.inactive` uns instantes. Sem esta marca o ecrã de
+    /// bloqueio ficava à espera desse fim e saía de repente, sem animação —
+    /// era o atraso que se sentia ao desbloquear.
+    @State private var acabouDeDesbloquear = false
 
     private var atraso: AtrasoDoBloqueio { AtrasoDoBloqueio(rawValue: bloqueioAposRaw) ?? .imediato }
 
@@ -58,7 +65,9 @@ struct RaizView: View {
     /// (o seletor de apps nunca deve mostrar números), ou porque ainda não
     /// foi confirmada a identidade desde que voltou.
     private var mostrarBloqueio: Bool {
-        bloqueioAtivo && (faseDeCena != .active || !autenticado)
+        guard bloqueioAtivo else { return false }
+        if !autenticado || faseDeCena == .background { return true }
+        return faseDeCena == .inactive && !acabouDeDesbloquear
     }
 
     init() {
@@ -69,6 +78,11 @@ struct RaizView: View {
         let precisaDeAutenticar = ativo
             && TemporizadorDeBloqueio.deveBloquear(desde: ultima, agora: .now, atraso: atrasoGuardado)
         self.autenticado = !precisaDeAutenticar
+        // Já nasce "a confirmar" (ou com o teclado), para o botão
+        // "Desbloquear" não piscar antes de o Face ID aparecer.
+        let soCodigo = definicoes.bool(forKey: "codigoDeBloqueioAtivo") && definicoes.bool(forKey: "preferirCodigo")
+        self._aAutenticar = State(initialValue: precisaDeAutenticar && !soCodigo)
+        self._mostrarTeclado = State(initialValue: precisaDeAutenticar && soCodigo)
     }
 
     /// Muda quando as recorrentes mudam — reagenda as notificações.
@@ -92,6 +106,7 @@ struct RaizView: View {
             mostrarTeclado = true
             return
         }
+        aAbrir = false
         aAutenticar = true
         erroDeAutenticacao = nil
         mostrarTeclado = false
@@ -119,17 +134,35 @@ struct RaizView: View {
     /// a esconder, por isso o desvanecer não arrisca mostrar números indevidamente.
     @MainActor
     private func desbloquear() {
-        // As três mudanças de estado na mesma transação — era misturar uma
-        // instantânea (`aAutenticar`) com uma animada (`autenticado`) que
-        // dava o solavanco (um corte seco seguido de um desvanecer a destempo).
+        acabouDeDesbloquear = true
+        ultimaVezAtivoTimestamp = Date.now.timeIntervalSinceReferenceDate
         // Só esta direção anima (entrar nunca, para não deixar passar um
         // fotograma do conteúdo por baixo ao bloquear).
-        withAnimation(reduzirMovimento ? nil : .easeOut(duration: 0.2)) {
-            aAutenticar = false
-            mostrarTeclado = false
-            autenticado = true
+        guard !reduzirMovimento else {
+            withAnimation(.easeOut(duration: 0.2)) {
+                aAutenticar = false
+                mostrarTeclado = false
+                autenticado = true
+            }
+            return
         }
-        ultimaVezAtivoTimestamp = Date.now.timeIntervalSinceReferenceDate
+        // 1) O estalo: o anel fecha-se, o cadeado salta, vibra.
+        withAnimation(.snappy(duration: 0.25)) {
+            aAutenticar = false
+            aAbrir = true
+        }
+        // 2) Logo a seguir, o ecrã abre-se para a app (que vem de trás, a
+        //    aproximar-se). Curto de propósito: confirma, não faz esperar.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(260))
+            guard aAbrir else { return }
+            withAnimation(.spring(duration: 0.5, bounce: 0.12)) {
+                mostrarTeclado = false
+                autenticado = true
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+            aAbrir = false
+        }
     }
 
     @MainActor
@@ -211,7 +244,10 @@ struct RaizView: View {
             if !tecladoVisivel {
                 BarraDeSeparadores(ativo: separador) { irPara($0) }
                     .ignoresSafeArea(.keyboard)
-                    .transition(.opacity)
+                    .transition(.asymmetric(
+                    insertion: .identity,
+                    removal: reduzirMovimento ? AnyTransition.opacity : AnyTransition(SaidaDoBloqueio())
+                ))
             }
         }
         .animation(.easeOut(duration: 0.15), value: tecladoVisivel)
@@ -249,12 +285,15 @@ struct RaizView: View {
             }
         }
         #endif
+        // A app aproxima-se por trás do ecrã de bloqueio quando ele se abre.
+        .scaleEffect(mostrarBloqueio && !reduzirMovimento ? 0.92 : 1)
         // Sem transição: o objetivo é esconder de imediato, uma animação
         // podia deixar passar um fotograma do conteúdo por baixo.
         .overlay {
             if mostrarBloqueio {
                 BloqueioView(
                     aAutenticar: aAutenticar,
+                    aAbrir: aAbrir,
                     erro: erroDeAutenticacao,
                     mostrarTeclado: mostrarTeclado,
                     autenticar: { Task { await autenticar() } },
@@ -276,9 +315,11 @@ struct RaizView: View {
             switch nova {
             case .background:
                 foiParaSegundoPlano = true
+                acabouDeDesbloquear = false
                 ultimaVezAtivoTimestamp = Date.now.timeIntervalSinceReferenceDate
             case .active:
                 hoje = Calendar.current.startOfDay(for: .now)
+                acabouDeDesbloquear = false
                 // Sem ter passado por `.background` a sério, ou a meio de um
                 // pedido já em curso (o ecrã do sistema a aparecer/desaparecer
                 // também passa por aqui) — nunca é motivo para bloquear outra vez.
@@ -290,6 +331,9 @@ struct RaizView: View {
                     atraso: atraso
                 ) else { break }
                 autenticado = false
+                aAbrir = false
+                // Já "a confirmar" neste fotograma: sem o botão a piscar.
+                aAutenticar = !(codigoAtivo && preferirCodigo)
                 Task { await autenticar() }
             default: break
             }
@@ -470,4 +514,15 @@ private struct BarraDeSeparadores: View {
         BarraDeSeparadores(ativo: .resumo) { _ in }
     }
     .background(Tema.fundo)
+}
+
+/// A saída do ecrã de bloqueio: abre-se para a frente e desfoca-se, como
+/// uma porta de vidro, enquanto a app se aproxima por trás.
+private struct SaidaDoBloqueio: Transition {
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .scaleEffect(phase.isIdentity ? 1 : 1.12)
+            .blur(radius: phase.isIdentity ? 0 : 14)
+            .opacity(phase.isIdentity ? 1 : 0)
+    }
 }
