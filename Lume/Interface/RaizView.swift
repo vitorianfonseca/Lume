@@ -597,7 +597,8 @@ struct BarraDeSeparadores: View {
             .background {
                 // O indicador areia desliza entre os separadores.
                 // Com margem por dentro, para nunca encostar ao rebordo da barra.
-                if selecionado {
+                // A casa dourada já se destaca sozinha: sem fundo areia.
+                if selecionado && !eInicio {
                     Capsule()
                         .fill(Tema.areia)
                         .padding(.vertical, 3)
