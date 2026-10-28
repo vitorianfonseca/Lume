@@ -244,10 +244,7 @@ struct RaizView: View {
             if !tecladoVisivel {
                 BarraDeSeparadores(ativo: separador) { irPara($0) }
                     .ignoresSafeArea(.keyboard)
-                    .transition(.asymmetric(
-                    insertion: .identity,
-                    removal: reduzirMovimento ? AnyTransition.opacity : AnyTransition(SaidaDoBloqueio())
-                ))
+                    .transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.15), value: tecladoVisivel)
@@ -301,7 +298,10 @@ struct RaizView: View {
                 )
                 // Só a saída anima (ver `desbloquear()`) — a entrada nunca,
                 // para nunca deixar passar um fotograma do conteúdo por baixo.
-                .transition(.opacity)
+                .transition(.asymmetric(
+                    insertion: .identity,
+                    removal: reduzirMovimento ? AnyTransition.opacity : AnyTransition(SaidaDoBloqueio())
+                ))
             }
         }
         // No arranque a frio, "mostrarBloqueio" já nasce verdadeiro — sem
