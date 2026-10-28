@@ -211,6 +211,41 @@ nonisolated enum AnaliseDaLumi {
         .sorted { a, b in a.rever != b.rever ? a.rever : a.porAno > b.porAno }
     }
 
+    // MARK: - Factos para as perguntas livres
+
+    /// Um resumo em texto dos últimos 6 meses, para o modelo responder só a
+    /// partir do que a Lume calculou. Em português, com valores em euros.
+    static func factos(_ f: Fotografia) -> String {
+        let (ano, mes) = anoMes(f.hoje, f.calendario)
+        var linhas = ["Hoje: \(f.hoje.formatted(.iso8601.year().month().day()))."]
+        for recuo in 0..<6 {
+            let (a, m) = recuar(ano: ano, mes: mes, meses: recuo)
+            let resumo = gastos(f, ano: a, mes: m)
+            let receitas = f.movimentos
+                .filter { $0.tipo == .receita && anoMes($0.data, f.calendario) == (a, m) }
+                .reduce(Decimal.zero) { $0 + $1.valor }
+            var linha = "\(a)-\(String(format: "%02d", m)): despesas \(euros(resumo.total)) €, receitas \(euros(receitas)) €"
+            if !resumo.categorias.isEmpty {
+                linha += ". Por categoria: " + resumo.categorias.map { "\($0.nome) \(euros($0.valor)) €" }.joined(separator: ", ")
+            }
+            if !resumo.lojas.isEmpty {
+                linha += ". Por loja: " + resumo.lojas.map { "\($0.nome) \(euros($0.valor)) €" }.joined(separator: ", ")
+            }
+            linhas.append(linha + ".")
+        }
+        let limites = f.categorias.compactMap { c in c.limite.map { "\(c.nome) \(euros($0)) €" } }
+        if !limites.isEmpty { linhas.append("Limites deste mês: " + limites.joined(separator: ", ") + ".") }
+        let subscricoes = f.recorrentes.filter(\.ativa).map { "\($0.nome) \(euros($0.valor)) €/mês" + ($0.eSubscricao ? " (subscrição)" : "") }
+        if !subscricoes.isEmpty { linhas.append("Contas fixas e subscrições ativas: " + subscricoes.joined(separator: ", ") + ".") }
+        let metas = f.metas.map { "\($0.nome): \(euros($0.poupado)) de \(euros($0.alvo)) €" }
+        if !metas.isEmpty { linhas.append("Metas: " + metas.joined(separator: ", ") + ".") }
+        return linhas.joined(separator: "\n")
+    }
+
+    static func euros(_ valor: Decimal) -> String {
+        valor.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US_POSIX")).grouping(.never))
+    }
+
     // MARK: - Ajudantes
 
     static func despesas(_ f: Fotografia, ano: Int, mes: Int) -> [Movimento] {

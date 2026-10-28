@@ -11,6 +11,8 @@ nonisolated enum LumePlus {
     enum Funcionalidade: CaseIterable, Sendable {
         /// "Explica-me isto": cartas, faturas e contratos em simples.
         case explica
+        /// A Lumi a fazer coisas: onde poupar, subscrições, repartir o dinheiro.
+        case lumi
         /// Recibos verdes ou empresa, e a prestação da casa.
         case simuladores
         /// O plano para sair das dívidas.
@@ -21,6 +23,7 @@ nonisolated enum LumePlus {
         var titulo: String {
             switch self {
             case .explica: String(localized: "Explica-me isto")
+            case .lumi: String(localized: "A Lumi a trabalhar por ti")
             case .simuladores: String(localized: "Simuladores de trabalho e casa")
             case .planoDeDividas: String(localized: "Plano para sair das dívidas")
             case .temasExtra: String(localized: "Todos os temas")
@@ -30,6 +33,7 @@ nonisolated enum LumePlus {
         var descricao: String {
             switch self {
             case .explica: String(localized: "Fotografa uma carta ou fatura e percebe o que diz e o que tens de fazer.")
+            case .lumi: String(localized: "Onde poupar, que subscrições cortar e como repartir o dinheiro que entra a meio do mês.")
             case .simuladores: String(localized: "Recibos verdes ou empresa, a prestação do crédito e o IMT Jovem.")
             case .planoDeDividas: String(localized: "A ordem certa para pagar, e quando ficas livre.")
             case .temasExtra: String(localized: "Vinte paletas, claras e escuras.")
@@ -39,6 +43,7 @@ nonisolated enum LumePlus {
         var simbolo: String {
             switch self {
             case .explica: "text.viewfinder"
+            case .lumi: "bubble.left.and.text.bubble.right"
             case .simuladores: "slider.horizontal.3"
             case .planoDeDividas: "chart.line.downtrend.xyaxis"
             case .temasExtra: "paintpalette"

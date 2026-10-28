@@ -18,7 +18,7 @@ struct LumePlusTests {
         #expect(LumePlus.precisaDePlus(.simuladores))
         #expect(LumePlus.precisaDePlus(.planoDeDividas))
         #expect(LumePlus.precisaDePlus(.temasExtra))
-        #expect(LumePlus.Funcionalidade.allCases.count == 4)
+        #expect(LumePlus.Funcionalidade.allCases.count == 5)
     }
 
     @Test("Os temas base são grátis; os outros pedem Plus")
