@@ -101,7 +101,7 @@ struct HojeView: View {
         // (que saiu da barra para dar lugar ao Descobrir).
         CabecalhoDeEcra(legenda: dataDoCabecalho, titulo: "O teu mês") {
             Button(action: aoAbrirLumi) {
-                MarcaDaLumi(lado: 42)
+                MascoteLumi(humor: .repouso, altura: 48)
             }
             .buttonStyle(EscalaAoTocar())
             .accessibilityLabel("Lumi, a tua assistente")

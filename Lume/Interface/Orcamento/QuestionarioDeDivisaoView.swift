@@ -152,12 +152,18 @@ struct QuestionarioDeDivisaoView: View {
             Legenda(legenda.uppercased())
                 .padding(.top, 4)
             BarraDeProgresso(fracao: Double(indice + 1) / Double(max(etapas.count, 1)))
-            Text(titulo)
-                .font(Tema.fonte(24, .semibold))
-                .foregroundStyle(Tema.tinta)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-                .accessibilityAddTraits(.isHeader)
+            // É a Lumi quem pergunta: acena na primeira, pensa enquanto
+            // faz a divisão, e no resto fica a ouvir (a piscar os olhos).
+            HStack(alignment: .top, spacing: 10) {
+                MascoteLumi(humor: aPensar ? .aPensar : (indice == 0 ? .ola : .repouso), altura: 64)
+                    .padding(.top, -2)
+                Text(titulo)
+                    .font(Tema.fonte(24, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(porque)
                 .font(Tema.fonte(13))
                 .foregroundStyle(Tema.tintaSuave)

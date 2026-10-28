@@ -6562,6 +6562,9 @@
         }
       }
     },
+    "Humores": {
+      "extractionState": "manual"
+    },
     "Há alguma coisa diferente este mês?": {
       "localizations": {
         "en": {

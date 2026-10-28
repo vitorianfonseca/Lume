@@ -117,8 +117,8 @@ struct LumiView: View {
         HStack(spacing: 12) {
             BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
             Spacer()
-            HStack(spacing: 8) {
-                MarcaDaLumi(lado: 26)
+            HStack(spacing: 6) {
+                MascoteLumi(humor: .repouso, altura: 34)
                 Text("Lumi")
                     .font(Tema.fonte(17, .semibold))
                     .foregroundStyle(Tema.tinta)
@@ -155,7 +155,8 @@ struct LumiView: View {
     private var boasVindas: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 12) {
-                MarcaDaLumi(lado: 56)
+                MascoteLumi(humor: .ola, altura: 112)
+                    .padding(.leading, -6)
                 Text(saudacao)
                     .font(Tema.fonte(30, .semibold))
                     .foregroundStyle(Tema.tinta)
@@ -213,8 +214,14 @@ struct LumiView: View {
             }
         case .lumi:
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 10) {
-                    MarcaDaLumi(lado: 26)
+                HStack(alignment: .top, spacing: 8) {
+                    // Só a resposta mais recente ganha vida (ri-se quando
+                    // chega); as anteriores ficam quietas.
+                    MascoteLumi(
+                        humor: mensagem.id == conversa.mensagens.last?.id && !conversa.aPensar ? .contente : .parada,
+                        altura: 36
+                    )
+                    .padding(.top, -6)
                     Text(mensagem.texto)
                         .font(Tema.fonte(15))
                         .foregroundStyle(Tema.tinta)
@@ -350,27 +357,13 @@ struct LumiView: View {
 }
 
 /// O sinal da Lumi: o símbolo da Lume num círculo areia.
-struct MarcaDaLumi: View {
-    var lado: CGFloat = 28
-
-    var body: some View {
-        Image("SimboloLume")
-            .resizable()
-            .scaledToFit()
-            .padding(lado * 0.2)
-            .frame(width: lado, height: lado)
-            .background(Tema.cafe, in: Circle())
-            .accessibilityHidden(true)
-    }
-}
-
-/// Três pontos a respirar enquanto a Lumi pensa.
+/// A Lumi de mão na cara e três pontos a respirar enquanto pensa.
 private struct APensar: View {
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            MarcaDaLumi(lado: 26)
+        HStack(alignment: .center, spacing: 8) {
+            MascoteLumi(humor: .aPensar, altura: 36)
             TimelineView(.animation(minimumInterval: 0.15, paused: reduzirMovimento)) { contexto in
                 let t = contexto.date.timeIntervalSinceReferenceDate
                 HStack(spacing: 5) {
