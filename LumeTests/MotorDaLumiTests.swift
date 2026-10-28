@@ -177,16 +177,18 @@ struct MotorDaLumiTests {
         #expect(!resposta.texto.contains("Só consigo"))
     }
 
-    @Test("O histórico guarda e volta a ler, e fica pelas últimas 200 mensagens")
+    @Test("Cada conversa guarda só as últimas 200 mensagens")
     func historico() throws {
         let pasta = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let historico = HistoricoDaLumi(pasta: pasta)
-        let mensagens = (0..<205).map { MensagemDaLumi(autor: .pessoa, texto: "m\($0)") }
-        historico.guardar(mensagens)
-        let lidas = historico.carregar()
+        var arquivo = ArquivoDeConversas()
+        var id: UUID?
+        for i in 0..<205 { id = arquivo.acrescentar(MensagemDaLumi(autor: .pessoa, texto: "m\(i)"), em: id) }
+        historico.guardar(arquivo)
+        let lidas = historico.carregar().conversas.first?.mensagens ?? []
         #expect(lidas.count == 200)
         #expect(lidas.first?.texto == "m5")
         historico.apagar()
-        #expect(historico.carregar().isEmpty)
+        #expect(historico.carregar().conversas.isEmpty)
     }
 }

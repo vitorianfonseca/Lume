@@ -10,8 +10,17 @@ final class ConversaDaLumi {
     /// partir do Registar mostram e guardam a mesma.
     static let partilhada = ConversaDaLumi()
 
-    private(set) var mensagens: [MensagemDaLumi] = []
+    private(set) var arquivo = ArquivoDeConversas()
+    /// A conversa aberta; `nil` é uma conversa nova, ainda sem mensagens.
+    private(set) var atual: UUID?
+    /// Ao abrir a app, a Lumi mostra primeiro o histórico. Vive só neste
+    /// processo: voltar à Lumi sem fechar a app continua a conversa;
+    /// fechar a app e voltar a abrir mostra o histórico outra vez.
+    private(set) var aVerHistorico = true
     private(set) var aPensar = false
+
+    var mensagens: [MensagemDaLumi] { arquivo.conversa(atual)?.mensagens ?? [] }
+    var conversaAtual: ConversaGuardada? { arquivo.conversa(atual) }
     private let historico: HistoricoDaLumi
     private var motor: MotorDaLumi?
 
@@ -23,7 +32,9 @@ final class ConversaDaLumi {
 
     func ligar(_ contexto: ModelContext) {
         guard motor == nil else { return }
-        mensagens = historico.carregar()
+        arquivo = historico.carregar()
+        // Sem conversas não há histórico para ver: começa logo uma.
+        if arquivo.conversas.isEmpty { aVerHistorico = false }
         motor = MotorDaLumi(
             contexto: contexto,
             classificador: ClassificadorComRecurso.padrao(),
@@ -35,29 +46,63 @@ final class ConversaDaLumi {
     func enviar(_ texto: String, sugestao: Bool = false) async {
         let limpo = texto.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !limpo.isEmpty, let motor, !aPensar else { return }
-        acrescentar(MensagemDaLumi(autor: .pessoa, texto: limpo))
+        let id = acrescentar(MensagemDaLumi(autor: .pessoa, texto: limpo))
         aPensar = true
         let resposta = await comPausa { await motor.responder(limpo, soRegras: sugestao) }
         aPensar = false
-        acrescentar(resposta)
+        acrescentar(resposta, em: id)
     }
 
     /// Abre a conversa já com um pedido (ex.: a receita acabada de registar).
+    /// Começa sempre uma conversa nova: é outro assunto.
     func pedir(_ intencao: IntencaoDaLumi, comoTexto texto: String) async {
         guard let motor, !aPensar else { return }
-        acrescentar(MensagemDaLumi(autor: .pessoa, texto: texto))
+        novaConversa()
+        let id = acrescentar(MensagemDaLumi(autor: .pessoa, texto: texto))
         aPensar = true
         let resposta = await comPausa { await motor.responder(a: intencao) }
         aPensar = false
-        acrescentar(resposta)
+        acrescentar(resposta, em: id)
     }
 
     /// Uma frase com os números do mês, para quando se toca na Lumi.
     func fraseRapida() -> String? { motor?.fraseRapida() }
 
+    // MARK: - Histórico
+
+    func novaConversa() {
+        atual = nil
+        aVerHistorico = false
+    }
+
+    func abrir(_ id: UUID) {
+        atual = id
+        aVerHistorico = false
+    }
+
+    func verHistorico() {
+        aVerHistorico = true
+    }
+
+    func renomear(_ id: UUID, para nome: String) {
+        arquivo.renomear(id, para: nome)
+        historico.guardar(arquivo)
+    }
+
+    func arquivar(_ id: UUID, _ arquivada: Bool = true) {
+        arquivo.arquivar(id, arquivada)
+        historico.guardar(arquivo)
+    }
+
+    func apagar(_ id: UUID) {
+        arquivo.apagar(id)
+        if atual == id { atual = nil }
+        historico.guardar(arquivo)
+    }
+
+    /// Apaga a conversa aberta.
     func apagarConversa() {
-        mensagens = []
-        historico.apagar()
+        if let atual { apagar(atual) }
     }
 
     // MARK: - Ações dos cartões
@@ -137,13 +182,21 @@ final class ConversaDaLumi {
     }
 
     private func mudar(_ mensagem: UUID, _ indice: Int, para novo: CartaoDaLumi) {
-        guard let i = mensagens.firstIndex(where: { $0.id == mensagem }), mensagens[i].cartoes.indices.contains(indice) else { return }
-        mensagens[i].cartoes[indice] = novo
-        historico.guardar(mensagens)
+        guard let atual else { return }
+        var lista = mensagens
+        guard let i = lista.firstIndex(where: { $0.id == mensagem }), lista[i].cartoes.indices.contains(indice) else { return }
+        lista[i].cartoes[indice] = novo
+        arquivo.substituir(lista, em: atual)
+        historico.guardar(arquivo)
     }
 
-    private func acrescentar(_ mensagem: MensagemDaLumi) {
-        mensagens.append(mensagem)
-        historico.guardar(mensagens)
+    /// Junta à conversa `id` (por omissão a aberta). A resposta vai para
+    /// a conversa onde se perguntou, mesmo que entretanto se abra outra.
+    @discardableResult
+    private func acrescentar(_ mensagem: MensagemDaLumi, em id: UUID? = nil) -> UUID {
+        let destino = arquivo.acrescentar(mensagem, em: id ?? atual)
+        if id == nil || id == atual { atual = destino }
+        historico.guardar(arquivo)
+        return destino
     }
 }

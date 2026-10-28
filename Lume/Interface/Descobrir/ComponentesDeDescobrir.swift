@@ -344,7 +344,7 @@ struct CartaoDeTema: View {
 // MARK: - Esqueleto dos ecrãs
 
 /// O esqueleto de todos os ecrãs que se abrem a partir do Descobrir (temas,
-/// direitos, guias): cabeçalho com voltar e o ícone do tema, os blocos e a
+/// direitos, guias): cabeçalho com voltar, os blocos e a
 /// nota de rodapé. Um só sítio para margens e espaçamentos — antes cada
 /// ecrã tinha os seus e iam divergindo.
 struct EcraDoDescobrir<Conteudo: View>: View {
@@ -360,10 +360,8 @@ struct EcraDoDescobrir<Conteudo: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: espacamento) {
-                // O ícone vai na linha do voltar: 40 pt, o mesmo tamanho do botão.
-                CabecalhoDeEcra(legenda: legenda, titulo: titulo, aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: tema, lado: 40)
-                }
+                // Sem o ícone do tema no canto: ela quis o topo limpo.
+                CabecalhoDeEcra(legenda: legenda, titulo: titulo, aoVoltar: { dismiss() })
                 conteudo()
                 AvisoInformativo()
             }

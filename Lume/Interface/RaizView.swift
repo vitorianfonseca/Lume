@@ -551,8 +551,9 @@ struct BarraDeSeparadores: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        .frame(width: 32, height: 30)
-                        .shadow(color: Tema.sombraDoOuro.opacity(0.25), radius: 2, y: 1)
+                        // Maior que os outros: é a ação principal da app.
+                        .frame(width: 44, height: 42)
+                        .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
                 } else {
                     // O ativo com o dourado do texto; os outros em cinzento.
                     // Ao escolher, o ícone dá um pequeno salto.
@@ -592,7 +593,7 @@ struct BarraDeSeparadores: View {
 /// enquanto se desliza para baixo. Tocar abre a conversa; manter o dedo
 /// dá os atalhos dos documentos.
 struct LumiFlutuante: View {
-    static let lado: CGFloat = 60
+    static let lado: CGFloat = 50
 
     var recolhida = false
     let aoAbrir: () -> Void

@@ -399,35 +399,44 @@ final class MotorDaLumi {
     }
 }
 
-/// A conversa fica só neste iPhone: um ficheiro JSON fora do iCloud e fora
-/// da cópia de segurança, com as últimas 200 mensagens.
+/// As conversas ficam só neste iPhone: um ficheiro JSON fora do iCloud e
+/// fora da cópia de segurança, com as últimas 200 mensagens de cada uma.
 nonisolated struct HistoricoDaLumi: Sendable {
-    static let maximo = 200
     let pasta: URL
 
     init(pasta: URL = URL.applicationSupportDirectory.appending(path: "Lumi")) {
         self.pasta = pasta
     }
 
-    private var ficheiro: URL { pasta.appending(path: "conversa.json") }
+    private var ficheiro: URL { pasta.appending(path: "conversas.json") }
+    /// A conversa única de antes do histórico; lida uma vez e apagada.
+    private var ficheiroAntigo: URL { pasta.appending(path: "conversa.json") }
 
-    func carregar() -> [MensagemDaLumi] {
-        guard let dados = try? Data(contentsOf: ficheiro) else { return [] }
-        return (try? JSONDecoder().decode([MensagemDaLumi].self, from: dados)) ?? []
+    func carregar() -> ArquivoDeConversas {
+        if let dados = try? Data(contentsOf: ficheiro),
+           let arquivo = try? JSONDecoder().decode(ArquivoDeConversas.self, from: dados) {
+            return arquivo
+        }
+        if let dados = try? Data(contentsOf: ficheiroAntigo),
+           let antigas = try? JSONDecoder().decode([MensagemDaLumi].self, from: dados) {
+            return ArquivoDeConversas(migrando: antigas)
+        }
+        return ArquivoDeConversas()
     }
 
-    func guardar(_ mensagens: [MensagemDaLumi]) {
-        let ultimas = Array(mensagens.suffix(Self.maximo))
-        guard let dados = try? JSONEncoder().encode(ultimas) else { return }
+    func guardar(_ arquivo: ArquivoDeConversas) {
+        guard let dados = try? JSONEncoder().encode(arquivo) else { return }
         try? FileManager.default.createDirectory(at: pasta, withIntermediateDirectories: true)
         var url = ficheiro
         try? dados.write(to: url, options: [.atomic, .completeFileProtection])
         var valores = URLResourceValues()
         valores.isExcludedFromBackup = true
         try? url.setResourceValues(valores)
+        try? FileManager.default.removeItem(at: ficheiroAntigo)
     }
 
     func apagar() {
         try? FileManager.default.removeItem(at: ficheiro)
+        try? FileManager.default.removeItem(at: ficheiroAntigo)
     }
 }

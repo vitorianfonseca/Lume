@@ -2432,16 +2432,6 @@
         }
       }
     },
-    "Apagar a conversa?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete the conversation?"
-          }
-        }
-      }
-    },
     "Apagar a pasta?": {
       "localizations": {
         "en": {
@@ -2468,6 +2458,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete document"
+          }
+        }
+      }
+    },
+    "Apagar esta conversa?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this conversation?"
           }
         }
       }
@@ -2598,6 +2598,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sand"
+          }
+        }
+      }
+    },
+    "Arquivadas (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived (%lld)"
+          }
+        }
+      }
+    },
+    "Arquivar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive"
           }
         }
       }
@@ -4268,6 +4288,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contracts and purchases"
+          }
+        }
+      }
+    },
+    "Conversas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversations"
           }
         }
       }
@@ -9133,6 +9163,16 @@
         }
       }
     },
+    "Nova conversa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New conversation"
+          }
+        }
+      }
+    },
     "Nova dívida": {
       "localizations": {
         "en": {
@@ -10269,6 +10309,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Optional. Your answers are saved on this iPhone for the next split."
+          }
+        }
+      }
+    },
+    "Opções da conversa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation options"
           }
         }
       }
@@ -14292,6 +14342,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove from folder"
+          }
+        }
+      }
+    },
+    "Tirar do arquivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unarchive"
           }
         }
       }

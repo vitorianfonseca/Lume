@@ -24,7 +24,10 @@ struct LumiView: View {
     @State private var gravador = GravadorDeVoz()
     @State private var ajustar: AjusteAberto?
     @State private var organizar = false
-    @State private var confirmarApagar = false
+    @State private var aRenomear: UUID?
+    @State private var nomeNovo = ""
+    @State private var aApagar: UUID?
+    @State private var verArquivadas = false
     /// A resposta que acabou de chegar e se está a escrever. As do
     /// histórico aparecem já inteiras.
     @State private var aEscrever: UUID?
@@ -47,6 +50,10 @@ struct LumiView: View {
     var body: some View {
         VStack(spacing: 0) {
             fecharDaFolha
+            if mostrarHistorico {
+                listaDeConversas
+                    .transition(.opacity.combined(with: .move(edge: .leading)))
+            } else {
             topo
             ScrollViewReader { leitor in
                 ScrollView {
@@ -88,8 +95,21 @@ struct LumiView: View {
                 }
             }
             barraDeEscrita
+            }
         }
         .background(Tema.fundo.ignoresSafeArea())
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: mostrarHistorico)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: conversa.atual)
+        .alert("Mudar o nome", isPresented: Binding(get: { aRenomear != nil }, set: { if !$0 { aRenomear = nil } })) {
+            TextField("Nome", text: $nomeNovo)
+            Button("Cancelar", role: .cancel) {}
+            Button("Guardar") { if let aRenomear { conversa.renomear(aRenomear, para: nomeNovo) } }
+        }
+        .confirmationDialog("Apagar esta conversa?", isPresented: Binding(get: { aApagar != nil }, set: { if !$0 { aApagar = nil } }), titleVisibility: .visible) {
+            Button("Apagar", role: .destructive) { if let aApagar { withAnimation { conversa.apagar(aApagar) } } }
+        } message: {
+            Text("A conversa só existe neste iPhone. Os teus dados na Lume não mudam.")
+        }
         // Cada mensagem entra com mola curta; a resposta da Lumi chega
         // logo a seguir ao "a pensar" sair, sem saltos.
         .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento) ?? .linear(duration: 0.15), value: conversa.mensagens)
@@ -105,7 +125,7 @@ struct LumiView: View {
             if CommandLine.arguments.contains("-lumiOrganizar") { organizar = true }
             // Para as capturas: -lumiPedidos "Onde gasto mais?|recebi 10 €"
             if let i = CommandLine.arguments.firstIndex(of: "-lumiPedidos"), CommandLine.arguments.indices.contains(i + 1) {
-                conversa.apagarConversa()
+                conversa.novaConversa()
                 for pedido in CommandLine.arguments[i + 1].split(separator: "|") {
                     await conversa.enviar(String(pedido))
                 }
@@ -133,11 +153,6 @@ struct LumiView: View {
         .sheet(isPresented: $organizar) {
             DividirRendimentoView(valor: rendimentoDoMes)
         }
-        .confirmationDialog("Apagar a conversa?", isPresented: $confirmarApagar, titleVisibility: .visible) {
-            Button("Apagar", role: .destructive) { withAnimation { conversa.apagarConversa() } }
-        } message: {
-            Text("A conversa só existe neste iPhone. Os teus dados na Lume não mudam.")
-        }
     }
 
     private var rendimentoDoMes: Decimal {
@@ -147,20 +162,37 @@ struct LumiView: View {
 
     // MARK: - Topo
 
+    /// Ao abrir a app vê-se primeiro o histórico; um pedido vindo de fora
+    /// (ex.: repartir a receita) vai direto à conversa.
+    private var mostrarHistorico: Bool { conversa.aVerHistorico && pedidoInicial == nil }
+
     private var topo: some View {
         HStack(alignment: .center, spacing: 8) {
+            BotaoRedondo(simbolo: "list.bullet", rotulo: "Conversas") { conversa.verHistorico() }
             VStack(alignment: .leading, spacing: 3) {
-                Legenda("A tua assistente")
-                Text("Lumi")
-                    .font(Tema.fonte(27, .semibold))
+                Legenda("Lumi")
+                Text(conversa.conversaAtual?.tituloVisivel ?? String(localized: "Nova conversa"))
+                    .font(Tema.fonte(19, .semibold))
                     .foregroundStyle(Tema.tinta)
+                    .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
             }
-            Spacer()
-            BotaoRedondo(simbolo: "doc.text.magnifyingglass", rotulo: "Banco de documentos", acao: verOsDocumentos)
+            .padding(.leading, 4)
+            Spacer(minLength: 4)
+            BotaoRedondo(simbolo: "square.and.pencil", rotulo: "Nova conversa") { conversa.novaConversa() }
+                .disabled(conversa.mensagens.isEmpty)
             Menu {
-                Button("Apagar conversa", systemImage: "trash", role: .destructive) { confirmarApagar = true }
-                    .disabled(conversa.mensagens.isEmpty)
+                if let atual = conversa.conversaAtual {
+                    Button("Mudar o nome", systemImage: "pencil") { pedirNome(atual) }
+                    Button("Arquivar", systemImage: "archivebox") {
+                        conversa.arquivar(atual.id)
+                        conversa.verHistorico()
+                    }
+                }
+                Button("Banco de documentos", systemImage: "doc.text.magnifyingglass", action: verOsDocumentos)
+                if let atual = conversa.conversaAtual {
+                    Button("Apagar conversa", systemImage: "trash", role: .destructive) { aApagar = atual.id }
+                }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 15, weight: .semibold))
@@ -176,6 +208,127 @@ struct LumiView: View {
         .padding(.horizontal, Tema.margemDoEcra)
         .padding(.top, emSeparador ? 8 : 0)
         .padding(.bottom, 6)
+    }
+
+    // MARK: - Histórico
+
+    private func pedirNome(_ c: ConversaGuardada) {
+        nomeNovo = c.tituloVisivel
+        aRenomear = c.id
+    }
+
+    private var listaDeConversas: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Legenda("A tua assistente")
+                        Text("Lumi")
+                            .font(Tema.fonte(27, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    Spacer()
+                    MascoteInterativa(humor: .ola, altura: 64, frase: { conversa.fraseRapida() })
+                }
+                .padding(.top, emSeparador ? 8 : 0)
+
+                BotaoLume(titulo: String(localized: "Nova conversa"), simbolo: "square.and.pencil") { conversa.novaConversa() }
+
+                if !conversa.arquivo.ativas.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        TituloDeSeccao(titulo: "Conversas")
+                        linhas(conversa.arquivo.ativas, arquivadas: false)
+                    }
+                }
+
+                if !conversa.arquivo.arquivadas.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Button {
+                            withAnimation(Tema.Movimento.mola) { verArquivadas.toggle() }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "archivebox")
+                                Text("Arquivadas (\(conversa.arquivo.arquivadas.count))")
+                                Spacer()
+                                Image(systemName: "chevron.down")
+                                    .rotationEffect(.degrees(verArquivadas ? 0 : -90))
+                            }
+                            .font(Tema.fonte(15, .medium))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        if verArquivadas {
+                            linhas(conversa.arquivo.arquivadas, arquivadas: true)
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, Tema.margemDoEcra)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .background(Tema.fundo)
+    }
+
+    private func linhas(_ lista: [ConversaGuardada], arquivadas: Bool) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(lista.enumerated()), id: \.element.id) { i, c in
+                HStack(spacing: 12) {
+                    Button { conversa.abrir(c.id) } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(c.tituloVisivel)
+                                    .font(Tema.fonte(15, .semibold))
+                                    .foregroundStyle(Tema.tinta)
+                                    .lineLimit(1)
+                                Spacer(minLength: 8)
+                                Text(c.atualizadaEm, format: .relative(presentation: .named, unitsStyle: .abbreviated))
+                                    .font(Tema.fonte(12))
+                                    .foregroundStyle(Tema.tintaSuave)
+                                    .lineLimit(1)
+                            }
+                            Text(c.ultimaFala)
+                                .font(Tema.fonte(13))
+                                .foregroundStyle(Tema.tintaSuave)
+                                .lineLimit(1)
+                        }
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Menu {
+                        menuDaConversa(c, arquivada: arquivadas)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .frame(width: 36, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Opções da conversa")
+                }
+                .contextMenu { menuDaConversa(c, arquivada: arquivadas) }
+                if i < lista.count - 1 { Divider().overlay(Tema.separador) }
+            }
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .cartao()
+    }
+
+    @ViewBuilder
+    private func menuDaConversa(_ c: ConversaGuardada, arquivada: Bool) -> some View {
+        Button("Mudar o nome", systemImage: "pencil") { pedirNome(c) }
+        if arquivada {
+            Button("Tirar do arquivo", systemImage: "tray.and.arrow.up") { withAnimation(Tema.Movimento.mola) { conversa.arquivar(c.id, false) } }
+        } else {
+            Button("Arquivar", systemImage: "archivebox") { withAnimation(Tema.Movimento.mola) { conversa.arquivar(c.id) } }
+        }
+        Button("Apagar", systemImage: "trash", role: .destructive) { aApagar = c.id }
     }
 
     /// Aberta por cima (folha), o × segue a regra das folhas: à esquerda,
