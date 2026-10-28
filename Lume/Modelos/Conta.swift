@@ -28,6 +28,10 @@ final class Conta {
     @Relationship(deleteRule: .nullify, inverse: \Transacao.conta)
     var transacoes: [Transacao]?
 
+    /// O CloudKit exige o inverso de todas as relações.
+    @Relationship(deleteRule: .nullify, inverse: \CartaoDaCarteira.conta)
+    var cartoesDaCarteira: [CartaoDaCarteira]?
+
     var tipo: TipoConta {
         get { TipoConta(rawValue: tipoRaw) ?? .aOrdem }
         set { tipoRaw = newValue.rawValue }

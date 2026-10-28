@@ -15,6 +15,10 @@ final class Meta {
     var dataLimite: Date?
     var simbolo: String = "target"
 
+    /// O CloudKit exige o inverso de todas as relações; apagar a meta apaga o percurso.
+    @Relationship(deleteRule: .cascade, inverse: \ReforcoDaMeta.meta)
+    var reforcos: [ReforcoDaMeta]?
+
     init(
         nome: String,
         descricao: String? = nil,
