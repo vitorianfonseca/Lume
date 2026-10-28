@@ -360,7 +360,7 @@ struct LumiView: View {
             VStack(spacing: 10) {
                 // Ao centro e viva: toca-se nela e responde. Enquanto se
                 // escreve, o brilho corre mais depressa (está atenta).
-                OrbeInterativo(
+                SeloInterativo(
                     estado: campoFocado || !texto.isEmpty ? .atento : .repouso,
                     lado: 96,
                     frase: { conversa.fraseRapida() }
@@ -619,7 +619,7 @@ private struct APensar: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            OrbeDaLumi(lado: 30, estado: .aPensar)
+            SeloDaLumi(lado: 30, estado: .aPensar)
             // Funcional (diz que se espera), não decorativo: só existe
             // enquanto a Lumi responde.
             TimelineView(.animation(paused: reduzirMovimento)) { contexto in
@@ -694,7 +694,7 @@ private struct RespostaDaLumi<Extra: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .bottom, spacing: 8) {
-                OrbeDaLumi(lado: 30, estado: viva ? .contente : .repouso, animado: viva)
+                SeloDaLumi(lado: 30, estado: viva ? .contente : .repouso, animado: viva)
                 Text(texto)
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tinta)

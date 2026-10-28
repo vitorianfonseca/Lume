@@ -2,9 +2,10 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Navegação: a barra própria (Resumo · Movimentos · Planear · + ·
-/// Descobrir · Documentos · Perfil), com o "+" ao centro, e a Lumi a
-/// flutuar por cima, no canto. Ícones nunca em preto puro.
+/// Navegação: a barra própria de cinco (Movimentos · Planear · Início ·
+/// Descobrir · Perfil), com o Início ao centro — o Resumo e o Registar
+/// juntos, com um seletor em cima — e a Lumi a flutuar por cima, no
+/// canto. Os Documentos vivem no Perfil. Ícones nunca em preto puro.
 struct RaizView: View {
     enum Separador: Hashable {
         case resumo, movimentos, registar, planear, descobrir, documentos, perfil, lumi
@@ -14,6 +15,8 @@ struct RaizView: View {
     @State private var separador = Separador.registar
     /// O separador do TabView por baixo enquanto a Lumi está aberta.
     @State private var ultimoDaBarra: Separador = .registar
+    /// Qual das duas metades do Início se viu por último.
+    @State private var ultimoDoInicio: Separador = .registar
     /// Abrir a câmara de documentos assim que a folha aparecer.
     @State private var digitalizarAgora = false
     /// A Lumi encolhe-se para fora do caminho enquanto se desliza para baixo.
@@ -208,7 +211,7 @@ struct RaizView: View {
                         irPara(.descobrir)
                     }
                 )
-                .modifier(ConteudoDeSeparador())
+                .modifier(ConteudoDoInicio(ativo: .resumo, aoMudar: { irPara($0) }))
             }
             Tab(value: .movimentos) {
                 MovimentosView()
@@ -216,7 +219,7 @@ struct RaizView: View {
             }
             Tab(value: .registar) {
                 RegistarView(modo: $modoDeRegisto, pedidoDeEscuta: pedidoDeEscuta, ativo: separador == .registar)
-                    .modifier(ConteudoDeSeparador())
+                    .modifier(ConteudoDoInicio(ativo: .registar, aoMudar: { irPara($0) }))
             }
             Tab(value: .planear) {
                 OrcamentoView()
@@ -271,7 +274,10 @@ struct RaizView: View {
             // Com o teclado aberto a barra sai de cena, como a nativa, em
             // vez de subir e ficar colada por cima do teclado.
             if !tecladoVisivel {
-                BarraDeSeparadores(ativo: separador, aoEscolher: { irPara($0) })
+                BarraDeSeparadores(ativo: separador, aoEscolher: { escolhido in
+                    // O Início volta à metade em que se estava.
+                    irPara(escolhido == .registar ? ultimoDoInicio : escolhido)
+                })
                     .ignoresSafeArea(.keyboard)
                     .transition(.opacity)
             }
@@ -464,6 +470,7 @@ struct RaizView: View {
 
     private func irPara(_ novo: Separador) {
         if ![.lumi, .perfil, .documentos].contains(novo) { ultimoDaBarra = novo }
+        if [.resumo, .registar].contains(novo) { ultimoDoInicio = novo }
         separador = novo
     }
 
@@ -472,6 +479,56 @@ struct RaizView: View {
             get: { !viuBoasVindas },
             set: { if !$0 { viuBoasVindas = true } }
         )
+    }
+}
+
+/// O Início: o Resumo e o Registar são dois ecrãs com um seletor por
+/// cima, que salta entre eles sem mudar de separador na barra.
+private struct ConteudoDoInicio: ViewModifier {
+    let ativo: RaizView.Separador
+    let aoMudar: (RaizView.Separador) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                SeletorDoInicio(ativo: ativo, aoMudar: aoMudar)
+                    .padding(.horizontal, Tema.margemDoEcra)
+                    .padding(.top, 4)
+                    .padding(.bottom, 6)
+                    .background(Tema.fundo)
+            }
+            .modifier(ConteudoDeSeparador())
+    }
+}
+
+/// Duas metades numa cápsula, com a escolhida em areia (como na barra).
+private struct SeletorDoInicio: View {
+    let ativo: RaizView.Separador
+    let aoMudar: (RaizView.Separador) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            metade(String(localized: "Resumo"), .resumo)
+            metade(String(localized: "Registar"), .registar)
+        }
+        .padding(4)
+        .background(Tema.superficie, in: Capsule())
+        .overlay(Capsule().strokeBorder(Tema.separador))
+        .sensoryFeedback(.selection, trigger: ativo)
+    }
+
+    private func metade(_ titulo: String, _ separador: RaizView.Separador) -> some View {
+        let escolhida = ativo == separador
+        return Button { aoMudar(separador) } label: {
+            Text(titulo)
+                .font(Tema.fonte(15, .semibold))
+                .foregroundStyle(escolhida ? Tema.castanho : Tema.tintaSuave)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background { if escolhida { Capsule().fill(Tema.areia) } }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(escolhida ? .isSelected : [])
     }
 }
 
@@ -511,15 +568,15 @@ struct BarraDeSeparadores: View {
     }
 
     private var itens: [Item] {
-        let resumo = Item(separador: .resumo, titulo: String(localized: "Resumo"), simbolo: "house")
+        // O Início junta o Resumo e o Registar; o item usa `.registar`
+        // e a RaizView leva à metade vista por último.
+        let inicio = Item(separador: .registar, titulo: String(localized: "Início"), simbolo: "house.fill")
         let movimentos = Item(separador: .movimentos, titulo: String(localized: "Movimentos"), simbolo: "list.bullet")
-        let registar = Item(separador: .registar, titulo: String(localized: "Registar"), simbolo: "plus.square.fill")
         let planear = Item(separador: .planear, titulo: String(localized: "Planear"), simbolo: "creditcard")
         let descobrir = Item(separador: .descobrir, titulo: String(localized: "Descobrir"), simbolo: "sparkle.magnifyingglass")
-        let documentos = Item(separador: .documentos, titulo: String(localized: "Documentos"), simbolo: "doc.text")
         let perfil = Item(separador: .perfil, titulo: String(localized: "Perfil"), simbolo: "person")
-        // Sete, três de cada lado: o "+" fica mesmo ao centro.
-        return [resumo, movimentos, planear, registar, descobrir, documentos, perfil]
+        // Cinco, dois de cada lado: o Início fica mesmo ao centro.
+        return [movimentos, planear, inicio, descobrir, perfil]
     }
 
     var body: some View {
@@ -538,26 +595,22 @@ struct BarraDeSeparadores: View {
     }
 
     private func botao(_ item: Item) -> some View {
-        let selecionado = item.separador == ativo
-        let eRegistar = item.separador == .registar
+        let eInicio = item.separador == .registar
+        let selecionado = eInicio ? [.resumo, .registar].contains(ativo) : item.separador == ativo
         return Button {
             aoEscolher(item.separador)
         } label: {
             // Só o ícone, sem o nome por baixo — ela quis a barra mais limpa.
             Group {
-                if eRegistar {
-                    // O "+" em ouro polido, render 3D como as ilustrações.
-                    Image("BotaoRegistar")
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        // Maior que os outros: é a ação principal da app.
-                        .frame(width: 44, height: 42)
+                if eInicio {
+                    // A casa em ouro polido, como os ícones dourados.
+                    // Maior que os outros: é o centro da app.
+                    IconeDourado(simbolo: "house.fill", lado: 44)
                         .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
                 } else {
                     // O ativo com o dourado do texto; os outros em cinzento.
                     // Ao escolher, o ícone dá um pequeno salto.
-                    Image(systemName: selecionado && [.perfil, .documentos].contains(item.separador) ? item.simbolo + ".fill" : item.simbolo)
+                    Image(systemName: selecionado && item.separador == .perfil ? "person.fill" : item.simbolo)
                         .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(selecionado ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
                         .symbolEffect(.bounce.down, options: .speed(1.6), value: selecionado)
@@ -626,8 +679,8 @@ struct LumiFlutuante: View {
     /// A bola dourada: respira e brilha sozinha; inclina-se ao ser
     /// arrastada, cresce ao levantar e dá um pulo quando algo corre bem.
     private var lumi: some View {
-        OrbeDaLumi(lado: Self.lado, estado: aArrastar ? .atento : .repouso, celebrar: celebrar)
-            .contentShape(Circle())
+        SeloDaLumi(lado: Self.lado, estado: aArrastar ? .atento : .repouso, celebrar: celebrar)
+            .contentShape(RoundedRectangle(cornerRadius: Self.lado * 0.25, style: .continuous))
             .scaleEffect(aArrastar ? 1.1 : 1)
             .rotationEffect(.degrees(inclinacao))
             .animation(.spring(duration: 0.3, bounce: 0.4), value: aArrastar)

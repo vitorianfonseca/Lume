@@ -158,7 +158,7 @@ struct QuestionarioDeDivisaoView: View {
             BarraDeProgresso(fracao: Double(indice + 1) / Double(max(etapas.count, 1)))
             // É a Lumi quem pergunta: pulsa enquanto faz a divisão.
             HStack(alignment: .top, spacing: 12) {
-                OrbeDaLumi(lado: 40, estado: aPensar ? .aPensar : .repouso)
+                SeloDaLumi(lado: 40, estado: aPensar ? .aPensar : .repouso)
                     .padding(.top, 2)
                 Text(titulo)
                     .font(Tema.fonte(24, .semibold))
