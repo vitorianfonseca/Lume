@@ -133,9 +133,11 @@ final class MotorDaLumi {
         guard !sinais.isEmpty else {
             return lumi(String(localized: "Não encontrei onde cortar este mês: está tudo dentro do previsto. Bom trabalho."), sugestoes: seguintes)
         }
-        let total = sinais.reduce(Decimal.zero) { $0 + $1.porAno }
+        // Os sinais podem sobrepor-se (uma categoria acima do limite e as
+        // compras pequenas dentro dela), por isso não se somam: diz-se o maior.
+        let maior = sinais[0].porAno
         return lumi(
-            String(localized: "Encontrei \(sinais.count) sítios onde podes poupar. Juntos, valem cerca de \(FormatadorDeMoeda.texto(total)) por ano."),
+            String(localized: "Encontrei \(sinais.count) sítios onde podes poupar. O maior vale cerca de \(FormatadorDeMoeda.texto(maior)) por ano."),
             cartoes: [.poupancas(sinais)],
             sugestoes: seguintes
         )
@@ -216,7 +218,11 @@ final class MotorDaLumi {
         }
         return lumi(
             String(localized: "Entraram \(FormatadorDeMoeda.texto(valor)). Proponho repartir assim, por cima do que já tinhas planeado. Nada muda até carregares em Aplicar."),
-            cartoes: [.repartir(valor: valor, partes: proposta(para: valor), estado: .proposta)]
+            cartoes: [.repartir(
+                valor: valor, partes: proposta(para: valor),
+                ano: calendario.component(.year, from: hoje()), mes: calendario.component(.month, from: hoje()),
+                estado: .proposta
+            )]
         )
     }
 
@@ -239,13 +245,23 @@ final class MotorDaLumi {
     }
 
     /// Reforça os limites só deste mês, junta às metas e soma ao rendimento
-    /// do mês. A parte de folga fica disponível para gastar.
-    func aplicarReparticao(valor: Decimal, partes: [RepartidorDeExtra.Parte]) {
+    /// do mês. A parte de folga fica disponível para gastar. Devolve falso,
+    /// sem mudar nada, se a proposta é de outro mês ou se alguma categoria
+    /// ou meta já não existe.
+    @discardableResult
+    func aplicarReparticao(valor: Decimal, partes: [RepartidorDeExtra.Parte], ano: Int, mes: Int) -> Bool {
         let agora = hoje()
-        let ano = calendario.component(.year, from: agora)
-        let mes = calendario.component(.month, from: agora)
+        guard ano == calendario.component(.year, from: agora), mes == calendario.component(.month, from: agora) else { return false }
         let categorias = categoriasGuardadas()
         let metas = (try? contexto.fetch(FetchDescriptor<Meta>())) ?? []
+        let tudoExiste = partes.allSatisfy { parte in
+            switch parte.destino {
+            case .categoria(let nome): categorias.contains { $0.nome == nome }
+            case .meta(let id, _): metas.contains { $0.id == id }
+            case .folga: true
+            }
+        }
+        guard tudoExiste else { return false }
         let motivo = String(localized: "Dinheiro extra de \(FormatadorDeMoeda.texto(valor))")
         var paraMetas = Decimal.zero
 
@@ -272,6 +288,7 @@ final class MotorDaLumi {
             definicoes.poupancaPlaneada += paraMetas
         }
         try? contexto.save()
+        return true
     }
 
     // MARK: - Perguntas livres

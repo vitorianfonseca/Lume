@@ -29,6 +29,17 @@ final class ReforcoDoLimite {
     }
 }
 
+extension ReforcoDoLimite {
+    /// Uma nova divisão do mês já conta com o dinheiro que entrou: os reforços
+    /// desse mês saem, para não contarem duas vezes.
+    @MainActor
+    static func apagarDoMes(ano: Int, mes: Int, em contexto: ModelContext) {
+        let doMes = ((try? contexto.fetch(FetchDescriptor<ReforcoDoLimite>())) ?? []).filter { $0.ano == ano && $0.mes == mes }
+        doMes.forEach(contexto.delete)
+        try? contexto.save()
+    }
+}
+
 /// A conta do limite de um mês, sem SwiftData, para se testar sozinha.
 nonisolated enum LimiteDoMes {
     static func efetivo(base: Decimal?, reforcos: [(ano: Int, mes: Int, valor: Decimal)], ano: Int, mes: Int) -> Decimal? {

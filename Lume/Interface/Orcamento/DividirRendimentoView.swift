@@ -445,6 +445,8 @@ struct DividirRendimentoView: View {
     }
 
     private func guardar() {
+        let hoje = Calendar.current.dateComponents([.year, .month], from: .now)
+        ReforcoDoLimite.apagarDoMes(ano: hoje.year ?? 0, mes: hoje.month ?? 0, em: contexto)
         for categoria in categorias {
             let valor = valores[categoria.persistentModelID] ?? .zero
             categoria.orcamentoMensal = valor > .zero ? valor : nil

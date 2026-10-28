@@ -459,7 +459,7 @@ struct CartaoDeRepartirDaLumi: View {
             case .feito:
                 EstadoFinal(texto: String(localized: "Aplicado aos limites deste mês"), simbolo: "checkmark.seal")
             case .recusado:
-                EmptyView()
+                EstadoFinal(texto: String(localized: "Proposta fora de prazo"), simbolo: "clock.arrow.circlepath")
             }
         }
         .padding(20)

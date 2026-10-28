@@ -6,18 +6,20 @@ import SwiftData
 /// cartões. O motor faz as contas; isto só guarda e atualiza a conversa.
 @Observable @MainActor
 final class ConversaDaLumi {
-    private(set) var mensagens: [MensagemDaLumi]
+    private(set) var mensagens: [MensagemDaLumi] = []
     private(set) var aPensar = false
     private let historico: HistoricoDaLumi
     private var motor: MotorDaLumi?
 
+    /// Barato de propósito: o `@State` volta a criar isto a cada redesenho
+    /// da vista mãe — o histórico só se lê em `ligar`.
     init(historico: HistoricoDaLumi = HistoricoDaLumi()) {
         self.historico = historico
-        self.mensagens = historico.carregar()
     }
 
     func ligar(_ contexto: ModelContext) {
         guard motor == nil else { return }
+        mensagens = historico.carregar()
         motor = MotorDaLumi(
             contexto: contexto,
             classificador: ClassificadorComRecurso.padrao(),
@@ -54,15 +56,23 @@ final class ConversaDaLumi {
     // MARK: - Ações dos cartões
 
     func aplicar(mensagem: UUID, cartao indice: Int) {
-        guard let motor, case .repartir(let valor, let partes, .proposta) = cartao(mensagem, indice) else { return }
-        motor.aplicarReparticao(valor: valor, partes: partes)
-        mudar(mensagem, indice, para: .repartir(valor: valor, partes: partes, estado: .feito))
+        guard let motor, case .repartir(let valor, let partes, let ano, let mes, .proposta) = cartao(mensagem, indice) else { return }
+        if motor.aplicarReparticao(valor: valor, partes: partes, ano: ano, mes: mes) {
+            mudar(mensagem, indice, para: .repartir(valor: valor, partes: partes, ano: ano, mes: mes, estado: .feito))
+        } else {
+            mudar(mensagem, indice, para: .repartir(valor: valor, partes: partes, ano: ano, mes: mes, estado: .recusado))
+            acrescentar(MensagemDaLumi(
+                autor: .lumi,
+                texto: String(localized: "Esta proposta já não serve: é de outro mês ou mudou alguma categoria. Diz-me outra vez quanto entrou e eu faço uma nova."),
+                sugestoes: [String(localized: "Recebi \(FormatadorDeMoeda.texto(valor))")]
+            ))
+        }
     }
 
     /// Depois de "Ajustar": a mesma proposta com os valores mudados à mão.
     func substituirPartes(mensagem: UUID, cartao indice: Int, partes: [RepartidorDeExtra.Parte]) {
-        guard case .repartir(let valor, _, .proposta) = cartao(mensagem, indice) else { return }
-        mudar(mensagem, indice, para: .repartir(valor: valor, partes: partes, estado: .proposta))
+        guard case .repartir(let valor, _, let ano, let mes, .proposta) = cartao(mensagem, indice) else { return }
+        mudar(mensagem, indice, para: .repartir(valor: valor, partes: partes, ano: ano, mes: mes, estado: .proposta))
     }
 
     func jaCancelei(mensagem: UUID, cartao indice: Int) {

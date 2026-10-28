@@ -34,7 +34,8 @@ nonisolated enum CartaoDaLumi: Codable, Equatable, Sendable {
     case poupancas([AnaliseDaLumi.SinalDePoupanca])
     case subscricao(AnaliseDaLumi.VeredictoDeSubscricao, estado: EstadoDoCartao)
     case cancelar(id: UUID, nome: String, porAno: Decimal, pagina: URL?, texto: String, estado: EstadoDoCartao)
-    case repartir(valor: Decimal, partes: [RepartidorDeExtra.Parte], estado: EstadoDoCartao)
+    /// `ano`/`mes`: o mês para que foi feita a proposta — noutro mês já não se aplica.
+    case repartir(valor: Decimal, partes: [RepartidorDeExtra.Parte], ano: Int, mes: Int, estado: EstadoDoCartao)
     case abrirQuestionario
     case plus
 }

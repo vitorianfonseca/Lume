@@ -35,7 +35,7 @@ struct MotorDaLumiTests {
             .init(destino: .categoria("Restauração"), valor: 4, motivo: .proporcao),
             .init(destino: .meta(meta.id, "Férias"), valor: 4, motivo: .metaComPrazo(porMes: 20)),
             .init(destino: .folga, valor: 2, motivo: .folga),
-        ])
+        ], ano: 2026, mes: 10)
 
         #expect(restauracao.limite(ano: 2026, mes: 10) == 64)
         #expect(restauracao.limite(ano: 2026, mes: 11) == 60)
@@ -45,6 +45,38 @@ struct MotorDaLumiTests {
         let definicoes = try #require(try contexto.fetch(FetchDescriptor<DefinicoesDoMes>()).first)
         #expect(definicoes.rendimentoEsperado == 1010)
         #expect(definicoes.poupancaPlaneada == 104)
+    }
+
+    @Test("Uma proposta de outro mês não se aplica")
+    func propostaDeOutroMes() throws {
+        let casa = Categoria(nome: "Casa", simbolo: "house", corHex: "C9A45A", orcamentoMensal: 100)
+        contexto.insert(casa)
+        try contexto.save()
+        let aplicada = motor().aplicarReparticao(valor: 10, partes: [.init(destino: .categoria("Casa"), valor: 10, motivo: .proporcao)], ano: 2026, mes: 9)
+        #expect(!aplicada)
+        #expect(casa.limite(ano: 2026, mes: 10) == 100)
+        #expect(casa.limite(ano: 2026, mes: 9) == 100)
+    }
+
+    @Test("Se uma categoria da proposta já não existe, nada se aplica")
+    func categoriaDesaparecida() throws {
+        contexto.insert(DefinicoesDoMes(ano: 2026, mes: 10, rendimentoEsperado: 1000))
+        try contexto.save()
+        let aplicada = motor().aplicarReparticao(valor: 10, partes: [.init(destino: .categoria("Apagada"), valor: 10, motivo: .proporcao)], ano: 2026, mes: 10)
+        #expect(!aplicada)
+        #expect(try contexto.fetch(FetchDescriptor<DefinicoesDoMes>()).first?.rendimentoEsperado == 1000)
+    }
+
+    @Test("Uma nova divisão do mês apaga os reforços desse mês, para não contarem duas vezes")
+    func novaDivisaoApagaReforcos() throws {
+        let casa = Categoria(nome: "Casa", simbolo: "house", corHex: "C9A45A", orcamentoMensal: 100)
+        contexto.insert(casa)
+        contexto.insert(ReforcoDoLimite(ano: 2026, mes: 10, valor: 10, categoria: casa))
+        contexto.insert(ReforcoDoLimite(ano: 2026, mes: 9, valor: 5, categoria: casa))
+        try contexto.save()
+        ReforcoDoLimite.apagarDoMes(ano: 2026, mes: 10, em: contexto)
+        #expect(casa.limite(ano: 2026, mes: 10) == 100)
+        #expect(casa.limite(ano: 2026, mes: 9) == 105)
     }
 
     @Test("Marcar como cancelada só desativa essa subscrição")
@@ -90,7 +122,7 @@ struct MotorDaLumiTests {
     func repartir() async {
         contexto.insert(Categoria(nome: "Casa", simbolo: "house", corHex: "C9A45A", orcamentoMensal: 200))
         let resposta = await motor().responder("recebi 10 €")
-        guard case .repartir(let valor, let partes, let estado) = resposta.cartoes.first else { Issue.record("Sem cartão"); return }
+        guard case .repartir(let valor, let partes, _, _, let estado) = resposta.cartoes.first else { Issue.record("Sem cartão"); return }
         #expect(valor == 10)
         #expect(estado == .proposta)
         #expect(partes.reduce(Decimal.zero) { $0 + $1.valor } == 10)

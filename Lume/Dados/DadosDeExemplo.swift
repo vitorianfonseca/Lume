@@ -22,6 +22,7 @@ enum DadosDeExemplo {
     /// pelo botão "Carregar dados de teste" em Perfil → Dados.
     static func recarregar(em contexto: ModelContext) {
         try? contexto.delete(model: Transacao.self)
+        try? contexto.delete(model: ReforcoDoLimite.self)
         try? contexto.delete(model: Recorrente.self)
         try? contexto.delete(model: Meta.self)
         try? contexto.delete(model: Categoria.self)

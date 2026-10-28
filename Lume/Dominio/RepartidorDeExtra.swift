@@ -51,7 +51,9 @@ nonisolated enum RepartidorDeExtra {
             let quanto = min(centimos(quanto, .down), restante)
             guard quanto > .zero else { return }
             restante -= quanto
-            if let i = partes.firstIndex(where: { $0.destino == destino }) {
+            // Só se junta à parte com o mesmo destino e o mesmo motivo — o
+            // texto de cada linha tem de explicar o valor que mostra.
+            if let i = partes.firstIndex(where: { $0.destino == destino && $0.motivo == motivo }) {
                 partes[i].valor += quanto
             } else {
                 partes.append(Parte(destino: destino, valor: quanto, motivo: motivo))

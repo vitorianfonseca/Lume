@@ -58,6 +58,19 @@ struct RepartidorDeExtraTests {
         #expect(soma(partes) == 10)
     }
 
+    @Test("Partes com motivos diferentes não se juntam com o motivo errado")
+    func motivosSeparados() {
+        let partes = RepartidorDeExtra.propor(
+            valor: 20,
+            categorias: [.init(nome: "Restauração", base: 100, limite: 100, gasto: 108)],
+            metas: [], hoje: hoje, calendario: calendario
+        )
+        let excesso = partes.first { $0.motivo == .tapaExcesso(8) }
+        #expect(excesso?.valor == 8)
+        #expect(partes.first { $0.motivo == .proporcao }?.valor == 12)
+        #expect(soma(partes) == 20)
+    }
+
     @Test("Sem limites nem metas, tudo fica de folga")
     func tudoFolga() {
         let partes = RepartidorDeExtra.propor(valor: 10, categorias: [], metas: [], hoje: hoje, calendario: calendario)

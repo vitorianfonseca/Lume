@@ -38,6 +38,27 @@ struct IntencoesDaLumiTests {
         #expect(regras(caso.0) == .repartir(Decimal(string: caso.1)!))
     }
 
+    @Test("Valores com separador de milhares não se leem como cêntimos", arguments: [
+        ("recebi 1.250 €", "1250"), ("recebi 1 250 €", "1250"), ("I got 1,250.50 extra", "1250.5"), ("recebi 1.250,50 €", "1250.5"),
+    ])
+    func milhares(_ caso: (String, String)) {
+        #expect(regras(caso.0) == .repartir(Decimal(string: caso.1)!))
+    }
+
+    @Test("Os meses casam com palavras inteiras: «maior» não é maio, «May» no fim conta")
+    func mesesPalavrasInteiras() {
+        #expect(regras("Qual é a minha maior despesa? onde gasto mais") == .gastos(.esteMes))
+        #expect(regras("How much did I spend in May?") == .gastos(.mes(ano: 2026, mes: 5)))
+    }
+
+    @Test("O valor a repartir vem sempre do texto, nunca do modelo")
+    func valorDoTexto() throws {
+        let json = #"{"intencao":"repartir","periodo":"","mes":"","valor":"999","subscricao":""}"#
+        #expect(try ClassificadorClaude.ler(Data(json.utf8), texto: "ganhei 10 € a meio do mês", subscricoes: []) == .repartir(10))
+        let semValor = #"{"intencao":"repartir","periodo":"","mes":"","valor":"","subscricao":""}"#
+        #expect(try ClassificadorClaude.ler(Data(semValor.utf8), texto: "recebi 25 euros", subscricoes: []) == .repartir(25))
+    }
+
     @Test("Cancelar casa com o nome da subscrição, sem acentos nem maiúsculas")
     func cancelar() {
         #expect(regras("cancela a netflix por mim") == .cancelar("Netflix"))
@@ -56,10 +77,10 @@ struct IntencoesDaLumiTests {
         #expect(regras("escreve-me um poema sobre o mar") == .foraDoAmbito)
     }
 
-    @Test("A resposta do Claude passa a intenção, com o valor em Decimal")
+    @Test("A resposta do Claude passa a intenção; o valor vem do texto da pessoa")
     func lerClaude() throws {
         let json = #"{"intencao":"repartir","periodo":"","mes":"","valor":"10.50","subscricao":""}"#
-        #expect(try ClassificadorClaude.ler(Data(json.utf8), texto: "x", subscricoes: subscricoes) == .repartir(Decimal(string: "10.5")!))
+        #expect(try ClassificadorClaude.ler(Data(json.utf8), texto: "recebi 10,50 €", subscricoes: subscricoes) == .repartir(Decimal(string: "10.5")!))
         let gastos = #"{"intencao":"gastos","periodo":"mes","mes":"2026-09","valor":"","subscricao":""}"#
         #expect(try ClassificadorClaude.ler(Data(gastos.utf8), texto: "x", subscricoes: subscricoes) == .gastos(.mes(ano: 2026, mes: 9)))
         let cancelar = #"{"intencao":"cancelar","periodo":"","mes":"","valor":"","subscricao":"netflix"}"#

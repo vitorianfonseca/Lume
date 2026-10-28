@@ -4942,12 +4942,12 @@
         }
       }
     },
-    "Encontrei %lld sítios onde podes poupar. Juntos, valem cerca de %@ por ano.": {
+    "Encontrei %lld sítios onde podes poupar. O maior vale cerca de %@ por ano.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I found %lld places where you can save. Together they’re worth about %@ a year."
+            "value": "I found %lld places where you can save. The biggest is worth about %@ a year."
           }
         }
       }
@@ -5228,6 +5228,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This account keeps your records organized. You don't need to connect your bank."
+          }
+        }
+      }
+    },
+    "Esta proposta já não serve: é de outro mês ou mudou alguma categoria. Diz-me outra vez quanto entrou e eu faço uma nova.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This proposal no longer fits: it’s from another month or a category changed. Tell me again how much came in and I’ll make a new one."
           }
         }
       }
@@ -10273,6 +10283,16 @@
         }
       }
     },
+    "Proposta fora de prazo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposal out of date"
+          }
+        }
+      }
+    },
     "Proposta pelas regras da Lume": {
       "localizations": {
         "en": {
@@ -10649,6 +10669,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You got %@ less than usual. Is it just this month?"
+          }
+        }
+      }
+    },
+    "Recebi %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I got %@"
           }
         }
       }

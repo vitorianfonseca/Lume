@@ -153,9 +153,14 @@ Continua a ser o ecrã de passos atual (`QuestionarioDeDivisaoView`), com duas p
   - Nas categorias, cria um `ReforcoDoLimite` por cada uma.
   - Nas metas, soma o valor a `Meta.valorPoupado` e cria um `ReforcoDaMeta`, como faz o
     Orçamento.
-  - A parte de folga ou poupança sem meta soma-se a `DefinicoesDoMes.poupancaPlaneada`.
+  - A parte de folga não vai para lado nenhum: fica disponível para gastar. Só o que vai
+    para metas se soma a `DefinicoesDoMes.poupancaPlaneada`.
   - Soma o valor a `DefinicoesDoMes.rendimentoEsperado` do mês, para o plano bater certo com
-    o que entrou.
+    o que entrou — mas só se o mês já tiver um rendimento maior que 0.
+  - Só se aplica no mês para que a proposta foi feita e se todas as categorias e metas ainda
+    existem; senão o cartão fica "fora de prazo" e a Lumi pede para refazer.
+  - Uma nova divisão do mês (Dividir rendimento) apaga os reforços desse mês, porque já conta
+    com o dinheiro que entrou.
   - Não cria nenhuma transação: a receita já foi registada, ou a pessoa disse apenas que
     recebeu o dinheiro.
 - **O perfil alargado** fica em `RespostasDaDivisao` (UserDefaults), com campos novos com

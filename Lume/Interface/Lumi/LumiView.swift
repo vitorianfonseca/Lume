@@ -252,7 +252,7 @@ struct LumiView: View {
                 aoJaCancelar: { conversa.jaCancelei(mensagem: mensagem, cartao: indice) },
                 aoManter: { conversa.manter(mensagem: mensagem, cartao: indice) }
             )
-        case .repartir(let valor, let partes, let estado):
+        case .repartir(let valor, let partes, _, _, let estado):
             CartaoDeRepartirDaLumi(
                 valor: valor, partes: partes, estado: estado,
                 aoAplicar: { conversa.aplicar(mensagem: mensagem, cartao: indice) },
@@ -339,7 +339,8 @@ struct LumiView: View {
 
     private func enviar(_ pedido: String? = nil) {
         let mensagem = pedido ?? texto
-        guard !mensagem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        // Enquanto a Lumi pensa, o texto fica no campo em vez de se perder.
+        guard !conversa.aPensar, !mensagem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         if pedido == nil {
             texto = ""
             gravador.limpar()

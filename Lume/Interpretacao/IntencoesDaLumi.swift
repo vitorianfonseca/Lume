@@ -47,7 +47,7 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
 
     static let meses: [(Int, [String])] = [
         (1, ["janeiro", "january"]), (2, ["fevereiro", "february"]), (3, ["marco", "march"]),
-        (4, ["abril", "april"]), (5, ["maio", "may "]), (6, ["junho", "june"]),
+        (4, ["abril", "april"]), (5, ["maio", "may"]), (6, ["junho", "june"]),
         (7, ["julho", "july"]), (8, ["agosto", "august"]), (9, ["setembro", "september"]),
         (10, ["outubro", "october"]), (11, ["novembro", "november"]), (12, ["dezembro", "december"]),
     ]
@@ -85,7 +85,8 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
             if tem(["mes passado", "ultimo mes", "last month"]) { return .gastos(.mesPassado) }
             let ano = calendario.component(.year, from: hoje)
             let mesAtual = calendario.component(.month, from: hoje)
-            if let mes = meses.first(where: { m in m.1.contains { t.contains($0) } })?.0 {
+            // Palavras inteiras: «maior» não é maio, e «May?» no fim conta.
+            if let mes = meses.first(where: { m in m.1.contains { t.range(of: "\\b\($0)\\b", options: .regularExpression) != nil } })?.0 {
                 return .gastos(.mes(ano: mes > mesAtual ? ano - 1 : ano, mes: mes))
             }
             return .gastos(.esteMes)
@@ -102,10 +103,18 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
         return .foraDoAmbito
     }
 
-    /// "10 €", "10,50 euros", "120€" → o valor. Aceita vírgula ou ponto decimal.
+    /// "10 €", "10,50 euros", "1.250 €", "1 250", "1,250.50" → o valor. O
+    /// último separador seguido de 1 ou 2 algarismos é o decimal; seguido de
+    /// 3, é de milhares — "1.250" nunca vira 1,25 €.
     static func valorNoTexto(_ texto: String) -> Decimal? {
-        guard let intervalo = texto.range(of: #"\d+(?:[.,]\d{1,2})?"#, options: .regularExpression) else { return nil }
-        let numero = texto[intervalo].replacingOccurrences(of: ",", with: ".")
+        let padrao = #"\d{1,3}(?:[., \u{00A0}]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d+(?:[.,]\d{1,2})?"#
+        guard let intervalo = texto.range(of: padrao, options: .regularExpression) else { return nil }
+        var numero = String(texto[intervalo]).replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\u{00A0}", with: "")
+        if let ultimo = numero.lastIndex(where: { $0 == "." || $0 == "," }) {
+            let depois = numero.distance(from: ultimo, to: numero.endIndex) - 1
+            let inteiro = numero[..<ultimo].filter(\.isNumber)
+            numero = depois <= 2 ? inteiro + "." + numero[numero.index(after: ultimo)...] : numero.filter(\.isNumber)
+        }
         guard let valor = Decimal(string: numero, locale: Locale(identifier: "en_US_POSIX")), valor > .zero else { return nil }
         return valor
     }
@@ -164,9 +173,8 @@ nonisolated enum PedidoDeIntencao {
             }
             return .cancelar(nome)
         case "repartir":
-            let normalizado = valor.replacingOccurrences(of: ",", with: ".")
-            let decimal = Decimal(string: normalizado, locale: Locale(identifier: "en_US_POSIX")).flatMap { $0 > .zero ? $0 : nil }
-            return .repartir(decimal)
+            // O valor lê-se sempre do que a pessoa escreveu, nunca do modelo.
+            return .repartir(ClassificadorPorRegras.valorNoTexto(texto))
         case "organizarMes": return .organizarMes
         case "perguntaLivre": return .perguntaLivre(texto)
         case "ola": return .ola
