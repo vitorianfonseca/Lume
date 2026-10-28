@@ -34,4 +34,11 @@ nonisolated enum TemporizadorDeBloqueio {
     static func deveBloquear(desde ultimaVezAtivo: Date, agora: Date, atraso: AtrasoDoBloqueio) -> Bool {
         agora.timeIntervalSince(ultimaVezAtivo) >= Double(atraso.rawValue)
     }
+
+    /// O ecrã de bloqueio já mostra "A confirmar…" mas o Face ID ainda não
+    /// foi pedido (no arranque a frio a cena pode nascer `.inactive`, e o
+    /// pedido inicial fica por fazer) — ao ficar ativa, pede-se agora.
+    static func devePedirAoAtivar(bloqueioAtivo: Bool, autenticado: Bool, aEsperar: Bool, pedidoEmCurso: Bool) -> Bool {
+        bloqueioAtivo && !autenticado && aEsperar && !pedidoEmCurso
+    }
 }

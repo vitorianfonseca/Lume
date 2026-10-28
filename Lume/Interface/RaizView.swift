@@ -62,6 +62,9 @@ struct RaizView: View {
     /// bloqueio ficava à espera desse fim e saía de repente, sem animação —
     /// era o atraso que se sentia ao desbloquear.
     @State private var acabouDeDesbloquear = false
+    /// Um pedido ao Face ID a decorrer (o `aAutenticar` já nasce verdadeiro,
+    /// antes de haver pedido, por isso não chega para o saber).
+    @State private var pedidoEmCurso = false
 
     private var atraso: AtrasoDoBloqueio { AtrasoDoBloqueio(rawValue: bloqueioAposRaw) ?? .imediato }
 
@@ -114,7 +117,9 @@ struct RaizView: View {
         aAutenticar = true
         erroDeAutenticacao = nil
         mostrarTeclado = false
+        pedidoEmCurso = true
         let resultado = await AutenticadorLocal.autenticar()
+        pedidoEmCurso = false
         switch resultado {
         case .sucesso:
             // `aAutenticar` muda aqui dentro, na mesma vez que `autenticado`
@@ -344,6 +349,15 @@ struct RaizView: View {
             case .active:
                 hoje = Calendar.current.startOfDay(for: .now)
                 acabouDeDesbloquear = false
+                if TemporizadorDeBloqueio.devePedirAoAtivar(
+                    bloqueioAtivo: bloqueioAtivo,
+                    autenticado: autenticado,
+                    aEsperar: aAutenticar,
+                    pedidoEmCurso: pedidoEmCurso
+                ) {
+                    Task { await autenticar() }
+                    break
+                }
                 // Sem ter passado por `.background` a sério, ou a meio de um
                 // pedido já em curso (o ecrã do sistema a aparecer/desaparecer
                 // também passa por aqui) — nunca é motivo para bloquear outra vez.
