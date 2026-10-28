@@ -1692,16 +1692,6 @@
         }
       }
     },
-    "A tua assistente": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your assistant"
-          }
-        }
-      }
-    },
     "A tua identidade, só tua.": {
       "localizations": {
         "en": {
@@ -7502,16 +7492,6 @@
         }
       }
     },
-    "Hehe, isso faz cócegas!": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hehe, that tickles!"
-          }
-        }
-      }
-    },
     "Histórico": {
       "localizations": {
         "en": {
@@ -7568,16 +7548,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today: %@"
-          }
-        }
-      }
-    },
-    "Humores": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moods"
           }
         }
       }
@@ -8309,16 +8279,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lumi"
-          }
-        }
-      }
-    },
-    "Lumi viva": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lumi alive"
           }
         }
       }

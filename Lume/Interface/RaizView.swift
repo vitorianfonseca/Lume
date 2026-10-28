@@ -623,22 +623,15 @@ struct LumiFlutuante: View {
 
     private var escondida: Bool { recolhida && !aArrastar }
 
-    /// O círculo fica quieto no sítio; só a cara muda. Mexe-se como um
-    /// todo quando há razão: inclina-se ao ser arrastado, cresce ao
-    /// levantar e dá um pulo quando algo corre bem.
+    /// A bola dourada: respira e brilha sozinha; inclina-se ao ser
+    /// arrastada, cresce ao levantar e dá um pulo quando algo corre bem.
     private var lumi: some View {
-        CaraDaLumi(lado: Self.lado, celebrar: celebrar, aArrastar: aArrastar)
-            .background(Tema.superficie, in: Circle())
-            .overlay(Circle().strokeBorder(Tema.separador))
-            .sombraDeCartao()
+        OrbeDaLumi(lado: Self.lado, estado: aArrastar ? .atento : .repouso, celebrar: celebrar)
             .contentShape(Circle())
             .scaleEffect(aArrastar ? 1.1 : 1)
             .rotationEffect(.degrees(inclinacao))
             .animation(.spring(duration: 0.3, bounce: 0.4), value: aArrastar)
             .animation(.interactiveSpring, value: inclinacao)
-            .phaseAnimator([1.0, 1.14, 0.96, 1.0], trigger: celebrar) { vista, escala in
-                vista.scaleEffect(escala)
-            } animation: { _ in .spring(duration: 0.22, bounce: 0.4) }
     }
 
     private var bolha: some View {

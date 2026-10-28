@@ -17,8 +17,6 @@ struct LumiView: View {
     @Environment(\.abrirDocumentos) private var abrirDocumentos
     @State private var conversa = ConversaDaLumi.partilhada
     @State private var verDocumentos = false
-    /// Acena só quando aparece; depois fica em repouso.
-    @State private var jaAcenou = false
     @State private var documentoAberto: DocumentoAberto?
     @State private var texto = ""
     @State private var gravador = GravadorDeVoz()
@@ -220,26 +218,19 @@ struct LumiView: View {
     private var listaDeConversas: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .center, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Legenda("A tua assistente")
-                        Text("Lumi")
-                            .font(Tema.fonte(27, .semibold))
-                            .foregroundStyle(Tema.tinta)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    Spacer()
-                    MascoteInterativa(humor: .ola, altura: 64, frase: { conversa.fraseRapida() })
+                VStack(alignment: .leading, spacing: 3) {
+                    Legenda("Lumi")
+                    Text("Conversas")
+                        .font(Tema.fonte(27, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                        .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.top, emSeparador ? 8 : 0)
 
                 BotaoLume(titulo: String(localized: "Nova conversa"), simbolo: "square.and.pencil") { conversa.novaConversa() }
 
                 if !conversa.arquivo.ativas.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        TituloDeSeccao(titulo: "Conversas")
-                        linhas(conversa.arquivo.ativas, arquivadas: false)
-                    }
+                    linhas(conversa.arquivo.ativas, arquivadas: false)
                 }
 
                 if !conversa.arquivo.arquivadas.isEmpty {
@@ -368,10 +359,10 @@ struct LumiView: View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(spacing: 10) {
                 // Ao centro e viva: toca-se nela e responde. Enquanto se
-                // escreve, fica atenta.
-                MascoteInterativa(
-                    humor: campoFocado || !texto.isEmpty ? .atenta : (jaAcenou ? .repouso : .ola),
-                    altura: 150,
+                // escreve, o brilho corre mais depressa (está atenta).
+                OrbeInterativo(
+                    estado: campoFocado || !texto.isEmpty ? .atento : .repouso,
+                    lado: 96,
                     frase: { conversa.fraseRapida() }
                 )
                 Text(saudacao)
@@ -386,10 +377,6 @@ struct LumiView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 4)
-            .task {
-                try? await Task.sleep(for: .seconds(2.5))
-                jaAcenou = true
-            }
 
             VStack(spacing: 10) {
                 let simbolos = ["chart.bar.xaxis", "leaf", "repeat", "square.grid.2x2", "doc.text.magnifyingglass"]
@@ -632,7 +619,7 @@ private struct APensar: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            MascoteLumi(humor: .aPensar, altura: 36)
+            OrbeDaLumi(lado: 30, estado: .aPensar)
             // Funcional (diz que se espera), não decorativo: só existe
             // enquanto a Lumi responde.
             TimelineView(.animation(paused: reduzirMovimento)) { contexto in
@@ -707,7 +694,7 @@ private struct RespostaDaLumi<Extra: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .bottom, spacing: 8) {
-                MascoteLumi(humor: viva ? .contente : .parada, altura: 36)
+                OrbeDaLumi(lado: 30, estado: viva ? .contente : .repouso, animado: viva)
                 Text(texto)
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tinta)

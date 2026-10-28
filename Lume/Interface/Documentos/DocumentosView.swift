@@ -246,7 +246,7 @@ struct DocumentosView: View {
 
     private var vazio: some View {
         VStack(spacing: 16) {
-            MascoteInterativa(humor: .ola, altura: 150, frases: [
+            OrbeInterativo(lado: 88, frases: [
                 String(localized: "Digitaliza uma fatura e experimenta pedir-ma depois."),
                 String(localized: "Guardo tudo só para ti, no teu iPhone e no teu iCloud."),
             ])
@@ -490,7 +490,7 @@ struct DocumentosView: View {
         ZStack {
             Tema.fundo.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 12) {
-                MascoteLumi(humor: .aPensar, altura: 120)
+                OrbeDaLumi(lado: 88, estado: .aPensar)
                 Text("A ler o documento…")
                     .font(Tema.fonte(15, .medium))
                     .foregroundStyle(Tema.tintaSuave)
@@ -843,7 +843,7 @@ struct DocumentoPorID: View {
             DocumentoView(documento: documento)
         } else {
             VStack(spacing: 12) {
-                MascoteLumi(humor: .repouso, altura: 100)
+                OrbeDaLumi(lado: 72, animado: false)
                 Text("Este documento já não existe.")
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tintaSuave)
