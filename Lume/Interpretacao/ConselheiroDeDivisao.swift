@@ -132,6 +132,29 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
         }
     }
 
+    enum Transporte: String, Codable, CaseIterable, Sendable {
+        case carro, passe, ambos, nenhum
+
+        var titulo: String {
+            switch self {
+            case .carro: String(localized: "Carro")
+            case .passe: String(localized: "Transportes públicos")
+            case .ambos: String(localized: "Carro e transportes")
+            case .nenhum: String(localized: "A pé ou de bicicleta")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
+            switch self {
+            case .carro: "carro"
+            case .passe: "transportes públicos"
+            case .ambos: "carro e transportes públicos"
+            case .nenhum: "a pé ou de bicicleta"
+            }
+        }
+    }
+
     var agregado: Agregado = .sozinho
     /// Renda ou prestação da casa, por mês.
     var habitacao: Decimal = .zero
@@ -147,6 +170,51 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
     var rendimento: Rendimento = .fixo
     /// "Vou de férias em agosto", "o carro precisa de revisão"…
     var nota: String = ""
+
+    // O perfil alargado (respondido uma vez, revisto quando muda).
+    var transporte: Transporte = .nenhum
+    var animais = false
+    /// Seguros (casa, carro, saúde…), por mês.
+    var seguros: Decimal = .zero
+    /// Para quantos meses dá o fundo de emergência (0 = não há).
+    var mesesDeEmergencia = 0
+    var perfilRespondidoEm: Date?
+
+    /// "AAAA-MM": o mês a que dizem respeito as respostas do mês.
+    var mesDasRespostas: String?
+    /// As respostas às perguntas deste mês, pelo id da pergunta.
+    var respostasDoMes: [String: String] = [:]
+
+    init() {}
+
+    // Descodificação tolerante: respostas guardadas por versões antigas,
+    // sem os campos novos, continuam a ler-se.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        agregado = try c.decodeIfPresent(Agregado.self, forKey: .agregado) ?? .sozinho
+        habitacao = try c.decodeIfPresent(Decimal.self, forKey: .habitacao) ?? .zero
+        dividas = try c.decodeIfPresent(Decimal.self, forKey: .dividas) ?? .zero
+        objetivo = try c.decodeIfPresent(Objetivo.self, forKey: .objetivo) ?? .emergencia
+        metaEscolhida = try c.decodeIfPresent(String.self, forKey: .metaEscolhida)
+        percentagemDePoupanca = try c.decodeIfPresent(Int.self, forKey: .percentagemDePoupanca)
+        prioridades = try c.decodeIfPresent([String: Prioridade].self, forKey: .prioridades) ?? [:]
+        estilo = try c.decodeIfPresent(Estilo.self, forKey: .estilo) ?? .equilibrado
+        rendimento = try c.decodeIfPresent(Rendimento.self, forKey: .rendimento) ?? .fixo
+        nota = try c.decodeIfPresent(String.self, forKey: .nota) ?? ""
+        transporte = try c.decodeIfPresent(Transporte.self, forKey: .transporte) ?? .nenhum
+        animais = try c.decodeIfPresent(Bool.self, forKey: .animais) ?? false
+        seguros = try c.decodeIfPresent(Decimal.self, forKey: .seguros) ?? .zero
+        mesesDeEmergencia = try c.decodeIfPresent(Int.self, forKey: .mesesDeEmergencia) ?? 0
+        perfilRespondidoEm = try c.decodeIfPresent(Date.self, forKey: .perfilRespondidoEm)
+        mesDasRespostas = try c.decodeIfPresent(String.self, forKey: .mesDasRespostas)
+        respostasDoMes = try c.decodeIfPresent([String: String].self, forKey: .respostasDoMes) ?? [:]
+    }
+
+    /// "2026-10", para saber se as respostas do mês ainda são deste mês.
+    static func chaveDoMes(_ data: Date, calendario: Calendar = .current) -> String {
+        let c = calendario.dateComponents([.year, .month], from: data)
+        return String(format: "%04d-%02d", c.year ?? 0, c.month ?? 0)
+    }
 
     static let chave = "respostasDaDivisao"
 
@@ -183,6 +251,8 @@ nonisolated struct ContextoDaDivisao: Sendable {
     var total: Decimal
     var categorias: [CategoriaNoContexto]
     var metas: [MetaNoContexto]
+    /// As perguntas "Este mês" que se fizeram, para o pedido levar as respostas.
+    var perguntasDoMes: [PerguntaDoMes] = []
 }
 
 // MARK: - O que a Lume propõe
@@ -250,6 +320,11 @@ nonisolated enum PedidoDeDivisao {
         linhas.append("Vive: \(r.agregado.tituloNoPedido.lowercased()). Rendimento: \(r.rendimento.tituloNoPedido.lowercased()).")
         if r.habitacao > .zero { linhas.append("Renda ou prestação da casa: \(euros(r.habitacao)) € por mês.") }
         if r.dividas > .zero { linhas.append("Créditos e dívidas: \(euros(r.dividas)) € por mês.") }
+        if r.seguros > .zero { linhas.append("Seguros: \(euros(r.seguros)) € por mês.") }
+        linhas.append("Transporte: \(r.transporte.tituloNoPedido)." + (r.animais ? " Tem animais de estimação." : ""))
+        linhas.append(r.mesesDeEmergencia > 0
+            ? "Fundo de emergência: dá para cerca de \(r.mesesDeEmergencia) meses."
+            : "Ainda não tem fundo de emergência.")
         var objetivo = "Objetivo principal: \(r.objetivo.tituloNoPedido.lowercased())"
         if r.objetivo == .meta, let meta = r.metaEscolhida { objetivo += " (\(meta))" }
         linhas.append(objetivo + ".")
@@ -276,6 +351,19 @@ nonisolated enum PedidoDeDivisao {
                 var linha = "- \(meta.nome): faltam \(euros(meta.falta)) €"
                 if let meses = meta.mesesAtePrazo { linha += ", prazo daqui a \(meses) meses" }
                 linhas.append(linha)
+            }
+        }
+
+        let esteMes = c.perguntasDoMes.compactMap { pergunta -> String? in
+            guard let resposta = r.respostasDoMes[pergunta.id].flatMap(pergunta.respostaNoPedido) else { return nil }
+            return "- \(pergunta.noPedido): \(resposta)"
+        }
+        if !esteMes.isEmpty {
+            linhas.append("\nEste mês:")
+            linhas.append(contentsOf: esteMes)
+            let reservado = PerguntasDoMes.reservado(r.respostasDoMes)
+            if reservado > .zero {
+                linhas.append("Põe de parte \(euros(reservado)) € para estas despesas do mês (junta à poupança).")
             }
         }
 
@@ -537,7 +625,9 @@ nonisolated struct DivisaoPorRegras: ConselheiroDeDivisao {
     func propor(_ respostas: RespostasDaDivisao, contexto: ContextoDaDivisao) async throws -> PropostaDeDivisao {
         let total = AjusteDaDivisao.inteiro(contexto.total)
         let percentagem = respostas.percentagemDePoupanca ?? 0
-        let poupanca = AjusteDaDivisao.inteiro(total * Decimal(percentagem) / 100)
+        // O que se pôs de parte para este mês (aulas, Natal, férias) junta-se à poupança.
+        let reservado = AjusteDaDivisao.inteiro(min(PerguntasDoMes.reservado(respostas.respostasDoMes), total))
+        let poupanca = min(AjusteDaDivisao.inteiro(total * Decimal(percentagem) / 100) + reservado, total)
         let margem: Decimal = switch respostas.estilo {
         case .rigoroso: 0.95
         case .equilibrado: 1.05
@@ -556,7 +646,8 @@ nonisolated struct DivisaoPorRegras: ConselheiroDeDivisao {
             if categoria.nome.localizedCaseInsensitiveContains("casa") || categoria.nome.localizedCaseInsensitiveContains("habita") {
                 base = max(base, respostas.habitacao + respostas.dividas)
             }
-            let valor = max(base * fator * margem, categoria.fixos)
+            let doMes = PerguntasDoMes.fatorDoLimite(categoria.nome, respostas.respostasDoMes)
+            let valor = max(base * fator * margem * doMes, categoria.fixos)
             let motivo: String = switch prioridade {
             case .essencial: String(localized: "Essencial para ti: com margem sobre a média.")
             case .cortar: String(localized: "Disseste que podes cortar: abaixo da média.")

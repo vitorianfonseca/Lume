@@ -73,6 +73,7 @@ struct LumiView: View {
                 await conversa.pedir(pedidoInicial.intencao, comoTexto: pedidoInicial.texto)
             }
             #if DEBUG
+            if CommandLine.arguments.contains("-lumiOrganizar") { organizar = true }
             // Para as capturas: -lumiPedidos "Onde gasto mais?|recebi 10 €"
             if let i = CommandLine.arguments.firstIndex(of: "-lumiPedidos"), CommandLine.arguments.indices.contains(i + 1) {
                 conversa.apagarConversa()

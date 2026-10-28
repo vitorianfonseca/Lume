@@ -64,6 +64,9 @@ struct DividirRendimentoView: View {
         }
         .background(Tema.fundo)
         .presentationDragIndicator(.visible)
+        #if DEBUG
+        .task { if CommandLine.arguments.contains("-questionario") { mostrarQuestionario = true } }
+        #endif
         .sheet(isPresented: $mostrarQuestionario) {
             QuestionarioDeDivisaoView(total: total) { nova in
                 aplicar(nova)

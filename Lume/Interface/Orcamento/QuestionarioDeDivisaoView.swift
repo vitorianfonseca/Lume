@@ -1,38 +1,45 @@
 import SwiftData
 import SwiftUI
 
-/// "Dividir à minha medida": oito perguntas curtas, uma por ecrã, sobre a
-/// vida, os objetivos e as prioridades da pessoa. No fim, a IA (Claude, o
-/// modelo do iPhone ou, sem nenhum, as regras) propõe a divisão, que volta
-/// ao ecrã de divisão para ser revista antes de guardar.
+/// "Dividir à minha medida", em duas partes. **O teu perfil** (com quem
+/// vives, casa, transporte, objetivos…) responde-se uma vez; nos meses
+/// seguintes só se pergunta se mudou alguma coisa. **Este mês** muda todos
+/// os meses: o que correu mal ou sobrou no mês passado, o que cai este mês
+/// e a época do ano (`PerguntasDoMes`). No fim, a IA (Claude, o modelo do
+/// iPhone ou, sem nenhum, as regras) propõe a divisão, que volta ao ecrã de
+/// divisão para ser revista antes de guardar.
 struct QuestionarioDeDivisaoView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
     @Query private var transacoes: [Transacao]
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
     @Query private var metas: [Meta]
+    @Query private var definicoes: [DefinicoesDoMes]
 
     let total: Decimal
     let aoTerminar: (PropostaDeDivisao) -> Void
 
     @State private var respostas = RespostasDaDivisao.guardadas() ?? RespostasDaDivisao()
-    @State private var passo = Passo.casa
+    @State private var indice = 0
+    @State private var editarPerfil = false
+    @State private var perguntasDoMes: [PerguntaDoMes] = []
     @State private var aPensar = false
     @State private var erro: String?
 
-    enum Passo: Int, CaseIterable {
-        case casa, rendimento, fixos, objetivo, poupanca, prioridades, estilo, nota
+    enum Passo: Int, CaseIterable, Hashable {
+        case casa, rendimento, fixos, vida, seguranca, objetivo, poupanca, prioridades, estilo
 
         var pergunta: String {
             switch self {
             case .casa: String(localized: "Com quem vives?")
             case .rendimento: String(localized: "O teu rendimento é…")
             case .fixos: String(localized: "O que já está comprometido todos os meses?")
+            case .vida: String(localized: "Como te deslocas?")
+            case .seguranca: String(localized: "Se o rendimento parasse, aguentavas quanto tempo?")
             case .objetivo: String(localized: "O que é mais importante para ti agora?")
             case .poupanca: String(localized: "Quanto queres guardar do que recebes?")
             case .prioridades: String(localized: "Onde não abdicas e onde podes cortar?")
             case .estilo: String(localized: "Como gostas de gerir o mês?")
-            case .nota: String(localized: "Há mais alguma coisa que a Lume deva saber?")
             }
         }
 
@@ -42,14 +49,32 @@ struct QuestionarioDeDivisaoView: View {
             case .casa: String(localized: "Usamos isto para sugerir a tua divisão: uma casa maior pede mais folga.")
             case .rendimento: String(localized: "Com um rendimento variável, a Lume deixa mais margem.")
             case .fixos: String(localized: "Os compromissos ficam cobertos antes de tudo o resto.")
+            case .vida: String(localized: "Carro, passe e animais pesam no mês de formas diferentes.")
+            case .seguranca: String(localized: "Sem almofada, a Lume dá mais peso ao fundo de emergência.")
             case .objetivo: String(localized: "O teu objetivo decide o peso da poupança.")
             case .poupanca: String(localized: "A poupança sai primeiro, para não ficar para o fim do mês.")
             case .prioridades: String(localized: "Protegemos o essencial e apertamos onde disseres.")
             case .estilo: String(localized: "Muda a margem que fica em cada categoria.")
-            case .nota: String(localized: "Férias, uma revisão do carro, um aniversário — tudo ajuda.")
             }
         }
     }
+
+    /// Cada ecrã do questionário.
+    enum Etapa: Hashable {
+        case resumoDoPerfil
+        case perfil(Passo)
+        case doMes(Int)
+    }
+
+    private var etapas: [Etapa] {
+        let perfil: [Etapa] = respostas.perfilRespondidoEm != nil && !editarPerfil
+            ? [.resumoDoPerfil]
+            : Passo.allCases.map { .perfil($0) }
+        return perfil + perguntasDoMes.indices.map { .doMes($0) }
+    }
+
+    private var etapa: Etapa { etapas[min(indice, etapas.count - 1)] }
+    private var eUltima: Bool { indice >= etapas.count - 1 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -57,7 +82,7 @@ struct QuestionarioDeDivisaoView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     cabecalho
                     conteudo
-                        .id(passo)
+                        .id(etapa)
                         .transition(.opacity)
                 }
                 .padding(.horizontal, Tema.margemDoEcra)
@@ -70,15 +95,51 @@ struct QuestionarioDeDivisaoView: View {
         .background(Tema.fundo)
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(aPensar)
+        .onAppear {
+            prepararMes()
+            #if DEBUG
+            // Capturas: -questionarioEtapa 9 abre já nessa pergunta.
+            if let i = CommandLine.arguments.firstIndex(of: "-questionarioEtapa"), CommandLine.arguments.indices.contains(i + 1),
+               let n = Int(CommandLine.arguments[i + 1]) {
+                indice = min(n, etapas.count - 1)
+            }
+            #endif
+        }
     }
 
     // MARK: - Cabeçalho e rodapé
+
+    private var titulo: String {
+        switch etapa {
+        case .resumoDoPerfil: String(localized: "O teu perfil continua assim?")
+        case .perfil(let passo): passo.pergunta
+        case .doMes(let i): perguntasDoMes[i].texto
+        }
+    }
+
+    private var porque: String {
+        switch etapa {
+        case .resumoDoPerfil: String(localized: "Respondeste a isto antes. Se nada mudou, passamos já às perguntas deste mês.")
+        case .perfil(let passo): passo.porque
+        case .doMes(let i): perguntasDoMes[i].porque
+        }
+    }
+
+    private var legenda: String {
+        let perfil = etapas.filter { if case .doMes = $0 { false } else { true } }.count
+        switch etapa {
+        case .resumoDoPerfil, .perfil:
+            return String(localized: "O teu perfil · \(indice + 1) de \(perfil)")
+        case .doMes(let i):
+            return String(localized: "Este mês · \(i + 1) de \(perguntasDoMes.count)")
+        }
+    }
 
     private var cabecalho: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 // "←" para a pergunta anterior; na primeira, só fechar.
-                if passo != .casa {
+                if indice > 0 {
                     BotaoRedondo(simbolo: "chevron.left", rotulo: "Pergunta anterior") { mudar(-1) }
                         .disabled(aPensar)
                 }
@@ -88,16 +149,16 @@ struct QuestionarioDeDivisaoView: View {
             }
             .frame(height: 36)
 
-            Legenda(String(localized: "Pergunta \(passo.rawValue + 1) de \(Passo.allCases.count)"))
+            Legenda(legenda.uppercased())
                 .padding(.top, 4)
-            BarraDeProgresso(fracao: Double(passo.rawValue + 1) / Double(Passo.allCases.count))
-            Text(passo.pergunta)
+            BarraDeProgresso(fracao: Double(indice + 1) / Double(max(etapas.count, 1)))
+            Text(titulo)
                 .font(Tema.fonte(24, .semibold))
                 .foregroundStyle(Tema.tinta)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
                 .accessibilityAddTraits(.isHeader)
-            Text(passo.porque)
+            Text(porque)
                 .font(Tema.fonte(13))
                 .foregroundStyle(Tema.tintaSuave)
                 .fixedSize(horizontal: false, vertical: true)
@@ -111,7 +172,17 @@ struct QuestionarioDeDivisaoView: View {
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.negativo)
             }
-            if passo == .nota {
+            if etapa == .resumoDoPerfil {
+                HStack(spacing: 10) {
+                    BotaoLume(titulo: String(localized: "Mudou alguma coisa"), estilo: .secundario) {
+                        withAnimation(.snappy(duration: 0.2)) {
+                            editarPerfil = true
+                            indice = 0
+                        }
+                    }
+                    BotaoLume(titulo: String(localized: "Está tudo igual"), simbolo: "checkmark") { mudar(1) }
+                }
+            } else if eUltima {
                 if aPensar {
                     HStack(spacing: 10) {
                         ProgressView()
@@ -144,18 +215,19 @@ struct QuestionarioDeDivisaoView: View {
     }
 
     private func mudar(_ delta: Int) {
-        guard let novo = Passo(rawValue: passo.rawValue + delta) else { return }
-        withAnimation(.snappy(duration: 0.2)) { passo = novo }
+        let novo = indice + delta
+        guard etapas.indices.contains(novo) else { return }
+        withAnimation(.snappy(duration: 0.2)) { indice = novo }
     }
 
     /// Escolha simples: marca a opção e passa à pergunta seguinte logo a
     /// seguir, para se ver o ✓ antes de avançar.
     private func escolherEAvancar(_ acao: @escaping () -> Void) {
         acao()
-        let atual = passo
+        let atual = indice
         Task {
             try? await Task.sleep(for: .milliseconds(250))
-            guard passo == atual else { return }
+            guard indice == atual, !eUltima else { return }
             mudar(1)
         }
     }
@@ -164,6 +236,48 @@ struct QuestionarioDeDivisaoView: View {
 
     @ViewBuilder
     private var conteudo: some View {
+        switch etapa {
+        case .resumoDoPerfil:
+            resumoDoPerfil
+        case .perfil(let passo):
+            perguntaDoPerfil(passo)
+        case .doMes(let i):
+            perguntaDoMes(perguntasDoMes[i])
+        }
+    }
+
+    private var resumoDoPerfil: some View {
+        let linhas: [(String, String)] = [
+            (String(localized: "Vives"), respostas.agregado.titulo),
+            (String(localized: "Rendimento"), respostas.rendimento.titulo),
+            (String(localized: "Casa"), respostas.habitacao > .zero ? FormatadorDeMoeda.texto(respostas.habitacao) : "—"),
+            (String(localized: "Transporte"), respostas.transporte.titulo),
+            (String(localized: "Objetivo"), respostas.objetivo.titulo),
+            (String(localized: "Poupar"), respostas.percentagemDePoupanca.map { "\($0)%" } ?? String(localized: "O que sobrar")),
+            (String(localized: "Estilo"), respostas.estilo.titulo),
+        ]
+        return VStack(spacing: 0) {
+            ForEach(Array(linhas.enumerated()), id: \.offset) { i, linha in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(linha.0)
+                        .font(Tema.fonte(14))
+                        .foregroundStyle(Tema.tintaSuave)
+                    Spacer(minLength: 12)
+                    Text(linha.1)
+                        .font(Tema.fonte(14, .medium))
+                        .foregroundStyle(Tema.tinta)
+                        .multilineTextAlignment(.trailing)
+                }
+                .padding(.vertical, 11)
+                if i < linhas.count - 1 { Divider().overlay(Tema.separador) }
+            }
+        }
+        .padding(.horizontal, 16)
+        .cartao()
+    }
+
+    @ViewBuilder
+    private func perguntaDoPerfil(_ passo: Passo) -> some View {
         switch passo {
         case .casa:
             VStack(spacing: 8) {
@@ -189,6 +303,8 @@ struct QuestionarioDeDivisaoView: View {
                     campoDeValor(String(localized: "Renda ou prestação da casa"), valor: $respostas.habitacao)
                     Divider().overlay(Tema.separador)
                     campoDeValor(String(localized: "Créditos e outras dívidas"), valor: $respostas.dividas)
+                    Divider().overlay(Tema.separador)
+                    campoDeValor(String(localized: "Seguros (casa, carro, saúde)"), valor: $respostas.seguros)
                 }
                 .padding(.horizontal, 16)
                 .cartao()
@@ -218,6 +334,35 @@ struct QuestionarioDeDivisaoView: View {
                     }
                     .padding(.horizontal, 16)
                     .cartao()
+                }
+            }
+
+        case .vida:
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(RespostasDaDivisao.Transporte.allCases, id: \.self) { opcao in
+                    escolha(opcao.titulo, selecionada: respostas.transporte == opcao) {
+                        withAnimation(.snappy(duration: 0.15)) { respostas.transporte = opcao }
+                    }
+                }
+                Toggle(isOn: $respostas.animais) {
+                    Text("Tenho animais de estimação")
+                        .font(Tema.fonte(15))
+                        .foregroundStyle(Tema.tinta)
+                }
+                .tint(Tema.dourado)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 52)
+                .cartao(raio: Tema.Raio.campo)
+                .padding(.top, 8)
+            }
+
+        case .seguranca:
+            VStack(spacing: 8) {
+                ForEach([(0, String(localized: "Ainda não tenho almofada")), (2, String(localized: "Um ou dois meses")),
+                         (4, String(localized: "Três a cinco meses")), (6, String(localized: "Seis meses ou mais"))], id: \.0) { meses, titulo in
+                    escolha(titulo, selecionada: respostas.mesesDeEmergencia == meses) {
+                        escolherEAvancar { respostas.mesesDeEmergencia = meses }
+                    }
                 }
             }
 
@@ -285,12 +430,42 @@ struct QuestionarioDeDivisaoView: View {
                     }
                 }
             }
+        }
+    }
 
-        case .nota:
+    @ViewBuilder
+    private func perguntaDoMes(_ pergunta: PerguntaDoMes) -> some View {
+        switch pergunta.tipo {
+        case .escolha(let opcoes):
+            VStack(spacing: 8) {
+                ForEach(opcoes, id: \.id) { opcao in
+                    escolha(opcao.titulo, selecionada: respostas.respostasDoMes[pergunta.id] == opcao.id) {
+                        escolherEAvancar { respostas.respostasDoMes[pergunta.id] = opcao.id }
+                    }
+                }
+            }
+        case .valor:
+            HStack {
+                Text("Pôr de parte")
+                    .font(Tema.fonte(15))
+                    .foregroundStyle(Tema.tinta)
+                Spacer(minLength: 8)
+                CampoDeEuros(valor: Binding(
+                    get: { respostas.respostasDoMes[pergunta.id].flatMap { AjusteDaDivisao.decimal($0) } ?? .zero },
+                    set: { respostas.respostasDoMes[pergunta.id] = PedidoDeDivisao.euros($0) }
+                ))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .cartao()
+        case .texto:
             VStack(alignment: .leading, spacing: 10) {
                 TextField(
-                    text: $respostas.nota,
-                    prompt: Text("Ex.: vou de férias em agosto, o carro precisa de revisão…").foregroundStyle(Tema.placeholder),
+                    text: Binding(
+                        get: { respostas.respostasDoMes[pergunta.id] ?? "" },
+                        set: { respostas.respostasDoMes[pergunta.id] = $0 }
+                    ),
+                    prompt: Text("Ex.: faço anos, o carro vai à revisão, vou ter visitas…").foregroundStyle(Tema.placeholder),
                     axis: .vertical
                 ) {
                     Text("Nota")
@@ -390,6 +565,10 @@ struct QuestionarioDeDivisaoView: View {
     private func pedirDivisao() {
         erro = nil
         aPensar = true
+        if respostas.perfilRespondidoEm == nil || editarPerfil { respostas.perfilRespondidoEm = .now }
+        respostas.mesDasRespostas = RespostasDaDivisao.chaveDoMes(.now)
+        // A nota livre antiga deu lugar a "Há alguma coisa diferente este mês?".
+        respostas.nota = ""
         respostas.guardar()
         let contexto = contextoDaDivisao()
         let respostas = respostas
@@ -435,7 +614,49 @@ struct QuestionarioDeDivisaoView: View {
             }.map { max($0, 1) }
             return .init(nome: meta.nome, falta: falta, mesesAtePrazo: meses)
         }
-        return ContextoDaDivisao(total: total, categorias: categoriasNoContexto, metas: metasNoContexto)
+        return ContextoDaDivisao(total: total, categorias: categoriasNoContexto, metas: metasNoContexto, perguntasDoMes: perguntasDoMes)
+    }
+
+    /// As perguntas deste mês, a partir do mês passado, das contas fixas,
+    /// das metas e do rendimento. As respostas de outro mês não contam.
+    private func prepararMes() {
+        let calendario = Calendar.current
+        let agora = Date.now
+        if respostas.mesDasRespostas != RespostasDaDivisao.chaveDoMes(agora) {
+            respostas.respostasDoMes = [:]
+        }
+        let anterior = calendario.date(byAdding: .month, value: -1, to: agora) ?? agora
+        let anoAnterior = calendario.component(.year, from: anterior)
+        let mesAnterior = calendario.component(.month, from: anterior)
+
+        let doMesAnterior = transacoes.filter {
+            $0.tipo == .despesa && calendario.isDate($0.data, equalTo: anterior, toGranularity: .month)
+        }
+        let categoriasAnteriores = categorias.compactMap { categoria -> PerguntasDoMes.CategoriaNoMesAnterior? in
+            guard let limite = categoria.limite(ano: anoAnterior, mes: mesAnterior), limite > .zero else { return nil }
+            let gasto = doMesAnterior
+                .filter { $0.categoria?.persistentModelID == categoria.persistentModelID }
+                .reduce(Decimal.zero) { $0 + $1.valor }
+            return .init(nome: categoria.nome, limite: limite, gasto: gasto)
+        }
+        let fidelizacoes = recorrentes
+            .filter { $0.ativa && $0.fimDaFidelizacao.map { calendario.isDate($0, equalTo: agora, toGranularity: .month) } == true }
+            .map(\.nome)
+        let metasComPrazo = metas.compactMap { meta -> PerguntasDoMes.MetaComPrazo? in
+            guard let prazo = meta.dataLimite, prazo > agora, meta.valorAlvo > meta.valorPoupado else { return nil }
+            let meses = max(1, calendario.dateComponents([.month], from: agora, to: prazo).month ?? 1)
+            guard meses <= 12 else { return nil }
+            return .init(nome: meta.nome, porMes: ((meta.valorAlvo - meta.valorPoupado) / Decimal(meses)).arredondadoACentimos())
+        }
+        let habitual = definicoes.first { $0.ano == anoAnterior && $0.mes == mesAnterior }?.rendimentoEsperado
+
+        perguntasDoMes = PerguntasDoMes.gerar(.init(
+            hoje: agora,
+            categoriasMesAnterior: categoriasAnteriores,
+            fidelizacoesAAcabar: fidelizacoes,
+            metasComPrazo: metasComPrazo,
+            rendimento: .init(variavel: respostas.rendimento == .variavel, habitual: habitual, recebido: total)
+        ), calendario: calendario)
     }
 }
 
