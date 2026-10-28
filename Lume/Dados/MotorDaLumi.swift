@@ -41,10 +41,14 @@ final class MotorDaLumi {
 
     // MARK: - Responder
 
-    func responder(_ texto: String) async -> MensagemDaLumi {
+    /// `soRegras`: as sugestões que a própria Lumi escreveu percebem-se pelas
+    /// regras, na hora — sem esperar por um modelo.
+    func responder(_ texto: String, soRegras: Bool = false) async -> MensagemDaLumi {
         let nomes = recorrentes().filter { $0.ativa }.map(\.nome)
-        let intencao = (try? await classificador.classificar(texto, subscricoes: nomes, hoje: hoje()))
-            ?? ClassificadorPorRegras.classificar(texto, subscricoes: nomes, hoje: hoje())
+        let intencao = soRegras
+            ? ClassificadorPorRegras.classificar(texto, subscricoes: nomes, hoje: hoje())
+            : ((try? await classificador.classificar(texto, subscricoes: nomes, hoje: hoje()))
+                ?? ClassificadorPorRegras.classificar(texto, subscricoes: nomes, hoje: hoje()))
         return await responder(a: intencao)
     }
 

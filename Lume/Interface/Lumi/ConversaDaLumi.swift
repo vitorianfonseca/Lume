@@ -26,12 +26,12 @@ final class ConversaDaLumi {
         )
     }
 
-    func enviar(_ texto: String) async {
+    func enviar(_ texto: String, sugestao: Bool = false) async {
         let limpo = texto.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !limpo.isEmpty, let motor, !aPensar else { return }
         acrescentar(MensagemDaLumi(autor: .pessoa, texto: limpo))
         aPensar = true
-        let resposta = await motor.responder(limpo)
+        let resposta = await motor.responder(limpo, soRegras: sugestao)
         aPensar = false
         acrescentar(resposta)
     }

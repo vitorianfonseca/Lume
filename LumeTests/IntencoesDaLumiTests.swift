@@ -27,6 +27,8 @@ struct IntencoesDaLumiTests {
         #expect(regras("what did I spend last month") == .gastos(.mesPassado))
         #expect(regras("quanto gastei em setembro?") == .gastos(.mes(ano: 2026, mes: 9)))
         #expect(regras("gastos de dezembro") == .gastos(.mes(ano: 2025, mes: 12)))
+        #expect(regras("E no mês passado?") == .gastos(.mesPassado))
+        #expect(regras("And last month?") == .gastos(.mesPassado))
     }
 
     @Test("Dinheiro extra com o valor", arguments: [

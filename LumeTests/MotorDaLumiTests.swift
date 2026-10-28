@@ -108,6 +108,16 @@ struct MotorDaLumiTests {
         #expect(pagina?.host == "www.netflix.com")
     }
 
+    @Test("As sugestões da própria Lumi percebem-se pelas regras, sem passar pelo modelo")
+    func sugestoesPelasRegras() async {
+        struct Avaria: ClassificadorDaLumi {
+            func classificar(_ texto: String, subscricoes: [String], hoje: Date) async throws -> IntencaoDaLumi { .foraDoAmbito }
+        }
+        let motor = MotorDaLumi(contexto: contexto, classificador: Avaria(), redator: nil, temPlus: { true }, hoje: { [hoje] in hoje })
+        let resposta = await motor.responder("Onde posso poupar?", soRegras: true)
+        #expect(!resposta.texto.contains("Só consigo"))
+    }
+
     @Test("O histórico guarda e volta a ler, e fica pelas últimas 200 mensagens")
     func historico() throws {
         let pasta = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

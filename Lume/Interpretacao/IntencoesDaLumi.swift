@@ -91,6 +91,9 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
             return .gastos(.esteMes)
         }
 
+        // "E no mês passado?" — a sugestão depois de "Onde gasto mais?".
+        if tem(["mes passado", "ultimo mes", "last month"]) { return .gastos(.mesPassado) }
+
         if tem(["organiz", "divid", "distribu", "orcament", "budget", "plane", "plan my"]) { return .organizarMes }
 
         if tem(["quanto", "how much", "€", "euro", "loja", "categoria", "dinheiro", "money", "saldo", "balance", "conta"]) {

@@ -12,7 +12,7 @@ Finanças pessoais para iOS — regista uma despesa numa frase, por voz ou com u
 [![iOS 27](https://img.shields.io/badge/iOS-27-000000?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-blue)](https://developer.apple.com/xcode/swiftui/)
 [![SwiftData](https://img.shields.io/badge/Dados-SwiftData%20%2B%20CloudKit-6E56CF)](https://developer.apple.com/xcode/swiftdata/)
-[![Tests](https://img.shields.io/badge/Testes-187%20passing-30A46C?logo=testinglibrary&logoColor=white)](#testes)
+[![Tests](https://img.shields.io/badge/Testes-234%20passing-30A46C?logo=testinglibrary&logoColor=white)](#testes)
 [![Privacidade](https://img.shields.io/badge/Servidores-nenhum-8A6A4C)](#arquitetura)
 
 </div>
@@ -37,6 +37,7 @@ Feita com Swift 6, SwiftUI, SwiftData e Foundation Models. **Sem servidores, sem
 - [Registar uma despesa](#registar-uma-despesa)
 - [Perceber o mês](#perceber-o-mês)
 - [Planear](#planear)
+- [Lumi, a assistente](#lumi-a-assistente)
 - [Descobrir](#descobrir)
 - [Garantias e talões](#garantias-e-talões)
 - [Privacidade e bloqueio](#privacidade-e-bloqueio)
@@ -92,7 +93,7 @@ Três formas de dizer o que gastaste, todas a terminar no mesmo cartão de confi
 </p>
 
 - **Orçamentos por categoria** — barras finas, douradas a partir de 90% do limite; toca numa categoria para ver os movimentos que a compõem.
-- **Dividir rendimento** — ao receber dinheiro, divide-o pelas categorias e pela poupança num só gesto.
+- **Dividir rendimento** — ao receber dinheiro, divide-o pelas categorias e pela poupança num só gesto. O questionário "à minha medida" tem duas partes: o teu perfil (respondido uma vez) e "Este mês", com perguntas que mudam com o mês passado, as fidelizações a acabar, as metas e a época (aulas, férias, IRS, Natal).
 - **Objetivos** — metas de poupança com progresso, prazo e reforços.
 - **Contas fixas e subscrições** — descontadas ao mês inteiro, nunca contadas duas vezes, com deteção de subidas de preço e sugestões de novas recorrentes.
 - **Dívidas** — cartões, créditos e pagamentos fracionados num só sítio, com o plano para sair (bola de neve ou avalanche) e a data em que ficas livre.
@@ -104,6 +105,25 @@ Três formas de dizer o que gastaste, todas a terminar no mesmo cartão de confi
   <img src="docs/screenshots/planear-segunda-opiniao.png" width="220" alt="Segunda opinião antes de comprar" />
   <img src="docs/screenshots/planear-dividas.png" width="220" alt="Dívidas e plano para sair" />
 </p>
+
+## Lumi, a assistente
+
+<p align="center">
+  <img src="docs/screenshots/lumi-inicio.png" width="200" alt="A Lumi ao abrir" />
+  <img src="docs/screenshots/lumi-gastos.png" width="200" alt="Onde gasto mais" />
+  <img src="docs/screenshots/lumi-repartir.png" width="200" alt="Repartir dinheiro extra" />
+  <img src="docs/screenshots/lumi-cancelar.png" width="200" alt="Cancelar uma subscrição" />
+</p>
+
+Pergunta-se em linguagem normal (escrito ou falado) e a Lumi responde com cartões que fazem coisas:
+
+- **Onde gasto mais?** — categorias e lojas do mês, com a diferença para o mês anterior.
+- **Onde posso poupar?** — limites ultrapassados, categorias a subir face à média, compras pequenas que somam, subscrições a rever — cada uma com o valor por ano.
+- **Que subscrições não valem a pena?** — subidas de preço, fidelizações a acabar, uso por confirmar e serviços repetidos; "Cancelar" ou "Manter".
+- **Cancela por mim** — a Lume não tem acesso às contas dos serviços, por isso abre a página de cancelamento, as assinaturas da Apple ou dá o pedido já escrito; depois de "Já cancelei", deixa de contar no mês.
+- **Recebi 10 €** — reparte dinheiro extra por cima da divisão do mês: primeiro tapa o que passou do limite, depois o que está quase, as metas com prazo e o resto pelo plano. Os reforços valem só para esse mês. Ao registar uma receita com o mês já dividido, a Lumi propõe a repartição.
+
+Os números vêm sempre de Swift; o Claude ou o Apple Intelligence só percebem o pedido (com regras em português e inglês como rede de segurança) e respondem a perguntas livres a partir de factos calculados. Nada muda sem "Aplicar" ou "Já cancelei", e a conversa fica só no iPhone. Abre pelo símbolo no Resumo, por `lume://lumi` ou pela Siri ("Pergunta à Lumi"). "Onde gasto mais?" é grátis; o resto é Lume Plus.
 
 ## Descobrir
 
@@ -201,11 +221,11 @@ LumeTests/          Swift Testing
 - **Nada de estado derivado guardado.** Saldos e totais são sempre calculados a partir dos movimentos.
 - **Dinheiro em `Decimal`**, criado sempre a partir de texto e formatado pela região do iPhone, na moeda escolhida no Perfil (em pt-PT: `1 092,90 €`). A Lume não converte valores; o Descobrir fala sempre em euros.
 - **Duas línguas.** Português de Portugal é a língua de origem e há tradução completa para inglês (`Localizable.xcstrings`, `InfoPlist.xcstrings` e o catálogo do widget). O interpretador por regras percebe frases nas duas, e os modelos respondem na língua da app. O conteúdo do pacote de regras do Descobrir é português, como a lei a que se refere.
-- **Lume Plus com StoreKit 2.** O essencial é grátis; o Plus (mensal ou anual, com uma semana grátis) abre o "Explica-me isto", os simuladores de trabalho e casa, o plano de dívidas e os temas extra. Para testar compras no Xcode, o esquema partilhado já aponta para `Lume.storekit`.
+- **Lume Plus com StoreKit 2.** O essencial é grátis; o Plus (mensal ou anual, com uma semana grátis) abre a Lumi completa, o "Explica-me isto", os simuladores de trabalho e casa, o plano de dívidas e os temas extra. Para testar compras no Xcode, o esquema partilhado já aponta para `Lume.storekit`.
 
 ## Testes
 
-187 testes com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT. Cobrem o início e o fim do mês, meses de 28, 30 e 31 dias, dias sem gastos, gastos acima do limite, recorrentes que não podem contar duas vezes, garantias perto do fim e já expiradas, a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos, o motor de direitos (lógica de três valores), os simuladores de IRS, IRC e crédito, o plano de dívidas, a moeda e a formatação por região, o que é do Lume Plus e a coerência do pacote PT — toda a regra confirmada tem fonte oficial.
+234 testes com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT. Cobrem o início e o fim do mês, meses de 28, 30 e 31 dias, dias sem gastos, gastos acima do limite, recorrentes que não podem contar duas vezes, garantias perto do fim e já expiradas, a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos, o motor de direitos (lógica de três valores), os simuladores de IRS, IRC e crédito, o plano de dívidas, a moeda e a formatação por região, o que é do Lume Plus, a Lumi (perceber o pedido, análise, repartição ao cêntimo, cancelamento e o que muda ao aplicar), as perguntas do mês, o esquema pronto para o iCloud e a coerência do pacote PT — toda a regra confirmada tem fonte oficial.
 
 ```
 ⌘U no Xcode

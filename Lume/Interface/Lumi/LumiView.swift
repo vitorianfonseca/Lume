@@ -344,7 +344,7 @@ struct LumiView: View {
             texto = ""
             gravador.limpar()
         }
-        Task { await conversa.enviar(mensagem) }
+        Task { await conversa.enviar(mensagem, sugestao: pedido != nil) }
     }
 }
 
