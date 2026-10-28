@@ -56,6 +56,21 @@ struct GestorDeCopiaDeSegurancaTests {
         #expect(importada.fotoDoTalao == Data([0x01, 0x02, 0x03]))
     }
 
+    @Test("O design do cartão sobrevive à cópia de segurança")
+    func desenhoDoCartaoSobrevive() async throws {
+        let contexto = try novoContexto()
+        let conta = Conta(nome: "CGD")
+        conta.desenho = .cobre
+        contexto.insert(conta)
+        try contexto.save()
+
+        let dados = try GestorDeCopiaDeSeguranca.exportar(de: contexto)
+        try GestorDeCopiaDeSeguranca.importar(dados, para: contexto)
+
+        let importada = try #require(try contexto.fetch(FetchDescriptor<Conta>()).first)
+        #expect(importada.desenho == .cobre)
+    }
+
     @Test("Um reforço de objetivo liga de volta ao mesmo objetivo depois de importar")
     func relacaoDoReforcoSobrevive() async throws {
         let contexto = try novoContexto()

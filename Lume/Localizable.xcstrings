@@ -1182,6 +1182,16 @@
         }
       }
     },
+    "A abrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening"
+          }
+        }
+      }
+    },
     "A almofada aquece em uso prolongado.": {
       "localizations": {
         "en": {
@@ -2602,6 +2612,16 @@
         }
       }
     },
+    "Azul-marinho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navy"
+          }
+        }
+      }
+    },
     "Ação": {
       "localizations": {
         "en": {
@@ -2778,6 +2798,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Whites and neutrals, with gold accents."
+          }
+        }
+      }
+    },
+    "Bronze": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bronze"
           }
         }
       }
@@ -3108,6 +3138,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude"
+          }
+        }
+      }
+    },
+    "Cobre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copper"
           }
         }
       }
@@ -4022,6 +4062,16 @@
         }
       }
     },
+    "DESIGN DO CARTÃO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CARD DESIGN"
+          }
+        }
+      }
+    },
     "DIA DO MÊS": {
       "localizations": {
         "en": {
@@ -4242,6 +4292,16 @@
         }
       }
     },
+    "Desbloqueada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocked"
+          }
+        }
+      }
+    },
     "Desbloquear": {
       "localizations": {
         "en": {
@@ -4318,6 +4378,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Undo"
+          }
+        }
+      }
+    },
+    "Design do cartão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card design"
           }
         }
       }
@@ -6322,6 +6392,16 @@
         }
       }
     },
+    "Guardar design": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save design"
+          }
+        }
+      }
+    },
     "Guardar despesa": {
       "localizations": {
         "en": {
@@ -7459,6 +7539,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change category"
+          }
+        }
+      }
+    },
+    "Mudar design do cartão": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change card design"
           }
         }
       }
@@ -9113,12 +9203,32 @@
         }
       }
     },
+    "Ouro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gold"
+          }
+        }
+      }
+    },
     "Ouro no branco": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Gold on white"
+          }
+        }
+      }
+    },
+    "Ouro rosa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose gold"
           }
         }
       }
@@ -9189,16 +9299,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ORIGINAL PRICE"
-          }
-        }
-      }
-    },
-    "PRINCIPAL": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MAIN"
           }
         }
       }
@@ -9729,6 +9829,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Debt payoff plan"
+          }
+        }
+      }
+    },
+    "Platina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platinum"
           }
         }
       }
@@ -10339,6 +10449,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upcoming deadlines"
+          }
+        }
+      }
+    },
+    "Pérola": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pearl"
           }
         }
       }
@@ -11495,16 +11615,6 @@
         }
       }
     },
-    "Saldo": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balance"
-          }
-        }
-      }
-    },
     "Saldo atual": {
       "localizations": {
         "en": {
@@ -12566,6 +12676,16 @@
         }
       }
     },
+    "Titânio preto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black titanium"
+          }
+        }
+      }
+    },
     "Toca em \"Editar limites\" para distribuir o orçamento pelas categorias.": {
       "localizations": {
         "en": {
@@ -12596,12 +12716,12 @@
         }
       }
     },
-    "Toca numa conta para a tornares principal: é o cartão dourado e a conta usada nos novos registos. Mantém o dedo numa conta para a eliminar.": {
+    "Toca numa conta para a tornares principal: é a conta usada nos novos registos. Mantém o dedo numa conta para mudar o design do cartão ou a eliminar.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap an account to make it your main one: it gets the gold card and is used for new entries. Touch and hold an account to delete it."
+            "value": "Tap an account to make it your main one: it’s the account used for new entries. Press and hold an account to change its card design or delete it."
           }
         }
       }
@@ -13555,6 +13675,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "caixa geral"
+          }
+        }
+      }
+    },
+    "cartão %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ card"
           }
         }
       }

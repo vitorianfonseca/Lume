@@ -72,6 +72,11 @@ struct DefinicoesView: View {
         return definicoes.first { $0.ano == ano && $0.mes == mes }?.rendimentoEsperado
     }
 
+    #if DEBUG
+    /// Capturas: `-abrir lume://perfil -perfilContas` abre as contas.
+    @State private var abrirContas = CommandLine.arguments.contains("-perfilContas")
+    #endif
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -164,6 +169,9 @@ struct DefinicoesView: View {
             .navigationDestination(isPresented: abrirRendimento) {
                 RendimentoView()
             }
+            #if DEBUG
+            .navigationDestination(isPresented: $abrirContas) { ContasECarteirasView() }
+            #endif
         }
         .sheet(isPresented: $aEditarPerfil) {
             EditarPerfilView(nomeDePerfil: $nomeDePerfil, fotoDePerfilData: $fotoDePerfilData)
@@ -567,6 +575,7 @@ private struct ContasECarteirasView: View {
     @Environment(\.modelContext) private var contexto
     @Query(sort: \Conta.nome) private var contas: [Conta]
     @State private var mostrarNovaConta = false
+    @State private var contaAMudar: Conta?
 
     var body: some View {
         PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Contas e carteiras") {
@@ -624,6 +633,7 @@ private struct ContasECarteirasView: View {
                         .padding(.vertical, 12)
                     }
                     .contextMenu {
+                        Button("Mudar design do cartão", systemImage: "creditcard") { contaAMudar = conta }
                         Button("Eliminar conta", role: .destructive) {
                             contexto.delete(conta)
                             try? contexto.save()
@@ -635,13 +645,17 @@ private struct ContasECarteirasView: View {
 
             BotaoLume(titulo: "Adicionar conta", simbolo: "plus", estilo: .secundario) { mostrarNovaConta = true }
 
-            Text("Toca numa conta para a tornares principal: é o cartão dourado e a conta usada nos novos registos. Mantém o dedo numa conta para a eliminar.")
+            Text("Toca numa conta para a tornares principal: é a conta usada nos novos registos. Mantém o dedo numa conta para mudar o design do cartão ou a eliminar.")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }
         // Contas novas ou eliminadas entram e saem com mola.
         .animation(.snappy, value: contas.count)
         .sheet(isPresented: $mostrarNovaConta) { FormularioDeConta() }
+        #if DEBUG
+        .task { if CommandLine.arguments.contains("-novaConta") { mostrarNovaConta = true } }
+        #endif
+        .sheet(item: $contaAMudar) { MudarDesenhoView(conta: $0) }
     }
 
     /// Só pode haver uma principal — o toque move a estrela.
@@ -1783,9 +1797,11 @@ private struct FormularioDeConta: View {
     @Environment(\.modelContext) private var contexto
     @Environment(\.dismiss) private var dismiss
 
+    @Query private var contas: [Conta]
     @State private var nome = ""
     @State private var tipo = TipoConta.aOrdem
     @State private var saldoInicial: Decimal?
+    @State private var desenho: DesenhoDoCartao?
 
     var body: some View {
         FolhaDeFormulario(
@@ -1794,11 +1810,18 @@ private struct FormularioDeConta: View {
             textoDoBotao: "Guardar conta",
             podeGuardar: !nome.trimmingCharacters(in: .whitespaces).isEmpty,
             aoGuardar: {
-                contexto.insert(Conta(nome: nome, tipo: tipo, saldoInicial: saldoInicial ?? .zero))
+                let conta = Conta(nome: nome, tipo: tipo, saldoInicial: saldoInicial ?? .zero)
+                conta.desenho = desenhoEscolhido.wrappedValue
+                contexto.insert(conta)
                 try? contexto.save()
                 dismiss()
-            }
+            },
+            detentes: [.large]
         ) {
+            CampoDeFormulario(legenda: "DESIGN DO CARTÃO") {
+                EscolhaDeDesenho(desenho: desenhoEscolhido)
+                    .padding(.vertical, 6)
+            }
             CampoDeFormulario(legenda: "NOME") {
                 campoDeTexto(String(localized: "Ex.: Revolut"), texto: $nome)
             }
@@ -1812,6 +1835,44 @@ private struct FormularioDeConta: View {
             CampoDeFormulario(legenda: "SALDO INICIAL") {
                 campoDeEuros($saldoInicial)
             }
+        }
+    }
+
+    /// Até se tocar num, sugere o primeiro desenho que nenhuma conta usa.
+    private var desenhoEscolhido: Binding<DesenhoDoCartao> {
+        Binding(
+            get: { desenho ?? .sugestao(emUso: contas.map(\.desenho)) },
+            set: { desenho = $0 }
+        )
+    }
+}
+
+/// Mudar o desenho de uma conta que já existe.
+private struct MudarDesenhoView: View {
+    @Environment(\.modelContext) private var contexto
+    @Environment(\.dismiss) private var dismiss
+    let conta: Conta
+    @State private var desenho: DesenhoDoCartao
+
+    init(conta: Conta) {
+        self.conta = conta
+        self._desenho = State(initialValue: conta.desenho)
+    }
+
+    var body: some View {
+        FolhaDeFormulario(
+            legenda: conta.nome,
+            titulo: String(localized: "Design do cartão"),
+            textoDoBotao: "Guardar design",
+            podeGuardar: true,
+            aoGuardar: {
+                conta.desenho = desenho
+                try? contexto.save()
+                dismiss()
+            },
+            detentes: [.large]
+        ) {
+            EscolhaDeDesenho(desenho: $desenho)
         }
     }
 }
@@ -1957,6 +2018,7 @@ struct FolhaDeFormulario<Conteudo: View>: View {
     let textoDoBotao: String
     let podeGuardar: Bool
     let aoGuardar: () -> Void
+    var detentes: Set<PresentationDetent> = [.medium, .large]
     @ViewBuilder let conteudo: () -> Conteudo
 
     var body: some View {
@@ -1972,7 +2034,7 @@ struct FolhaDeFormulario<Conteudo: View>: View {
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
-        .presentationDetents([.medium, .large])
+        .presentationDetents(detentes)
         .presentationDragIndicator(.visible)
     }
 }

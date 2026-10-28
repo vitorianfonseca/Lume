@@ -22,8 +22,10 @@ final class Conta {
     var nome: String = ""
     var tipoRaw: String = TipoConta.aOrdem.rawValue
     var saldoInicial: Decimal = Decimal.zero
-    /// A conta usada por defeito nos novos registos — o cartão dourado.
+    /// A conta usada por defeito nos novos registos.
     var principal: Bool = false
+    /// O desenho escolhido (`DesenhoDoCartao`); vazio nas contas antigas.
+    var desenhoRaw: String = ""
 
     @Relationship(deleteRule: .nullify, inverse: \Transacao.conta)
     var transacoes: [Transacao]?
@@ -31,6 +33,11 @@ final class Conta {
     /// O CloudKit exige o inverso de todas as relações.
     @Relationship(deleteRule: .nullify, inverse: \CartaoDaCarteira.conta)
     var cartoesDaCarteira: [CartaoDaCarteira]?
+
+    var desenho: DesenhoDoCartao {
+        get { DesenhoDoCartao(rawValue: desenhoRaw) ?? .predefinido(nome: nome, principal: principal) }
+        set { desenhoRaw = newValue.rawValue }
+    }
 
     var tipo: TipoConta {
         get { TipoConta(rawValue: tipoRaw) ?? .aOrdem }

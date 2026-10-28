@@ -341,67 +341,46 @@ private struct CarrosselDeCartoes: View {
 
 // MARK: - Cartão
 
-/// O cartão de uma conta: nome, tipo e saldo sobre o gradiente da conta
-/// (dourado para a principal). Baixo e limpo — sem chip, contactless nem
-/// número mascarado, que ocupavam espaço sem dar informação.
+/// O cartão de uma conta: o desenho metálico escolhido e, por baixo, o
+/// nome, o tipo e o saldo. Os dados ficam fora do metal para não
+/// chocarem com o chip e o "LUME" de cada desenho.
 struct CartaoDeConta: View {
     let conta: Conta
 
     private var descoberto: Bool { conta.saldoAtual < .zero }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(conta.nome)
-                        .font(Tema.fonte(17, .semibold))
-                        .lineLimit(1)
-                    Text(conta.tipo.nome)
-                        .font(Tema.fonte(12, .medium))
-                        .opacity(0.72)
-                }
-                Spacer(minLength: 8)
-                if conta.principal {
-                    Text("PRINCIPAL")
-                        .font(Tema.fonte(10, .semibold))
-                        .tracking(1.2)
-                        .opacity(0.72)
-                }
-            }
-
-            Spacer(minLength: 12)
+        VStack(alignment: .leading, spacing: 12) {
+            ImagemDoCartao(desenho: conta.desenho)
 
             HStack(alignment: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Saldo")
-                        .font(Tema.fonte(11, .medium))
-                        .opacity(0.72)
-                    saldo
+                    HStack(spacing: 6) {
+                        Text(conta.nome)
+                            .font(Tema.fonte(16, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .lineLimit(1)
+                        if conta.principal {
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 10))
+                                .foregroundStyle(Tema.dourado)
+                        }
+                    }
+                    Text(conta.tipo.nome)
+                        .font(Tema.fonte(12, .medium))
+                        .foregroundStyle(Tema.tintaSuave)
                 }
                 Spacer(minLength: 8)
-                if descoberto {
-                    Text("A descoberto")
-                        .font(Tema.fonte(11, .semibold))
-                        .foregroundStyle(Tema.negativo)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Tema.fundoNegativo, in: Capsule())
-                        .environment(\.colorScheme, .light)
+                VStack(alignment: .trailing, spacing: 4) {
+                    saldo
+                    if descoberto {
+                        Text("A descoberto")
+                            .font(Tema.fonte(11, .semibold))
+                            .foregroundStyle(Tema.negativo)
+                    }
                 }
             }
-        }
-        .padding(20)
-        .foregroundStyle(corDaTinta)
-        .frame(maxWidth: .infinity)
-        .frame(height: 148)
-        .background {
-            RoundedRectangle(cornerRadius: Tema.Raio.cartao)
-                .fill(LinearGradient(colors: paleta, startPoint: .topLeading, endPoint: .bottomTrailing))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Tema.Raio.cartao)
-                        .strokeBorder(.white.opacity(0.14), lineWidth: 1)
-                )
-                .sombraDeCartao()
+            .padding(.horizontal, 4)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rotulo)
@@ -413,51 +392,96 @@ struct CartaoDeConta: View {
         let virgula = texto.lastIndex(of: ",") ?? texto.endIndex
         return HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(texto[..<virgula])
-                .font(Tema.fonte(28, .semibold))
+                .font(Tema.fonte(22, .semibold))
             Text(texto[virgula...])
-                .font(Tema.fonte(14, .medium))
+                .font(Tema.fonte(13, .medium))
                 .opacity(0.8)
         }
+        .foregroundStyle(descoberto ? Tema.negativo : Tema.tinta)
         .monospacedDigit()
         .lineLimit(1)
         .minimumScaleFactor(0.6)
     }
 
     private var rotulo: String {
-        var partes = [conta.nome, conta.tipo.nome]
+        var partes = [conta.nome, conta.tipo.nome, String(localized: "cartão \(conta.desenho.nome)")]
         if conta.principal { partes.append(String(localized: "conta principal")) }
         partes.append(String(localized: "saldo \(FormatadorDeMoeda.falado(conta.saldoAtual))"))
         if descoberto { partes.append(String(localized: "a descoberto")) }
         return partes.joined(separator: ", ")
     }
+}
 
-    /// No cartão dourado a tinta é escura e fixa; nos restantes é branca.
-    private var corDaTinta: Color {
-        conta.principal ? Color(hex: "38342E") : .white
+/// Só o metal: a imagem do desenho na proporção de um cartão a sério.
+struct ImagemDoCartao: View {
+    let desenho: DesenhoDoCartao
+
+    var body: some View {
+        Image(desenho.imagem)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
+            .accessibilityHidden(true)
     }
+}
 
-    /// Paletas de cartão; a escolha é estável por nome, para cada conta
-    /// manter a sua cor entre execuções.
-    private static let paletas: [[Color]] = [
-        [Color(hex: "23242B"), Color(hex: "44464F")],  // grafite
-        [Color(hex: "0F2C4B"), Color(hex: "23578C")],  // meia-noite
-        [Color(hex: "14392B"), Color(hex: "2A6B51")],  // esmeralda
-        [Color(hex: "3B1523"), Color(hex: "6E2A42")],  // bordô
-        [Color(hex: "3A2E14"), Color(hex: "7A5A22")],  // bronze
-    ]
+/// A escolha do desenho: o cartão escolhido em grande e, por baixo, os
+/// dez em miniatura para tocar.
+struct EscolhaDeDesenho: View {
+    @Binding var desenho: DesenhoDoCartao
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
-    private var paleta: [Color] {
-        // A conta principal usa o dourado da identidade — é o cartão de ouro.
-        if conta.principal {
-            return [Color(hex: "B8934A"), Color(hex: "D4B06A"), Color(hex: "E8CE8F")]
+    var body: some View {
+        VStack(spacing: 14) {
+            ImagemDoCartao(desenho: desenho)
+                .id(desenho)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .scale(scale: 0.96)),
+                    removal: .opacity
+                ))
+                .padding(.horizontal, 12)
+
+            Text(desenho.nome)
+                .font(Tema.fonte(14, .medium))
+                .foregroundStyle(Tema.tintaSuave)
+                .contentTransition(.opacity)
+
+            ScrollView(.horizontal) {
+                HStack(spacing: 10) {
+                    ForEach(DesenhoDoCartao.allCases) { opcao in
+                        let escolhido = opcao == desenho
+                        Button {
+                            withAnimation(reduzirMovimento ? nil : .snappy(duration: 0.3)) { desenho = opcao }
+                        } label: {
+                            Image(opcao.imagem)
+                                .resizable()
+                                .interpolation(.high)
+                                .aspectRatio(contentMode: .fit)
+                                .frame(width: 72)
+                                .padding(4)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9)
+                                        .strokeBorder(escolhido ? Tema.dourado : .clear, lineWidth: 2)
+                                )
+                                .scaleEffect(escolhido ? 1 : 0.94)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(opcao.nome)
+                        .accessibilityAddTraits(escolhido ? .isSelected : [])
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            .scrollIndicators(.hidden)
         }
-        let semente = conta.nome.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        return Self.paletas[semente % Self.paletas.count]
+        .sensoryFeedback(.selection, trigger: desenho)
     }
 }
 
 private extension Array where Element == Conta {
-    /// A principal (o cartão dourado) vem sempre à frente do carrossel.
+    /// A principal vem sempre à frente do carrossel.
     var ordenadasPorPrincipal: [Conta] {
         sorted { ($0.principal ? 0 : 1, $0.nome) < ($1.principal ? 0 : 1, $1.nome) }
     }

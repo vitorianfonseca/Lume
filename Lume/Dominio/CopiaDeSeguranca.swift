@@ -48,6 +48,8 @@ nonisolated struct ContaDTO: Codable {
     var tipoRaw: String
     var saldoInicial: Decimal
     var principal: Bool
+    /// Opcional: as cópias antigas não o têm.
+    var desenho: String?
 }
 
 nonisolated struct TransacaoDTO: Codable {

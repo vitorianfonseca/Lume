@@ -19,7 +19,7 @@ enum GestorDeCopiaDeSeguranca {
             CategoriaDTO(id: $0.id, nome: $0.nome, simbolo: $0.simbolo, corHex: $0.corHex, orcamentoMensal: $0.orcamentoMensal, ordem: $0.ordem, deducaoRaw: $0.deducaoRaw)
         }
         copia.contas = try contexto.fetch(FetchDescriptor<Conta>()).map {
-            ContaDTO(id: $0.id, nome: $0.nome, tipoRaw: $0.tipoRaw, saldoInicial: $0.saldoInicial, principal: $0.principal)
+            ContaDTO(id: $0.id, nome: $0.nome, tipoRaw: $0.tipoRaw, saldoInicial: $0.saldoInicial, principal: $0.principal, desenho: $0.desenhoRaw)
         }
         copia.transacoes = try contexto.fetch(FetchDescriptor<Transacao>()).map {
             TransacaoDTO(
@@ -109,6 +109,7 @@ enum GestorDeCopiaDeSeguranca {
         var contas: [UUID: Conta] = [:]
         for dto in copia.contas {
             let conta = Conta(nome: dto.nome, tipo: TipoConta(rawValue: dto.tipoRaw) ?? .aOrdem, saldoInicial: dto.saldoInicial, principal: dto.principal)
+            conta.desenhoRaw = dto.desenho ?? ""
             conta.id = dto.id
             contexto.insert(conta)
             contas[dto.id] = conta
