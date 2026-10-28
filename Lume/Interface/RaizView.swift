@@ -11,12 +11,12 @@ struct RaizView: View {
         case resumo, movimentos, registar, planear, descobrir, documentos, perfil, lumi
     }
 
-    // A app abre logo no Registar — é a ação mais provável ao abrir a app.
-    @State private var separador = Separador.registar
+    // A app abre no Início, no Resumo.
+    @State private var separador = Separador.resumo
     /// O separador do TabView por baixo enquanto a Lumi está aberta.
-    @State private var ultimoDaBarra: Separador = .registar
+    @State private var ultimoDaBarra: Separador = .resumo
     /// Qual das duas metades do Início se viu por último.
-    @State private var ultimoDoInicio: Separador = .registar
+    @State private var ultimoDoInicio: Separador = .resumo
     /// Abrir a câmara de documentos assim que a folha aparecer.
     @State private var digitalizarAgora = false
     /// A Lumi encolhe-se para fora do caminho enquanto se desliza para baixo.
@@ -490,45 +490,22 @@ private struct ConteudoDoInicio: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .safeAreaInset(edge: .top, spacing: 0) {
-                SeletorDoInicio(ativo: ativo, aoMudar: aoMudar)
-                    .padding(.horizontal, Tema.margemDoEcra)
-                    .padding(.top, 4)
-                    .padding(.bottom, 6)
-                    .background(Tema.fundo)
-            }
+            .environment(\.seletorDoInicio, AnyView(SeletorDoInicio(ativo: ativo, aoMudar: aoMudar)))
             .modifier(ConteudoDeSeparador())
     }
 }
 
-/// Duas metades numa cápsula, com a escolhida em areia (como na barra).
+/// O mesmo seletor segmentado do Planear.
 private struct SeletorDoInicio: View {
     let ativo: RaizView.Separador
     let aoMudar: (RaizView.Separador) -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            metade(String(localized: "Resumo"), .resumo)
-            metade(String(localized: "Registar"), .registar)
-        }
-        .padding(4)
-        .background(Tema.superficie, in: Capsule())
-        .overlay(Capsule().strokeBorder(Tema.separador))
-        .sensoryFeedback(.selection, trigger: ativo)
-    }
-
-    private func metade(_ titulo: String, _ separador: RaizView.Separador) -> some View {
-        let escolhida = ativo == separador
-        return Button { aoMudar(separador) } label: {
-            Text(titulo)
-                .font(Tema.fonte(15, .semibold))
-                .foregroundStyle(escolhida ? Tema.castanho : Tema.tintaSuave)
-                .frame(maxWidth: .infinity, minHeight: 38)
-                .background { if escolhida { Capsule().fill(Tema.areia) } }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(escolhida ? .isSelected : [])
+        SeletorSegmentado(
+            opcoes: [RaizView.Separador.resumo, .registar],
+            escolhida: Binding(get: { ativo }, set: { aoMudar($0) }),
+            titulo: { $0 == .resumo ? String(localized: "Resumo") : String(localized: "Registar") }
+        )
     }
 }
 

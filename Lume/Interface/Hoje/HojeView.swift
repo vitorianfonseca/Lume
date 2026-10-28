@@ -26,6 +26,8 @@ struct HojeView: View {
     @State private var viewModel = HojeViewModel()
     @Environment(EstadoDoDescobrir.self) private var descobrir
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    /// Resumo | Registar, por baixo do título (como no Planear).
+    @Environment(\.seletorDoInicio) private var seletorDoInicio
     @State private var transacaoEmEdicao: Transacao?
     /// Conta as gravações e as eliminações feitas aqui, para a vibração.
     @State private var guardadosAqui = 0
@@ -116,7 +118,10 @@ struct HojeView: View {
         // "QUINTA-FEIRA, 24 SETEMBRO", sem "de". A data só aparece aqui —
         // o cartão já não repete o mês. O Perfil está na barra; aqui fica
         // a marca da Lume, só neste ecrã.
-        CabecalhoDeEcra(legenda: dataDoCabecalho, titulo: "O teu mês", mostrarMarca: true)
+        VStack(alignment: .leading, spacing: 12) {
+            CabecalhoDeEcra(legenda: dataDoCabecalho, titulo: "O teu mês", mostrarMarca: true)
+            seletorDoInicio
+        }
     }
 
     /// O widget do ecrã inicial mostra os mesmos números — publicados aqui.

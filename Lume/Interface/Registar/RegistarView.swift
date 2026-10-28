@@ -35,6 +35,7 @@ enum ModoDeRegisto: String, CaseIterable, Identifiable {
 /// a ouvir / a perceber / erro / sem permissão) e talão (fotografar ou
 /// escolher da galeria).
 struct RegistarView: View {
+    @Environment(\.seletorDoInicio) private var seletorDoInicio
     @Environment(\.modelContext) private var contexto
     @Environment(\.openURL) private var abrirURL
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
@@ -283,10 +284,14 @@ struct RegistarView: View {
 
     private var cabecalho: some View {
         // Título fixo: é o seletor que diz em que modo se está.
-        CabecalhoDeEcra(
-            legenda: aReverVoz ? String(localized: "REGISTADO POR VOZ") : modo.legenda,
-            titulo: "Registar"
-        )
+        VStack(alignment: .leading, spacing: 12) {
+            CabecalhoDeEcra(
+                legenda: aReverVoz ? String(localized: "REGISTADO POR VOZ") : modo.legenda,
+                titulo: "Registar"
+            )
+            // Resumo | Registar, por baixo do título (como no Planear).
+            seletorDoInicio
+        }
     }
 
     /// As boas-vindas só fazem sentido antes do primeiro registo.

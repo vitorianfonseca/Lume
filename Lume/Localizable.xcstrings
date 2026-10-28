@@ -6715,6 +6715,16 @@
         }
       }
     },
+    "Este mês já gastaste %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ve spent %@ so far this month."
+          }
+        }
+      }
+    },
     "Este mês, menos" : {
       "localizations" : {
         "en" : {
@@ -11044,6 +11054,16 @@
         }
       }
     },
+    "Onde vai mais: %@, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most goes to %1$@: %2$@."
+          }
+        }
+      }
+    },
     "Onde vai mais: %@, com %@." : {
       "localizations" : {
         "en" : {
@@ -11938,6 +11958,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask me “which subscriptions aren’t worth it?” to see why."
+          }
+        }
+      }
+    },
+    "Pergunta-me o que quiseres sobre o teu dinheiro." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask me anything about your money."
           }
         }
       }
@@ -13855,6 +13885,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You answered this before. If nothing changed, we’ll go straight to this month’s questions."
+          }
+        }
+      }
+    },
+    "Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I answer with your Lume data and only change something when you confirm."
           }
         }
       }
@@ -16313,6 +16353,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "the day before day %lld"
+          }
+        }
+      }
+    },
+    "Vi como poupar até %@ por ano." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I found ways to save up to %@ a year."
           }
         }
       }

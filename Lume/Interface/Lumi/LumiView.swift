@@ -204,8 +204,12 @@ struct LumiView: View {
             .accessibilityLabel("Mais opções")
         }
         .padding(.horizontal, Tema.margemDoEcra)
-        .padding(.top, emSeparador ? 8 : 0)
-        .padding(.bottom, 6)
+        // Mais folga em cima e em baixo: a primeira mensagem não pode
+        // encostar aos botões.
+        .padding(.top, emSeparador ? 14 : 4)
+        .padding(.bottom, 14)
+        .background(Tema.fundo)
+        .overlay(alignment: .bottom) { Divider().overlay(Tema.separador) }
     }
 
     // MARK: - Histórico
@@ -226,6 +230,8 @@ struct LumiView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.top, emSeparador ? 8 : 0)
+
+                cartaoDoMes
 
                 BotaoLume(titulo: String(localized: "Nova conversa"), simbolo: "square.and.pencil") { conversa.novaConversa() }
 
@@ -263,6 +269,71 @@ struct LumiView: View {
             .padding(.bottom, 24)
         }
         .background(Tema.fundo)
+    }
+
+    /// O mês num relance, com números reais, e três perguntas que abrem
+    /// logo uma conversa nova. Sem gastos ainda, só as perguntas.
+    private var cartaoDoMes: some View {
+        let relance = conversa.relance()
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                SeloDaLumi(lado: 40)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let relance {
+                        Text("Este mês já gastaste \(FormatadorDeMoeda.texto(relance.total)).")
+                            .font(Tema.fonte(16, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let nome = relance.maiorCategoria, let valor = relance.valorDaMaior {
+                            Text("Onde vai mais: \(nome.traduzido), \(FormatadorDeMoeda.texto(valor)).")
+                                .font(Tema.fonte(14))
+                                .foregroundStyle(Tema.tintaSuave)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let poupanca = relance.poupancaPorAno, poupanca > .zero {
+                            Text("Vi como poupar até \(FormatadorDeMoeda.texto(poupanca)) por ano.")
+                                .font(Tema.fonte(14, .medium))
+                                .foregroundStyle(Tema.ouro)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else {
+                        Text("Pergunta-me o que quiseres sobre o teu dinheiro.")
+                            .font(Tema.fonte(16, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares.")
+                            .font(Tema.fonte(14))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            VStack(spacing: 0) {
+                let perguntas = Array(MotorDaLumi.sugestoesIniciais.prefix(3))
+                ForEach(Array(perguntas.enumerated()), id: \.offset) { i, pergunta in
+                    Button {
+                        conversa.novaConversa()
+                        enviar(pergunta)
+                    } label: {
+                        HStack {
+                            Text(pergunta)
+                                .font(Tema.fonte(15, .medium))
+                                .foregroundStyle(Tema.tinta)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Tema.tintaSuave)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if i < perguntas.count - 1 { Divider().overlay(Tema.separador) }
+                }
+            }
+        }
+        .padding(16)
+        .cartao()
     }
 
     private func linhas(_ lista: [ConversaGuardada], arquivadas: Bool) -> some View {

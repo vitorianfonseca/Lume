@@ -182,6 +182,32 @@ final class MotorDaLumi {
         return opcoes.compactMap { $0 }.randomElement()
     }
 
+    /// O mês num relance, para o cartão do histórico de conversas: o
+    /// total gasto e onde vai mais. `nil` quando ainda não há gastos.
+    struct Relance: Equatable {
+        var mes: Int
+        var total: Decimal
+        var maiorCategoria: String?
+        var valorDaMaior: Decimal?
+        /// O maior sítio onde dá para poupar, em euros por ano.
+        var poupancaPorAno: Decimal?
+    }
+
+    func relance() -> Relance? {
+        let ano = calendario.component(.year, from: hoje())
+        let mes = calendario.component(.month, from: hoje())
+        let f = fotografia()
+        let resumo = AnaliseDaLumi.gastos(f, ano: ano, mes: mes)
+        guard resumo.total > .zero else { return nil }
+        return Relance(
+            mes: mes,
+            total: resumo.total,
+            maiorCategoria: resumo.categorias.first?.nome,
+            valorDaMaior: resumo.categorias.first?.valor,
+            poupancaPorAno: AnaliseDaLumi.poupancas(f).first?.porAno
+        )
+    }
+
     // MARK: - Poupar
 
     private func poupar() -> MensagemDaLumi {

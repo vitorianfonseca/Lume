@@ -5,6 +5,9 @@ extension EnvironmentValues {
     /// câmara). Posto pela RaizView; fora dela (pré-visualizações, folhas
     /// soltas) é `nil` e quem o usa abre os documentos à sua maneira.
     @Entry var abrirDocumentos: ((_ digitalizar: Bool) -> Void)? = nil
+    /// O seletor Resumo | Registar do Início, posto pela RaizView; cada um
+    /// dos dois ecrãs mostra-o por baixo do título. Fora do Início, nada.
+    @Entry var seletorDoInicio: AnyView? = nil
 }
 
 /// Se a Lumi flutuante está recolhida (a deslizar para baixo numa lista).

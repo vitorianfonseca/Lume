@@ -68,6 +68,9 @@ final class ConversaDaLumi {
     /// Uma frase com os números do mês, para quando se toca na Lumi.
     func fraseRapida() -> String? { motor?.fraseRapida() }
 
+    /// O mês num relance, para o cartão do histórico.
+    func relance() -> MotorDaLumi.Relance? { motor?.relance() }
+
     // MARK: - Histórico
 
     func novaConversa() {

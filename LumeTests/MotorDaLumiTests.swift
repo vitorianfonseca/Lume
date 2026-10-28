@@ -145,6 +145,23 @@ struct MotorDaLumiTests {
         #expect(resumo.total == 40)
     }
 
+    @Test("O relance do mês diz o total, onde vai mais e, sem gastos, nada")
+    func relance() throws {
+        #expect(motor().relance() == nil)
+        let casa = Categoria(nome: "Casa", simbolo: "house", corHex: "C9A45A")
+        let supermercado = Categoria(nome: "Supermercado", simbolo: "cart", corHex: "C9A45A")
+        contexto.insert(casa)
+        contexto.insert(supermercado)
+        contexto.insert(Transacao(valor: 500, descricao: "Renda", data: hoje, categoria: casa))
+        contexto.insert(Transacao(valor: 40, descricao: "Compras", data: hoje, categoria: supermercado))
+        try contexto.save()
+        let relance = try #require(motor().relance())
+        #expect(relance.total == 540)
+        #expect(relance.maiorCategoria == "Casa")
+        #expect(relance.valorDaMaior == 500)
+        #expect(relance.mes == 10)
+    }
+
     @Test("Recebi 10 € propõe uma repartição que soma 10 €")
     func repartir() async {
         contexto.insert(Categoria(nome: "Casa", simbolo: "house", corHex: "C9A45A", orcamentoMensal: 200))
