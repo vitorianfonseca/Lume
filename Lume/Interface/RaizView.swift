@@ -603,9 +603,9 @@ struct BarraDeSeparadores: View {
             // Só o ícone, sem o nome por baixo — ela quis a barra mais limpa.
             Group {
                 if eInicio {
-                    // A casa em ouro polido, como os ícones dourados.
-                    // Maior que os outros: é o centro da app.
-                    IconeDourado(simbolo: "house.fill", lado: 44)
+                    // O mosaico dourado com a casa em branco, como os
+                    // ícones. Maior que os outros: é o centro da app.
+                    IconeDourado(simbolo: "house.fill", lado: 44, comRender: false)
                         .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
                 } else {
                     // O ativo com o dourado do texto; os outros em cinzento.
@@ -676,11 +676,12 @@ struct LumiFlutuante: View {
 
     private var escondida: Bool { recolhida && !aArrastar }
 
-    /// A bola dourada: respira e brilha sozinha; inclina-se ao ser
-    /// arrastada, cresce ao levantar e dá um pulo quando algo corre bem.
+    /// A bola branca com as estrelas douradas: cintilam sozinhas; a bola
+    /// inclina-se ao ser arrastada, cresce ao levantar e pula quando algo
+    /// corre bem.
     private var lumi: some View {
         SeloDaLumi(lado: Self.lado, estado: aArrastar ? .atento : .repouso, celebrar: celebrar)
-            .contentShape(RoundedRectangle(cornerRadius: Self.lado * 0.25, style: .continuous))
+            .contentShape(Circle())
             .scaleEffect(aArrastar ? 1.1 : 1)
             .rotationEffect(.degrees(inclinacao))
             .animation(.spring(duration: 0.3, bounce: 0.4), value: aArrastar)

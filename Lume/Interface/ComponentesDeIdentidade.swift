@@ -72,6 +72,9 @@ struct IconeDeCategoria: View {
 struct IconeDourado: View {
     let simbolo: String
     var lado: CGFloat = 40
+    /// Falso: o mosaico com o símbolo em marfim, mesmo havendo render
+    /// (a casa do Início é o mosaico, não a casa 3D das categorias).
+    var comRender = true
 
     /// Os símbolos que têm render próprio em Assets.
     static let renders: [String: String] = [
@@ -119,7 +122,7 @@ struct IconeDourado: View {
 
     var body: some View {
         Group {
-            if let render = Self.renders[simbolo] {
+            if comRender, let render = Self.renders[simbolo] {
                 Image(render)
                     .resizable()
                     .interpolation(.high)

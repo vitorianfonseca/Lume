@@ -6,10 +6,9 @@ extension Notification.Name {
     static let lumiCelebra = Notification.Name("lumiCelebra")
 }
 
-/// A Lumi: o mesmo mosaico de ouro polido dos ícones dourados (a mesma
-/// imagem de base), com o ✦ da IA em marfim. Mexe-se como os ícones
-/// mexeriam: um reflexo de luz passa-lhe por cima de vez em quando; a
-/// pensar, passa mais vezes e o ✦ pulsa; contente, dá um pulo.
+/// A Lumi: uma bola branca, como os cartões, com as estrelas da IA em
+/// ouro polido (o mesmo ouro das moedas). As estrelas é que mexem:
+/// cintilam devagar sozinhas, pulsam a pensar e saltam de contentes.
 struct SeloDaLumi: View {
     enum Estado { case repouso, atento, aPensar, contente }
 
@@ -17,82 +16,39 @@ struct SeloDaLumi: View {
     var estado: Estado = .repouso
     /// Muda de fora para um pulo (ex.: guardaste uma despesa).
     var celebrar = 0
-    /// Muda de fora a cada toque: encolhe e o reflexo passa.
+    /// Muda de fora a cada toque: encolhe e as estrelas saltam.
     var toque = 0
-    /// Nas falas antigas da conversa fica quieta (e não gasta nada).
+    /// Nas falas antigas da conversa fica quieta.
     var animado = true
 
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
-    @State private var reflexoExtra: Double = 0
 
     private var parado: Bool { reduzirMovimento || !animado }
 
     var body: some View {
-        ZStack {
-            Image("IconeCategoria-vazio")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-            Image(systemName: "sparkles")
-                .font(.system(size: lado * 0.42, weight: .bold))
-                .foregroundStyle(LinearGradient(
-                    colors: [Color(hex: "FFFBF2"), Color(hex: "EBDDC4")],
-                    startPoint: .top, endPoint: .bottom
-                ))
-                .shadow(color: Color(hex: "8A5A12").opacity(0.9), radius: 0.4)
-                .shadow(color: Color(hex: "6F4508").opacity(0.45), radius: 0.8, y: 0.8)
-                .symbolEffect(.pulse, options: .repeating, isActive: estado == .aPensar && !parado)
-                .symbolEffect(.bounce, options: .speed(1.4), value: celebrar)
-            if !parado {
-                TimelineView(.animation(minimumInterval: 1.0 / 30)) { contexto in
-                    reflexo(contexto.date.timeIntervalSinceReferenceDate)
-                }
+        Image(systemName: "sparkles")
+            .font(.system(size: lado * 0.5, weight: .semibold))
+            .foregroundStyle(Tema.ouroDasMoedas)
+            .shadow(color: Tema.sombraDoOuro.opacity(0.35), radius: 0.5, y: 0.6)
+            // Sozinhas, as estrelas respiram (só no tamanho, sem perder a
+            // cor); a pensar, pulsam depressa.
+            .symbolEffect(.breathe.plain, options: .repeating.speed(0.6), isActive: !parado && estado != .aPensar)
+            .symbolEffect(.pulse, options: .repeating.speed(1.6), isActive: !parado && estado == .aPensar)
+            .symbolEffect(.bounce, options: .speed(1.4), value: celebrar + toque)
+            .frame(width: lado, height: lado)
+            .background(Tema.superficie, in: Circle())
+            .overlay {
+                Circle().strokeBorder(estado == .aPensar ? Tema.dourado.opacity(0.6) : Tema.separador, lineWidth: estado == .aPensar ? 1.2 : 1)
             }
-        }
-        .frame(width: lado, height: lado)
-        .shadow(color: Tema.sombraDoOuro.opacity(estado == .aPensar ? 0.5 : 0.18), radius: estado == .aPensar ? lado * 0.16 : 2, y: 1)
-        .animation(.smooth(duration: 0.4), value: estado)
-        .phaseAnimator([1.0, 1.14, 0.95, 1.0], trigger: celebrar) { vista, escala in
-            vista.scaleEffect(escala)
-        } animation: { _ in .spring(duration: 0.24, bounce: 0.45) }
-        .phaseAnimator([1.0, 0.88, 1.05, 1.0], trigger: toque) { vista, escala in
-            vista.scaleEffect(escala)
-        } animation: { _ in .spring(duration: 0.18, bounce: 0.5) }
-        .onChange(of: toque) { reflexoExtra = Date.now.timeIntervalSinceReferenceDate }
-        .onChange(of: celebrar) { reflexoExtra = Date.now.timeIntervalSinceReferenceDate }
-        .accessibilityHidden(true)
-    }
-
-    /// Uma faixa de luz que atravessa o mosaico na diagonal, recortada pela
-    /// forma dele. Em repouso passa de 7 em 7 s; atenta, de 3 em 3; a
-    /// pensar, sem parar. Um toque ou um pulo fazem-na passar já.
-    private func reflexo(_ t: Double) -> some View {
-        let periodo: Double = switch estado {
-        case .aPensar: 1.3
-        case .atento: 3
-        default: 7
-        }
-        let travessia = 0.9
-        let desdeOToque = t - reflexoExtra
-        let fase = desdeOToque >= 0 && desdeOToque < travessia
-            ? desdeOToque / travessia
-            : t.truncatingRemainder(dividingBy: periodo) / travessia
-        let posicao = fase <= 1 ? -1.2 + fase * 2.4 : 9
-        return LinearGradient(
-            colors: [.clear, .white.opacity(0.55), .clear],
-            startPoint: .leading, endPoint: .trailing
-        )
-        .frame(width: lado * 0.35, height: lado * 1.6)
-        .rotationEffect(.degrees(25))
-        .offset(x: lado * posicao * 0.5)
-        .blendMode(.plusLighter)
-        .frame(width: lado, height: lado)
-        .mask {
-            Image("IconeCategoria-vazio")
-                .resizable()
-                .scaledToFit()
-        }
-        .allowsHitTesting(false)
+            .sombraDeCartao()
+            .animation(.smooth(duration: 0.3), value: estado)
+            .phaseAnimator([1.0, 1.14, 0.95, 1.0], trigger: celebrar) { vista, escala in
+                vista.scaleEffect(escala)
+            } animation: { _ in .spring(duration: 0.24, bounce: 0.45) }
+            .phaseAnimator([1.0, 0.9, 1.05, 1.0], trigger: toque) { vista, escala in
+                vista.scaleEffect(escala)
+            } animation: { _ in .spring(duration: 0.18, bounce: 0.5) }
+            .accessibilityHidden(true)
     }
 }
 
@@ -140,7 +96,7 @@ struct SeloInterativo: View {
             .frame(minHeight: 48, alignment: .bottom)
 
             SeloDaLumi(lado: lado, estado: estado, toque: toques)
-                .contentShape(RoundedRectangle(cornerRadius: lado * 0.25, style: .continuous))
+                .contentShape(Circle())
                 .onTapGesture { tocar() }
                 .accessibilityElement()
                 .accessibilityLabel("Lumi")
