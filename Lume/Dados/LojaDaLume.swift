@@ -26,6 +26,7 @@ final class LojaDaLume {
         #if DEBUG
         if CommandLine.arguments.contains("-plus") { return true }
         #endif
+        if LumePlus.estaInstalacaoEDeProgramador { return true }
         return LumePlus.temPlus(comprados: comprados)
     }
 

@@ -33,4 +33,24 @@ struct LumePlusTests {
         #expect(LumePlus.poupancaDoAnual(mensal: Decimal(string: "2.99")!, anual: Decimal(string: "24.99")!) == 30)
         #expect(LumePlus.poupancaDoAnual(mensal: 0, anual: 10) == nil)
     }
+
+    @Test("Instalada pelo Xcode (perfil de programador) tem Plus; App Store, TestFlight e simulador não")
+    func versaoDeProgramador() {
+        let programador = """
+        <plist><dict><key>Entitlements</key><dict>
+            <key>get-task-allow</key>
+            <true/>
+        </dict></dict></plist>
+        """
+        let distribuicao = """
+        <plist><dict><key>Entitlements</key><dict>
+            <key>get-task-allow</key>
+            <false/>
+        </dict></dict></plist>
+        """
+        #expect(LumePlus.versaoDeProgramador(perfil: programador))
+        #expect(!LumePlus.versaoDeProgramador(perfil: distribuicao))
+        // App Store e simulador: não há perfil embutido.
+        #expect(!LumePlus.versaoDeProgramador(perfil: nil))
+    }
 }

@@ -62,6 +62,25 @@ nonisolated enum LumePlus {
         !comprados.isDisjoint(with: produtos)
     }
 
+    /// As versões que a dona instala no próprio iPhone pelo Xcode têm Plus
+    /// sem comprar. Distingue-as pelo perfil embutido: só os de programador
+    /// têm `get-task-allow` a verdadeiro. As da App Store e do TestFlight
+    /// não têm perfil ou têm-no a falso, e no simulador não há perfil —
+    /// por isso ninguém mais recebe isto.
+    static func versaoDeProgramador(perfil: String?) -> Bool {
+        guard let perfil else { return false }
+        let compacto = perfil.filter { !$0.isWhitespace }
+        return compacto.contains("<key>get-task-allow</key><true/>")
+    }
+
+    /// O perfil embutido nesta instalação, se houver (lido uma vez).
+    static let estaInstalacaoEDeProgramador: Bool = {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let dados = try? Data(contentsOf: url) else { return false }
+        // O perfil é um plist assinado (CMS); o XML vai lá dentro em claro.
+        return versaoDeProgramador(perfil: String(decoding: dados, as: UTF8.self))
+    }()
+
     /// Quanto se poupa, em %, no anual face a 12 meses do mensal.
     static func poupancaDoAnual(mensal: Decimal, anual: Decimal) -> Int? {
         let doze = mensal * 12
