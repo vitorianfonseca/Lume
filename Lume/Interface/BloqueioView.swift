@@ -142,15 +142,22 @@ private struct SeloDoCadeado: View {
 
             // Pista do anel, discreta.
             Circle()
-                .stroke(Tema.dourado.opacity(aEsperar || aAbrir ? 0.14 : 0), lineWidth: 2)
+                .stroke(Tema.dourado.opacity(aEsperar || aAbrir ? 0.18 : 0), lineWidth: 3)
                 .frame(width: diametro, height: diametro)
 
             // O anel que corre (à espera) e se fecha (ao abrir).
             Circle()
                 .trim(from: 0, to: aAbrir ? 1 : (aEsperar ? 0.28 : 0))
                 .stroke(
-                    AngularGradient(colors: [Tema.dourado.opacity(0), Tema.dourado], center: .center),
-                    style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
+                    // O gradiente cobre só o troço visível (a cauda apaga-se,
+                    // a ponta brilha); ao fechar, o anel fica todo dourado.
+                    aAbrir
+                        ? AnyShapeStyle(Tema.dourado)
+                        : AnyShapeStyle(AngularGradient(
+                            colors: [Tema.dourado.opacity(0), Tema.dourado],
+                            center: .center, startAngle: .zero, endAngle: .degrees(360 * 0.28)
+                        )),
+                    style: StrokeStyle(lineWidth: 3, lineCap: .round)
                 )
                 .frame(width: diametro, height: diametro)
                 .rotationEffect(.degrees(rodar ? 270 : -90))
