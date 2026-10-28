@@ -4,7 +4,6 @@ import SwiftUI
 /// "Trabalho e empresa": recibos verdes ou sociedade, os guias e a gestão
 /// do dinheiro da atividade.
 struct TrabalhoView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var contexto
     @Environment(EstadoDoDescobrir.self) private var estado
     @Query(sort: \Conta.nome) private var contas: [Conta]
@@ -53,25 +52,13 @@ struct TrabalhoView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Trabalho e empresa", aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: .trabalho, lado: 48)
-                }
-                simulador
-                    .exigePlus(.simuladores)
-                gerirAtividade
-                ConteudoDoTema(tema: .trabalho)
-                AvisoInformativo()
-            }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+        EcraDoDescobrir(titulo: String(localized: "Trabalho e empresa"), tema: .trabalho) {
+            simulador
+                .exigePlus(.simuladores)
+                .entrada(0)
+            gerirAtividade.entrada(1)
+            ConteudoDoTema(tema: .trabalho, ordemInicial: 2)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .background(Tema.fundo)
-        .navigationTitle("Trabalho")
-        .toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: migrar)
     }
 
@@ -84,8 +71,7 @@ struct TrabalhoView: View {
             guard let recibos, let sociedade, recibos.liquido != sociedade.liquido else { return nil }
             return recibos.liquido > sociedade.liquido ? "Recibos verdes" : "Sociedade"
         }()
-        return VStack(alignment: .leading, spacing: 14) {
-            TituloDeSeccao(titulo: "Recibos verdes ou empresa?")
+        return SeccaoDoDescobrir(titulo: "Recibos verdes ou empresa?") {
             VStack(spacing: 14) {
                 linhaDeValor("Faturação por ano", $faturacao)
                 Divisoria(recuo: 0)
@@ -106,12 +92,15 @@ struct TrabalhoView: View {
                 cartaoDeResultado("Recibos verdes", recibos, imposto: "IRS", melhor: melhor == "Recibos verdes")
                 cartaoDeResultado("Sociedade", sociedade, imposto: "IRC", melhor: melhor == "Sociedade")
             }
-            .animation(.snappy, value: melhor)
+            .animation(Tema.Movimento.mola, value: melhor)
+            .padding(.top, 2)
 
             Label("Em casos complexos, fala com um contabilista certificado.", systemImage: "person.crop.circle.badge.questionmark")
                 .font(Tema.fonte(13, .medium))
                 .foregroundStyle(Tema.castanho)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
+                .padding(.top, 2)
         }
     }
 
@@ -218,25 +207,23 @@ struct TrabalhoView: View {
     }
 
     private var gerirAtividade: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            TituloDeSeccao(titulo: "Gerir a atividade")
+        SeccaoDoDescobrir(titulo: "Gerir a atividade") {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("Conta da atividade")
                         .font(Tema.fonte(15))
                         .foregroundStyle(Tema.tinta)
                     Spacer()
-                    Picker("Conta da atividade", selection: Binding(
+                    SeletorDeFormulario(titulo: "Conta da atividade", selecao: Binding(
                         get: { contaDaAtividade },
                         set: { gravar("contaDaAtividade", $0.isEmpty ? nil : .texto($0)) }
-                    )) {
+                    ), texto: contas.first { $0.id.uuidString == contaDaAtividade }?.nome ?? String(localized: "Nenhuma")) {
                         Text("Nenhuma").tag("")
                         ForEach(contas) { conta in
                             Text(conta.nome).tag(conta.id.uuidString)
                         }
                     }
-                    .labelsHidden()
-                    .tint(Tema.castanho)
+                    .fixedSize()
                 }
                 if conta != nil {
                     Divisoria(recuo: 0)

@@ -138,7 +138,7 @@ private struct SeloDoCadeado: View {
                     center: .center, startRadius: 10, endRadius: diametro * 0.62
                 ))
                 .frame(width: diametro * 1.25, height: diametro * 1.25)
-                .scaleEffect(aAbrir ? 1.18 : (respirar ? 1.06 : 0.94))
+                .scaleEffect(aAbrir ? 1.18 : (aEsperar && respirar ? 1.06 : 1))
 
             // Pista do anel, discreta.
             Circle()
@@ -172,9 +172,23 @@ private struct SeloDoCadeado: View {
         .animation(reduzirMovimento ? nil : .smooth(duration: 0.35), value: aEsperar)
         .onAppear {
             guard !reduzirMovimento else { return }
-            withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true)) { respirar = true }
             withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) { rodar = true }
+            if aEsperar { comecarARespirar() }
         }
+        // O halo só respira enquanto o Face ID procura — parado, o ecrã
+        // fica sereno em vez de pulsar sem razão.
+        .onChange(of: aEsperar) { _, agora in
+            guard !reduzirMovimento else { return }
+            if agora {
+                comecarARespirar()
+            } else {
+                withAnimation(.smooth(duration: 0.3)) { respirar = false }
+            }
+        }
+    }
+
+    private func comecarARespirar() {
+        withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { respirar = true }
     }
 }
 

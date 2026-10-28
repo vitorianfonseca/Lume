@@ -5,7 +5,7 @@ import SwiftUI
 /// verificações para ir marcando, mais as subscrições esquecidas.
 struct RecuperaView: View {
     @Environment(\.modelContext) private var contexto
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
     @Environment(EstadoDoDescobrir.self) private var estado
     @Query private var estados: [EstadoDeVerificacao]
     @Query(sort: \Recorrente.nome) private var recorrentes: [Recorrente]
@@ -28,32 +28,32 @@ struct RecuperaView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Recupera", aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: .recupera, lado: 48)
-                }
-                resumo
-                    .padding(.bottom, 8)
-                ForEach(ordenadas) { verificacao in
-                    CartaoDeVerificacao(verificacao: verificacao, estado: estadoDe(verificacao)) { novo in
-                        marcar(verificacao, novo)
+        EcraDoDescobrir(titulo: String(localized: "Recupera"), tema: .recupera) {
+            resumo.entrada(0)
+            if !ordenadas.isEmpty {
+                SeccaoDoDescobrir(titulo: "Verificações") {
+                    VStack(spacing: 12) {
+                        ForEach(ordenadas) { verificacao in
+                            CartaoDeVerificacao(verificacao: verificacao, estado: estadoDe(verificacao)) { novo in
+                                marcar(verificacao, novo)
+                            }
+                        }
                     }
                 }
-                subscricoesEsquecidas
-                AvisoInformativo()
+                .entrada(1)
             }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            subscricoesEsquecidas.entrada(2)
         }
-        .background(Tema.fundo)
-        .navigationTitle("Recupera")
-        .toolbar(.hidden, for: .navigationBar)
-        .animation(.snappy, value: estados.map(\.estadoRaw))
     }
 
     private func marcar(_ verificacao: Verificacao, _ novo: EstadoDaVerificacao) {
+        // A verificação fecha-se e desce para o fim, com mola.
+        withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) {
+            gravar(verificacao, novo)
+        }
+    }
+
+    private func gravar(_ verificacao: Verificacao, _ novo: EstadoDaVerificacao) {
         if let existente = estados.first(where: { $0.idDaVerificacao == verificacao.id }) {
             existente.estado = novo
             existente.atualizadoEm = .now
@@ -90,8 +90,19 @@ struct RecuperaView: View {
             }
             if !estado.verificacoes.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Verificações vistas")
+                            .font(Tema.fonte(12, .medium))
+                            .foregroundStyle(Tema.tinta)
+                        Spacer(minLength: 8)
+                        Text("\(vistas) de \(estado.verificacoes.count)")
+                            .font(Tema.fonte(12, .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(Tema.castanho)
+                            .numeroAnimado(Double(vistas))
+                    }
                     BarraDeProgresso(fracao: Double(vistas) / Double(estado.verificacoes.count), altura: 5, trilho: Tema.superficie.opacity(0.8))
-                    Text("\(vistas) de \(estado.verificacoes.count) vistas · cada uma leva poucos minutos")
+                    Text("Cada uma leva poucos minutos.")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                 }
@@ -107,21 +118,19 @@ struct RecuperaView: View {
     @ViewBuilder
     private var subscricoesEsquecidas: some View {
         if !esquecidas.isEmpty {
+            SeccaoDoDescobrir(titulo: "Subscrições esquecidas") {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Subscrições esquecidas", systemImage: "play.rectangle.on.rectangle")
-                        .font(Tema.fonte(16, .semibold))
-                        .foregroundStyle(Tema.tinta)
-                    Text("Ativas, e sem confirmares que ainda as usas há mais de 3 meses.")
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(Tema.tintaSuave)
-                }
+                Text("Ativas, e sem confirmares há mais de 3 meses que ainda as usas.")
+                    .font(Tema.fonte(13))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
                 ForEach(esquecidas) { recorrente in
-                    HStack {
+                    HStack(alignment: .firstTextBaseline) {
                         Text(recorrente.nome)
                             .font(Tema.fonte(15))
                             .foregroundStyle(Tema.tinta)
-                        Spacer()
+                            .lineLimit(2)
+                        Spacer(minLength: 8)
                         Text("\(FormatadorDeMoeda.emEuros(recorrente.valor))/mês")
                             .font(Tema.fonte(14, .medium))
                             .monospacedDigit()
@@ -131,18 +140,15 @@ struct RecuperaView: View {
                 NavigationLink {
                     RecorrentesView()
                 } label: {
-                    HStack(spacing: 4) {
-                        Text("Abrir contas fixas")
-                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                    }
-                    .font(Tema.fonte(14, .medium))
-                    .foregroundStyle(Tema.castanho)
+                    LigacaoComSeta(titulo: "Abrir contas fixas")
                 }
+                .buttonStyle(EscalaAoTocar())
+                .padding(.bottom, -10)
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cartao()
-            .padding(.top, 8)
+            }
         }
     }
 }
@@ -158,6 +164,7 @@ private struct CartaoDeVerificacao: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
+        .transition(.cartao)
         .sensoryFeedback(.success, trigger: estado) { _, novo in novo == .feito }
     }
 
@@ -180,9 +187,12 @@ private struct CartaoDeVerificacao: View {
             Button("Desfazer") { aoMudar(.porVer) }
                 .font(Tema.fonte(13, .semibold))
                 .foregroundStyle(Tema.castanho)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
+        .padding(.leading, 18)
+        .padding(.trailing, 12)
+        .padding(.vertical, 6)
     }
 
     private var aberto: some View {
@@ -215,6 +225,7 @@ private struct CartaoDeVerificacao: View {
                     .foregroundStyle(Tema.tintaSuave)
                     .padding(.horizontal, 8)
                     .frame(minHeight: 48)
+                    .contentShape(Rectangle())
             }
         }
         .padding(20)

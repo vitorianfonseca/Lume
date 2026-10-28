@@ -5,7 +5,7 @@ import SwiftUI
 /// português simples. O texto é lido no iPhone; só sai dele se a pessoa
 /// tocar em "Usar o Claude".
 struct ExplicaView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     @State private var fotoEscolhida: PhotosPickerItem?
     @State private var aFotografar = false
@@ -22,106 +22,103 @@ struct ExplicaView: View {
     }
 
     var body: some View {
-        ScrollView {
+        EcraDoDescobrir(titulo: String(localized: "Explica-me isto"), tema: .explica) {
             VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Explica-me isto", aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: .explica, lado: 48)
+                if linhas.isEmpty && !aTrabalhar && explicacao == nil {
+                    convite
+                        .transition(.cartao)
                 }
 
-                VStack(alignment: .leading, spacing: 20) {
-                    if linhas.isEmpty && !aTrabalhar && explicacao == nil {
-                        convite
-                    }
-
-                    HStack(spacing: 12) {
-                        if CamaraDoTalao.disponivel {
-                            Button { aFotografar = true } label: {
-                                fonteDeImagem("Fotografar", simbolo: "camera.fill")
-                            }
-                            .buttonStyle(ToqueDeCartao())
-                        }
-                        PhotosPicker(selection: $fotoEscolhida, matching: .images) {
-                            fonteDeImagem("Escolher da galeria", simbolo: "photo.on.rectangle")
+                HStack(spacing: 12) {
+                    if CamaraDoTalao.disponivel {
+                        Button { aFotografar = true } label: {
+                            fonteDeImagem("Fotografar", simbolo: "camera.fill")
                         }
                         .buttonStyle(ToqueDeCartao())
                     }
-                    .disabled(aTrabalhar)
-
-                    if aTrabalhar {
-                        HStack(spacing: 14) {
-                            Image(systemName: "text.viewfinder")
-                                .font(.system(size: 20, weight: .medium))
-                                .foregroundStyle(Tema.castanho)
-                                .symbolEffect(.pulse, isActive: aTrabalhar)
-                                .frame(width: 44, height: 44)
-                                .background(Tema.cafe, in: Circle())
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(linhas.isEmpty ? String(localized: "A ler o documento…") : String(localized: "A explicar…"))
-                                    .font(Tema.fonte(15, .semibold))
-                                    .foregroundStyle(Tema.tinta)
-                                Text("Fica tudo no teu iPhone.")
-                                    .font(Tema.fonte(12))
-                                    .foregroundStyle(Tema.tintaSuave)
-                            }
-                            Spacer(minLength: 0)
-                            ProgressView().tint(Tema.castanho)
-                        }
-                        .padding(16)
-                        .cartao()
-                        .transition(.opacity)
+                    PhotosPicker(selection: $fotoEscolhida, matching: .images) {
+                        fonteDeImagem("Escolher da galeria", simbolo: "photo.on.rectangle")
                     }
+                    .buttonStyle(ToqueDeCartao())
+                }
+                .disabled(aTrabalhar)
 
-                    if let erro {
-                        Label(erro, systemImage: "exclamationmark.triangle.fill")
-                            .font(Tema.fonte(14, .medium))
-                            .foregroundStyle(Tema.negativo)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Tema.fundoNegativo, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-
-                    if let explicacao { cartao(explicacao) }
-
-                    if !linhas.isEmpty {
-                        if explicacao == nil && !aTrabalhar && !ExplicadorDeDocumentos.noDispositivoDisponivel {
-                            Label("A explicação precisa do Apple Intelligence ativo. Aqui está o texto que a Lume leu.",
-                                  systemImage: "sparkles")
-                                .font(Tema.fonte(13, .medium))
+                if aTrabalhar {
+                    HStack(spacing: 14) {
+                        Image(systemName: "text.viewfinder")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(Tema.castanho)
+                            .symbolEffect(.pulse, isActive: aTrabalhar)
+                            .frame(width: 44, height: 44)
+                            .background(Tema.cafe, in: Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(linhas.isEmpty ? String(localized: "A ler o documento…") : String(localized: "A explicar…"))
+                                .font(Tema.fonte(15, .semibold))
+                                .foregroundStyle(Tema.tinta)
+                            Text("Fica tudo no teu iPhone.")
+                                .font(Tema.fonte(12))
                                 .foregroundStyle(Tema.tintaSuave)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        textoReconhecido
-                        if let chaveClaude, !aTrabalhar {
-                            BotaoLume(titulo: "Usar o Claude para uma explicação melhor", simbolo: "sparkles", estilo: .secundario) {
-                                Task { await explicarComClaude(chave: chaveClaude) }
-                            }
+                        Spacer(minLength: 0)
+                        ProgressView().tint(Tema.castanho)
+                    }
+                    .padding(16)
+                    .cartao()
+                    .transition(.cartao)
+                    .accessibilityElement(children: .combine)
+                }
+
+                if let erro {
+                    Label(erro, systemImage: "exclamationmark.triangle.fill")
+                        .font(Tema.fonte(14, .medium))
+                        .foregroundStyle(Tema.negativo)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cartao(Tema.fundoNegativo)
+                        .transition(.deslizarDeCima)
+                }
+
+                if let explicacao {
+                    cartao(explicacao)
+                        .transition(.cartao)
+                }
+
+                if !linhas.isEmpty {
+                    if explicacao == nil && !aTrabalhar && !ExplicadorDeDocumentos.noDispositivoDisponivel {
+                        Label("A explicação precisa do Apple Intelligence ativo. Aqui está o texto que a Lume leu.",
+                              systemImage: "sparkles")
+                            .font(Tema.fonte(13, .medium))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    textoReconhecido
+                    if let chaveClaude, !aTrabalhar {
+                        BotaoLume(titulo: "Usar o Claude para uma explicação melhor", simbolo: "sparkles", estilo: .secundario) {
+                            Task { await explicarComClaude(chave: chaveClaude) }
                         }
                     }
                 }
-                .exigePlus(.explica)
-
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 11, weight: .semibold))
-                        .padding(.top, 1)
-                    Text("Nada sai do iPhone sem tu tocares em Usar o Claude.")
-                        .font(Tema.fonte(12))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Tema.tintaSuave)
-                .padding(.top, 4)
-                AvisoInformativo()
             }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            .exigePlus(.explica)
+            .entrada(0)
+
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(.top, 1)
+                Text("Nada sai do iPhone sem tu tocares em «Usar o Claude».")
+                    .font(Tema.fonte(12))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Tema.tintaSuave)
+            .entrada(1)
         }
-        .background(Tema.fundo)
-        .navigationTitle("Explica-me isto")
-        .toolbar(.hidden, for: .navigationBar)
-        .animation(.snappy, value: explicacao)
-        .animation(.snappy, value: aTrabalhar)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: explicacao)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: aTrabalhar)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: erro)
+        .sensoryFeedback(.error, trigger: erro) { _, novo in novo != nil }
+        .sensoryFeedback(.success, trigger: explicacao) { _, nova in nova != nil }
         .onChange(of: fotoEscolhida) {
             guard let fotoEscolhida else { return }
             Task {
@@ -245,7 +242,7 @@ struct ExplicaView: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
             }
             Text("Explicação automática — confirma sempre no documento original.")
                 .font(Tema.fonte(11))
@@ -266,20 +263,23 @@ struct ExplicaView: View {
     }
 
     private var textoReconhecido: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 2) {
             Button {
-                withAnimation(.snappy) { textoAberto.toggle() }
+                withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { textoAberto.toggle() }
             } label: {
                 HStack {
                     Legenda(String(localized: "Texto lido (\(linhas.count) linhas)"))
                     Spacer()
-                    Image(systemName: textoAberto ? "chevron.up" : "chevron.down")
+                    Image(systemName: "chevron.down")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Tema.tintaFosca)
+                        .rotationEffect(.degrees(textoAberto ? 180 : 0))
                 }
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityHint(textoAberto ? String(localized: "Mostra menos") : String(localized: "Mostra o texto todo"))
             Text(texto)
                 .font(Tema.fonte(13))
                 .foregroundStyle(Tema.tinta)
@@ -287,7 +287,9 @@ struct ExplicaView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18)
+        .padding(.horizontal, 18)
+        .padding(.top, 6)
+        .padding(.bottom, 18)
         .cartao()
     }
 }

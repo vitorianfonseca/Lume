@@ -13,6 +13,8 @@ struct DividasView: View {
     @State private var extraMensal: Decimal = 0
     @State private var aCriar = false
     @State private var emEdicao: Divida?
+    @State private var aEliminar: Divida?
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     private var totalEmDivida: Decimal { dividas.reduce(Decimal.zero) { $0 + $1.saldo } }
     private var totalPorMes: Decimal { dividas.reduce(Decimal.zero) { $0 + $1.prestacao } }
@@ -25,19 +27,46 @@ struct DividasView: View {
                             texto: String(localized: "Junta créditos, cartões e compras a prestações para ver quanto custam e quando ficas livre."))
                     .frame(maxWidth: .infinity)
                     .padding(.top, 16)
+                    .entrada(0)
             } else {
                 resumo
-                if fracionados >= 2 { alertaDeFracionados }
+                    .entrada(0)
+                if fracionados >= 2 {
+                    alertaDeFracionados
+                        .transition(.deslizarDeCima)
+                }
                 lista
+                    .entrada(1)
                 plano
                     .exigePlus(.planoDeDividas)
+                    .entrada(2)
             }
             BotaoLume(titulo: "Adicionar dívida", simbolo: "plus", estilo: dividas.isEmpty ? .principal : .secundario) {
                 aCriar = true
             }
+            .entrada(dividas.isEmpty ? 1 : 3)
         }
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: dividas.count)
         .sheet(isPresented: $aCriar) { NovaDividaView(divida: nil) }
         .sheet(item: $emEdicao) { NovaDividaView(divida: $0) }
+        .confirmationDialog(
+            "Eliminar esta dívida?",
+            isPresented: Binding(
+                get: { aEliminar != nil },
+                set: { if !$0 { aEliminar = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: aEliminar
+        ) { divida in
+            Button("Eliminar", role: .destructive) {
+                SomDoSistema.aviso.tocar()
+                contexto.delete(divida)
+                try? contexto.save()
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: { divida in
+            Text("\(divida.nome) · \(FormatadorDeMoeda.texto(divida.saldo)) em dívida. Não é possível desfazer.")
+        }
     }
 
     // MARK: - Resumo
@@ -51,6 +80,7 @@ struct DividasView: View {
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                     ValorEmEuros(valor: totalEmDivida, tamanho: 26)
+                        .numeroAnimado(totalEmDivida)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
@@ -61,6 +91,7 @@ struct DividasView: View {
                         .font(Tema.fonte(17, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Tema.tinta)
+                        .numeroAnimado(totalPorMes)
                 }
             }
             if rendimentoDoMes > 0 {
@@ -79,11 +110,15 @@ struct DividasView: View {
     }
 
     private var alertaDeFracionados: some View {
-        Label("Tens \(fracionados) pagamentos fracionados ao mesmo tempo. Somados, pesam como um crédito.",
-              systemImage: "exclamationmark.triangle")
+        // Ícone em cima, alinhado com a primeira linha do texto.
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle")
+            Text("Tens \(fracionados) pagamentos fracionados ao mesmo tempo. Somados, pesam como um crédito.")
+                .fixedSize(horizontal: false, vertical: true)
+        }
             .font(Tema.fonte(13, .medium))
             .foregroundStyle(Tema.aviso)
-            .padding(14)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Tema.fundoDoAviso, in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
     }
@@ -94,7 +129,7 @@ struct DividasView: View {
         VStack(spacing: 0) {
             ForEach(Array(dividas.enumerated()), id: \.element.id) { indice, divida in
                 if indice > 0 {
-                    Rectangle().fill(Tema.separador).frame(height: 1).padding(.leading, 60)
+                    Divider().overlay(Tema.separador).padding(.leading, 62)
                 }
                 Button { emEdicao = divida } label: {
                     HStack(spacing: 12) {
@@ -116,18 +151,24 @@ struct DividasView: View {
                             .font(Tema.fonte(15, .semibold))
                             .monospacedDigit()
                             .foregroundStyle(Tema.tinta)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Tema.placeholder)
                     }
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 16)
                     .padding(.vertical, 12)
+                    .frame(minHeight: 60)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(EscalaAoTocar())
+                .accessibilityHint("Abre a dívida para editar")
                 .contextMenu {
-                    Button("Eliminar dívida", role: .destructive) {
-                        contexto.delete(divida)
-                        try? contexto.save()
+                    Button("Editar", systemImage: "pencil") { emEdicao = divida }
+                    Button("Eliminar dívida", systemImage: "trash", role: .destructive) {
+                        aEliminar = divida
                     }
                 }
+                .transition(.cartao)
             }
         }
         .padding(.vertical, 4)
@@ -157,14 +198,19 @@ struct DividasView: View {
             }
             Rectangle().fill(Tema.separador).frame(height: 1)
             if let resultado {
+                // Ao mudar o extra ou o método, os números rodam no sítio.
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Livre em \(resultado.dataLivre.formatted(.dateTime.month(.wide).year().locale(FormatadorDeMoeda.localidade)))")
                         .font(Tema.fonte(20, .semibold))
                         .foregroundStyle(Tema.tinta)
                     Text("\(resultado.meses) meses · juros \(FormatadorDeMoeda.texto(resultado.jurosTotais))")
                         .font(Tema.fonte(13))
+                        .monospacedDigit()
                         .foregroundStyle(Tema.tintaSuave)
                 }
+                .contentTransition(.numericText())
+                .animation(Tema.Movimento.suave, value: resultado.meses)
+                .animation(Tema.Movimento.suave, value: resultado.jurosTotais)
             } else {
                 Label("As prestações não cobrem os juros", systemImage: "exclamationmark.triangle")
                     .font(Tema.fonte(14, .medium))
@@ -174,7 +220,7 @@ struct DividasView: View {
                 .font(Tema.fonte(11))
                 .foregroundStyle(Tema.tintaSuave)
         }
-        .padding(18)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
     }

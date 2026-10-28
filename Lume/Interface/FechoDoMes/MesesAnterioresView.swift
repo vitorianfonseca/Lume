@@ -45,6 +45,8 @@ struct MesesAnterioresView: View {
                         titulo: String(localized: "Ainda não há meses fechados"),
                         texto: String(localized: "Volta aqui depois do fim do primeiro mês com movimentos registados.")
                     )
+                    .padding(.top, 24)
+                    .entrada(0)
                 } else {
                     VStack(spacing: 0) {
                         ForEach(mesesComDados) { item in
@@ -62,10 +64,12 @@ struct MesesAnterioresView: View {
                                         .font(.system(size: 12, weight: .semibold))
                                         .foregroundStyle(Tema.placeholder)
                                 }
-                                .padding(.vertical, 14)
+                                .frame(minHeight: 52)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityHint("Abre o resumo do mês")
                             if item.id != mesesComDados.last?.id {
                                 Divider().overlay(Tema.separador)
                             }
@@ -73,10 +77,11 @@ struct MesesAnterioresView: View {
                     }
                     .padding(.horizontal, 16)
                     .cartao()
+                    .entrada(0)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)

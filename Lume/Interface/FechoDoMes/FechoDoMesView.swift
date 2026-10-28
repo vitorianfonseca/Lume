@@ -14,6 +14,7 @@ private enum CartaoDeFecho {
 struct FechoDoMesView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverLigado
 
     @Query(sort: \Transacao.data) private var todasAsTransacoes: [Transacao]
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
@@ -113,9 +114,15 @@ struct FechoDoMesView: View {
 
             if let resultado, !cartoes.isEmpty {
                 VStack(spacing: 0) {
-                    barraDeProgresso
-                        .padding(.horizontal, Tema.margemDoEcra)
-                        .padding(.top, 8)
+                    // A barra das histórias em cima, a toda a largura, e o ×
+                    // por baixo dela — antes ficava por cima da barra.
+                    VStack(alignment: .trailing, spacing: 10) {
+                        barraDeProgresso
+                        BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
+                            .padding(.trailing, Tema.topoDaFolha - Tema.margemDoEcra)
+                    }
+                    .padding(.horizontal, Tema.margemDoEcra)
+                    .padding(.top, 8)
 
                     ZStack {
                         ForEach(Array(cartoes.enumerated()), id: \.offset) { posicao, tipo in
@@ -128,12 +135,20 @@ struct FechoDoMesView: View {
                             }
                         }
                     }
-                    .animation(reduzirMovimento ? nil : .easeInOut(duration: 0.25), value: indice)
-                }
-                .overlay(alignment: .topTrailing) {
-                    BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
+                    .animation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento), value: indice)
+
+                    // Com o VoiceOver não há toques nas margens nem gestos:
+                    // botões explícitos para andar entre os cartões.
+                    if voiceOverLigado {
+                        HStack(spacing: 10) {
+                            BotaoLume(titulo: "Anterior", simbolo: "chevron.left", estilo: .secundario) { recuar() }
+                                .disabled(indice == 0)
+                            BotaoLume(titulo: "Seguinte", simbolo: "chevron.right", estilo: .secundario) { avancar() }
+                                .disabled(indice >= cartoes.count - 1)
+                        }
                         .padding(.horizontal, Tema.margemDoEcra)
-                        .padding(.top, 8)
+                        .padding(.bottom, 12)
+                    }
                 }
                 .contentShape(Rectangle())
                 .gesture(
@@ -183,6 +198,9 @@ struct FechoDoMesView: View {
                     .frame(height: 3)
             }
         }
+        .animation(Tema.Movimento.ou(Tema.Movimento.rapido, reduzir: reduzirMovimento), value: indice)
+        .accessibilityElement()
+        .accessibilityLabel("Cartão \(indice + 1) de \(cartoes.count)")
     }
 
     @ViewBuilder
@@ -534,6 +552,7 @@ private struct CartaoDeFechoFinal: View {
     let resultado: FechoDoMes.Resultado
     @Binding var partilharSoPercentagens: Bool
 
+    @Environment(\.dismiss) private var dismiss
     @State private var imagemPartilhavel: Image?
 
     var body: some View {
@@ -548,7 +567,7 @@ private struct CartaoDeFechoFinal: View {
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .tint(Tema.dourado)
-                    .frame(maxWidth: 260)
+                    .frame(maxWidth: 260, minHeight: 44)
 
                 if let imagemPartilhavel {
                     ShareLink(
@@ -565,6 +584,9 @@ private struct CartaoDeFechoFinal: View {
                     .buttonStyle(EstiloDeBotaoLume(estilo: .principal))
                     .frame(maxWidth: 260)
                 }
+
+                // O fim das histórias: uma saída clara, sem ter de procurar o ×.
+                BotaoLume(titulo: "Concluir", estilo: .texto) { dismiss() }
             }
             .task(id: partilharSoPercentagens) {
                 imagemPartilhavel = renderizar()

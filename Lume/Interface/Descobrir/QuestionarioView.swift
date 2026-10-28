@@ -11,15 +11,31 @@ struct QuestionarioView: View {
 
     @Environment(\.modelContext) private var contexto
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     @State private var respostas = Respostas()
     @State private var atual: String?
     /// A rever um bloco: ao chegar ao fim dele, volta ao resumo.
     @State private var aRever: String?
     @State private var carregado = false
+    /// Para que lado vai a pergunta seguinte: a avançar entra pela direita,
+    /// a voltar entra pela esquerda — o gesto bate certo com o sentido.
+    @State private var aAvancar = true
+    /// Sobe quando se chega ao fim, para o toque de sucesso.
+    @State private var concluidos = 0
 
     private var visiveis: [Pergunta] { Questionario.visiveis(pacote, respostas) }
     private var pergunta: Pergunta? { atual.flatMap { id in visiveis.first { $0.id == id } } }
+
+    /// A pergunta nova entra do lado para onde se vai; a antiga só
+    /// desvanece (a direção dela ficaria desatualizada a meio da troca).
+    private var transicaoDaPergunta: AnyTransition {
+        guard !reduzirMovimento else { return .opacity }
+        return .asymmetric(
+            insertion: .move(edge: aAvancar ? .trailing : .leading).combined(with: .opacity),
+            removal: .opacity
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -29,15 +45,24 @@ struct QuestionarioView: View {
                     responder(pergunta, valor)
                 }
                 .id(pergunta.id)
-                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                        removal: .opacity))
+                .transition(transicaoDaPergunta)
             } else {
                 feito
+                    .transition(.opacity)
             }
         }
         .background(Tema.fundo)
-        .animation(.snappy, value: atual)
+        .sensoryFeedback(.success, trigger: concluidos)
         .onAppear(perform: carregar)
+    }
+
+    /// Muda de pergunta com a curva da Lume (ou sem animação, se pedido).
+    private func irPara(_ id: String?, avancar: Bool) {
+        aAvancar = avancar
+        withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) {
+            atual = id
+        }
+        if id == nil && avancar { concluidos += 1 }
     }
 
     private func carregar() {
@@ -62,55 +87,87 @@ struct QuestionarioView: View {
             // Rever um bloco: a pergunta seguinte do mesmo bloco, ou o fim.
             let doBloco = visiveis.filter { $0.bloco == aRever }
             let indice = doBloco.firstIndex { $0.id == pergunta.id }
-            atual = indice.flatMap { doBloco.indices.contains($0 + 1) ? doBloco[$0 + 1].id : nil }
-            if atual == nil { self.aRever = nil }
+            let seguinte = indice.flatMap { doBloco.indices.contains($0 + 1) ? doBloco[$0 + 1].id : nil }
+            if seguinte == nil { self.aRever = nil }
+            irPara(seguinte, avancar: true)
         } else {
-            atual = Questionario.seguinte(pacote, respostas)?.id
+            irPara(Questionario.seguinte(pacote, respostas)?.id, avancar: true)
         }
     }
 
+    /// Voltar leva à pergunta anterior. A rever um bloco, não sai dele: da
+    /// primeira pergunta volta ao resumo, em vez de fechar o questionário.
     private func voltar() {
-        guard let atual, let indice = visiveis.firstIndex(where: { $0.id == atual }), indice > 0 else {
-            dismiss()
+        guard let atual else { return dismiss() }
+        let lista = aRever.map { bloco in visiveis.filter { $0.bloco == bloco } } ?? visiveis
+        guard let indice = lista.firstIndex(where: { $0.id == atual }), indice > 0 else {
+            if aRever != nil {
+                aRever = nil
+                irPara(nil, avancar: false)
+            } else {
+                dismiss()
+            }
             return
         }
-        self.atual = visiveis[indice - 1].id
+        irPara(lista[indice - 1].id, avancar: false)
+    }
+
+    /// Na primeira pergunta (fora de uma revisão), voltar fecha.
+    private var voltarFecha: Bool {
+        guard aRever == nil, let atual else { return true }
+        return visiveis.first?.id == atual
     }
 
     // MARK: - Barra de cima
 
+    /// Voltar/fechar à esquerda e "Sair" à direita, na mesma linha e à
+    /// mesma distância do topo e do lado (como o `CabecalhoDeEcra`). Por
+    /// baixo, o progresso: o nome do bloco, "3 de 5" nesse bloco e uma barra
+    /// com um segmento por bloco — o que se conta e o que se vê batem certo.
     private var barraDeCima: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                BotaoRedondo(simbolo: pergunta == nil ? "xmark" : "chevron.left", rotulo: pergunta == nil ? String(localized: "Fechar") : String(localized: "Voltar")) {
+                let fecha = pergunta == nil || voltarFecha
+                BotaoRedondo(simbolo: fecha ? "xmark" : "chevron.left", rotulo: fecha ? String(localized: "Fechar") : String(localized: "Voltar")) {
                     pergunta == nil ? dismiss() : voltar()
                 }
+                .contentTransition(.symbolEffect(.replace))
                 Spacer()
-                if pergunta != nil {
+                if pergunta != nil && !voltarFecha {
                     Button("Sair") { dismiss() }
                         .font(Tema.fonte(14, .medium))
                         .foregroundStyle(Tema.castanho)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                        .accessibilityHint(String(localized: "As respostas já dadas ficam guardadas"))
                 }
             }
+            .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
             if let pergunta {
-                let bloco = Questionario.blocos(pacote, respostas).first { $0.bloco == pergunta.bloco }
+                let blocos = Questionario.blocos(pacote, respostas)
+                let bloco = blocos.first { $0.bloco == pergunta.bloco }
                 let indice = visiveis.filter { $0.bloco == pergunta.bloco }.firstIndex { $0.id == pergunta.id } ?? 0
-                HStack(alignment: .firstTextBaseline) {
-                    Legenda(pergunta.bloco)
-                    Spacer()
-                    Text("\(indice + 1) de \(bloco?.total ?? 1)")
-                        .font(Tema.fonte(12, .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(Tema.tintaSuave)
-                        .contentTransition(.numericText())
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Legenda(pergunta.bloco)
+                            .contentTransition(.opacity)
+                        Spacer()
+                        Text("Pergunta \(indice + 1) de \(bloco?.total ?? 1)")
+                            .font(Tema.fonte(12, .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(Tema.tintaSuave)
+                            .numeroAnimado(Double(indice))
+                    }
+                    BarraPorBlocos(blocos: blocos, atual: pergunta.bloco)
                 }
-                .padding(.top, 8)
-                // A barra mostra o questionário todo; o bloco vai por cima.
-                BarraDeProgresso(fracao: Questionario.progresso(pacote, respostas), altura: 6)
+                .padding(.horizontal, Tema.margemDoEcra)
+                .padding(.top, 4)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "\(pergunta.bloco), pergunta \(indice + 1) de \(bloco?.total ?? 1)"))
+                .accessibilityValue(String(localized: "\(Int((Questionario.progresso(pacote, respostas) * 100).rounded())) por cento do questionário respondido"))
             }
         }
-        .padding(.horizontal, Tema.margemDoEcra)
-        .padding(.top, 12)
+        .padding(.top, Tema.topoDaFolha)
     }
 
     // MARK: - Feito
@@ -156,8 +213,10 @@ struct QuestionarioView: View {
                 .padding(22)
                 .cartaoCafe()
                 .padding(.top, 16)
+                .entrada(0)
 
                 BotaoLume(titulo: "Ver os apoios", simbolo: "arrow.right") { dismiss() }
+                    .entrada(1)
 
                 VStack(alignment: .leading, spacing: 12) {
                     TituloDeSeccao(titulo: "Rever respostas")
@@ -167,7 +226,7 @@ struct QuestionarioView: View {
                             if indice > 0 { Divisoria() }
                             Button {
                                 aRever = bloco.bloco
-                                atual = visiveis.first { $0.bloco == bloco.bloco }?.id
+                                irPara(visiveis.first { $0.bloco == bloco.bloco }?.id, avancar: true)
                             } label: {
                                 HStack(spacing: 12) {
                                     Text(bloco.bloco)
@@ -178,6 +237,7 @@ struct QuestionarioView: View {
                                         Image(systemName: "checkmark.circle.fill")
                                             .font(.system(size: 15))
                                             .foregroundStyle(Tema.castanho)
+                                            .accessibilityLabel(String(localized: "Completo"))
                                     } else {
                                         Text("\(bloco.respondidas) de \(bloco.total)")
                                             .font(Tema.fonte(13))
@@ -198,7 +258,9 @@ struct QuestionarioView: View {
                     .padding(.vertical, 4)
                     .cartao()
                 }
+                .entrada(2)
                 AvisoInformativo()
+                    .entrada(3)
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.bottom, 24)
@@ -222,7 +284,7 @@ struct QuestionarioView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -270,8 +332,8 @@ private struct EcraDePergunta: View {
                                 .font(Tema.fonte(14, .semibold))
                         }
                         .foregroundStyle(Tema.castanho)
-                        .padding(.horizontal, 16)
-                        .frame(height: 38)
+                        .padding(.horizontal, 18)
+                        .frame(height: 44)
                         .background(Tema.bege, in: Capsule())
                     }
                     .buttonStyle(ToqueDeCartao())
@@ -343,7 +405,7 @@ private struct EcraDePergunta: View {
                         RoundedRectangle(cornerRadius: 20)
                             .strokeBorder(focado ? Tema.castanho.opacity(0.45) : .clear, lineWidth: 1.5)
                     }
-                    .animation(.snappy(duration: 0.2), value: focado)
+                    .animation(Tema.Movimento.rapido, value: focado)
                 BotaoLume(titulo: "Seguinte") {
                     if let valor = Self.decimal(numero) { aoResponder(.numero(valor)) }
                 }
@@ -377,7 +439,7 @@ private struct EcraDePergunta: View {
 
     private func escolher(_ id: String, _ valor: ValorDeResposta) {
         guard tocada == nil else { return }
-        withAnimation(.snappy(duration: 0.18)) { tocada = id }
+        withAnimation(Tema.Movimento.rapido) { tocada = id }
         Task {
             try? await Task.sleep(for: .milliseconds(240))
             aoResponder(valor)
@@ -410,9 +472,35 @@ private struct EcraDePergunta: View {
             .contentShape(RoundedRectangle(cornerRadius: 18))
         }
         .buttonStyle(ToqueDeCartao())
-        .animation(.snappy(duration: 0.18), value: selecionada)
+        .animation(Tema.Movimento.rapido, value: selecionada)
         .sensoryFeedback(.selection, trigger: selecionada)
         .accessibilityAddTraits(selecionada ? [.isSelected] : [])
+    }
+}
+
+/// O progresso do questionário em segmentos, um por bloco: cada um enche
+/// com as respostas desse bloco e o bloco onde se está fica mais escuro.
+private struct BarraPorBlocos: View {
+    let blocos: [(bloco: String, total: Int, respondidas: Int)]
+    let atual: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(blocos, id: \.bloco) { bloco in
+                let fracao = bloco.total > 0 ? Double(min(bloco.respondidas, bloco.total)) / Double(bloco.total) : 0
+                GeometryReader { geometria in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(bloco.bloco == atual ? Tema.castanho.opacity(0.22) : Tema.bege)
+                        Capsule()
+                            .fill(Tema.douradoDaBarra)
+                            .frame(width: geometria.size.width * fracao)
+                    }
+                }
+                .frame(height: 5)
+            }
+        }
+        .animation(Tema.Movimento.suave, value: blocos.map(\.respondidas))
+        .accessibilityHidden(true)
     }
 }
 

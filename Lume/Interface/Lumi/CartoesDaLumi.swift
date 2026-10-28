@@ -13,6 +13,10 @@ struct CartaoDeGastosDaLumi: View {
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
 
     private var maior: Decimal { resumo.categorias.map(\.valor).max() ?? 1 }
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    /// As barras crescem do zero quando o cartão aparece: lê-se a
+    /// proporção a formar-se, em vez de um bloco estático.
+    @State private var barrasCheias = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -49,7 +53,7 @@ struct CartaoDeGastosDaLumi: View {
                                 Capsule().fill(Tema.bege)
                                     .overlay(alignment: .leading) {
                                         Capsule().fill(Tema.douradoDaBarra)
-                                            .frame(width: max(6, geo.size.width * fracao(linha.valor)))
+                                            .frame(width: max(6, geo.size.width * fracao(linha.valor) * (barrasCheias || reduzirMovimento ? 1 : 0)))
                                     }
                             }
                             .frame(height: 6)
@@ -82,6 +86,10 @@ struct CartaoDeGastosDaLumi: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
+        .onAppear {
+            guard !barrasCheias, !reduzirMovimento else { return }
+            withAnimation(Tema.Movimento.mola.delay(0.12)) { barrasCheias = true }
+        }
     }
 
     private func fracao(_ valor: Decimal) -> CGFloat {
@@ -243,21 +251,27 @@ struct CartaoDeSubscricaoDaLumi: View {
                     .foregroundStyle(Tema.castanho)
             }
 
-            switch estado {
-            case .proposta:
-                HStack(spacing: 10) {
-                    BotaoLume(titulo: String(localized: "Cancelar"), simbolo: "xmark.circle", estilo: .secundario, acao: aoCancelar)
-                    BotaoLume(titulo: String(localized: "Manter"), estilo: .secundario, acao: aoManter)
+            Group {
+                switch estado {
+                case .proposta:
+                    // "Quero cancelar", não só "Cancelar": ao lado de
+                    // "Manter", "Cancelar" lia-se como fechar o cartão.
+                    HStack(spacing: 10) {
+                        BotaoLume(titulo: String(localized: "Quero cancelar"), simbolo: "xmark.circle", estilo: .secundario, acao: aoCancelar)
+                        BotaoLume(titulo: String(localized: "Manter"), estilo: .secundario, acao: aoManter)
+                    }
+                case .feito:
+                    EstadoFinal(texto: String(localized: "A preparar o cancelamento"), simbolo: "arrow.turn.down.right")
+                case .recusado:
+                    EstadoFinal(texto: String(localized: "Fica. Volto a perguntar daqui a 3 meses."), simbolo: "checkmark")
                 }
-            case .feito:
-                EstadoFinal(texto: String(localized: "A preparar o cancelamento"), simbolo: "arrow.turn.down.right")
-            case .recusado:
-                EstadoFinal(texto: String(localized: "Fica. Volto a perguntar daqui a 3 meses."), simbolo: "checkmark")
             }
+            .transition(.opacity.combined(with: .scale(scale: 0.97)))
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
+        .animation(Tema.Movimento.mola, value: estado)
     }
 
     static func texto(_ motivo: AnaliseDaLumi.MotivoDeRevisao) -> String {
@@ -283,18 +297,29 @@ private struct PontoAntes: LabelStyle {
     }
 }
 
+/// O fim de um cartão: o que ficou feito, com o ícone a dar um salto ao
+/// chegar para confirmar a ação.
 private struct EstadoFinal: View {
     let texto: String
     let simbolo: String
+    @State private var chegou = false
 
     var body: some View {
-        Label(texto, systemImage: simbolo)
-            .font(Tema.fonte(13, .semibold))
-            .foregroundStyle(Tema.castanho)
-            .padding(.horizontal, 14)
-            .frame(height: 40)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Tema.cafe, in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
+        Label {
+            Text(texto)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: simbolo)
+                .symbolEffect(.bounce, value: chegou)
+        }
+        .font(Tema.fonte(13, .semibold))
+        .foregroundStyle(Tema.castanho)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(minHeight: 44)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Tema.cafe, in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
+        .onAppear { chegou = true }
     }
 }
 
@@ -326,6 +351,7 @@ struct CartaoDeCancelarDaLumi: View {
                     .foregroundStyle(Tema.castanho)
             }
 
+            Group {
             switch estado {
             case .proposta:
                 VStack(spacing: 0) {
@@ -338,7 +364,12 @@ struct CartaoDeCancelarDaLumi: View {
                     linha(copiado ? String(localized: "Pedido copiado") : String(localized: "Copiar o pedido de cancelamento"),
                           simbolo: copiado ? "checkmark" : "doc.on.doc") {
                         UIPasteboard.general.string = texto
-                        copiado = true
+                        withAnimation(Tema.Movimento.rapido) { copiado = true }
+                        // Volta ao normal, para se poder copiar outra vez.
+                        Task {
+                            try? await Task.sleep(for: .seconds(2.5))
+                            withAnimation(Tema.Movimento.rapido) { copiado = false }
+                        }
                     }
                     Divider().overlay(Tema.separador)
                     ShareLink(item: texto) {
@@ -347,7 +378,7 @@ struct CartaoDeCancelarDaLumi: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 14)
-                .background(Tema.fundo, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Tema.fundo, in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
 
                 Text("Quando o serviço confirmar, marca aqui para deixar de contar no teu mês.")
                     .font(Tema.fonte(12))
@@ -364,12 +395,15 @@ struct CartaoDeCancelarDaLumi: View {
             case .recusado:
                 EstadoFinal(texto: String(localized: "Mantida"), simbolo: "checkmark")
             }
+            }
+            .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
+        .animation(Tema.Movimento.mola, value: estado)
         .manageSubscriptionsSheet(isPresented: $assinaturasDaApple)
-        .sensoryFeedback(.success, trigger: copiado)
+        .sensoryFeedback(.success, trigger: copiado) { _, novo in novo }
     }
 
     private func linha(_ titulo: String, simbolo: String, acao: @escaping () -> Void) -> some View {
@@ -390,6 +424,7 @@ private struct LinhaDeAcao: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Tema.castanho)
                 .frame(width: 22)
+                .contentTransition(.symbolEffect(.replace))
             Text(titulo)
                 .font(Tema.fonte(14, .medium))
                 .foregroundStyle(Tema.tinta)
@@ -400,6 +435,7 @@ private struct LinhaDeAcao: View {
                 .foregroundStyle(Tema.tintaSuave)
         }
         .padding(.vertical, 13)
+        .frame(minHeight: 48)
         .contentShape(Rectangle())
     }
 }
@@ -444,28 +480,32 @@ struct CartaoDeRepartirDaLumi: View {
                             .font(Tema.fonte(15, .semibold))
                             .monospacedDigit()
                             .foregroundStyle(Tema.tinta)
-                            .contentTransition(.numericText())
+                            .numeroAnimado(parte.valor)
                     }
                     .accessibilityElement(children: .combine)
                 }
             }
 
-            switch estado {
-            case .proposta:
-                HStack(spacing: 10) {
-                    BotaoLume(titulo: String(localized: "Aplicar"), simbolo: "checkmark", acao: aoAplicar)
-                    BotaoLume(titulo: String(localized: "Ajustar"), simbolo: "slider.horizontal.3", estilo: .secundario, acao: aoAjustar)
+            Group {
+                switch estado {
+                case .proposta:
+                    HStack(spacing: 10) {
+                        BotaoLume(titulo: String(localized: "Aplicar"), simbolo: "checkmark", acao: aoAplicar)
+                        BotaoLume(titulo: String(localized: "Ajustar"), simbolo: "slider.horizontal.3", estilo: .secundario, acao: aoAjustar)
+                    }
+                case .feito:
+                    EstadoFinal(texto: String(localized: "Aplicado aos limites deste mês"), simbolo: "checkmark.seal")
+                case .recusado:
+                    EstadoFinal(texto: String(localized: "Proposta fora de prazo"), simbolo: "clock.arrow.circlepath")
                 }
-            case .feito:
-                EstadoFinal(texto: String(localized: "Aplicado aos limites deste mês"), simbolo: "checkmark.seal")
-            case .recusado:
-                EstadoFinal(texto: String(localized: "Proposta fora de prazo"), simbolo: "clock.arrow.circlepath")
             }
+            .transition(.opacity.combined(with: .scale(scale: 0.97)))
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
-        .animation(.snappy, value: partes)
+        .animation(Tema.Movimento.mola, value: partes)
+        .animation(Tema.Movimento.mola, value: estado)
     }
 
     @ViewBuilder
@@ -537,7 +577,7 @@ struct AjustarReparticaoView: View {
                                     .font(Tema.fonte(14))
                                     .monospacedDigit()
                                     .foregroundStyle(Tema.tintaSuave)
-                                    .contentTransition(.numericText())
+                                    .numeroAnimado(partes[i].valor)
                             }
                             Spacer()
                             if i != indiceDaFolga {

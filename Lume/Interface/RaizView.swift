@@ -7,15 +7,15 @@ import UIKit
 /// pelo avatar do Resumo. Ícones nunca em preto puro.
 struct RaizView: View {
     enum Separador: Hashable {
-        case resumo, movimentos, registar, planear, descobrir, lumi
+        case resumo, movimentos, registar, planear, documentos, descobrir, lumi
     }
 
     // A app abre logo no Registar — é a ação mais provável ao abrir a app.
     @State private var separador = Separador.registar
     /// O separador do TabView por baixo enquanto a Lumi está aberta.
     @State private var ultimoDaBarra: Separador = .registar
-    @State private var abrirDocumentos = false
-    @State private var documentosADigitalizar = false
+    /// Abrir a câmara de documentos assim que o separador aparecer.
+    @State private var digitalizarAgora = false
     @State private var modoDeRegisto = ModoDeRegisto.texto
     @State private var pedidoDeEscuta = 0
     @State private var tecladoVisivel = false
@@ -227,14 +227,27 @@ struct RaizView: View {
                     .modifier(ConteudoDeSeparador())
             }
         }
-        // A Lumi fica fora do TabView: com seis separadores o iPhone mete o
-        // sexto num "Mais" automático. Fica por cima, com a mesma barra.
+        // Os Documentos e a Lumi ficam fora do TabView: com mais de cinco
+        // separadores o iPhone mete os restantes num "Mais" automático.
+        // Ficam por cima, com a mesma barra.
         .overlay {
-            if separador == .lumi {
+            switch separador {
+            case .documentos:
+                NavigationStack {
+                    DocumentosView(digitalizarAgora: $digitalizarAgora)
+                }
+                .modifier(ConteudoDeSeparador())
+            case .lumi:
                 LumiView(emSeparador: true)
                     .modifier(ConteudoDeSeparador())
                     .transition(.opacity)
+            default:
+                EmptyView()
             }
+        }
+        .environment(\.abrirDocumentos) { digitalizar in
+            if digitalizar { digitalizarAgora = true }
+            irPara(.documentos)
         }
         .id(codigoDaMoeda)
         .environment(estadoDoDescobrir)
@@ -250,11 +263,6 @@ struct RaizView: View {
             }
         }
         .sheet(isPresented: $abrirPlus) { AssinaturaView() }
-        .sheet(isPresented: $abrirDocumentos) {
-            NavigationStack {
-                DocumentosView(aoFechar: { abrirDocumentos = false }, comecarADigitalizar: documentosADigitalizar)
-            }
-        }
         .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
             DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
                 .environment(estadoDoDescobrir)
@@ -263,9 +271,9 @@ struct RaizView: View {
             // Com o teclado aberto a barra sai de cena, como a nativa, em
             // vez de subir e ficar colada por cima do teclado.
             if !tecladoVisivel {
-                BarraDeSeparadores(ativo: separador, aoEscolher: { irPara($0) }, aoAbrirDocumentos: { digitalizar in
-                    documentosADigitalizar = digitalizar
-                    abrirDocumentos = true
+                BarraDeSeparadores(ativo: separador, aoEscolher: { irPara($0) }, aoDigitalizar: {
+                    digitalizarAgora = true
+                    irPara(.documentos)
                 })
                     .ignoresSafeArea(.keyboard)
                     .transition(.opacity)
@@ -407,8 +415,8 @@ struct RaizView: View {
             case "plus": abrirPlus = true
             case "lumi": irPara(.lumi)
             case "documentos":
-                documentosADigitalizar = detalhe == "digitalizar"
-                abrirDocumentos = true
+                if detalhe == "digitalizar" { digitalizarAgora = true }
+                irPara(.documentos)
             default: irPara(.resumo)
             }
         }
@@ -416,7 +424,7 @@ struct RaizView: View {
 
     private var selecao: Binding<Separador> {
         Binding(
-            get: { separador == .lumi ? ultimoDaBarra : separador },
+            get: { [.lumi, .documentos].contains(separador) ? ultimoDaBarra : separador },
             set: { novo in
                 irPara(novo)
             }
@@ -437,7 +445,7 @@ struct RaizView: View {
     }
 
     private func irPara(_ novo: Separador) {
-        if novo != .lumi { ultimoDaBarra = novo }
+        if ![.lumi, .documentos].contains(novo) { ultimoDaBarra = novo }
         separador = novo
     }
 
@@ -461,16 +469,17 @@ private struct ConteudoDeSeparador: ViewModifier {
     }
 }
 
-/// A barra de separadores da Lume, opaca, com a sombra dos cartões. Os cinco itens têm
-/// a mesma largura, com o "+" no centro. O separador
-/// ativo tem um fundo areia com texto dourado, como os chips selecionados.
+/// A barra de separadores da Lume, opaca, com a sombra dos cartões. Os seis
+/// separadores têm a mesma largura; o ativo tem um fundo areia com o ícone
+/// dourado. A Lumi tem o seu botão redondo à direita, na mesma linha: está
+/// sempre à mão sem flutuar por cima do conteúdo (antes tapava valores).
 private struct BarraDeSeparadores: View {
     /// Altura da cápsula de vidro, sem contar a margem inferior.
     static let altura: CGFloat = 62
 
     let ativo: RaizView.Separador
     let aoEscolher: (RaizView.Separador) -> Void
-    var aoAbrirDocumentos: (_ digitalizar: Bool) -> Void = { _ in }
+    var aoDigitalizar: () -> Void = {}
 
     @Namespace private var espacoDoIndicador
 
@@ -485,18 +494,12 @@ private struct BarraDeSeparadores: View {
         Item(separador: .movimentos, titulo: String(localized: "Movimentos"), simbolo: "list.bullet"),
         Item(separador: .registar, titulo: String(localized: "Registar"), simbolo: "plus.square.fill"),
         Item(separador: .planear, titulo: String(localized: "Planear"), simbolo: "creditcard"),
+        Item(separador: .documentos, titulo: String(localized: "Documentos"), simbolo: "doc.text"),
         Item(separador: .descobrir, titulo: String(localized: "Descobrir"), simbolo: "sparkle.magnifyingglass"),
     ]
 
     var body: some View {
-        // A Lumi flutua por cima, no canto direito; a barra fica centrada.
-        // No ecrã da própria Lumi não aparece (taparia onde se escreve).
-        VStack(alignment: .trailing, spacing: 12) {
-            if ativo != .lumi {
-                BotaoDaLumi(acao: { aoEscolher(.lumi) }, aoAbrirDocumentos: aoAbrirDocumentos)
-                    .padding(.trailing, 20)
-                    .transition(.scale(scale: 0.6).combined(with: .opacity))
-            }
+        HStack(spacing: 10) {
             HStack(spacing: 0) {
                 ForEach(itens, id: \.separador) { item in
                     botao(item)
@@ -507,8 +510,16 @@ private struct BarraDeSeparadores: View {
             // Fundo sólido (sem vidro): o conteúdo não se vê por baixo. Mesmo
             // contorno e sombra dos cartões, para parecer uma peça da app.
             .cartao(raio: Self.altura / 2)
-            .padding(.horizontal, 20)
+
+            BotaoDaLumi(
+                ativo: ativo == .lumi,
+                acao: { aoEscolher(.lumi) },
+                aoAbrirDocumentos: { aoEscolher(.documentos) },
+                aoDigitalizar: aoDigitalizar
+            )
+            .frame(width: Self.altura, height: Self.altura)
         }
+        .padding(.horizontal, 16)
         .animation(.snappy(duration: 0.25), value: ativo)
     }
 
@@ -526,13 +537,15 @@ private struct BarraDeSeparadores: View {
                         .resizable()
                         .interpolation(.high)
                         .scaledToFit()
-                        .frame(width: 32, height: 30)
+                        .frame(width: 30, height: 28)
                         .shadow(color: Tema.sombraDoOuro.opacity(0.25), radius: 2, y: 1)
                 } else {
                     // O ativo com o dourado do texto; os outros em cinzento.
+                    // Ao escolher, o ícone dá um pequeno salto.
                     Image(systemName: item.simbolo)
-                        .font(.system(size: 20, weight: .medium))
+                        .font(.system(size: 19, weight: .medium))
                         .foregroundStyle(selecionado ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
+                        .symbolEffect(.bounce.down, options: .speed(1.6), value: selecionado)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -543,13 +556,13 @@ private struct BarraDeSeparadores: View {
                     Capsule()
                         .fill(Tema.areia)
                         .padding(.vertical, 3)
-                        .padding(.horizontal, 2)
+                        .padding(.horizontal, 1)
                         .matchedGeometryEffect(id: "indicador", in: espacoDoIndicador)
                 }
             }
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(EscalaAoTocar())
         .accessibilityLabel(item.titulo)
         .accessibilityAddTraits(selecionado ? [.isSelected] : [])
     }
@@ -560,30 +573,35 @@ private struct BarraDeSeparadores: View {
         .modelContainer(ContentorDeDados.emMemoria())
 }
 
-/// A Lumi a flutuar acima da barra: a um toque de qualquer ecrã, e viva
-/// (pisca os olhos, mexe o braço).
+/// A Lumi ao lado da barra: a um toque de qualquer ecrã, e viva (pisca os
+/// olhos, mexe o braço). Com a conversa aberta, ganha o anel dourado.
 private struct BotaoDaLumi: View {
+    let ativo: Bool
     let acao: () -> Void
-    var aoAbrirDocumentos: (_ digitalizar: Bool) -> Void = { _ in }
+    var aoAbrirDocumentos: () -> Void = {}
+    var aoDigitalizar: () -> Void = {}
 
     var body: some View {
         Button(action: acao) {
-            MascoteLumi(humor: .repouso, altura: 46)
-                .frame(width: 64, height: 64)
-                .background(Tema.superficie, in: Circle())
-                .overlay(Circle().strokeBorder(Tema.separador))
+            MascoteLumi(humor: .repouso, altura: 44)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(ativo ? Tema.areia : Tema.superficie, in: Circle())
+                .overlay {
+                    Circle().strokeBorder(ativo ? AnyShapeStyle(Tema.ouro) : AnyShapeStyle(Tema.separador), lineWidth: ativo ? 1.5 : 1)
+                }
                 .sombraDeCartao()
                 .contentShape(Circle())
         }
         .buttonStyle(EscalaAoTocar())
-        // Manter o dedo: o banco de documentos, sem passar pela conversa.
+        // Manter o dedo: atalhos, sem passar pela conversa.
         .contextMenu {
             Button("Falar com a Lumi", systemImage: "bubble.left.and.text.bubble.right", action: acao)
-            Button("Banco de documentos", systemImage: "doc.text.magnifyingglass") { aoAbrirDocumentos(false) }
-            Button("Digitalizar documento", systemImage: "doc.viewfinder") { aoAbrirDocumentos(true) }
+            Button("Documentos", systemImage: "doc.text", action: aoAbrirDocumentos)
+            Button("Digitalizar documento", systemImage: "doc.viewfinder", action: aoDigitalizar)
         }
         .accessibilityLabel("Lumi, a tua assistente")
-        .accessibilityHint("Mantém o dedo para o banco de documentos")
+        .accessibilityAddTraits(ativo ? [.isSelected] : [])
+        .accessibilityHint("Mantém o dedo para mais opções")
     }
 }
 

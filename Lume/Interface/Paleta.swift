@@ -140,7 +140,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(botao, acentoEscuro), textoNoBotao: Par(tinta, 0x141416),
             tinta: Par(tinta, 0xF2F1F4), tintaSuave: Par(suave, 0xA6A4AC), tintaFosca: Par(tinta, 0xE6E5EA),
             douradoEscuro: Par(acento, acentoEscuro),
-            positivo: Par(0x3F7A55, 0x8FD0A5), separador: Par(linha, 0x323238),
+            positivo: Par(0x3F7A55, 0xE2C48A), separador: Par(linha, 0x323238),
             grupo: .clarinhos,
             acentoDourado: false
         )
@@ -159,7 +159,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(botao, botao), textoNoBotao: Par(superficie, superficie),
             tinta: Par(tinta, tinta), tintaSuave: Par(suave, suave), tintaFosca: Par(tinta, tinta),
             douradoEscuro: Par(acento, acento),
-            positivo: Par(0x8FD0A5, 0x8FD0A5), separador: Par(linha, linha),
+            positivo: Par(0xE2C48A, 0xE2C48A), separador: Par(linha, linha),
             grupo: .escuros
         )
     }
@@ -180,7 +180,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
         douradoBotao: Par(0xE3C47E, 0xD8B86F), textoNoBotao: Par(0x1C1C1E, 0x1C1C1E),
         tinta: Par(0x1C1C1E, 0xF4F4F2), tintaSuave: Par(0x76767A, 0xA6A6AB), tintaFosca: Par(0x2C2C2E, 0xE6E6E8),
         douradoEscuro: Par(0x8E641F, 0xE0BF74),
-        positivo: Par(0x3F7A55, 0x8FD0A5), separador: Par(0xE8E8E6, 0x3C3C40)
+        positivo: Par(0x3F7A55, 0xE2C48A), separador: Par(0xE8E8E6, 0x3C3C40)
     )
 
     /// O tema original do Figma: creme, areia e dourado.
@@ -191,7 +191,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
         douradoBotao: Par(0xE8CD91, 0xD2B06A), textoNoBotao: Par(0x302B24, 0x1E1D1B),
         tinta: Par(0x302B24, 0xF2F0EB), tintaSuave: Par(0x7B7367, 0xAEA89E), tintaFosca: Par(0x38342E, 0xE8E4DC),
         douradoEscuro: Par(0x8E641F, 0xDDB96C),
-        positivo: Par(0x456B56, 0x8FD0A5), separador: Par(0xE7E0D5, 0x3E3B36)
+        positivo: Par(0x456B56, 0xE2C48A), separador: Par(0xE7E0D5, 0x3E3B36)
     )
 
     static let todas: [Paleta] = [
@@ -205,7 +205,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(0xE5C986, 0xD2B06A), textoNoBotao: Par(0x26302A, 0x1C201D),
             tinta: Par(0x26302A, 0xEEF2EC), tintaSuave: Par(0x6B756D, 0xA7B2A9), tintaFosca: Par(0x2F3932, 0xE0E6E1),
             douradoEscuro: Par(0x7F6A2A, 0xDCC07A),
-            positivo: Par(0x3F6B4E, 0x93CFA4), separador: Par(0xDDE3D8, 0x3A423C)
+            positivo: Par(0x3F6B4E, 0xE2C48A), separador: Par(0xDDE3D8, 0x3A423C)
         ),
         Paleta(
             id: "terracota", nome: String(localized: "Terracota"), descricao: String(localized: "Acentos cor de barro; mediterrânico."),
@@ -214,7 +214,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(0xE9B99A, 0xD39A78), textoNoBotao: Par(0x2F2320, 0x201B18),
             tinta: Par(0x2F2320, 0xF6EFEA), tintaSuave: Par(0x7D6C64, 0xB9A79D), tintaFosca: Par(0x3A2C27, 0xEDE3DD),
             douradoEscuro: Par(0xA4532F, 0xE59C78),
-            positivo: Par(0x4F6B4A, 0x9CCB96), separador: Par(0xEBDFD6, 0x423731),
+            positivo: Par(0x4F6B4A, 0xE2C48A), separador: Par(0xEBDFD6, 0x423731),
             acentoDourado: false
         ),
         Paleta(
@@ -224,7 +224,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(0xE3C47E, 0xD7B46C), textoNoBotao: Par(0x1E2633, 0x1C1F25),
             tinta: Par(0x1E2633, 0xEEF1F6), tintaSuave: Par(0x687385, 0xA6B0C0), tintaFosca: Par(0x283141, 0xE1E6EE),
             douradoEscuro: Par(0x8A651F, 0xE0BF74),
-            positivo: Par(0x3C7457, 0x8FCEA7), separador: Par(0xDCE3EC, 0x3A404B)
+            positivo: Par(0x3C7457, 0xE2C48A), separador: Par(0xDCE3EC, 0x3A404B)
         ),
 
         // MARK: Clarinhos (pastel)
@@ -273,7 +273,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(0xE3C47E, 0xE3C47E), textoNoBotao: Par(0x1F2A3A, 0x1F2A3A),
             tinta: Par(0x1F2A3A, 0xF3F1EC), tintaSuave: Par(0x6E7582, 0xADB5C2), tintaFosca: Par(0x2A3444, 0xE4E7EC),
             douradoEscuro: Par(0x8E641F, 0xE3C47E),
-            positivo: Par(0x3F7A55, 0x8FD0A5), separador: Par(0xE4E4E0, 0x384558),
+            positivo: Par(0x3F7A55, 0xE2C48A), separador: Par(0xE4E4E0, 0x384558),
             cartaoPrincipalEscuro: true
         ),
         Paleta(
@@ -283,7 +283,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(0xE3C47E, 0xE3C47E), textoNoBotao: Par(0x1D2B25, 0x1D2B25),
             tinta: Par(0x1D2B25, 0xF1F3EE), tintaSuave: Par(0x67736C, 0xABBAB2), tintaFosca: Par(0x26352F, 0xE2E8E4),
             douradoEscuro: Par(0x8A6A1E, 0xE3C47E),
-            positivo: Par(0x2F6B4A, 0x8FD0A5), separador: Par(0xE0E5DE, 0x375249),
+            positivo: Par(0x2F6B4A, 0xE2C48A), separador: Par(0xE0E5DE, 0x375249),
             cartaoPrincipalEscuro: true
         ),
         Paleta(
@@ -293,7 +293,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(0xE3C47E, 0xE3C47E), textoNoBotao: Par(0x1C1C1E, 0x1C1C1E),
             tinta: Par(0x1C1C1E, 0xF4F4F2), tintaSuave: Par(0x707074, 0xA9A9AE), tintaFosca: Par(0x2A2A2D, 0xE6E6E8),
             douradoEscuro: Par(0x80601F, 0xE3C47E),
-            positivo: Par(0x3F7A55, 0x8FD0A5), separador: Par(0xE3E3E1, 0x3F4045),
+            positivo: Par(0x3F7A55, 0xE2C48A), separador: Par(0xE3E3E1, 0x3F4045),
             cartaoPrincipalEscuro: true
         ),
         Paleta(
@@ -303,7 +303,7 @@ nonisolated struct Paleta: Identifiable, Equatable, Sendable {
             douradoBotao: Par(0xE6C585, 0xE6C585), textoNoBotao: Par(0x2E1F23, 0x2E1F23),
             tinta: Par(0x2E1F23, 0xF6EFEF), tintaSuave: Par(0x7A6A6E, 0xC6AEB5), tintaFosca: Par(0x3A2A2E, 0xEEE3E5),
             douradoEscuro: Par(0x8E5A1F, 0xE6C585),
-            positivo: Par(0x456B56, 0x9AD2AC), separador: Par(0xEADFDF, 0x613647),
+            positivo: Par(0x456B56, 0xE2C48A), separador: Par(0xEADFDF, 0x613647),
             cartaoPrincipalEscuro: true
         ),
 

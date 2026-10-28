@@ -5,7 +5,6 @@ import SwiftUI
 struct GuiaView: View {
     let guia: Guia
 
-    @Environment(\.dismiss) private var dismiss
     /// Os índices já marcados na lista, em JSON — fica só neste iPhone.
     @AppStorage private var marcadosJSON: String
 
@@ -25,50 +24,38 @@ struct GuiaView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: guia.tema.titulo, titulo: guia.titulo, aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: guia.tema, lado: 48)
+        EcraDoDescobrir(titulo: guia.titulo, legenda: guia.tema.titulo, tema: guia.tema, espacamento: 20) {
+            Text(guia.resumo)
+                .font(Tema.fonte(16))
+                .foregroundStyle(Tema.tinta)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 4)
+                .entrada(0)
+
+            ForEach(Array(guia.seccoes.enumerated()), id: \.offset) { indice, seccao in
+                CartaoDeSeccao(titulo: seccao.titulo) {
+                    Text(seccao.texto)
+                        .font(Tema.fonte(14))
+                        .foregroundStyle(Tema.tinta)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-
-                Text(guia.resumo)
-                    .font(Tema.fonte(16))
-                    .foregroundStyle(Tema.tinta)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 4)
-
-                ForEach(guia.seccoes, id: \.self) { seccao in
-                    CartaoDeSeccao(titulo: seccao.titulo) {
-                        Text(seccao.texto)
-                            .font(Tema.fonte(14))
-                            .foregroundStyle(Tema.tinta)
-                            .lineSpacing(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                if !guia.checklist.isEmpty {
-                    lista
-                }
-
-                RodapeDeFontes(fontes: guia.fontes, revistoEm: guia.revistoEm, aRever: guia.aRever(hoje: .now))
-                    .padding(.horizontal, 4)
-                AvisoInformativo()
-                    .padding(.horizontal, 4)
+                .entrada(indice + 1)
             }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 24)
+
+            if !guia.checklist.isEmpty {
+                lista.entrada(guia.seccoes.count + 1)
+            }
+
+            RodapeDeFontes(fontes: guia.fontes, revistoEm: guia.revistoEm, aRever: guia.aRever(hoje: .now))
         }
-        .background(Tema.fundo)
-        .navigationTitle(guia.titulo)
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     /// A lista para ir marcando, com quantos já estão feitos.
     private var lista: some View {
         let feitos = marcados.filter { guia.checklist.indices.contains($0) }.count
+        let tudoFeito = feitos == guia.checklist.count
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
                 Label("A tua lista", systemImage: "checklist")
@@ -79,14 +66,14 @@ struct GuiaView: View {
                     .font(Tema.fonte(12, .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Tema.castanho)
-                    .contentTransition(.numericText())
+                    .numeroAnimado(Double(feitos))
             }
             BarraDeProgresso(fracao: Double(feitos) / Double(guia.checklist.count), altura: 5)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(guia.checklist.enumerated()), id: \.offset) { indice, item in
                     let feito = marcados.contains(indice)
                     Button {
-                        withAnimation(.snappy(duration: 0.2)) { alternar(indice) }
+                        withAnimation(Tema.Movimento.rapido) { alternar(indice) }
                     } label: {
                         HStack(alignment: .top, spacing: 12) {
                             ZStack {
@@ -110,7 +97,8 @@ struct GuiaView: View {
                                 .padding(.top, 2)
                             Spacer(minLength: 0)
                         }
-                        .padding(.vertical, 8)
+                        // ≥ 44 pt de altura por linha, para tocar sem falhar.
+                        .padding(.vertical, 11)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -122,6 +110,8 @@ struct GuiaView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
+        // Lista completa: um toque de sucesso, só quando se fecha o último.
+        .sensoryFeedback(trigger: tudoFeito) { _, agora in agora ? .success : nil }
     }
 }
 

@@ -9,8 +9,9 @@ import VisionKit
 struct DocumentosView: View {
     /// Quando abre numa folha (a partir da Lumi), mostra o × para fechar.
     var aoFechar: (() -> Void)?
-    /// Abre logo a câmara (o atalho "Digitalizar documento").
-    var comecarADigitalizar = false
+    /// Abre a câmara assim que puder (o atalho "Digitalizar documento");
+    /// volta a falso depois de usado, para não reabrir ao regressar.
+    var digitalizarAgora: Binding<Bool> = .constant(false)
 
     @Environment(\.modelContext) private var contexto
     @Query(sort: \Documento.criadoEm, order: .reverse) private var documentos: [Documento]
@@ -48,22 +49,29 @@ struct DocumentosView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 CabecalhoDeEcra(
-                    legenda: "Os teus papéis", titulo: "Documentos",
+                    legenda: legendaDoCabecalho, titulo: "Documentos",
                     aoVoltar: aoFechar, simboloDeVoltar: "xmark"
-                ) {
-                    menuDeAdicionar
-                }
+                )
 
                 if documentos.isEmpty {
                     vazio
+                        .entrada(1)
                 } else {
-                    campoDePesquisa
-                    filtros
+                    // Digitalizar é a razão de ser do ecrã: fica no topo,
+                    // grande e dourado; importar é a alternativa ao lado.
+                    acoes
+                        .entrada(1)
+                    VStack(alignment: .leading, spacing: 12) {
+                        campoDePesquisa
+                        filtros
+                    }
+                    .entrada(2)
                     grelha
+                        .entrada(3)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 8)
+            .padding(.top, aoFechar == nil ? 4 : Tema.topoDaFolha)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -113,28 +121,50 @@ struct DocumentosView: View {
         } message: {
             Text(erro ?? "")
         }
-        .task {
-            if comecarADigitalizar, VNDocumentCameraViewController.isSupported { aDigitalizar = true }
+        .task(id: digitalizarAgora.wrappedValue) {
+            guard digitalizarAgora.wrappedValue else { return }
+            digitalizarAgora.wrappedValue = false
+            if VNDocumentCameraViewController.isSupported {
+                aDigitalizar = true
+            } else {
+                aImportarFotos = true
+            }
         }
     }
 
     // MARK: - Partes
 
-    private var menuDeAdicionar: some View {
-        Menu {
-            if VNDocumentCameraViewController.isSupported {
-                Button("Digitalizar", systemImage: "doc.viewfinder") { aDigitalizar = true }
-            }
-            Button("Das Fotos", systemImage: "photo.on.rectangle") { aImportarFotos = true }
-            Button("Dos Ficheiros", systemImage: "folder") { aImportarFicheiro = true }
-        } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Tema.tinta)
-                .frame(width: 42, height: 42)
-                .background(Tema.bege, in: Circle())
+    private var legendaDoCabecalho: String {
+        switch documentos.count {
+        case 0: String(localized: "Os teus papéis")
+        case 1: String(localized: "1 documento")
+        default: String(localized: "\(documentos.count) documentos")
         }
-        .accessibilityLabel("Adicionar documento")
+    }
+
+    private var podeDigitalizar: Bool { VNDocumentCameraViewController.isSupported }
+
+    /// "Digitalizar" (principal) e "Importar" (Fotos ou Ficheiros) lado a lado.
+    private var acoes: some View {
+        HStack(spacing: 10) {
+            if podeDigitalizar {
+                BotaoLume(titulo: String(localized: "Digitalizar"), simbolo: "doc.viewfinder") { aDigitalizar = true }
+            }
+            Menu {
+                Button("Das Fotos", systemImage: "photo.on.rectangle") { aImportarFotos = true }
+                Button("Dos Ficheiros", systemImage: "folder") { aImportarFicheiro = true }
+            } label: {
+                Label("Importar", systemImage: "square.and.arrow.down")
+                    .font(Tema.fonte(15, .semibold))
+                    .foregroundStyle(Tema.ouro)
+                    .frame(maxWidth: podeDigitalizar ? nil : .infinity, minHeight: 52)
+                    .padding(.horizontal, podeDigitalizar ? 20 : 0)
+                    .background(Tema.cafe, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                    .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.campo))
+            }
+            .buttonStyle(EscalaAoTocar())
+            .accessibilityHint("Escolhe um documento das Fotos ou dos Ficheiros")
+        }
     }
 
     private var vazio: some View {
@@ -213,10 +243,21 @@ struct DocumentosView: View {
     private var grelha: some View {
         Group {
             if visiveis.isEmpty {
-                Text("Nada encontrado. Experimenta o nome de quem o emitiu, o tipo ou o mês.")
-                    .font(Tema.fonte(14))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .padding(.top, 20)
+                VStack(spacing: 8) {
+                    Image(systemName: "doc.text.magnifyingglass")
+                        .font(.system(size: 28, weight: .light))
+                        .foregroundStyle(Tema.tintaSuave)
+                    Text("Nada encontrado")
+                        .font(Tema.fonte(16, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                    Text("Experimenta o nome de quem o emitiu, o tipo ou o mês.")
+                        .font(Tema.fonte(14))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 32)
+                .transition(.opacity)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 18) {
                     ForEach(visiveis) { documento in
@@ -224,10 +265,14 @@ struct DocumentosView: View {
                             MosaicoDeDocumento(documento: documento)
                         }
                         .buttonStyle(EscalaAoTocar())
+                        .transition(.cartao)
                         .contextMenu {
+                            Button("Partilhar", systemImage: "square.and.arrow.up") { aberto = documento }
                             Button("Apagar", systemImage: "trash", role: .destructive) {
-                                contexto.delete(documento)
-                                try? contexto.save()
+                                withAnimation(Tema.Movimento.mola) {
+                                    contexto.delete(documento)
+                                    try? contexto.save()
+                                }
                             }
                         }
                     }
@@ -311,10 +356,12 @@ private struct MosaicoDeDocumento: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Data e valor — o tipo já se vê no selo da miniatura.
     private var legenda: String {
-        var partes = [documento.tipo.nome]
+        var partes: [String] = []
         if let data = documento.data { partes.append(data.formatted(.dateTime.day().month(.abbreviated).year())) }
-        return partes.joined(separator: " · ")
+        if let valor = documento.valor { partes.append(FormatadorDeMoeda.texto(valor)) }
+        return partes.isEmpty ? documento.tipo.nome : partes.joined(separator: " · ")
     }
 }
 
@@ -332,9 +379,7 @@ struct Miniatura: View {
                         .resizable()
                         .scaledToFill()
                 } else {
-                    Image(systemName: tipo.simbolo)
-                        .font(.system(size: 28, weight: .light))
-                        .foregroundStyle(Tema.castanho)
+                    FolhaSemImagem(tipo: tipo)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -348,6 +393,33 @@ struct Miniatura: View {
                     .padding(8)
             }
             .sombraDeCartao()
+    }
+}
+
+/// Sem fotografia (um PDF importado sem miniatura): uma folha de papel
+/// desenhada, com o símbolo do tipo e linhas de texto, em vez de um
+/// quadrado vazio.
+private struct FolhaSemImagem: View {
+    let tipo: TipoDeDocumento
+
+    var body: some View {
+        GeometryReader { g in
+            let margem = g.size.width * 0.14
+            VStack(alignment: .leading, spacing: g.size.height * 0.045) {
+                Image(systemName: tipo.simbolo)
+                    .font(.system(size: g.size.width * 0.16, weight: .light))
+                    .foregroundStyle(Tema.castanho)
+                    .padding(.bottom, g.size.height * 0.03)
+                ForEach(0..<6, id: \.self) { i in
+                    Capsule()
+                        .fill(Tema.separador)
+                        .frame(width: (g.size.width - margem * 2) * [1, 0.86, 0.94, 0.7, 0.9, 0.5][i], height: 3)
+                }
+            }
+            .padding(margem)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .background(Tema.fundo)
     }
 }
 
@@ -402,11 +474,9 @@ struct RevisaoDeDocumentoView: View {
                 campoDeTexto(String(localized: "Ex.: Fatura EDP · março 2025"), texto: $titulo)
             }
             CampoDeFormulario(legenda: "TIPO") {
-                Picker("Tipo", selection: $tipo) {
+                SeletorDeFormulario(titulo: "Tipo", selecao: $tipo, texto: tipo.nome, simbolo: tipo.simbolo) {
                     ForEach(TipoDeDocumento.allCases) { Label($0.nome, systemImage: $0.simbolo).tag($0) }
                 }
-                .labelsHidden()
-                .tint(Tema.tinta)
             }
             CampoDeFormulario(legenda: "EMITIDO POR") {
                 campoDeTexto(String(localized: "Ex.: EDP"), texto: $entidade)

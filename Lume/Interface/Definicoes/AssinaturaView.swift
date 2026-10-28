@@ -15,12 +15,16 @@ struct AssinaturaView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
+                // O × das folhas: à esquerda, concêntrico com o canto, como
+                // no `CabecalhoDeEcra`.
                 HStack {
-                    Spacer()
                     BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
+                    Spacer()
                 }
+                .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
 
                 cabecalho
+                    .entrada(0)
 
                 VStack(alignment: .leading, spacing: 18) {
                     ForEach(LumePlus.Funcionalidade.allCases, id: \.self) { funcionalidade in
@@ -42,23 +46,32 @@ struct AssinaturaView: View {
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cartao()
+                .entrada(1)
 
-                if loja.temPlus {
-                    jaTens
-                } else {
-                    planos
-                    rodape
+                Group {
+                    if loja.temPlus {
+                        jaTens
+                            .transition(.cartao)
+                    } else {
+                        planos
+                        rodape
+                    }
                 }
+                .entrada(2)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 12)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 32)
         }
         .background(Tema.fundo)
         .toolbar(.hidden, for: .navigationBar)
+        .presentationDragIndicator(.visible)
         .task { await loja.comecar() }
         .manageSubscriptionsSheet(isPresented: $gerir)
-        .animation(.snappy, value: loja.temPlus)
+        .animation(Tema.Movimento.mola, value: loja.temPlus)
+        .animation(Tema.Movimento.mola, value: loja.produtos.count)
+        .animation(Tema.Movimento.suave, value: loja.erro)
+        .sensoryFeedback(.success, trigger: loja.temPlus) { _, novo in novo }
     }
 
     // MARK: - Partes
@@ -98,15 +111,17 @@ struct AssinaturaView: View {
             } else {
                 ForEach(loja.produtos, id: \.id) { produto in
                     cartaoDoPlano(produto)
+                        .transition(.cartao)
                 }
             }
 
             if let erro = loja.erro {
-                Text(erro)
+                Label(erro, systemImage: "exclamationmark.circle")
                     .font(Tema.fonte(13, .medium))
                     .foregroundStyle(Tema.negativo)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.deslizarDeCima)
             }
 
             BotaoLume(
@@ -136,13 +151,14 @@ struct AssinaturaView: View {
         let anual = produto.id == LumePlus.anual
         let poupanca: Int? = anual ? loja.mensal.flatMap { LumePlus.poupancaDoAnual(mensal: $0.price, anual: produto.price) } : nil
         return Button {
-            withAnimation(.snappy(duration: 0.2)) { escolhido = produto.id }
+            withAnimation(Tema.Movimento.rapido) { escolhido = produto.id }
         } label: {
             HStack(spacing: 14) {
                 ZStack {
                     Circle().strokeBorder(selecionado ? Tema.castanho : Tema.tintaSuave.opacity(0.45), lineWidth: 1.5)
                     if selecionado {
                         Circle().fill(Tema.castanho).frame(width: 10, height: 10)
+                            .transition(.scale.combined(with: .opacity))
                     }
                 }
                 .frame(width: 22, height: 22)
@@ -161,7 +177,11 @@ struct AssinaturaView: View {
                         }
                     }
                     if loja.elegivelParaOferta, let oferta = produto.subscription?.introductoryOffer, oferta.paymentMode == .freeTrial {
-                        Text("\(Self.periodo(oferta.period).capitalized) grátis, depois \(produto.displayPrice)/ano")
+                        // O preço depois da oferta é do período do plano (antes dizia
+                        // sempre "/ano", também no mensal).
+                        Text(anual
+                            ? String(localized: "\(Self.periodo(oferta.period).capitalized) grátis, depois \(produto.displayPrice)/ano")
+                            : String(localized: "\(Self.periodo(oferta.period).capitalized) grátis, depois \(produto.displayPrice)/mês"))
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     } else {
@@ -196,12 +216,14 @@ struct AssinaturaView: View {
     }
 
     private var rodape: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
             HStack(spacing: 18) {
                 Button("Restaurar compras") { Task { await loja.restaurar() } }
+                    .frame(minHeight: 44)
                 Button("Termos de utilização") {
                     if let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") { openURL(url) }
                 }
+                .frame(minHeight: 44)
             }
             .font(Tema.fonte(13, .semibold))
             .foregroundStyle(Tema.castanho)
@@ -221,7 +243,8 @@ struct AssinaturaView: View {
                 .foregroundStyle(Tema.castanho)
                 .padding(16)
                 .frame(maxWidth: .infinity)
-                .background(Tema.cafe, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Tema.cafe, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                .symbolEffect(.bounce, value: loja.temPlus)
             BotaoLume(titulo: "Gerir assinatura", simbolo: "gearshape", estilo: .secundario) { gerir = true }
         }
     }

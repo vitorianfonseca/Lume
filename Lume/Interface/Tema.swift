@@ -60,6 +60,9 @@ nonisolated enum Tema {
 
     /// Margem horizontal dos ecrãs — 24 pt, medida nos frames (342 em 390).
     static let margemDoEcra: CGFloat = 24
+    /// Distância do topo de uma folha ao botão de fechar: igual à distância
+    /// ao lado (`margemDoEcra` − 4), para o botão seguir a curva do canto.
+    static let topoDaFolha: CGFloat = 20
 
     /// Cantos medidos nos frames: cartões 24 · botões e campos 16 · chips 13.
     enum Raio {

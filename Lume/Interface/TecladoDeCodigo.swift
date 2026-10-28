@@ -20,10 +20,16 @@ struct TecladoDeCodigo: View {
                 .foregroundStyle(Tema.tintaSuave)
 
             HStack(spacing: 18) {
+                // Vazios em contorno, cheios em dourado (como no iPhone): lê-se
+                // quantos faltam sem contar cinzentos quase iguais.
                 ForEach(0..<CodigoDeBloqueio.comprimento, id: \.self) { indice in
+                    let cheio = indice < digitos.count
                     Circle()
-                        .fill(indice < digitos.count ? AnyShapeStyle(Tema.dourado) : AnyShapeStyle(Tema.separador))
+                        .strokeBorder(cheio ? Color.clear : Tema.tintaSuave.opacity(0.6), lineWidth: 1.5)
+                        .background(Circle().fill(cheio ? Tema.dourado : Color.clear))
                         .frame(width: 14, height: 14)
+                        .scaleEffect(cheio && !reduzirMovimento ? 1.12 : 1)
+                        .animation(Tema.Movimento.ou(Tema.Movimento.rapido, reduzir: reduzirMovimento), value: cheio)
                 }
             }
             .offset(x: deslocamento)
@@ -33,6 +39,8 @@ struct TecladoDeCodigo: View {
             teclado
         }
         .sensoryFeedback(.error, trigger: erros)
+        // Um toque leve por dígito, como o teclado do iPhone.
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.5), trigger: digitos) { antes, depois in depois.count > antes.count }
     }
 
     private var teclado: some View {
@@ -61,7 +69,11 @@ struct TecladoDeCodigo: View {
                     .frame(width: 64, height: 64)
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(EscalaAoTocar())
+            .opacity(digitos.isEmpty ? 0.35 : 1)
+            .disabled(digitos.isEmpty)
+            .animation(Tema.Movimento.rapido, value: digitos.isEmpty)
+            .accessibilityLabel("Apagar")
         } else {
             Button { tocar(tecla) } label: {
                 Text(tecla)

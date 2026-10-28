@@ -80,6 +80,9 @@ struct IconeDourado: View {
         "fork.knife": "IconeCategoria-restauracao",
         "tram.fill": "IconeCategoria-transportes",
         "tram": "IconeCategoria-transportes",
+        // O objetivo "Carro" usa o mesmo carro dos Transportes.
+        "car.fill": "IconeCategoria-transportes",
+        "car": "IconeCategoria-transportes",
         "play.rectangle.fill": "IconeCategoria-subscricoes",
         "play.rectangle": "IconeCategoria-subscricoes",
         "ticket.fill": "IconeCategoria-lazer",

@@ -75,8 +75,11 @@ struct RegistarView: View {
     /// Dinheiro que entra com o mês já dividido: a Lumi reparte-o por cima.
     @State private var receitaParaALumi: ValorParaDividir?
     @State private var toquesNosExemplos = 0
-    /// Só na primeira vez que se vê este ecrã nesta sessão — a app abre aqui.
-    @State private var mostrarBanner = true
+    /// As boas-vindas: aparecem até se fechar o cartão ou até ao primeiro
+    /// registo. Antes voltavam em cada arranque da app, e cansavam.
+    @AppStorage("boasVindasDoRegistoFechadas") private var boasVindasFechadas = false
+    /// O que acabou de ficar guardado, para a confirmação no fundo do ecrã.
+    @State private var guardadoAgora: Guardado?
     /// O texto do exemplo que se vai escrevendo e apagando no campo vazio.
     @State private var textoDoExemploAnimado = ""
     @FocusState private var campoFocado: Bool
@@ -95,8 +98,10 @@ struct RegistarView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 cabecalho
-                if mostrarBanner {
+                    .entrada(0)
+                if mostrarBoasVindas {
                     banner
+                        .transition(.cartao)
                 }
                 SeletorSegmentado(
                     opcoes: ModoDeRegisto.allCases,
@@ -104,25 +109,35 @@ struct RegistarView: View {
                     titulo: \.rawValue,
                     simbolo: { $0.simbolo }
                 )
+                .entrada(1)
                 entrada
+                    .entrada(2)
                 if viewModel.aInterpretar, modo == .texto {
                     // Na voz, é o próprio círculo que mostra "A perceber…";
                     // no talão, é o papel que mostra "A ler o talão…".
-                    ProgressView("A analisar…")
+                    ProgressView("A perceber…")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                         .frame(maxWidth: .infinity)
+                        .transition(.opacity)
                 } else if proposta != nil, !aReverTalao {
                     // No talão, o resultado vive dentro do próprio painel.
                     percebido
+                        .transition(.cartao)
                 }
                 if let mensagem = viewModel.mensagemDeErro, modo != .voz {
                     // Na voz, o erro tem o seu próprio estado no cartão.
                     Label(mensagem, systemImage: "exclamationmark.circle")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.negativo)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.deslizarDeCima)
                 }
             }
+            .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: proposta != nil)
+            .animation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento), value: viewModel.aInterpretar)
+            .animation(Tema.Movimento.ou(Tema.Movimento.rapido, reduzir: reduzirMovimento), value: viewModel.mensagemDeErro)
+            .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: mostrarBoasVindas)
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 8)
             .padding(.bottom, 24)
@@ -132,17 +147,15 @@ struct RegistarView: View {
         .sensoryFeedback(.success, trigger: viewModel.gravacoes)
         .sensoryFeedback(.selection, trigger: toquesNosExemplos)
         .overlay(alignment: .bottom) {
-            if mostrarGuardado {
-                Label(viewModel.resumoDaGravacao, systemImage: "checkmark")
-                    .font(Tema.fonte(13, .medium))
-                    .foregroundStyle(Tema.positivo)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(Tema.superficie, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Tema.separador, lineWidth: 1))
-                    .shadow(color: .black.opacity(0.06), radius: 10, y: 3)
-                    .padding(.bottom, 8)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            if mostrarGuardado, let guardadoAgora {
+                ConfirmacaoDeGuardado(guardado: guardadoAgora)
+                    .padding(.horizontal, Tema.margemDoEcra)
+                    .padding(.bottom, 10)
+                    .transition(
+                        reduzirMovimento
+                            ? .opacity
+                            : .move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.96, anchor: .bottom))
+                    )
                     .accessibilityHidden(true)
             }
         }
@@ -170,11 +183,23 @@ struct RegistarView: View {
         .onChange(of: viewModel.gravacoes) {
             SomDoSistema.sucesso.tocar()
             AccessibilityNotification.Announcement(viewModel.resumoDaGravacao).post()
-            withAnimation(.snappy) { mostrarGuardado = true }
+            // O primeiro registo feito: as boas-vindas já cumpriram.
+            boasVindasFechadas = true
+            withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { mostrarGuardado = true }
+            let gravacao = viewModel.gravacoes
             Task {
-                try? await Task.sleep(for: .seconds(2.4))
-                withAnimation(.easeOut) { mostrarGuardado = false }
+                try? await Task.sleep(for: .seconds(2.6))
+                // Só esconde se entretanto não se guardou outro.
+                guard gravacao == viewModel.gravacoes else { return }
+                withAnimation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento)) { mostrarGuardado = false }
             }
+        }
+        // Chegar ao Registar (pelo + ou por um atalho do Resumo) no modo
+        // texto põe logo o cursor no campo: o registo mais comum fica a
+        // um toque de distância. Não acontece ao abrir a app.
+        .onChange(of: ativo) { _, agora in
+            guard agora, modo == .texto, proposta == nil, !viewModel.aInterpretar else { return }
+            campoFocado = true
         }
         .onChange(of: fotoDeTalao) {
             guard let item = fotoDeTalao else { return }
@@ -264,38 +289,55 @@ struct RegistarView: View {
         )
     }
 
-    /// Saudação de abertura, só na primeira vez que se vê este ecrã —
-    /// a app abre aqui, por isso é a primeira coisa a aparecer.
+    /// As boas-vindas só fazem sentido antes do primeiro registo.
+    private var mostrarBoasVindas: Bool {
+        !boasVindasFechadas && transacoes.isEmpty
+    }
+
+    /// Saudação de abertura até ao primeiro registo — a app abre aqui, por
+    /// isso é a primeira coisa a aparecer. Diz o próximo passo em concreto,
+    /// em vez de descrever a app.
     private var banner: some View {
         HStack(alignment: .top, spacing: 12) {
             Image("SimboloLume")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 28, height: 26)
+                .padding(.top, 2)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Bem-vindo à Lume")
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Regista o teu primeiro gasto")
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("Escreve, fala ou fotografa o talão — confirmas sempre antes de ficar guardado.")
-                    .font(Tema.fonte(12))
+                Text("Escreve, por exemplo, “café 1,20” e toca em Rever e guardar. Nada fica guardado sem confirmares.")
+                    .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
+            Spacer(minLength: 28)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            // Um círculo de 32 a 8 pt do canto: concêntrico com o raio de
+            // 24 do cartão (24 − 16 = 8). O alvo tem 44 pt.
             Button {
-                withAnimation(.snappy(duration: 0.2)) { mostrarBanner = false }
+                boasVindasFechadas = true
             } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Tema.tintaSuave)
+                    .frame(width: 32, height: 32)
+                    .background(Tema.superficie.opacity(0.6), in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
-            .accessibilityLabel("Fechar")
+            .buttonStyle(EscalaAoTocar())
+            .padding(2)
+            .accessibilityLabel("Fechar boas-vindas")
         }
-        .padding(16)
         .cartaoCafe()
-        .transition(.opacity)
     }
 
     // MARK: - Entrada por modo
@@ -458,8 +500,15 @@ struct RegistarView: View {
     /// Por baixo do campo: "Analisar", os exemplos tocáveis e os últimos registos.
     @ViewBuilder
     private var acoesDoTexto: some View {
-        BotaoLume(titulo: "Analisar") { interpretar() }
+        // O botão diz o próximo passo: vazio, pede a frase (e fica no
+        // cinzento dos desativados); com texto, diz o que vem a seguir.
+        // "Analisar" era vago e, cinzento, não explicava porquê.
+        BotaoLume(
+            titulo: podeInterpretar ? String(localized: "Rever e guardar") : String(localized: "Escreve primeiro o que gastaste"),
+            simbolo: podeInterpretar ? "arrow.right" : nil
+        ) { interpretar() }
             .disabled(!podeInterpretar)
+            .animation(Tema.Movimento.ou(Tema.Movimento.rapido, reduzir: reduzirMovimento), value: podeInterpretar)
 
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
@@ -654,7 +703,7 @@ struct RegistarView: View {
                         .font(Tema.fonte(23, .medium))
                         .foregroundStyle(Tema.tinta)
                 default:
-                    Text("Toca em começar e fala")
+                    Text("Diz o que gastaste")
                         .font(Tema.fonte(23, .medium))
                         .foregroundStyle(Tema.tinta)
                 }
@@ -671,7 +720,7 @@ struct RegistarView: View {
                 }
             }
         }
-        .animation(.snappy, value: estado)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: estado)
         .sensoryFeedback(.impact(weight: .light), trigger: gravador.aGravar)
         .accessibilityElement(children: .combine)
     }
@@ -766,11 +815,12 @@ struct RegistarView: View {
             .padding(16)
             .frame(maxWidth: .infinity)
             .cartaoCafe()
-            .animation(.snappy(duration: 0.25), value: aReverTalao)
+            .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: aReverTalao)
 
             if let atual = proposta, aReverTalao {
                 talaoReconhecido(atual)
-                BotaoLume(titulo: "Confirmar e guardar", acao: guardar)
+                    .transition(.cartao)
+                BotaoLume(titulo: "Confirmar e guardar", simbolo: "checkmark", acao: guardar)
                 BotaoLume(titulo: "Fotografar outro", estilo: .texto) { descartar() }
             } else if proposta == nil {
                 // De volta a uma só ação, como antes — a escolha entre
@@ -800,11 +850,11 @@ struct RegistarView: View {
             HStack {
                 Text("Talão reconhecido")
                     .font(Tema.fonte(12, .medium))
-                    .foregroundStyle(Tema.positivo)
+                    .foregroundStyle(Tema.ouro)
                 Spacer()
-                Image(systemName: "checkmark")
-                    .font(Tema.fonte(13, .semibold))
-                    .foregroundStyle(Tema.positivo)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(Tema.fonte(15, .semibold))
+                    .foregroundStyle(Tema.ouro)
             }
             HStack {
                 Text(atual.loja ?? atual.descricao)
@@ -949,9 +999,9 @@ struct RegistarView: View {
             )
             VStack(alignment: .leading, spacing: 14) {
                 if !aReverVoz {
-                    Label(tituloDoReconhecimento, systemImage: "checkmark")
+                    Label(tituloDoReconhecimento, systemImage: "checkmark.circle.fill")
                         .font(Tema.fonte(12, .medium))
-                        .foregroundStyle(Tema.positivo)
+                        .foregroundStyle(Tema.ouro)
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
@@ -984,14 +1034,15 @@ struct RegistarView: View {
                     Divider().overlay(Tema.separador)
 
                     linhaDeDetalhe(String(localized: "Categoria"), simbolo: "square.grid.2x2") {
-                        Picker("Categoria", selection: ligacaoProposta.nomeDaCategoria) {
+                        SeletorDeFormulario(
+                            titulo: "Categoria", selecao: ligacaoProposta.nomeDaCategoria,
+                            texto: ligacaoProposta.nomeDaCategoria.wrappedValue?.traduzido ?? String(localized: "Sem categoria")
+                        ) {
                             Text("Sem categoria").tag(String?.none)
                             ForEach(categorias) { categoria in
                                 Text(categoria.nome.traduzido).tag(String?.some(categoria.nome))
                             }
                         }
-                        .labelsHidden()
-                        .tint(Tema.tinta)
                         .fixedSize()
                     }
 
@@ -1002,13 +1053,11 @@ struct RegistarView: View {
                     }
 
                     linhaDeDetalhe(String(localized: "Conta"), simbolo: "creditcard") {
-                        Picker("Conta", selection: $contaEscolhida) {
+                        SeletorDeFormulario(titulo: "Conta", selecao: $contaEscolhida, texto: contaEscolhida?.nome ?? "") {
                             ForEach(contas) { conta in
                                 Text(conta.nome).tag(Conta?.some(conta))
                             }
                         }
-                        .labelsHidden()
-                        .tint(Tema.tinta)
                         .fixedSize()
                     }
                 }
@@ -1017,7 +1066,8 @@ struct RegistarView: View {
 
                 depoisDaDespesa(atual)
 
-                BotaoLume(titulo: textoDoBotaoGuardar, acao: guardar)
+                BotaoLume(titulo: textoDoBotaoGuardar, simbolo: "checkmark", acao: guardar)
+                    .disabled(atual.valor <= .zero)
 
                 if aReverVoz {
                     // Deitar fora a proposta e voltar ao microfone.
@@ -1132,6 +1182,7 @@ struct RegistarView: View {
         )
         self.proposta = nil
         contaEscolhida = nil
+        guardadoAgora = Guardado(de: transacao)
 
         let regras = RegrasDeGarantia.atuais
         let valorMinimo = Decimal(string: valorMinimoDeGarantiaTexto, locale: Locale(identifier: "en_US_POSIX"))
@@ -1144,6 +1195,83 @@ struct RegistarView: View {
         ) {
             transacaoParaGarantia = transacao
         }
+    }
+}
+
+/// O que acabou de ficar guardado, já em texto para a confirmação.
+private struct Guardado: Equatable {
+    let receita: Bool
+    let titulo: String
+    let valor: String
+    /// "Restauração · 45% do limite", ou só a categoria (ou nada).
+    let detalhe: String?
+
+    @MainActor
+    init(de transacao: Transacao) {
+        receita = transacao.tipo == .receita
+        titulo = transacao.loja ?? transacao.descricao
+        let texto = FormatadorDeMoeda.texto(transacao.valor)
+        valor = receita ? "+\(texto)" : "−\(texto)"
+
+        guard let categoria = transacao.categoria else {
+            detalhe = nil
+            return
+        }
+        let nome = categoria.nome.traduzido
+        // Numa despesa com limite, quanto do limite da categoria já foi —
+        // a mesma conta do resumo da gravação.
+        if !receita, let orcamento = categoria.limite(em: transacao.data), orcamento > .zero {
+            let calendario = Calendar.current
+            let gasto = (categoria.transacoes ?? [])
+                .filter { $0.tipo == .despesa && calendario.isDate($0.data, equalTo: transacao.data, toGranularity: .month) }
+                .reduce(Decimal.zero) { $0 + $1.valor }
+            let percentagem = ((gasto / orcamento * 100) as NSDecimalNumber).intValue
+            detalhe = String(localized: "\(nome) · \(percentagem)% do limite")
+        } else {
+            detalhe = nome
+        }
+    }
+}
+
+/// A confirmação depois de guardar: um cartão no fundo do ecrã com o
+/// visto a saltar, "Despesa guardada", o que foi e quanto. Antes era uma
+/// cápsula pequena em verde que passava despercebida.
+private struct ConfirmacaoDeGuardado: View {
+    let guardado: Guardado
+    @State private var visto = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(Tema.ouro)
+                .symbolEffect(.bounce, value: visto)
+                .frame(width: 36, height: 36)
+                .background(Tema.areia, in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(guardado.receita ? String(localized: "Receita guardada") : String(localized: "Despesa guardada"))
+                    .font(Tema.fonte(14, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                Text([guardado.titulo, guardado.detalhe].compactMap { $0 }.joined(separator: " · "))
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Text(guardado.valor)
+                .font(Tema.fonte(15, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Tema.tinta)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        // Círculo de 36 (raio 18) num cartão de raio 24: 6 pt seria
+        // concêntrico mas apertado; 12 deixa respirar sem desalinhar.
+        .padding(12)
+        .padding(.trailing, 6)
+        .frame(maxWidth: .infinity)
+        .cartao(raio: Tema.Raio.cartao)
+        .onAppear { visto.toggle() }
     }
 }
 

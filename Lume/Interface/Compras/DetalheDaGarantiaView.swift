@@ -20,7 +20,7 @@ struct DetalheDaGarantiaView: View {
                     simboloDeVoltar: "xmark"
                 )
 
-                resumo
+                resumo.entrada(0)
 
                 if garantia.expirada {
                     aviso(
@@ -45,19 +45,29 @@ struct DetalheDaGarantiaView: View {
                 if let fotoDoTalao = garantia.fotoDoTalao, let imagem = UIImage(data: fotoDoTalao) {
                     VStack(alignment: .leading, spacing: 8) {
                         Legenda("Talão")
+                            .padding(.leading, 4)
                         VisualizadorComZoom(imagem: imagem)
+                        Text("Afasta dois dedos para ampliar; toque duplo repõe.")
+                            .font(Tema.fonte(11))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .padding(.leading, 4)
                     }
+                    .entrada(2)
                 }
 
                 Text("Estimativa com base na duração legal mínima (\(RegrasDeGarantia.atuais.duracaoLegalEmMeses) meses) — revisto em \(RegrasDeGarantia.atuais.revistoEm). Confirma sempre as condições junto da loja; isto não é aconselhamento legal.")
                     .font(Tema.fonte(11))
                     .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
 
-                BotaoLume(titulo: "Eliminar garantia", estilo: .destrutivo) { eliminar = true }
+                // A ação destrutiva fica no fim, separada do resto.
+                BotaoLume(titulo: "Eliminar garantia", simbolo: "trash", estilo: .destrutivo) { eliminar = true }
+                    .padding(.top, 8)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
-            .padding(.bottom, 16)
+            .padding(.top, Tema.topoDaFolha)
+            .padding(.bottom, 24)
         }
         .background(Tema.fundo)
         .presentationDragIndicator(.visible)
@@ -72,6 +82,8 @@ struct DetalheDaGarantiaView: View {
                 dismiss()
             }
             Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Deixas de receber avisos antes do fim da garantia.")
         }
     }
 
@@ -90,7 +102,7 @@ struct DetalheDaGarantiaView: View {
             }
             .padding(.vertical, 12)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 18)
         .cartao()
     }
 
@@ -104,6 +116,7 @@ struct DetalheDaGarantiaView: View {
                 .font(Tema.fonte(14, .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Tema.tinta)
+                .multilineTextAlignment(.trailing)
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
@@ -119,9 +132,11 @@ struct DetalheDaGarantiaView: View {
                 .font(Tema.fonte(13, .semibold))
                 .foregroundStyle(Tema.tinta)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
         .cartao()
+        .accessibilityElement(children: .combine)
+        .entrada(1)
     }
 
     private func aviso(titulo: String, texto: String, cor: Color, fundo: Color) -> some View {
@@ -134,9 +149,11 @@ struct DetalheDaGarantiaView: View {
                 .foregroundStyle(Tema.tinta)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao(fundo)
+        .accessibilityElement(children: .combine)
+        .entrada(1)
     }
 }
 

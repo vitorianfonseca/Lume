@@ -35,10 +35,15 @@ struct TemasView: View {
                 }
 
                 // O tema selecionado, em grande: o Resumo tal como fica.
+                // Ao escolher outro tema, a amostra troca a desvanecer em vez
+                // de mudar de cor de repente.
                 AmostraDeTema(paleta: selecionada, modo: modo)
+                    .id(selecionada.id)
+                    .transition(.opacity)
                     .frame(width: 210)
                     .frame(maxWidth: .infinity)
                     .sombraDeCartao()
+                    .entrada(1)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
@@ -52,8 +57,10 @@ struct TemasView: View {
                                 .padding(.horizontal, 10)
                                 .frame(height: 24)
                                 .background(Tema.areia, in: Capsule())
+                                .transition(.scale(scale: 0.8).combined(with: .opacity))
                         }
                     }
+                    .contentTransition(.opacity)
                     Text(selecionada.descricao)
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
@@ -77,8 +84,9 @@ struct TemasView: View {
                     .transition(.opacity)
                 }
 
-                ForEach(Paleta.Grupo.allCases, id: \.self) { grupo in
+                ForEach(Array(Paleta.Grupo.allCases.enumerated()), id: \.element) { indice, grupo in
                     galeria(grupo)
+                        .entrada(3 + indice)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
@@ -90,6 +98,8 @@ struct TemasView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(Tema.douradoEscuro)
         .sheet(isPresented: $aAssinar) { AssinaturaView() }
+        .animation(Tema.Movimento.mola, value: eAtual)
+        .sensoryFeedback(.success, trigger: paletaEscolhida)
     }
 
     /// Uma família de temas numa fila horizontal.
@@ -120,7 +130,7 @@ struct TemasView: View {
     private func miniatura(_ paleta: Paleta) -> some View {
         let escolhida = selecionada == paleta
         return Button {
-            withAnimation(.snappy(duration: 0.2)) { selecionada = paleta }
+            withAnimation(Tema.Movimento.rapido) { selecionada = paleta }
         } label: {
             VStack(spacing: 8) {
                 AmostraDeTema(paleta: paleta, modo: modo)
@@ -131,17 +141,19 @@ struct TemasView: View {
                     }
                     .overlay(alignment: .topTrailing) {
                         if escolhida {
+                            // Recuado o bastante para ficar dentro da curva do canto.
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.system(size: 18, weight: .semibold))
                                 .symbolRenderingMode(.palette)
                                 .foregroundStyle(Tema.superficie, Tema.douradoEscuro)
-                                .padding(5)
+                                .padding(7)
+                                .transition(.scale.combined(with: .opacity))
                         }
                     }
                 HStack(spacing: 3) {
                     if LumePlus.temaPrecisaDePlus(paleta.id) && !loja.temPlus {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 8, weight: .semibold))
+                            .font(.system(size: 9, weight: .semibold))
                             .foregroundStyle(Tema.castanho)
                     }
                     Text(paleta.nome)

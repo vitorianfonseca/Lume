@@ -33,6 +33,7 @@ struct SegundaOpiniaoView: View {
     @State private var temChave = InteligenciaView.temChave
     @State private var aConfigurar = false
     @FocusState private var campoFocado: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     init(disponivelDoMes: Decimal, diasRestantes: Int) {
         self.disponivelDoMes = disponivelDoMes
@@ -63,28 +64,37 @@ struct SegundaOpiniaoView: View {
                 )
 
                 // A dependência vem primeiro, não depois de preencher tudo.
-                if !temChave { ativarAnalise }
+                if !temChave {
+                    ativarAnalise
+                        .transition(.cartao)
+                }
 
                 entrada
 
                 if aProcurar {
                     aPesquisar
+                        .transition(.cartao)
                 } else if let conselho {
                     resultado(conselho)
                 } else if let mensagemDeErro {
                     erro(mensagemDeErro)
+                        .transition(.deslizarDeCima)
                 } else {
                     comoFunciona
+                        .transition(.opacity)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 24)
-            .animation(.snappy(duration: 0.25), value: aProcurar)
-            .animation(.snappy(duration: 0.25), value: conselho)
+            .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: aProcurar)
+            .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: conselho)
+            .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: temChave)
         }
         .background(Tema.fundo)
         .scrollDismissesKeyboard(.interactively)
+        .sensoryFeedback(.error, trigger: mensagemDeErro) { _, nova in nova != nil }
+        .sensoryFeedback(.success, trigger: conselho) { _, novo in novo != nil }
         .sheet(isPresented: $mostrarHistorico) {
             HistoricoDePrecosView(produto: conselho?.produto ?? descricao, consultas: consultas)
         }
@@ -121,7 +131,7 @@ struct SegundaOpiniaoView: View {
             }
             BotaoLume(titulo: "Ativar agora", simbolo: "arrow.right", fundoPersonalizado: Tema.superficie) { aConfigurar = true }
         }
-        .padding(18)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartaoCafe()
     }
@@ -222,13 +232,14 @@ struct SegundaOpiniaoView: View {
             Image(systemName: "exclamationmark.circle")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Tema.aviso)
+                .accessibilityHidden(true)
             Text(texto)
                 .font(Tema.fonte(13))
                 .foregroundStyle(Tema.tinta)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(16)
+        .padding(18)
         .cartao(Tema.fundoDoAviso)
         .accessibilityElement(children: .combine)
     }
@@ -271,13 +282,13 @@ struct SegundaOpiniaoView: View {
 
     private func resultado(_ conselho: Conselho) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            cartaoDoVeredicto(conselho)
-            cartaoDoImpacto(conselho)
-            if !conselho.problemas.isEmpty { cartaoDosProblemas(conselho) }
-            if let nome = conselho.alternativaNome { alternativa(nome, preco: conselho.alternativaPreco) }
-            acoes(conselho)
-            decisao(conselho)
-            if !conselho.fontes.isEmpty { fontes(conselho) }
+            cartaoDoVeredicto(conselho).entrada(0)
+            cartaoDoImpacto(conselho).entrada(1)
+            if !conselho.problemas.isEmpty { cartaoDosProblemas(conselho).entrada(2) }
+            if let nome = conselho.alternativaNome { alternativa(nome, preco: conselho.alternativaPreco).entrada(3) }
+            acoes(conselho).entrada(4)
+            decisao(conselho).entrada(5)
+            if !conselho.fontes.isEmpty { fontes(conselho).entrada(6) }
         }
         .transition(.opacity)
     }
@@ -378,7 +389,7 @@ struct SegundaOpiniaoView: View {
                 .monospacedDigit()
                 .foregroundStyle(Tema.tinta)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
 
@@ -399,7 +410,7 @@ struct SegundaOpiniaoView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(20)
         .cartao()
     }
 
@@ -469,7 +480,7 @@ struct SegundaOpiniaoView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(20)
         .cartaoCafe()
     }
 
@@ -528,6 +539,8 @@ struct SegundaOpiniaoView: View {
                 )
             }
             .buttonStyle(EscalaAoTocar())
+            .disabled(consultaGuardada == nil)
+            .sensoryFeedback(.selection, trigger: consultaGuardada?.aVigiar)
             .accessibilityHint("Avisa quando o preço descer")
         }
     }
@@ -537,6 +550,7 @@ struct SegundaOpiniaoView: View {
         HStack(spacing: 6) {
             Image(systemName: simbolo)
                 .font(.system(size: 13, weight: .semibold))
+                .contentTransition(.symbolEffect(.replace))
             Text(titulo)
                 .font(Tema.fonte(13, .semibold))
                 .lineLimit(1)
@@ -621,7 +635,9 @@ struct SegundaOpiniaoView: View {
     /// O nível do preço nas cores de estado da app: positivo, aviso, negativo.
     private func estiloDoNivel(_ nivel: NivelDePreco) -> (titulo: String, simbolo: String, cor: Color, fundo: Color) {
         switch nivel {
-        case .bom: (String(localized: "Bom preço"), "checkmark.circle.fill", Tema.positivo, Tema.positivo.opacity(0.12))
+        // Castanho sobre a cor dos cartões, como a cápsula "Tens direito":
+        // o verde do `positivo` ficava berrante no modo escuro.
+        case .bom: (String(localized: "Bom preço"), "checkmark.circle.fill", Tema.castanho, Tema.cafe)
         case .razoavel: (String(localized: "Razoável"), "equal.circle.fill", Tema.aviso, Tema.fundoDoAviso)
         case .mau: (String(localized: "Caro"), "exclamationmark.circle.fill", Tema.negativo, Tema.fundoNegativo)
         }
@@ -684,7 +700,7 @@ struct SegundaOpiniaoView: View {
 
     private func vigiar(_ conselho: Conselho) {
         guard let consulta = consultaGuardada else { return }
-        consulta.aVigiar.toggle()
+        withAnimation(Tema.Movimento.rapido) { consulta.aVigiar.toggle() }
         consulta.precoAlvo = consulta.aVigiar
             ? (conselho.precoMaisBarato ?? precoDaPessoa(conselho))
             : nil
@@ -719,6 +735,7 @@ struct SegundaOpiniaoView: View {
 private struct HistoricoDePrecosView: View {
     let produto: String
     let consultas: [ConsultaDeCompra]
+    @Environment(\.dismiss) private var dismiss
 
     private var doProduto: [ConsultaDeCompra] {
         consultas.filter { $0.produto.localizedCaseInsensitiveCompare(produto) == .orderedSame }
@@ -727,15 +744,19 @@ private struct HistoricoDePrecosView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                CabecalhoDeEcra(legenda: "Vale a pena?", titulo: "Histórico de preços")
+                CabecalhoDeEcra(legenda: "Vale a pena?", titulo: "Histórico de preços", aoVoltar: { dismiss() }, simboloDeVoltar: "xmark")
 
                 if doProduto.isEmpty {
-                    Text("Esta é a primeira vez que consultas \(produto). A partir de agora, cada consulta fica aqui e podes ver o preço a mexer-se.")
+                    Text("Esta é a primeira vez que consultas «\(produto)». A partir de agora, cada consulta fica aqui e podes ver o preço a mexer-se.")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     VStack(spacing: 0) {
                         ForEach(doProduto) { consulta in
+                            if consulta.persistentModelID != doProduto.first?.persistentModelID {
+                                Divisoria(recuo: 0)
+                            }
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(consulta.consultadaEm.formatted(
@@ -755,14 +776,17 @@ private struct HistoricoDePrecosView: View {
                                     .monospacedDigit()
                                     .foregroundStyle(Tema.tinta)
                             }
-                            .frame(height: 52)
-                            Divider().overlay(Tema.separador)
+                            .frame(minHeight: 52)
+                            .accessibilityElement(children: .combine)
                         }
                     }
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 4)
+                    .cartao()
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 24)
         }
         .background(Tema.fundo)

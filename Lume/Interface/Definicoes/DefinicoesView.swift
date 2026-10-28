@@ -45,6 +45,9 @@ struct DefinicoesView: View {
     /// Vazio = sem foto; guardada já pequena e compacta (ver `EditarPerfilView`).
     @AppStorage("fotoDePerfil") private var fotoDePerfilData = Data()
     @State private var aEditarPerfil = false
+    @State private var verPlus = false
+    /// Posto pela RaizView: leva ao separador dos Documentos.
+    @Environment(\.abrirDocumentos) private var abrirDocumentos
     /// O Keychain não avisa quando muda: relê-se ao voltar ao Perfil.
     @State private var temChaveClaude = InteligenciaView.temChave
     @State private var monitorDoICloud = MonitorDoICloud.partilhado
@@ -81,16 +84,22 @@ struct DefinicoesView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 24) {
+                    // Em folha, o × segue a regra das folhas da app: à
+                    // esquerda, concêntrico com o canto (`Tema.topoDaFolha`).
                     CabecalhoDeEcra(legenda: "Perfil", titulo: "O teu espaço", aoVoltar: aoFechar, simboloDeVoltar: "xmark")
 
                     perfil
+                        .entrada(0)
 
-                    grupo("Lume Plus") {
-                        linhaDeNavegacao("Lume Plus", simbolo: "sparkles", valor: loja.temPlus ? String(localized: "Ativo") : String(localized: "Conhecer")) {
-                            AssinaturaView()
+                    // "Assinatura" por cima, para a legenda não repetir a linha.
+                    grupo("Assinatura") {
+                        // O Plus abre sempre em folha, como em toda a app.
+                        linhaDeAcao("Lume Plus", valor: loja.temPlus ? String(localized: "Ativo") : String(localized: "Conhecer"), acao: { verPlus = true }) {
+                            IconeDourado(simbolo: "sparkles", lado: 28)
                         }
                     }
+                    .entrada(1)
 
                     grupo("O teu dinheiro") {
                         linhaDeNavegacao(
@@ -100,70 +109,86 @@ struct DefinicoesView: View {
                         ) {
                             RendimentoView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Contas e carteiras", icone: "IconePerfil-contas", valor: contas.count == 1 ? String(localized: "1 conta") : String(localized: "\(contas.count) contas")) {
                             ContasECarteirasView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Categorias", icone: "IconePerfil-categorias", valor: categorias.count == 1 ? String(localized: "1 categoria") : String(localized: "\(categorias.count) categorias")) {
                             CategoriasView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Contas fixas", icone: "IconePerfil-fixas", valor: recorrentes.isEmpty ? String(localized: "Nenhuma") : recorrentes.count == 1 ? String(localized: "1 ativa") : String(localized: "\(recorrentes.count) ativas")) {
                             RecorrentesView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Garantias", simbolo: "shield.lefthalf.filled", valor: garantias.isEmpty ? String(localized: "Nenhuma") : garantias.count == 1 ? String(localized: "1 guardada") : String(localized: "\(garantias.count) guardadas")) {
                             GarantiasView()
                         }
-                        linhaDeNavegacao("Documentos", simbolo: "doc.text.magnifyingglass", valor: documentos.isEmpty ? String(localized: "Nenhum") : documentos.count == 1 ? String(localized: "1 guardado") : String(localized: "\(documentos.count) guardados")) {
-                            DocumentosView()
-                        }
+                        separadorDeLinha
+                        linhaDosDocumentos
                     }
+                    .entrada(2)
 
                     grupo("Preferências") {
                         linhaDeNavegacao("Tema", icone: "IconePerfil-tema", valor: Tema.paleta.nome) {
                             TemasView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Moeda", icone: "IconePerfil-moeda", valor: "\(Moeda.nome(codigoDaMoeda.isEmpty ? Moeda.atual : codigoDaMoeda)) · \(codigoDaMoeda.isEmpty ? Moeda.atual : codigoDaMoeda)") {
                             MoedaView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Notificações", icone: "IconePerfil-notificacoes", valor: recorrentes.contains(where: \.ativa) ? String(localized: "Ativas") : String(localized: "Desligadas")) {
                             NotificacoesView()
                         }
+                        separadorDeLinha
                         // Honesto: sem chave, tudo corre no iPhone.
                         linhaDeNavegacao("Inteligência", icone: "IconePerfil-inteligencia", valor: temChaveClaude ? "Claude" : String(localized: "No iPhone")) {
                             InteligenciaView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Dados", icone: "IconePerfil-dados", valor: "") {
                             DadosView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Botão de Ação", simbolo: "button.programmable", valor: "") {
                             BotaoDeAcaoView()
                         }
+                        separadorDeLinha
                         linhaDeNavegacao("Registo automático", simbolo: "wallet.pass.fill", valor: recebeuPagamentoApplePay ? String(localized: "Ativo") : String(localized: "Por configurar")) {
                             RegistoAutomaticoView()
                         }
                     }
+                    .entrada(3)
 
                     grupo("Privacidade") {
                         linhaDeNavegacao("Bloqueio", simbolo: "faceid", valor: bloqueioAtivo ? String(localized: "Ativo") : String(localized: "Desativado")) {
                             PrivacidadeView()
                         }
                     }
+                    .entrada(4)
+
+                    // A ajuda era uma ligação de 13 pt no rodapé, fácil de
+                    // falhar; agora é uma linha como as outras.
+                    grupo("Apoio") {
+                        linhaDeNavegacao("Ajuda e apoio", simbolo: "questionmark.circle", valor: "") {
+                            AjudaView()
+                        }
+                    }
+                    .entrada(5)
 
                     notaDePrivacidade
+                        .entrada(6)
 
-                    HStack {
-                        NavigationLink("Ajuda e apoio") { AjudaView() }
-                            .font(Tema.fonte(13, .medium))
-                            .textoDourado()
-                        Spacer()
-                        Text("Lume · \(EstadoDoICloud.versao(Bundle.main.infoDictionary ?? [:]))")
-                            .font(Tema.fonte(11))
-                            .foregroundStyle(Tema.tintaSuave)
-                    }
-                    .padding(.top, 4)
+                    Text("Lume · \(EstadoDoICloud.versao(Bundle.main.infoDictionary ?? [:]))")
+                        .font(Tema.fonte(11))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, Tema.margemDoEcra)
-                .padding(.top, 4)
-                .padding(.bottom, 16)
+                .padding(.top, aoFechar == nil ? 4 : Tema.topoDaFolha)
+                .padding(.bottom, 24)
             }
             .background(Tema.fundo)
             // O título dá nome ao voltar do sistema nas sub-páginas.
@@ -180,6 +205,26 @@ struct DefinicoesView: View {
         .sheet(isPresented: $aEditarPerfil) {
             EditarPerfilView(nomeDePerfil: $nomeDePerfil, fotoDePerfilData: $fotoDePerfilData)
         }
+        .sheet(isPresented: $verPlus) { AssinaturaView() }
+    }
+
+    /// Os Documentos têm separador próprio: daqui, fecha-se o Perfil e vai-se
+    /// para lá. Fora da RaizView (pré-visualizações), abre na pilha.
+    @ViewBuilder
+    private var linhaDosDocumentos: some View {
+        let valor = documentos.isEmpty ? String(localized: "Nenhum") : documentos.count == 1 ? String(localized: "1 guardado") : String(localized: "\(documentos.count) guardados")
+        if let abrirDocumentos {
+            linhaDeAcao("Documentos", valor: valor, acao: {
+                aoFechar?()
+                abrirDocumentos(false)
+            }) {
+                IconeDourado(simbolo: "doc.text.magnifyingglass", lado: 28)
+            }
+        } else {
+            linhaDeNavegacao("Documentos", simbolo: "doc.text.magnifyingglass", valor: valor) {
+                DocumentosView()
+            }
+        }
     }
 
     // MARK: - Perfil e iCloud
@@ -189,67 +234,90 @@ struct DefinicoesView: View {
     }
 
     /// O cartão de perfil: foto ou avatar, nome (ou o convite para o
-    /// adicionar) com um lápis, e a linha do iCloud.
+    /// adicionar) e a linha do iCloud. O cartão inteiro é o botão — o
+    /// chevron diz isso, em vez de um lápis dourado solto a parecer ligação.
     private var perfil: some View {
         Button {
             aEditarPerfil = true
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 14) {
-                    if let fotoDePerfil {
-                        Image(uiImage: fotoDePerfil)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 48, height: 48)
-                            .clipShape(Circle())
-                            .accessibilityHidden(true)
-                    } else if let nome {
-                        AvatarDeIniciais(texto: nome, lado: 48, fundo: Tema.areia)
-                    } else {
-                        Image(systemName: "person.fill")
-                            .font(.system(size: 20, weight: .medium))
-                            .foregroundStyle(Tema.tintaSuave)
-                            .frame(width: 48, height: 48)
-                            .background(Tema.bege, in: RoundedRectangle(cornerRadius: 16))
-                            .accessibilityHidden(true)
-                    }
-                    HStack(spacing: 8) {
+                    avatar
+                    VStack(alignment: .leading, spacing: 3) {
                         if let nome {
                             Text(nome)
-                                .font(Tema.fonte(21, .semibold))
+                                .font(Tema.fonte(20, .semibold))
                                 .foregroundStyle(Tema.tinta)
                                 .lineLimit(1)
-                            Image(systemName: "pencil")
-                                .font(.system(size: 13, weight: .semibold))
+                                .minimumScaleFactor(0.8)
+                            Text("Editar nome e foto")
+                                .font(Tema.fonte(13))
                                 .foregroundStyle(Tema.tintaSuave)
                         } else {
                             // Estado vazio: um convite, não um nome a fingir.
-                            Image(systemName: "pencil")
-                                .font(.system(size: 14, weight: .semibold))
                             Text("Adicionar o teu nome")
                                 .font(Tema.fonte(17, .semibold))
+                                .foregroundStyle(Tema.tinta)
+                            Text("E uma foto, se quiseres.")
+                                .font(Tema.fonte(13))
+                                .foregroundStyle(Tema.tintaSuave)
                         }
                     }
-                    .foregroundStyle(nome == nil ? Tema.ouro : AnyShapeStyle(Tema.tinta))
-                    Spacer()
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Tema.placeholder)
+                        .accessibilityHidden(true)
                 }
+
+                Divider().overlay(Tema.separador)
+
+                // O estado do iCloud informa, não alarma: sem iCloud os
+                // dados continuam seguros no iPhone — por isso nada de
+                // vermelho, só o ícone em castanho quando há algo a saber.
                 let icloud = monitorDoICloud.descricao
                 HStack(spacing: 8) {
                     Image(systemName: icloud.simbolo)
-                        .font(Tema.fonte(13))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(icloud.aviso ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
+                        .contentTransition(.symbolEffect(.replace))
                     Text(icloud.texto)
                         .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .lineLimit(2)
+                        .contentTransition(.opacity)
                 }
-                .foregroundStyle(icloud.aviso ? Tema.aviso : Tema.tintaSuave)
-                .frame(height: 32)
+                .animation(Tema.Movimento.suave, value: icloud)
                 .onAppear { monitorDoICloud.comecar() }
             }
-            .padding(20)
+            .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cartao()
+            .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao))
         }
         .buttonStyle(EscalaAoTocar())
         .accessibilityLabel(nome.map { String(localized: "\($0). Alterar o nome") } ?? String(localized: "Adicionar o teu nome"))
+    }
+
+    @ViewBuilder
+    private var avatar: some View {
+        if let fotoDePerfil {
+            Image(uiImage: fotoDePerfil)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 54, height: 54)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+        } else if let nome {
+            AvatarDeIniciais(texto: nome, lado: 54, fundo: Tema.areia)
+        } else {
+            Image(systemName: "person.fill")
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(Tema.tintaSuave)
+                .frame(width: 54, height: 54)
+                .background(Tema.bege, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityHidden(true)
+        }
     }
 
     /// Privacidade em cinza-pedra, com o cadeado de ouro.
@@ -272,6 +340,15 @@ struct DefinicoesView: View {
         .padding(.trailing, 6)
         .cartao(Tema.bege)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Hairline entre linhas do mesmo grupo, alinhada com o texto (depois do
+    /// ícone), como nas listas do sistema — sem ela, as linhas colavam.
+    private var separadorDeLinha: some View {
+        Rectangle()
+            .fill(Tema.separador)
+            .frame(height: 0.5)
+            .padding(.leading, 40)
     }
 
     /// Um grupo de definições: legenda por cima e as linhas num cartão.
@@ -329,28 +406,63 @@ struct DefinicoesView: View {
         NavigationLink {
             destino()
         } label: {
-            HStack(spacing: 12) {
-                icone()
-                    .accessibilityHidden(true)
-                Text(titulo)
-                    .font(Tema.fonte(15, .medium))
-                    .foregroundStyle(Tema.tinta)
-                Spacer(minLength: 8)
-                if !valor.isEmpty {
-                    Text(valor)
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(Tema.tintaSuave)
-                        .lineLimit(1)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Tema.placeholder)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: 50)
-            .contentShape(Rectangle())
+            conteudoDaLinha(titulo, valor: valor, icone: icone)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LinhaQueAfunda())
+    }
+
+    /// Uma linha com o mesmo aspeto, mas que faz uma ação em vez de empurrar
+    /// uma página (o Plus abre em folha; os Documentos mudam de separador).
+    private func linhaDeAcao(
+        _ titulo: LocalizedStringKey,
+        valor: String,
+        acao: @escaping () -> Void,
+        @ViewBuilder icone: () -> some View
+    ) -> some View {
+        Button(action: acao) {
+            conteudoDaLinha(titulo, valor: valor, icone: icone)
+        }
+        .buttonStyle(LinhaQueAfunda())
+    }
+
+    private func conteudoDaLinha(
+        _ titulo: LocalizedStringKey,
+        valor: String,
+        @ViewBuilder icone: () -> some View
+    ) -> some View {
+        HStack(spacing: 12) {
+            icone()
+                .accessibilityHidden(true)
+            Text(titulo)
+                .font(Tema.fonte(15, .medium))
+                .foregroundStyle(Tema.tinta)
+                .lineLimit(1)
+                .layoutPriority(1)
+            Spacer(minLength: 8)
+            if !valor.isEmpty {
+                Text(valor)
+                    .font(Tema.fonte(13))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .lineLimit(1)
+                    .contentTransition(.opacity)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Tema.placeholder)
+                .accessibilityHidden(true)
+        }
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+}
+
+/// O toque numa linha de definições: escurece de leve enquanto se carrega,
+/// como as listas do sistema — o `.plain` não dava sinal nenhum.
+private struct LinhaQueAfunda: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.55 : 1)
+            .animation(Tema.Movimento.rapido, value: configuration.isPressed)
     }
 }
 
@@ -380,69 +492,83 @@ private struct EditarPerfilView: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
-            HStack {
-                Spacer()
-                BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
-            }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 8)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                CabecalhoDeEcra(legenda: "Perfil", titulo: "Nome e foto", aoVoltar: { dismiss() }, simboloDeVoltar: "xmark")
 
-            PhotosPicker(selection: $itemEscolhido, matching: .images) {
-                ZStack(alignment: .bottomTrailing) {
-                    if let foto {
-                        Image(uiImage: foto)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 96, height: 96)
-                            .clipShape(Circle())
-                    } else {
-                        Circle()
-                            .fill(Tema.areia)
-                            .frame(width: 96, height: 96)
-                            .overlay {
-                                Image(systemName: "person.fill")
-                                    .font(.system(size: 36))
-                                    .foregroundStyle(Tema.tintaSuave)
+                VStack(spacing: 12) {
+                    PhotosPicker(selection: $itemEscolhido, matching: .images) {
+                        ZStack(alignment: .bottomTrailing) {
+                            Group {
+                                if let foto {
+                                    Image(uiImage: foto)
+                                        .resizable()
+                                        .scaledToFill()
+                                } else {
+                                    Circle()
+                                        .fill(Tema.areia)
+                                        .overlay {
+                                            Image(systemName: "person.fill")
+                                                .font(.system(size: 36))
+                                                .foregroundStyle(Tema.tintaSuave)
+                                        }
+                                }
                             }
+                            .frame(width: 104, height: 104)
+                            .clipShape(Circle())
+                            .transition(.opacity)
+
+                            Image(systemName: "camera.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Tema.superficie)
+                                .frame(width: 32, height: 32)
+                                .background(Tema.douradoEscuro, in: Circle())
+                                .overlay(Circle().strokeBorder(Tema.fundo, lineWidth: 3))
+                        }
                     }
-                    Image(systemName: "camera.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Tema.superficie)
-                        .padding(8)
-                        .background(Tema.douradoEscuro, in: Circle())
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Mudar foto de perfil")
+                    .buttonStyle(EscalaAoTocar())
+                    .accessibilityLabel(foto == nil ? "Escolher foto de perfil" : "Mudar foto de perfil")
 
-            if foto != nil {
-                Button("Remover foto", role: .destructive) { fotoDePerfilData = Data() }
-                    .font(Tema.fonte(13, .medium))
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Legenda("NOME")
-                TextField(text: $nomeEmEdicao, prompt: Text("O teu nome").foregroundStyle(Tema.placeholder)) {
-                    Text("Nome")
+                    if foto != nil {
+                        Button("Remover foto", role: .destructive) {
+                            withAnimation(Tema.Movimento.suave) { fotoDePerfilData = Data() }
+                        }
+                        .font(Tema.fonte(14, .medium))
+                        .foregroundStyle(Tema.negativo)
+                        .frame(minHeight: 44)
+                        .transition(.opacity)
+                    }
                 }
-                .font(Tema.fonte(17, .medium))
-                .padding(.horizontal, 14)
-                .frame(height: 48)
-                .background(Tema.bege, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                .frame(maxWidth: .infinity)
+                .animation(Tema.Movimento.suave, value: fotoDePerfilData)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Legenda("Nome")
+                    TextField(text: $nomeEmEdicao, prompt: Text("O teu nome").foregroundStyle(Tema.placeholder)) {
+                        Text("Nome")
+                    }
+                    .font(Tema.fonte(17, .medium))
+                    .foregroundStyle(Tema.tinta)
+                    .textContentType(.givenName)
+                    .submitLabel(.done)
+                    .onSubmit(guardar)
+                    .padding(.horizontal, 14)
+                    .frame(height: 50)
+                    .background(Tema.bege, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                    Text("É assim que a Lume e a Lumi te tratam.")
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                }
+
+                BotaoLume(titulo: "Guardar", simbolo: "checkmark", acao: guardar)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-
-            BotaoLume(titulo: "Guardar", simbolo: "checkmark") {
-                let limpo = nomeEmEdicao.trimmingCharacters(in: .whitespacesAndNewlines)
-                nomeDePerfil = limpo.isEmpty ? DefinicoesView.nomePorOmissao : limpo
-                dismiss()
-            }
-            .padding(.horizontal, Tema.margemDoEcra)
-
-            Spacer()
+            .padding(.top, Tema.topoDaFolha)
+            .padding(.bottom, 24)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .background(Tema.fundo)
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .task(id: itemEscolhido) {
             guard let itemEscolhido,
@@ -451,6 +577,12 @@ private struct EditarPerfilView: View {
             else { return }
             fotoDePerfilData = Self.comprimida(imagem)
         }
+    }
+
+    private func guardar() {
+        let limpo = nomeEmEdicao.trimmingCharacters(in: .whitespacesAndNewlines)
+        nomeDePerfil = limpo.isEmpty ? DefinicoesView.nomePorOmissao : limpo
+        dismiss()
     }
 
     /// 300 pt no lado maior, JPEG a 80% — chega de sobra para um avatar e
@@ -481,7 +613,7 @@ private struct PaginaDePerfil<Conteudo: View>: View {
                 conteudo()
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, aoFechar == nil ? 4 : 18)
+            .padding(.top, aoFechar == nil ? 4 : Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
@@ -580,6 +712,7 @@ private struct ContasECarteirasView: View {
     @Query(sort: \Conta.nome) private var contas: [Conta]
     @State private var mostrarNovaConta = false
     @State private var contaAMudar: Conta?
+    @State private var contaAEliminar: Conta?
 
     var body: some View {
         PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Contas e carteiras") {
@@ -604,7 +737,7 @@ private struct ContasECarteirasView: View {
                 .frame(minHeight: 50)
                 .cartao()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LinhaQueAfunda())
 
             VStack(spacing: 0) {
                 ForEach(contas) { conta in
@@ -621,6 +754,7 @@ private struct ContasECarteirasView: View {
                                         Image(systemName: "star.fill")
                                             .font(Tema.fonte(11))
                                             .foregroundStyle(Tema.dourado)
+                                            .transition(.scale.combined(with: .opacity))
                                             .accessibilityLabel("Conta principal")
                                     }
                                 }
@@ -635,13 +769,13 @@ private struct ContasECarteirasView: View {
                                 .foregroundStyle(Tema.tintaSuave)
                         }
                         .padding(.vertical, 12)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(LinhaQueAfunda())
+                    .accessibilityHint(conta.principal ? "" : String(localized: "Toca para a tornar principal"))
                     .contextMenu {
                         Button("Mudar design do cartão", systemImage: "creditcard") { contaAMudar = conta }
-                        Button("Eliminar conta", role: .destructive) {
-                            contexto.delete(conta)
-                            try? contexto.save()
-                        }
+                        Button("Eliminar conta", systemImage: "trash", role: .destructive) { contaAEliminar = conta }
                     }
                     Divider().overlay(Tema.separador)
                 }
@@ -654,7 +788,23 @@ private struct ContasECarteirasView: View {
                 .foregroundStyle(Tema.tintaSuave)
         }
         // Contas novas ou eliminadas entram e saem com mola.
-        .animation(.snappy, value: contas.count)
+        .animation(Tema.Movimento.mola, value: contas.count)
+        .sensoryFeedback(.selection, trigger: contas.first(where: \.principal)?.persistentModelID)
+        .confirmationDialog(
+            "Eliminar \(contaAEliminar?.nome ?? "")?",
+            isPresented: Binding(get: { contaAEliminar != nil }, set: { if !$0 { contaAEliminar = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Eliminar conta", role: .destructive) {
+                if let conta = contaAEliminar {
+                    withAnimation(Tema.Movimento.mola) { contexto.delete(conta) }
+                    try? contexto.save()
+                }
+                contaAEliminar = nil
+            }
+        } message: {
+            Text("Os movimentos já registados ficam, mas deixam de estar ligados a esta conta.")
+        }
         .sheet(isPresented: $mostrarNovaConta) { FormularioDeConta() }
         #if DEBUG
         .task { if CommandLine.arguments.contains("-novaConta") { mostrarNovaConta = true } }
@@ -664,8 +814,10 @@ private struct ContasECarteirasView: View {
 
     /// Só pode haver uma principal — o toque move a estrela.
     private func tornarPrincipal(_ conta: Conta) {
-        for outra in contas {
-            outra.principal = outra.persistentModelID == conta.persistentModelID
+        withAnimation(Tema.Movimento.rapido) {
+            for outra in contas {
+                outra.principal = outra.persistentModelID == conta.persistentModelID
+            }
         }
         try? contexto.save()
     }
@@ -677,6 +829,7 @@ private struct CategoriasView: View {
     @Environment(\.modelContext) private var contexto
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
     @State private var mostrarNovaCategoria = false
+    @State private var categoriaAEliminar: Categoria?
 
     var body: some View {
         PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Categorias") {
@@ -699,10 +852,7 @@ private struct CategoriasView: View {
                     }
                     .padding(.vertical, 12)
                     .contextMenu {
-                        Button("Eliminar categoria", role: .destructive) {
-                            contexto.delete(categoria)
-                            try? contexto.save()
-                        }
+                        Button("Eliminar categoria", systemImage: "trash", role: .destructive) { categoriaAEliminar = categoria }
                     }
                     Divider().overlay(Tema.separador)
                 }
@@ -710,11 +860,26 @@ private struct CategoriasView: View {
 
             BotaoLume(titulo: "Adicionar categoria", simbolo: "plus", estilo: .secundario) { mostrarNovaCategoria = true }
 
-            Text("O valor à direita é o limite mensal — edita-o no Planear, em \"Editar limites\". O selo do IRS diz como a categoria conta nas deduções.")
+            Text("O valor à direita é o limite mensal — edita-o no Planear, em \"Editar limites\". O selo do IRS diz como a categoria conta nas deduções. Mantém o dedo numa categoria para a eliminar.")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }
-        .animation(.snappy, value: categorias.count)
+        .animation(Tema.Movimento.mola, value: categorias.count)
+        .confirmationDialog(
+            "Eliminar \(categoriaAEliminar?.nome.traduzido ?? "")?",
+            isPresented: Binding(get: { categoriaAEliminar != nil }, set: { if !$0 { categoriaAEliminar = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Eliminar categoria", role: .destructive) {
+                if let categoria = categoriaAEliminar {
+                    withAnimation(Tema.Movimento.mola) { contexto.delete(categoria) }
+                    try? contexto.save()
+                }
+                categoriaAEliminar = nil
+            }
+        } message: {
+            Text("Os movimentos desta categoria ficam, mas sem categoria.")
+        }
         .sheet(isPresented: $mostrarNovaCategoria) {
             FormularioDeCategoria(proximaOrdem: categorias.count)
         }
@@ -750,6 +915,9 @@ private struct MenuDeDeducao: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(Tema.bege, in: Capsule())
+                // O selo é pequeno; o alvo do toque não.
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("Conta no IRS como")
     }
@@ -764,6 +932,7 @@ struct RecorrentesView: View {
     @Query private var transacoes: [Transacao]
     @Query private var sugestoesIgnoradas: [SugestaoDeRecorrenteIgnorada]
     @State private var mostrarNovaRecorrente = false
+    @State private var recorrenteAEliminar: Recorrente?
 
     private var custoAnualTotal: Decimal {
         recorrentes.filter(\.ativa).reduce(.zero) { $0 + AnaliseDeRecorrentes.custoAnual($1.valor) }
@@ -803,31 +972,52 @@ struct RecorrentesView: View {
                 ForEach(recorrentes) { recorrente in
                     LinhaDeRecorrenteEditavel(recorrente: recorrente)
                         .contextMenu {
-                            Button("Eliminar recorrente", role: .destructive) {
-                                contexto.delete(recorrente)
-                                try? contexto.save()
-                            }
+                            Button("Eliminar conta fixa", systemImage: "trash", role: .destructive) { recorrenteAEliminar = recorrente }
                         }
                     Divider().overlay(Tema.separador)
                 }
             }
 
-            BotaoLume(titulo: "Adicionar recorrente", simbolo: "plus", estilo: .secundario) { mostrarNovaRecorrente = true }
+            if recorrentes.isEmpty {
+                Text("Ainda não tens contas fixas. Junta a renda, o ginásio ou as subscrições: a Lume desconta-as ao mês inteiro e avisa-te na véspera.")
+                    .font(Tema.fonte(13))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            BotaoLume(titulo: "Adicionar conta fixa", simbolo: "plus", estilo: .secundario) { mostrarNovaRecorrente = true }
 
             if !sugestoes.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Legenda("Talvez também sejam fixas")
                     ForEach(sugestoes, id: \.nome) { sugestao in
                         linhaDeSugestao(sugestao)
+                            .transition(.cartao)
                     }
                 }
             }
 
-            Text("As recorrentes ativas são descontadas ao mês inteiro no cálculo do número diário. Mantém o dedo numa linha para eliminar.")
+            Text("As contas fixas ativas são descontadas ao mês inteiro no cálculo do número diário. Mantém o dedo numa linha para a eliminar.")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }
-        .animation(.snappy, value: recorrentes.count)
+        .animation(Tema.Movimento.mola, value: recorrentes.count)
+        .animation(Tema.Movimento.mola, value: sugestoes.map(\.nome))
+        .confirmationDialog(
+            "Eliminar \(recorrenteAEliminar?.nome ?? "")?",
+            isPresented: Binding(get: { recorrenteAEliminar != nil }, set: { if !$0 { recorrenteAEliminar = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Eliminar conta fixa", role: .destructive) {
+                if let recorrente = recorrenteAEliminar {
+                    withAnimation(Tema.Movimento.mola) { contexto.delete(recorrente) }
+                    try? contexto.save()
+                }
+                recorrenteAEliminar = nil
+            }
+        } message: {
+            Text("Os pagamentos já registados ficam. Se só a pausaste, desliga-a em vez de a eliminar.")
+        }
         .sheet(isPresented: $mostrarNovaRecorrente) {
             FormularioDeRecorrente(categorias: categorias)
         }
@@ -1070,15 +1260,13 @@ private struct DefinirCodigoView: View {
     @Binding var codigoAtivo: Bool
 
     @State private var primeiroCodigo: String?
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
-            }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 8)
+            CabecalhoDeEcra(legenda: "Bloqueio", titulo: "Código da Lume", aoVoltar: { dismiss() }, simboloDeVoltar: "xmark")
+                .padding(.horizontal, Tema.margemDoEcra)
+                .padding(.top, Tema.topoDaFolha)
 
             Spacer()
             if let primeiroCodigo {
@@ -1090,16 +1278,20 @@ private struct DefinirCodigoView: View {
                     return true
                 }
                 .id("confirmar")
+                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
             } else {
                 TecladoDeCodigo(titulo: String(localized: "Cria um código de 4 dígitos")) { codigo in
                     primeiroCodigo = codigo
                     return true
                 }
                 .id("criar")
+                .transition(.opacity)
             }
             Spacer()
         }
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: primeiroCodigo)
         .background(Tema.fundo)
+        .presentationDragIndicator(.visible)
     }
 }
 
@@ -1110,6 +1302,7 @@ private struct PrivacidadeView: View {
     @AppStorage("codigoDeBloqueioAtivo") private var codigoAtivo = false
     @AppStorage("preferirCodigo") private var preferirCodigo = false
     @State private var mostrarDefinirCodigo = false
+    @State private var confirmarRemoverCodigo = false
 
     private var atraso: Binding<AtrasoDoBloqueio> {
         Binding(
@@ -1119,7 +1312,7 @@ private struct PrivacidadeView: View {
     }
 
     var body: some View {
-        PaginaDePerfil(legenda: "Perfil", titulo: "Privacidade") {
+        PaginaDePerfil(legenda: "Privacidade", titulo: "Bloqueio") {
             VStack(alignment: .leading, spacing: 6) {
                 Label {
                     Text("A tua identidade, só tua.")
@@ -1153,23 +1346,18 @@ private struct PrivacidadeView: View {
                 if bloqueioAtivo {
                     Divider().overlay(Tema.separador)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("PEDIR OUTRA VEZ")
-                            .font(Tema.fonte(11, .semibold))
-                            .foregroundStyle(Tema.tintaSuave)
+                        Legenda("Pedir outra vez")
                             .padding(.top, 12)
-                        Picker("Pedir outra vez", selection: atraso) {
-                            ForEach(AtrasoDoBloqueio.allCases) { opcao in
-                                Text(opcao.nomeCurto).tag(opcao).accessibilityLabel(opcao.nome)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-                        .padding(.bottom, 12)
+                        // O seletor da Lume, igual ao dos outros ecrãs.
+                        SeletorSegmentado(opcoes: AtrasoDoBloqueio.allCases, escolhida: atraso, titulo: \.nomeCurto)
+                            .accessibilityValue(atraso.wrappedValue.nome)
+                            .padding(.bottom, 14)
                     }
+                    .transition(.opacity)
                 }
             }
             .padding(.horizontal, 16)
             .cartao()
-            .animation(.snappy(duration: 0.2), value: bloqueioAtivo)
 
             if bloqueioAtivo {
                 VStack(spacing: 0) {
@@ -1189,7 +1377,7 @@ private struct PrivacidadeView: View {
                         .padding(.vertical, 12)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(LinhaQueAfunda())
 
                     if codigoAtivo {
                         Divider().overlay(Tema.separador)
@@ -1205,18 +1393,25 @@ private struct PrivacidadeView: View {
                         .padding(.vertical, 12)
 
                         Divider().overlay(Tema.separador)
-                        Button("Remover código", role: .destructive) {
-                            CofreDeChaves.apagar(CofreDeChaves.contaCodigoDeBloqueio)
-                            codigoAtivo = false
-                            preferirCodigo = false
-                        }
-                        .font(Tema.fonte(14, .medium))
-                        .padding(.vertical, 12)
+                        Button("Remover código", role: .destructive) { confirmarRemoverCodigo = true }
+                            .font(Tema.fonte(15, .medium))
+                            .foregroundStyle(Tema.negativo)
+                            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                 }
                 .padding(.horizontal, 16)
                 .cartao()
-                .animation(.snappy(duration: 0.2), value: codigoAtivo)
+                .transition(.cartao)
+                .confirmationDialog("Remover o código da Lume?", isPresented: $confirmarRemoverCodigo, titleVisibility: .visible) {
+                    Button("Remover código", role: .destructive) {
+                        CofreDeChaves.apagar(CofreDeChaves.contaCodigoDeBloqueio)
+                        codigoAtivo = false
+                        preferirCodigo = false
+                    }
+                } message: {
+                    Text("A reserva do Face ID volta a ser o código do iPhone.")
+                }
                 .sheet(isPresented: $mostrarDefinirCodigo) {
                     DefinirCodigoView(codigoAtivo: $codigoAtivo)
                 }
@@ -1224,6 +1419,7 @@ private struct PrivacidadeView: View {
                 Text("Com um código definido, é ele a reserva do Face ID — não o código do iPhone.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
+                    .transition(.opacity)
             }
 
             VStack(spacing: 0) {
@@ -1250,6 +1446,9 @@ private struct PrivacidadeView: View {
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }
+        .animation(Tema.Movimento.mola, value: bloqueioAtivo)
+        .animation(Tema.Movimento.mola, value: codigoAtivo)
+        .sensoryFeedback(.success, trigger: codigoAtivo) { _, novo in novo }
     }
 }
 
@@ -1270,6 +1469,26 @@ private struct MoedaView: View {
 
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Moeda") {
+            // A pesquisa vem antes da lista: estava no fim, depois de
+            // dezasseis moedas, onde ninguém a procurava.
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Tema.placeholder)
+                    .accessibilityHidden(true)
+                TextField(text: $pesquisa, prompt: Text("Procurar moeda").foregroundStyle(Tema.placeholder)) {
+                    Text("Procurar moeda")
+                }
+                .font(Tema.fonte(15))
+                .foregroundStyle(Tema.tinta)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 46)
+            .background(Tema.bege, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+
             VStack(spacing: 0) {
                 linha(nil, titulo: String(localized: "Da região · \(Moeda.nome(daRegiao))"), detalhe: Moeda.simbolo(daRegiao))
                 ForEach(codigos, id: \.self) { codigo in
@@ -1277,15 +1496,6 @@ private struct MoedaView: View {
                     linha(codigo, titulo: Moeda.nome(codigo), detalhe: "\(codigo) · \(Moeda.simbolo(codigo))")
                 }
             }
-
-            TextField("Procurar moeda", text: $pesquisa)
-                .font(Tema.fonte(15))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .padding(.horizontal, 14)
-                .frame(height: 44)
-                .background(Tema.superficie, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
-                .overlay(RoundedRectangle(cornerRadius: Tema.Raio.campo).strokeBorder(Tema.separador, lineWidth: 1))
 
             Text("Muda só a forma de escrever os valores — a Lume não converte nada. Os números seguem as regras da região do iPhone: \(FormatadorDeMoeda.texto(1092.9)).")
                 .font(Tema.fonte(12))
@@ -1315,12 +1525,15 @@ private struct MoedaView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Tema.douradoEscuro)
                     .opacity(selecionada ? 1 : 0)
+                    .scaleEffect(selecionada ? 1 : 0.6)
+                    .animation(Tema.Movimento.rapido, value: selecionada)
             }
             .padding(.vertical, 12)
+            .frame(minHeight: 48)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .sensoryFeedback(.selection, trigger: selecionada)
+        .buttonStyle(LinhaQueAfunda())
+        .sensoryFeedback(.selection, trigger: selecionada) { _, novo in novo }
         .accessibilityAddTraits(selecionada ? .isSelected : [])
     }
 }
@@ -1459,6 +1672,8 @@ private struct DadosView: View {
     @State private var confirmarImportacao = false
     @State private var erroDeImportacao: String?
     @State private var importacaoConcluida = false
+    /// Confirmação depois de apagar ou repor — sem ela, nada dizia que tinha corrido bem.
+    @State private var apagado: String?
 
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Dados") {
@@ -1469,16 +1684,25 @@ private struct DadosView: View {
                 BotaoLume(titulo: "Importar cópia de segurança", simbolo: "square.and.arrow.down", estilo: .secundario) {
                     mostrarImportador = true
                 }
+                // Sucesso em castanho com o visto (sem verde, como no resto
+                // da app); erros em vermelho suave, a dizer o que falhou.
                 if importacaoConcluida {
-                    Text("Importação concluída.")
-                        .font(Tema.fonte(12))
-                        .foregroundStyle(Tema.positivo)
+                    Label("Importação concluída.", systemImage: "checkmark.circle.fill")
+                        .font(Tema.fonte(13, .medium))
+                        .foregroundStyle(Tema.castanho)
+                        .transition(.deslizarDeCima)
                 }
                 if let erroDeExportacao {
-                    Text(erroDeExportacao).font(Tema.fonte(12)).foregroundStyle(Tema.negativo)
+                    Label(erroDeExportacao, systemImage: "exclamationmark.circle")
+                        .font(Tema.fonte(13))
+                        .foregroundStyle(Tema.negativo)
+                        .transition(.deslizarDeCima)
                 }
                 if let erroDeImportacao {
-                    Text(erroDeImportacao).font(Tema.fonte(12)).foregroundStyle(Tema.negativo)
+                    Label(erroDeImportacao, systemImage: "exclamationmark.circle")
+                        .font(Tema.fonte(13))
+                        .foregroundStyle(Tema.negativo)
+                        .transition(.deslizarDeCima)
                 }
                 Text("Um ficheiro .lume com tudo: movimentos, categorias, contas, objetivos, contas fixas e garantias. Importar substitui os dados atuais.")
                     .font(Tema.fonte(12))
@@ -1494,8 +1718,9 @@ private struct DadosView: View {
                 Text(dadosDeTesteCarregados
                     ? String(localized: "Dados de teste carregados. Vê o Resumo.")
                     : String(localized: "Substitui tudo por dados realistas: três meses de movimentos, limites, contas e objetivos."))
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(dadosDeTesteCarregados ? AnyShapeStyle(Tema.positivo) : AnyShapeStyle(Tema.tintaSuave))
+                    .font(Tema.fonte(12, dadosDeTesteCarregados ? .medium : .regular))
+                    .foregroundStyle(dadosDeTesteCarregados ? AnyShapeStyle(Tema.castanho) : AnyShapeStyle(Tema.tintaSuave))
+                    .contentTransition(.opacity)
             }
 
             VStack(spacing: 10) {
@@ -1507,10 +1732,26 @@ private struct DadosView: View {
                 }
             }
 
+            if let apagado {
+                Label(apagado, systemImage: "checkmark.circle.fill")
+                    .font(Tema.fonte(13, .medium))
+                    .foregroundStyle(Tema.castanho)
+                    .transition(.deslizarDeCima)
+            }
+
             Text("Repor a app apaga movimentos, recorrentes, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses.")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }
+        .animation(Tema.Movimento.mola, value: importacaoConcluida)
+        .animation(Tema.Movimento.mola, value: erroDeExportacao)
+        .animation(Tema.Movimento.mola, value: erroDeImportacao)
+        .animation(Tema.Movimento.suave, value: dadosDeTesteCarregados)
+        .animation(Tema.Movimento.mola, value: apagado)
+        .sensoryFeedback(.success, trigger: apagado) { _, novo in novo != nil }
+        .sensoryFeedback(.success, trigger: importacaoConcluida) { _, novo in novo }
+        .sensoryFeedback(.success, trigger: dadosDeTesteCarregados) { _, novo in novo }
+        .sensoryFeedback(.error, trigger: erroDeImportacao) { _, novo in novo != nil }
         .confirmationDialog("Apagar todos os movimentos?", isPresented: $confirmarApagarMovimentos, titleVisibility: .visible) {
             Button("Apagar movimentos", role: .destructive, action: apagarMovimentos)
         } message: {
@@ -1572,6 +1813,7 @@ private struct DadosView: View {
     private func importar() {
         guard let dadosParaImportar else { return }
         erroDeImportacao = nil
+        importacaoConcluida = false
         do {
             try GestorDeCopiaDeSeguranca.importar(dadosParaImportar, para: contexto)
             importacaoConcluida = true
@@ -1583,6 +1825,7 @@ private struct DadosView: View {
     private func apagarMovimentos() {
         try? contexto.delete(model: Transacao.self)
         try? contexto.save()
+        apagado = String(localized: "Movimentos apagados.")
     }
 
     private func reporApp() {
@@ -1603,6 +1846,7 @@ private struct DadosView: View {
         try? contexto.delete(model: EstadoDeVerificacao.self)
         try? contexto.delete(model: Divida.self)
         try? contexto.save()
+        apagado = String(localized: "A app foi reposta.")
     }
 }
 
@@ -1626,7 +1870,7 @@ private struct LinhaDeRecorrenteEditavel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LinhaQueAfunda())
             Toggle("Ativa", isOn: $recorrente.ativa)
                 .labelsHidden()
                 .tint(Tema.dourado)
@@ -1762,11 +2006,12 @@ private struct DetalheDaRecorrente: View {
                 .cartao()
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
         .presentationDragIndicator(.visible)
+        .animation(Tema.Movimento.mola, value: temFidelizacao)
         .onChange(of: temFidelizacao) { _, novo in
             recorrente.fimDaFidelizacao = novo ? fidelizacao : nil
             try? contexto.save()
@@ -1831,11 +2076,9 @@ private struct FormularioDeConta: View {
                 campoDeTexto(String(localized: "Ex.: Revolut"), texto: $nome)
             }
             CampoDeFormulario(legenda: "TIPO") {
-                Picker("Tipo", selection: $tipo) {
+                SeletorDeFormulario(titulo: "Tipo", selecao: $tipo, texto: tipo.nome) {
                     ForEach(TipoConta.allCases, id: \.self) { Text($0.nome).tag($0) }
                 }
-                .labelsHidden()
-                .tint(Tema.tinta)
             }
             CampoDeFormulario(legenda: "SALDO INICIAL") {
                 campoDeEuros($saldoInicial)
@@ -1924,26 +2167,22 @@ private struct FormularioDeCategoria: View {
                 campoDeTexto(String(localized: "Ex.: Animais"), texto: $nome)
             }
             CampoDeFormulario(legenda: "SÍMBOLO") {
-                Picker("Símbolo", selection: $simbolo) {
+                SeletorDeFormulario(titulo: "Símbolo", selecao: $simbolo, texto: "", simbolo: simbolo) {
                     ForEach(Self.simbolos, id: \.self) { nome in
                         Image(systemName: nome).tag(nome)
                     }
                 }
-                .labelsHidden()
-                .tint(Tema.douradoEscuro)
             }
             CampoDeFormulario(legenda: "LIMITE MENSAL (OPCIONAL)") {
                 campoDeEuros($orcamento)
             }
             CampoDeFormulario(legenda: "CONTA NO IRS COMO") {
-                Picker("Conta no IRS como", selection: $deducao) {
+                SeletorDeFormulario(titulo: "Conta no IRS como", selecao: $deducao, texto: deducao?.titulo ?? String(localized: "Não conta")) {
                     Text("Não conta").tag(TipoDeDeducao?.none)
                     ForEach(TipoDeDeducao.allCases) { tipo in
                         Text(tipo.titulo).tag(TipoDeDeducao?.some(tipo))
                     }
                 }
-                .labelsHidden()
-                .tint(Tema.tinta)
             }
         }
         .onChange(of: nome) {
@@ -1968,8 +2207,8 @@ private struct FormularioDeRecorrente: View {
     var body: some View {
         FolhaDeFormulario(
             legenda: "Contas fixas",
-            titulo: "Nova recorrente",
-            textoDoBotao: "Guardar recorrente",
+            titulo: "Nova conta fixa",
+            textoDoBotao: "Guardar conta fixa",
             podeGuardar: !nome.trimmingCharacters(in: .whitespaces).isEmpty && (valor ?? .zero) > .zero,
             aoGuardar: {
                 contexto.insert(Recorrente(
@@ -1995,14 +2234,12 @@ private struct FormularioDeRecorrente: View {
                     .foregroundStyle(Tema.tinta)
             }
             CampoDeFormulario(legenda: "CATEGORIA") {
-                Picker("Categoria", selection: $categoria) {
+                SeletorDeFormulario(titulo: "Categoria", selecao: $categoria, texto: categoria?.nome.traduzido ?? String(localized: "Sem categoria")) {
                     Text("Sem categoria").tag(Categoria?.none)
                     ForEach(categorias) { categoria in
                         Text(categoria.nome.traduzido).tag(Categoria?.some(categoria))
                     }
                 }
-                .labelsHidden()
-                .tint(Tema.tinta)
             }
             CampoDeFormulario(legenda: "SUBSCRIÇÃO") {
                 Toggle("É uma subscrição", isOn: $eSubscricao)
@@ -2035,10 +2272,11 @@ struct FolhaDeFormulario<Conteudo: View>: View {
                     .disabled(!podeGuardar)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
+        .scrollDismissesKeyboard(.interactively)
         .presentationDetents(detentes)
         .presentationDragIndicator(.visible)
     }

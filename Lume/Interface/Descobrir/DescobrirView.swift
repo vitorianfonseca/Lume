@@ -28,10 +28,10 @@ struct DescobrirView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 24)
                     } else {
-                        destaque
-                        proximosPrazos
-                        grelhaDeTemas
-                        AvisoInformativo()
+                        destaque.entrada(0)
+                        proximosPrazos.entrada(1)
+                        grelhaDeTemas.entrada(2)
+                        AvisoInformativo().entrada(3)
                     }
                 }
                 .padding(.horizontal, Tema.margemDoEcra)
@@ -80,15 +80,20 @@ struct DescobrirView: View {
         caminho = NavigationPath([tema])
     }
 
-    /// O único momento animado do ecrã: o valor encontrado a subir.
+    /// O valor encontrado roda os algarismos ao chegar — curto, para não
+    /// fazer esperar pelo número que interessa.
     private func mostrarValor() {
         let valor = estado.resultado.valorEstimadoMaximo
         guard valorMostrado != valor else { return }
-        if reduzirMovimento || valorMostrado != 0 {
+        withAnimation(Tema.Movimento.ou(.smooth(duration: 0.45).delay(0.1), reduzir: reduzirMovimento)) {
             valorMostrado = valor
-        } else {
-            withAnimation(.smooth(duration: 0.9).delay(0.15)) { valorMostrado = valor }
         }
+    }
+
+    /// Quantas das perguntas visíveis ainda não têm resposta.
+    private var perguntasEmFalta: Int {
+        guard let pacote = estado.pacote else { return 0 }
+        return Questionario.visiveis(pacote, estado.respostas).filter { estado.respostas[$0.id] == nil }.count
     }
 
     // MARK: - Destaque
@@ -107,7 +112,7 @@ struct DescobrirView: View {
                             .foregroundStyle(Tema.tintaSuave)
                             .padding(.top, 6)
                         ValorEmEuros(valor: valorMostrado, tamanho: 42, emEuros: true)
-                        Text("por ano, a partir das tuas respostas")
+                        Text("por ano, estimado a partir das tuas respostas")
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     } else {
@@ -137,16 +142,35 @@ struct DescobrirView: View {
                 }
             }
 
-            if progresso < 1 {
-                HStack(spacing: 12) {
+            // A barra só se percebe com legenda: diz que mede o questionário
+            // (não um valor em euros) e quantas perguntas faltam.
+            if progresso > 0 && progresso < 1 {
+                let percentagem = Int((progresso * 100).rounded())
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Questionário respondido")
+                            .font(Tema.fonte(12, .medium))
+                            .foregroundStyle(Tema.tinta)
+                        Spacer(minLength: 8)
+                        Text("\(percentagem)%")
+                            .font(Tema.fonte(12, .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(Tema.castanho)
+                            .numeroAnimado(Double(percentagem))
+                    }
                     BarraDeProgresso(fracao: progresso, altura: 5, trilho: Tema.superficie.opacity(0.8))
-                    Text("\(Int((progresso * 100).rounded()))%")
-                        .font(Tema.fonte(12, .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Tema.castanho)
+                    let faltam = perguntasEmFalta
+                    if faltam > 0 {
+                        Text(faltam == 1
+                             ? String(localized: "Falta 1 pergunta para a estimativa ficar mais certa.")
+                             : String(localized: "Faltam \(faltam) perguntas para a estimativa ficar mais certa."))
+                            .font(Tema.fonte(12))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Questionário \(Int((progresso * 100).rounded())) por cento respondido")
+                .accessibilityLabel(String(localized: "Questionário \(percentagem) por cento respondido"))
             }
 
             BotaoLume(
@@ -262,27 +286,32 @@ struct DescobrirView: View {
 
 /// Um prazo no carrossel do Descobrir: folha de calendário, o que é e
 /// quanto falta.
+///
+/// Era 164 × 146: com três linhas de título o texto passava o cartão e era
+/// cortado. Agora cabem três linhas e o "quando" fica sempre no fundo,
+/// alinhado entre cartões. O padding de 18 acompanha o canto de 24.
 struct CartaoDePrazo: View {
     let marcado: PrazoMarcado
 
     var body: some View {
         let urgente = marcado.diasAte <= 7
         VStack(alignment: .leading, spacing: 0) {
-            FolhaDeCalendario(data: marcado.data, urgente: urgente)
-            Spacer(minLength: 12)
+            FolhaDeCalendario(data: marcado.data, urgente: urgente, lado: 40)
             Text(marcado.prazo.titulo)
                 .font(Tema.fonte(15, .semibold))
                 .foregroundStyle(Tema.tinta)
                 .lineLimit(3)
+                .minimumScaleFactor(0.85)
                 .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+            Spacer(minLength: 6)
             Text(textoDeQuando(marcado.diasAte))
                 .font(Tema.fonte(12, urgente ? .semibold : .regular))
                 .foregroundStyle(urgente ? Tema.aviso : Tema.tintaSuave)
-                .padding(.top, 4)
+                .lineLimit(1)
         }
-        .padding(16)
-        .frame(width: 164, height: 146, alignment: .topLeading)
+        .padding(18)
+        .frame(width: 200, height: 172, alignment: .topLeading)
         .cartao()
         .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao))
         .accessibilityElement(children: .combine)

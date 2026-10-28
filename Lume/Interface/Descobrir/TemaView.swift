@@ -6,34 +6,22 @@ import SwiftUI
 struct TemaView: View {
     let tema: TemaDoDescobrir
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(EstadoDoDescobrir.self) private var estado
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: tema.titulo, aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: tema, lado: 48)
-                }
-                ConteudoDoTema(tema: tema)
-                if tema == .contratos {
-                    Fidelizacoes()
-                }
-                AvisoInformativo()
+        EcraDoDescobrir(titulo: tema.titulo, tema: tema) {
+            ConteudoDoTema(tema: tema)
+            if tema == .contratos {
+                Fidelizacoes().entrada(3)
             }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
         }
-        .background(Tema.fundo)
-        .navigationTitle(tema.titulo)
-        .toolbar(.hidden, for: .navigationBar)
     }
 }
 
 /// Guias, direitos e prazos de um tema — partilhado pelos ecrãs de tema.
 struct ConteudoDoTema: View {
     let tema: TemaDoDescobrir
+    /// Onde começa a cascata de entrada (os simuladores de Casa e Trabalho
+    /// vêm antes).
+    var ordemInicial = 0
 
     @Environment(EstadoDoDescobrir.self) private var estado
 
@@ -59,41 +47,42 @@ struct ConteudoDoTema: View {
             EstadoVazio(ilustracao: .lupa, titulo: String(localized: "Em breve"), texto: String(localized: "Ainda não há conteúdo confirmado para este tema."))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
+                .entrada(ordemInicial)
         }
         if !guias.isEmpty {
-            seccao("Guias") {
-                ForEach(Array(guias.enumerated()), id: \.element.id) { indice, guia in
-                    if indice > 0 { Divisoria(recuo: 66) }
-                    NavigationLink(value: guia) { LinhaDeGuia(guia: guia) }
-                        .buttonStyle(ToqueDeCartao())
+            SeccaoDoDescobrir(titulo: "Guias") {
+                CartaoDeLinhas {
+                    ForEach(Array(guias.enumerated()), id: \.element.id) { indice, guia in
+                        if indice > 0 { Divisoria(recuo: 66) }
+                        NavigationLink(value: guia) { LinhaDeGuia(guia: guia) }
+                            .buttonStyle(ToqueDeCartao())
+                    }
                 }
             }
+            .entrada(ordemInicial)
         }
         if !direitosDoTema.isEmpty {
-            seccao("Apoios e direitos") {
-                ForEach(Array(direitosDoTema.enumerated()), id: \.element.0.id) { indice, par in
-                    if indice > 0 { Divisoria(recuo: 70) }
-                    NavigationLink(value: par.0) { LinhaDeDireito(resultado: par.0, nota: par.1) }
-                        .buttonStyle(ToqueDeCartao())
+            SeccaoDoDescobrir(titulo: "Apoios e direitos") {
+                CartaoDeLinhas {
+                    ForEach(Array(direitosDoTema.enumerated()), id: \.element.0.id) { indice, par in
+                        if indice > 0 { Divisoria(recuo: 70) }
+                        NavigationLink(value: par.0) { LinhaDeDireito(resultado: par.0, nota: par.1) }
+                            .buttonStyle(ToqueDeCartao())
+                    }
                 }
             }
+            .entrada(ordemInicial + 1)
         }
         if !prazos.isEmpty {
-            seccao("Prazos") {
-                ForEach(Array(prazos.enumerated()), id: \.element.id) { indice, marcado in
-                    if indice > 0 { Divisoria(recuo: 70) }
-                    LinhaDePrazo(marcado: marcado, mostrarSeta: false)
+            SeccaoDoDescobrir(titulo: "Prazos") {
+                CartaoDeLinhas {
+                    ForEach(Array(prazos.enumerated()), id: \.element.id) { indice, marcado in
+                        if indice > 0 { Divisoria(recuo: 70) }
+                        LinhaDePrazo(marcado: marcado, mostrarSeta: false)
+                    }
                 }
             }
-        }
-    }
-
-    private func seccao<Conteudo: View>(_ titulo: String, @ViewBuilder conteudo: () -> Conteudo) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            TituloDeSeccao(titulo: titulo)
-            VStack(spacing: 0) { conteudo() }
-                .padding(.vertical, 4)
-                .cartao()
+            .entrada(ordemInicial + 2)
         }
     }
 }
@@ -109,8 +98,7 @@ private struct Fidelizacoes: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            TituloDeSeccao(titulo: "Fidelizações")
+        SeccaoDoDescobrir(titulo: "Fidelizações") {
             VStack(alignment: .leading, spacing: 14) {
                 if comFidelizacao.isEmpty {
                     Text("Nenhuma conta fixa com fidelização. Junta a data de fim em Contas fixas e a Lume avisa-te 30 dias antes — boa altura para comparar e negociar.")
@@ -119,7 +107,7 @@ private struct Fidelizacoes: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     ForEach(comFidelizacao) { recorrente in
-                        HStack(spacing: 12) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Image(systemName: "signature")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(Tema.castanho)
@@ -127,7 +115,8 @@ private struct Fidelizacoes: View {
                             Text(recorrente.nome)
                                 .font(Tema.fonte(15))
                                 .foregroundStyle(Tema.tinta)
-                            Spacer()
+                                .lineLimit(2)
+                            Spacer(minLength: 8)
                             if let fim = recorrente.fimDaFidelizacao {
                                 Text("até \(fim.formatted(.dateTime.day().month(.abbreviated).year().locale(FormatadorDeMoeda.localidade)))")
                                     .font(Tema.fonte(13, .medium))
@@ -139,13 +128,10 @@ private struct Fidelizacoes: View {
                 NavigationLink {
                     RecorrentesView()
                 } label: {
-                    HStack(spacing: 4) {
-                        Text("Abrir contas fixas")
-                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                    }
-                    .font(Tema.fonte(14, .medium))
-                    .foregroundStyle(Tema.castanho)
+                    LigacaoComSeta(titulo: "Abrir contas fixas")
                 }
+                .buttonStyle(EscalaAoTocar())
+                .padding(.bottom, -10)
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)

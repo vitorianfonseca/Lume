@@ -13,6 +13,8 @@ struct LumiView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var contexto
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    /// Os Documentos têm separador próprio (posto pela RaizView).
+    @Environment(\.abrirDocumentos) private var abrirDocumentos
     @State private var conversa = ConversaDaLumi.partilhada
     @State private var verDocumentos = false
     /// Acena só quando aparece; depois fica em repouso.
@@ -41,6 +43,7 @@ struct LumiView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            fecharDaFolha
             topo
             ScrollViewReader { leitor in
                 ScrollView {
@@ -51,10 +54,12 @@ struct LumiView: View {
                         ForEach(conversa.mensagens) { mensagem in
                             bolha(mensagem)
                                 .id(mensagem.id)
-                                .transition(reduzirMovimento ? .opacity : .opacity.combined(with: .offset(y: 12)))
+                                .transition(transicao(de: mensagem.autor))
                         }
                         if conversa.aPensar {
-                            APensar().id("a-pensar")
+                            APensar()
+                                .id("a-pensar")
+                                .transition(reduzirMovimento ? .opacity : .opacity.combined(with: .scale(scale: 0.9, anchor: .bottomLeading)))
                         }
                         Color.clear.frame(height: 8).id("fim")
                     }
@@ -65,18 +70,21 @@ struct LumiView: View {
                 // Vazia, começa em cima (a Lumi à vista); com conversa, no fim.
                 .defaultScrollAnchor(conversa.mensagens.isEmpty ? .top : .bottom)
                 .onChange(of: conversa.mensagens.count) {
-                    withAnimation(.snappy) { leitor.scrollTo("fim", anchor: .bottom) }
+                    withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { leitor.scrollTo("fim", anchor: .bottom) }
                 }
                 .onChange(of: conversa.aPensar) {
-                    withAnimation(.snappy) { leitor.scrollTo("fim", anchor: .bottom) }
+                    withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { leitor.scrollTo("fim", anchor: .bottom) }
                 }
                 .onAppear { if !conversa.mensagens.isEmpty { leitor.scrollTo("fim", anchor: .bottom) } }
             }
             barraDeEscrita
         }
         .background(Tema.fundo.ignoresSafeArea())
-        .animation(.snappy, value: conversa.mensagens)
-        .animation(.snappy, value: conversa.aPensar)
+        // Cada mensagem entra com mola curta; a resposta da Lumi chega
+        // logo a seguir ao "a pensar" sair, sem saltos.
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento) ?? .linear(duration: 0.15), value: conversa.mensagens)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento) ?? .linear(duration: 0.15), value: conversa.aPensar)
+        .sensoryFeedback(.impact(weight: .light), trigger: conversa.mensagens.count) { antes, depois in depois > antes }
         .task {
             conversa.ligar(contexto)
             await LojaDaLume.partilhada.comecar()
@@ -101,6 +109,7 @@ struct LumiView: View {
             guard antes, !agora else { return }
             enviar()
         }
+        // Só quando não há separador dos Documentos (pré-visualizações).
         .sheet(isPresented: $verDocumentos) {
             NavigationStack { DocumentosView(aoFechar: { verDocumentos = false }) }
         }
@@ -129,11 +138,8 @@ struct LumiView: View {
     // MARK: - Topo
 
     private var topo: some View {
-        HStack(alignment: .center, spacing: 10) {
-            if !emSeparador {
-                BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
-            }
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 3) {
                 Legenda("A tua assistente")
                 Text("Lumi")
                     .font(Tema.fonte(27, .semibold))
@@ -141,31 +147,49 @@ struct LumiView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer()
-            Button { verDocumentos = true } label: {
-                Image(systemName: "doc.text.magnifyingglass")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Tema.tinta)
-                    .frame(width: 42, height: 42)
-                    .background(Tema.bege, in: Circle())
-            }
-            .buttonStyle(EscalaAoTocar())
-            .accessibilityLabel("Banco de documentos")
+            BotaoRedondo(simbolo: "doc.text.magnifyingglass", rotulo: "Banco de documentos", acao: verOsDocumentos)
             Menu {
-                Button("Banco de documentos", systemImage: "doc.text.magnifyingglass") { verDocumentos = true }
                 Button("Apagar conversa", systemImage: "trash", role: .destructive) { confirmarApagar = true }
                     .disabled(conversa.mensagens.isEmpty)
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Tema.tinta)
-                    .frame(width: 42, height: 42)
+                    .frame(width: BotaoRedondo.tamanho, height: BotaoRedondo.tamanho)
                     .background(Tema.bege, in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+                    .padding(-2)
             }
             .accessibilityLabel("Mais opções")
         }
         .padding(.horizontal, Tema.margemDoEcra)
-        .padding(.top, 8)
+        .padding(.top, emSeparador ? 8 : 0)
         .padding(.bottom, 6)
+    }
+
+    /// Aberta por cima (folha), o × segue a regra das folhas: à esquerda,
+    /// numa linha própria, concêntrico com o canto.
+    @ViewBuilder
+    private var fecharDaFolha: some View {
+        if !emSeparador {
+            HStack {
+                BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
+                Spacer()
+            }
+            // As mesmas medidas do `CabecalhoDeEcra` com `aoVoltar`.
+            .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
+            .padding(.horizontal, Tema.margemDoEcra)
+            .padding(.top, Tema.topoDaFolha)
+            .padding(.bottom, 4)
+        }
+    }
+
+    /// Vai ao separador dos Documentos; aberta numa folha, fecha-a primeiro.
+    private func verOsDocumentos() {
+        guard let abrirDocumentos else { verDocumentos = true; return }
+        if !emSeparador { dismiss() }
+        abrirDocumentos(false)
     }
 
     // MARK: - Início da conversa
@@ -235,6 +259,19 @@ struct LumiView: View {
 
     // MARK: - Mensagens
 
+    /// As mensagens entram do lado de quem fala: as tuas sobem da direita
+    /// (de onde vem o compositor), as da Lumi abrem da esquerda.
+    private func transicao(de autor: MensagemDaLumi.Autor) -> AnyTransition {
+        guard !reduzirMovimento else { return .opacity }
+        let ancora: UnitPoint = autor == .pessoa ? .bottomTrailing : .topLeading
+        return .asymmetric(
+            insertion: .opacity
+                .combined(with: .scale(scale: 0.94, anchor: ancora))
+                .combined(with: .offset(y: 10)),
+            removal: .opacity
+        )
+    }
+
     @ViewBuilder
     private func bolha(_ mensagem: MensagemDaLumi) -> some View {
         switch mensagem.autor {
@@ -244,9 +281,16 @@ struct LumiView: View {
                 Text(mensagem.texto)
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tinta)
+                    .textSelection(.enabled)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 11)
-                    .background(Tema.cafe, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    // A "cauda" da bolha: o canto de baixo, do lado de quem
+                    // fala, menos redondo — lê-se logo de quem é a mensagem.
+                    .background(Tema.cafe, in: UnevenRoundedRectangle(
+                        topLeadingRadius: 20, bottomLeadingRadius: 20,
+                        bottomTrailingRadius: 6, topTrailingRadius: 20,
+                        style: .continuous
+                    ))
             }
         case .lumi:
             VStack(alignment: .leading, spacing: 12) {
@@ -271,6 +315,7 @@ struct LumiView: View {
                 }
                 if mensagem.id == conversa.mensagens.last?.id, !mensagem.sugestoes.isEmpty, !conversa.aPensar {
                     sugestoes(mensagem.sugestoes)
+                        .transition(.opacity.combined(with: .offset(y: 6)))
                 }
             }
         }
@@ -307,7 +352,7 @@ struct LumiView: View {
         case .documentos(let fichas):
             CartaoDeDocumentosDaLumi(fichas: fichas) { documentoAberto = DocumentoAberto(id: $0) }
         case .abrirDocumentos:
-            BotaoLume(titulo: String(localized: "Abrir o banco de documentos"), simbolo: "doc.text.magnifyingglass") { verDocumentos = true }
+            BotaoLume(titulo: String(localized: "Abrir o banco de documentos"), simbolo: "doc.text.magnifyingglass", acao: verOsDocumentos)
         case .plus:
             BloqueioPlus(funcionalidade: .lumi)
         }
@@ -322,9 +367,11 @@ struct LumiView: View {
                             .font(Tema.fonte(13, .medium))
                             .foregroundStyle(Tema.castanho)
                             .padding(.horizontal, 14)
-                            .frame(height: 36)
+                            .frame(height: 40)
                             .background(Tema.superficie, in: Capsule())
                             .overlay(Capsule().strokeBorder(Tema.separador))
+                            .frame(minHeight: 44)
+                            .contentShape(Capsule())
                     }
                     .buttonStyle(EscalaAoTocar())
                 }
@@ -336,27 +383,32 @@ struct LumiView: View {
 
     // MARK: - Escrever
 
+    /// O compositor: um só campo arredondado com o botão lá dentro, como
+    /// nas apps de mensagens — microfone quando está vazio, seta para
+    /// enviar quando há texto, parar enquanto ouve.
     private var barraDeEscrita: some View {
         let vazio = texto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let simbolo = gravador.aGravar ? "stop.fill" : (vazio ? "mic.fill" : "arrow.up")
         return VStack(spacing: 6) {
             if let aviso = gravador.mensagem {
                 Text(aviso)
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .transition(.opacity)
             }
-            HStack(alignment: .bottom, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 4) {
                 TextField("", text: $texto, prompt: Text(gravador.aGravar ? "A ouvir…" : "Pergunta à Lumi…").foregroundStyle(Tema.placeholder), axis: .vertical)
-                    .font(Tema.fonte(15))
+                    .font(Tema.fonte(16))
                     .foregroundStyle(Tema.tinta)
                     .lineLimit(1...5)
                     .focused($campoFocado)
                     .submitLabel(.send)
                     .onSubmit { enviar() }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .background(Tema.superficie, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Tema.separador))
+                    .padding(.leading, 18)
+                    .padding(.vertical, 13)
+                    .accessibilityLabel("Pergunta à Lumi")
 
                 Button {
                     if vazio || gravador.aGravar {
@@ -365,23 +417,45 @@ struct LumiView: View {
                         enviar()
                     }
                 } label: {
-                    Image(systemName: gravador.aGravar ? "stop.fill" : (vazio ? "mic.fill" : "arrow.up"))
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(Tema.ouro)
-                        .frame(width: 46, height: 46)
-                        .background(Tema.douradoDaBarra, in: Circle())
+                    // 36 pt à vista dentro de um campo de 48 pt: 6 pt de folga
+                    // a toda a volta, concêntrico com o raio do campo.
+                    Image(systemName: simbolo)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(vazio && !gravador.aGravar ? AnyShapeStyle(Tema.tintaFosca) : Tema.ouro)
+                        .frame(width: 36, height: 36)
+                        .background {
+                            Circle().fill(vazio && !gravador.aGravar ? AnyShapeStyle(Color.clear) : Tema.douradoDaBarra)
+                        }
                         .contentTransition(.symbolEffect(.replace))
-                        .symbolEffect(.pulse, isActive: gravador.aGravar)
+                        .symbolEffect(.pulse, isActive: gravador.aGravar && !reduzirMovimento)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(EscalaAoTocar())
+                .padding(.trailing, 2)
+                .padding(.bottom, 2)
                 .disabled(conversa.aPensar)
+                .opacity(conversa.aPensar ? 0.45 : 1)
                 .accessibilityLabel(gravador.aGravar ? "Parar de ouvir" : (vazio ? "Falar" : "Enviar"))
             }
+            .frame(minHeight: 48)
+            .background(Tema.superficie, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay {
+                // O contorno acende com o foco (ou a ouvir), para se saber
+                // onde está a escrita.
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(campoFocado || gravador.aGravar ? Tema.dourado.opacity(0.7) : Tema.separador, lineWidth: campoFocado || gravador.aGravar ? 1.2 : 1)
+            }
+            .sombraDeCartao()
+            .animation(Tema.Movimento.rapido, value: vazio)
+            .animation(Tema.Movimento.rapido, value: campoFocado)
+            .animation(Tema.Movimento.rapido, value: gravador.aGravar)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 10)
         .background(Tema.fundo)
+        .animation(Tema.Movimento.suave, value: gravador.mensagem)
     }
 
     private func enviar(_ pedido: String? = nil) {
@@ -396,28 +470,50 @@ struct LumiView: View {
     }
 }
 
-/// O sinal da Lumi: o símbolo da Lume num círculo areia.
-/// A Lumi de mão na cara e três pontos a respirar enquanto pensa.
+/// A Lumi de mão na cara e uma bolha com três pontos que saltam em onda,
+/// como quem escreve numa app de mensagens, e o texto "A pensar…" para não
+/// haver dúvida. Com "Reduzir movimento", os pontos ficam quietos.
 private struct APensar: View {
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
             MascoteLumi(humor: .aPensar, altura: 36)
-            TimelineView(.animation(minimumInterval: 0.15, paused: reduzirMovimento)) { contexto in
-                let t = contexto.date.timeIntervalSinceReferenceDate
-                HStack(spacing: 5) {
-                    ForEach(0..<3, id: \.self) { i in
-                        Circle()
-                            .fill(Tema.castanho)
-                            .frame(width: 7, height: 7)
-                            .opacity(reduzirMovimento ? 0.6 : 0.3 + 0.7 * max(0, sin(t * 4 - Double(i) * 0.7)))
+            HStack(spacing: 10) {
+                // Funcional (diz que se espera), não decorativo: só existe
+                // enquanto a Lumi responde.
+                TimelineView(.animation(paused: reduzirMovimento)) { contexto in
+                    let t = contexto.date.timeIntervalSinceReferenceDate
+                    HStack(spacing: 4) {
+                        ForEach(0..<3, id: \.self) { i in
+                            let fase = max(0, sin(t * 6 - Double(i) * 0.9))
+                            Circle()
+                                .fill(Tema.castanho)
+                                .frame(width: 7, height: 7)
+                                .opacity(reduzirMovimento ? 0.7 : 0.35 + 0.65 * fase)
+                                .offset(y: reduzirMovimento ? 0 : -3 * fase)
+                        }
                     }
                 }
+                Text("A pensar…")
+                    .font(Tema.fonte(13, .medium))
+                    .foregroundStyle(Tema.tintaSuave)
             }
             .padding(.horizontal, 14)
-            .frame(height: 34)
-            .background(Tema.superficie, in: Capsule())
+            .frame(height: 36)
+            .background(Tema.superficie, in: UnevenRoundedRectangle(
+                topLeadingRadius: 6, bottomLeadingRadius: 18,
+                bottomTrailingRadius: 18, topTrailingRadius: 18,
+                style: .continuous
+            ))
+            .overlay {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: 6, bottomLeadingRadius: 18,
+                    bottomTrailingRadius: 18, topTrailingRadius: 18,
+                    style: .continuous
+                )
+                .strokeBorder(Tema.separador, lineWidth: 0.5)
+            }
         }
         .accessibilityElement()
         .accessibilityLabel("A Lumi está a pensar")

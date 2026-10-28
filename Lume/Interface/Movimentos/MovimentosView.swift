@@ -23,6 +23,10 @@ struct MovimentosView: View {
     @State private var transacaoEmEdicao: Transacao?
     /// O movimento à espera de confirmação para ser eliminado.
     @State private var transacaoAEliminar: Transacao?
+    /// Conta as eliminações e as edições guardadas, para a vibração.
+    @State private var eliminados = 0
+    @State private var guardados = 0
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     /// Sem filtro nem pesquisa: só então o resumo do mês faz sentido.
     private var semFiltro: Bool {
@@ -107,14 +111,9 @@ struct MovimentosView: View {
 
             if filtradas.isEmpty {
                 Section {
-                    EstadoVazio(
-                        ilustracao: pesquisa.isEmpty ? .carteira : .lupa,
-                        titulo: pesquisa.isEmpty ? String(localized: "Sem movimentos") : String(localized: "Nada encontrado"),
-                        texto: pesquisa.isEmpty
-                            ? String(localized: "Regista o primeiro no separador Registar.")
-                            : String(localized: "Tenta outra palavra: descrição, loja ou categoria.")
-                    )
-                    .padding(.top, 12)
+                    estadoVazio
+                        .padding(.top, 12)
+                        .transition(.opacity)
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -124,9 +123,14 @@ struct MovimentosView: View {
             ForEach(Array(porDia.enumerated()), id: \.element.dia) { indice, grupo in
                 Section {
                     ForEach(grupo.transacoes) { transacao in
-                        LinhaDeTransacao(transacao: transacao, estilo: .extrato)
-                            .contentShape(Rectangle())
-                            .onTapGesture { transacaoAberta = transacao }
+                        // Botão (e não só um gesto): afunda ao toque e o
+                        // VoiceOver anuncia-o como tocável.
+                        Button { transacaoAberta = transacao } label: {
+                            LinhaDeTransacao(transacao: transacao, estilo: .extrato)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(EscalaAoTocar())
+                        .accessibilityHint("Abre o detalhe")
                             // Deslizar para editar ou eliminar; o toque
                             // longo dá as mesmas ações.
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -183,12 +187,13 @@ struct MovimentosView: View {
                         item: csvDosMovimentos,
                         preview: SharePreview("Movimentos da Lume")
                     ) {
-                        Text("Exportar movimentos em CSV")
+                        Label("Exportar movimentos (CSV)", systemImage: "square.and.arrow.up")
                             .font(Tema.fonte(13, .medium))
                             .textoDourado()
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
-                    .padding(.vertical, 8)
+                    .buttonStyle(.borderless)
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -200,8 +205,10 @@ struct MovimentosView: View {
         .background(Tema.fundo)
         // As linhas reorganizam-se ao filtrar; a pesquisa atualiza sem animar,
         // para escrever não engasgar a lista.
-        .animation(.snappy, value: filtro)
-        .animation(.snappy, value: categoriaFiltrada)
+        .animation(Tema.Movimento.ou(Tema.Movimento.rapido, reduzir: reduzirMovimento), value: filtro)
+        .animation(Tema.Movimento.ou(Tema.Movimento.rapido, reduzir: reduzirMovimento), value: categoriaFiltrada)
+        .sensoryFeedback(.impact(weight: .medium), trigger: eliminados)
+        .sensoryFeedback(.success, trigger: guardados)
         .sheet(item: $transacaoAberta) { transacao in
             MovimentoView(
                 transacao: transacao,
@@ -223,13 +230,13 @@ struct MovimentosView: View {
                 aoConfirmar: { proposta in
                     transacao.aplicar(proposta, categorias: categorias)
                     try? contexto.save()
+                    guardados += 1
                     transacaoEmEdicao = nil
                 },
                 aoCancelar: { transacaoEmEdicao = nil },
                 aoEliminar: {
-                    contexto.delete(transacao)
-                    try? contexto.save()
                     transacaoEmEdicao = nil
+                    eliminar(transacao)
                 },
                 conta: transacao.conta,
                 aoEscolherConta: { transacao.conta = $0 }
@@ -257,7 +264,7 @@ struct MovimentosView: View {
     /// assim o filtro nunca fica escondido atrás do ícone.
     private func etiquetaDaCategoria(_ nome: String) -> some View {
         Button {
-            withAnimation(.snappy) { categoriaFiltrada = nil }
+            categoriaFiltrada = nil
         } label: {
             HStack(spacing: 6) {
                 Text(nome.traduzido)
@@ -267,10 +274,14 @@ struct MovimentosView: View {
             }
             .foregroundStyle(Tema.ouro)
             .padding(.horizontal, 12)
-            .frame(height: 28)
+            .frame(height: 30)
             .background(Tema.areia, in: Capsule())
+            // Alvo de 44 pt sem engordar a etiqueta.
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(EscalaAoTocar())
+        .transition(.deslizarDeCima)
         .accessibilityLabel("Filtro: \(nome.traduzido). Toca para remover.")
     }
 
@@ -291,11 +302,14 @@ struct MovimentosView: View {
                     }
                 }
             } label: {
-                Image(systemName: "line.3.horizontal.decrease")
-                    .font(.system(size: 14, weight: .semibold))
+                // A mesma altura do seletor ao lado (38), com alvo de 44.
+                Image(systemName: categoriaFiltrada == nil ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(categoriaFiltrada == nil ? AnyShapeStyle(Tema.tinta) : Tema.ouro)
+                    .contentTransition(.symbolEffect(.replace))
                     .frame(width: 38, height: 38)
                     .background(categoriaFiltrada == nil ? Tema.bege : Tema.areia, in: Circle())
+                    .frame(width: 44, height: 44)
                     .contentShape(Circle())
             }
             .accessibilityLabel("Filtrar por categoria")
@@ -309,44 +323,94 @@ struct MovimentosView: View {
     /// Saldo do mês: receitas menos despesas.
     private var saldoDoMes: Decimal { receitasDoMes - despesasDoMes }
 
-    /// O resumo do mês numa linha: "↓ 986,48 € · ↑ 1 450,00 €" e o saldo
-    /// à direita. Os números completos vivem no Resumo; aqui é só contexto.
+    /// O resumo do mês em três colunas com nome — "Despesas · Receitas ·
+    /// Saldo", as mesmas palavras dos filtros. Era uma linha de setas
+    /// ("↓ 1 059,76 € · ↑ 1 450,00 €  +390,24 €") que ninguém sabia ler.
+    /// Os números completos vivem no Resumo; aqui é só contexto.
     private var resumoDoMes: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 6) {
-                parcela(despesasDoMes, simbolo: "arrow.down")
-                Text("·").foregroundStyle(Tema.tintaSuave)
-                parcela(receitasDoMes, simbolo: "arrow.up")
+        VStack(alignment: .leading, spacing: 10) {
+            // O mês já está no cabeçalho; aqui basta dizer de que período é.
+            Legenda(String(localized: "Este mês"))
+            // Lado a lado quando cabe; com letra grande, uma por linha.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 0) {
+                    colunaDoResumo(String(localized: "Despesas"), texto: FormatadorDeMoeda.texto(despesasDoMes), valor: despesasDoMes)
+                    colunaDoResumo(String(localized: "Receitas"), texto: FormatadorDeMoeda.texto(receitasDoMes), valor: receitasDoMes)
+                    colunaDoResumo(String(localized: "Saldo"), texto: comSinal(saldoDoMes), valor: saldoDoMes, destaque: true)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    linhaDoResumo(String(localized: "Despesas"), texto: FormatadorDeMoeda.texto(despesasDoMes), valor: despesasDoMes)
+                    linhaDoResumo(String(localized: "Receitas"), texto: FormatadorDeMoeda.texto(receitasDoMes), valor: receitasDoMes)
+                    linhaDoResumo(String(localized: "Saldo"), texto: comSinal(saldoDoMes), valor: saldoDoMes, destaque: true)
+                }
             }
-            .font(Tema.fonte(13, .medium))
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            Spacer(minLength: 6)
-            Text(comSinal(saldoDoMes))
-                .font(Tema.fonte(13, .semibold))
-                .monospacedDigit()
-                .foregroundStyle(Tema.tinta)
-                .padding(.horizontal, 10)
-                .frame(height: 26)
-                .background(Tema.superficie.opacity(0.7), in: Capsule())
         }
-        .padding(.horizontal, 16)
-        .frame(height: 50)
-        .cartaoCafe(raio: Tema.Raio.campo)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cartaoCafe(raio: 20)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(nomeDoMes): despesas \(FormatadorDeMoeda.texto(despesasDoMes)), receitas \(FormatadorDeMoeda.texto(receitasDoMes)), saldo \(comSinal(saldoDoMes))"
         )
     }
 
-    private func parcela(_ valor: Decimal, simbolo: String) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: simbolo)
-                .font(.system(size: 10, weight: .bold))
+    private func colunaDoResumo(_ titulo: String, texto: String, valor: Decimal, destaque: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(titulo)
+                .font(Tema.fonte(11))
                 .foregroundStyle(Tema.tintaSuave)
-            Text(FormatadorDeMoeda.texto(valor))
+            Text(texto)
+                .font(Tema.fonte(15, destaque ? .semibold : .medium))
+                .monospacedDigit()
                 .foregroundStyle(Tema.tinta)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .numeroAnimado(valor)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func linhaDoResumo(_ titulo: String, texto: String, valor: Decimal, destaque: Bool = false) -> some View {
+        HStack {
+            Text(titulo)
+                .font(Tema.fonte(13))
+                .foregroundStyle(Tema.tintaSuave)
+            Spacer(minLength: 8)
+            Text(texto)
+                .font(Tema.fonte(15, destaque ? .semibold : .medium))
+                .monospacedDigit()
+                .foregroundStyle(Tema.tinta)
+                .numeroAnimado(valor)
+        }
+    }
+
+    /// Sem linhas: o vazio diz porquê e, quando a culpa é de um filtro ou
+    /// da pesquisa, dá logo a saída — antes dizia "Regista o primeiro"
+    /// mesmo com movimentos escondidos pelo filtro "Receitas".
+    @ViewBuilder
+    private var estadoVazio: some View {
+        if transacoes.isEmpty {
+            EstadoVazio(
+                ilustracao: .carteira,
+                titulo: String(localized: "Sem movimentos"),
+                texto: String(localized: "Toca no + da barra para registar o primeiro.")
+            )
+        } else {
+            VStack(spacing: 4) {
+                EstadoVazio(
+                    ilustracao: .lupa,
+                    titulo: String(localized: "Nada encontrado"),
+                    texto: pesquisa.isEmpty
+                        ? String(localized: "Nenhum movimento com estes filtros.")
+                        : String(localized: "Tenta outra palavra: loja, descrição ou categoria.")
+                )
+                BotaoLume(titulo: "Limpar filtros", estilo: .texto) {
+                    pesquisa = ""
+                    filtro = .todos
+                    categoriaFiltrada = nil
+                }
+            }
         }
     }
 
@@ -376,26 +440,31 @@ struct MovimentosView: View {
                 .foregroundStyle(Tema.tintaSuave)
             TextField(
                 text: $pesquisa,
-                prompt: Text("Pesquisar comerciante ou categoria").foregroundStyle(Tema.placeholder)
+                // As mesmas palavras do estado vazio: loja, descrição, categoria.
+                prompt: Text("Pesquisar loja, descrição ou categoria").foregroundStyle(Tema.placeholder)
             ) {
                 Text("Pesquisar")
             }
-                .font(Tema.fonte(12))
+                .font(Tema.fonte(15))
                 .foregroundStyle(Tema.tinta)
                 .autocorrectionDisabled()
+                .submitLabel(.search)
             if !pesquisa.isEmpty {
                 Button {
                     pesquisa = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(Tema.fonte(13))
+                        .font(.system(size: 16))
                         .foregroundStyle(Tema.tintaSuave)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Limpar pesquisa")
+                .transition(.opacity)
             }
         }
         .padding(.leading, 14)
-        .padding(.trailing, 10)
+        .padding(.trailing, 2)
         .frame(height: 48)
         .cartao(raio: 16)
         .buttonStyle(.borderless)
@@ -412,7 +481,8 @@ struct MovimentosView: View {
 
     private func eliminar(_ transacao: Transacao) {
         transacaoAEliminar = nil
-        withAnimation(.snappy) {
+        eliminados += 1
+        withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) {
             contexto.delete(transacao)
             try? contexto.save()
         }

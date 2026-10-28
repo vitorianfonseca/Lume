@@ -12,13 +12,13 @@ struct ApoiosView: View {
             case .temDireito: String(localized: "Tens direito")
             case .quase: String(localized: "Quase")
             case .talvez: String(localized: "Talvez")
-            case .futuro: String(localized: "Futuro")
+            // A mesma palavra da cápsula do detalhe ("Mais tarde").
+            case .futuro: String(localized: "Mais tarde")
             }
         }
     }
 
     @Environment(\.modelContext) private var contexto
-    @Environment(\.dismiss) private var dismiss
     @Environment(EstadoDoDescobrir.self) private var estado
 
     @State private var segmento = Segmento.temDireito
@@ -35,30 +35,19 @@ struct ApoiosView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Apoios e direitos", aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: .apoios, lado: 48)
+        EcraDoDescobrir(titulo: String(localized: "Apoios e direitos"), tema: .apoios) {
+            cartaoDoQuestionario.entrada(0)
+            VStack(alignment: .leading, spacing: 12) {
+                SeletorSegmentado(opcoes: Segmento.allCases, escolhida: $segmento) { opcao in
+                    let total = lista(opcao).count
+                    return total > 0 ? "\(opcao.titulo) \(total)" : opcao.titulo
                 }
-                cartaoDoQuestionario
-                VStack(alignment: .leading, spacing: 14) {
-                    SeletorSegmentado(opcoes: Segmento.allCases, escolhida: $segmento) { opcao in
-                        let total = lista(opcao).count
-                        return total > 0 ? "\(opcao.titulo) \(total)" : opcao.titulo
-                    }
-                    linhas
-                        .id(segmento)
-                        .transition(.opacity.combined(with: .offset(y: 6)))
-                }
-                AvisoInformativo()
+                linhas
+                    .id(segmento)
+                    .transition(.opacity.combined(with: .offset(y: 6)))
             }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 24)
+            .entrada(1)
         }
-        .background(Tema.fundo)
-        .navigationTitle("Apoios")
-        .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(item: $direitoAberto) { resultado in
             DetalheDoDireitoView(resultado: resultado)
         }
@@ -90,7 +79,7 @@ struct ApoiosView: View {
     private var cartaoDoQuestionario: some View {
         let progresso = estado.progressoDoQuestionario
         let completo = progresso >= 1
-        return VStack(alignment: .leading, spacing: 18) {
+        return VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Group {
@@ -136,11 +125,19 @@ struct ApoiosView: View {
                     .frame(width: 52, height: 52)
                     .background(Tema.bege, in: Circle())
                     .padding(.bottom, 6)
+                    .accessibilityHidden(true)
                 Text(textoVazio)
                     .font(Tema.fonte(14))
                     .foregroundStyle(Tema.tintaSuave)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                // Sem nada confirmado, o vazio leva logo ao que o resolve.
+                if segmento == .temDireito && estado.progressoDoQuestionario < 1 {
+                    BotaoLume(titulo: String(localized: "Responder ao questionário"), estilo: .texto) {
+                        aResponder = true
+                    }
+                    .padding(.top, 4)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 32)

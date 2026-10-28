@@ -16,6 +16,7 @@ struct ContasView: View {
 
     @State private var contaSelecionada: PersistentIdentifier?
     @State private var contaDosMovimentos: Conta?
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     private var ordenadas: [Conta] { contas.ordenadasPorPrincipal }
 
@@ -45,17 +46,24 @@ struct ContasView: View {
                     )
                     .padding(.horizontal, Tema.margemDoEcra)
                     .padding(.top, 40)
+                    .entrada(0)
                 } else {
                     CarrosselDeCartoes(contas: ordenadas, selecionada: $contaSelecionada)
+                        .entrada(0)
 
                     if let conta = contaAtual {
                         VStack(alignment: .leading, spacing: 16) {
                             if conta.saldoAtual < .zero {
                                 avisoDeDescoberto(conta)
+                                    .transition(.deslizarDeCima)
                             }
                             resumo(de: conta)
                         }
                         .padding(.horizontal, Tema.margemDoEcra)
+                        // Ao deslizar para outra conta, os números rodam no
+                        // sítio em vez de saltarem.
+                        .animation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento), value: conta.persistentModelID)
+                        .entrada(1)
                     }
                 }
             }
@@ -103,7 +111,8 @@ struct ContasView: View {
         let resumo = resumoDoMes(de: conta)
         return VStack(alignment: .leading, spacing: 0) {
             Legenda(String(localized: "Este mês · \(conta.nome)"))
-                .padding(.top, 16)
+                .contentTransition(.opacity)
+                .padding(.top, 20)
                 .padding(.bottom, 4)
 
             linhaDeResumo(String(localized: "Saldo atual"), FormatadorDeMoeda.texto(conta.saldoAtual),
@@ -129,12 +138,13 @@ struct ContasView: View {
                         .font(.system(size: 13, weight: .semibold))
                 }
                 .foregroundStyle(Tema.ouro)
-                .frame(minHeight: 50)
+                .frame(minHeight: 52)
                 .contentShape(Rectangle())
             }
             .buttonStyle(EscalaAoTocar())
+            .padding(.bottom, 2)
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 20)
         .cartao()
     }
 
@@ -148,6 +158,7 @@ struct ContasView: View {
                 .font(Tema.fonte(15, .medium))
                 .monospacedDigit()
                 .foregroundStyle(cor)
+                .contentTransition(.numericText())
         }
         .frame(minHeight: 48)
         .accessibilityElement(children: .combine)
@@ -308,6 +319,8 @@ private struct CarrosselDeCartoes: View {
                 pontos
             }
         }
+        // Um toque leve a cada cartão que assenta.
+        .sensoryFeedback(.selection, trigger: selecionada)
     }
 
     private var pontos: some View {
@@ -315,22 +328,32 @@ private struct CarrosselDeCartoes: View {
             ForEach(contas) { conta in
                 let ativa = conta.persistentModelID == atual
                 Button {
-                    withAnimation(.snappy(duration: 0.3)) {
+                    withAnimation(Tema.Movimento.mola) {
                         selecionada = conta.persistentModelID
                     }
                 } label: {
-                    Circle()
+                    // O ponto ativo alonga-se em cápsula — vê-se melhor onde se está.
+                    Capsule()
                         .fill(ativa ? Tema.ouro : AnyShapeStyle(Tema.separador))
-                        .frame(width: 7, height: 7)
-                        .padding(4)
+                        .frame(width: ativa ? 16 : 7, height: 7)
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 3)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity)
+        .animation(Tema.Movimento.rapido, value: atual)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(rotuloDosPontos)
+        // Com o VoiceOver: deslizar para cima/baixo muda de conta.
+        .accessibilityAdjustableAction { direcao in
+            let posicao = contas.firstIndex { $0.persistentModelID == atual } ?? 0
+            let nova = direcao == .increment ? posicao + 1 : posicao - 1
+            guard contas.indices.contains(nova) else { return }
+            withAnimation(Tema.Movimento.mola) { selecionada = contas[nova].persistentModelID }
+        }
     }
 
     private var rotuloDosPontos: String {
@@ -453,7 +476,7 @@ struct EscolhaDeDesenho: View {
                     ForEach(DesenhoDoCartao.allCases) { opcao in
                         let escolhido = opcao == desenho
                         Button {
-                            withAnimation(reduzirMovimento ? nil : .snappy(duration: 0.3)) { desenho = opcao }
+                            withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { desenho = opcao }
                         } label: {
                             Image(opcao.imagem)
                                 .resizable()
@@ -466,8 +489,9 @@ struct EscolhaDeDesenho: View {
                                         .strokeBorder(escolhido ? Tema.dourado : .clear, lineWidth: 2)
                                 )
                                 .scaleEffect(escolhido ? 1 : 0.94)
+                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(EscalaAoTocar())
                         .accessibilityLabel(opcao.nome)
                         .accessibilityAddTraits(escolhido ? .isSelected : [])
                     }

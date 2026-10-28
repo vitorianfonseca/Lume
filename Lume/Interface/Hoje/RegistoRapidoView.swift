@@ -37,8 +37,8 @@ struct RegistoRapidoView: View {
                 }
             }
             .padding(.leading, 18)
-            .padding(.trailing, 9)
-            .padding(.vertical, 9)
+            .padding(.trailing, 4)
+            .padding(.vertical, 4)
             .background(Tema.superficie, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
             .overlay(
                 RoundedRectangle(cornerRadius: Tema.Raio.campo)
@@ -80,7 +80,8 @@ struct RegistoRapidoView: View {
             Image(systemName: "doc.viewfinder")
                 .font(Tema.fonte(15, .semibold))
                 .foregroundStyle(Tema.tintaSuave)
-                .frame(width: 30, height: 30)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("Ler um talão da fototeca")
     }
@@ -98,7 +99,8 @@ struct RegistoRapidoView: View {
             Image(systemName: gravador.aGravar ? "waveform" : "mic")
                 .font(Tema.fonte(15, .semibold))
                 .foregroundStyle(gravador.aGravar ? Tema.dourado : Tema.tintaSuave)
-                .frame(width: 30, height: 30)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
                 .contentTransition(.symbolEffect(.replace))
         }
         .accessibilityLabel(gravador.aGravar ? String(localized: "Parar e registar o que disseste") : String(localized: "Ditar despesa"))
@@ -110,7 +112,7 @@ struct RegistoRapidoView: View {
         Button(action: interpretar) {
             Image(systemName: "arrow.up")
                 .font(Tema.fonte(15, .semibold))
-                .frame(width: 34, height: 34)
+                .frame(width: 44, height: 44)
         }
         .buttonStyle(EstiloDeBotaoLume(estilo: .principal))
         .disabled(textoVazio)

@@ -9,6 +9,9 @@ struct GarantiasView: View {
     @State private var pesquisa = ""
     @State private var novaGarantia = false
     @State private var garantiaEmDetalhe: Garantia?
+    /// A garantia a eliminar pelo menu de contexto, à espera de confirmação.
+    @State private var garantiaAEliminar: Garantia?
+    @State private var eliminadas = 0
     @AppStorage("valorMinimoDeGarantia") private var valorMinimoTexto = ""
 
     private var valorMinimo: Decimal {
@@ -41,42 +44,71 @@ struct GarantiasView: View {
                 CabecalhoDeEcra(legenda: "O teu dinheiro", titulo: "Garantias")
 
                 if !todas.isEmpty {
-                    campoDePesquisa
+                    campoDePesquisa.entrada(0)
                 }
 
                 if todas.isEmpty {
-                    EstadoVazio(
-                        ilustracao: .carteira,
-                        titulo: String(localized: "Sem garantias guardadas"),
-                        texto: String(localized: "Compras grandes vão aparecer aqui para nunca se perder o prazo de acionar uma garantia.")
-                    )
+                    // Vazio: a ação que o resolve vem logo a seguir, em destaque.
+                    VStack(spacing: 20) {
+                        EstadoVazio(
+                            ilustracao: .carteira,
+                            titulo: String(localized: "Sem garantias guardadas"),
+                            texto: String(localized: "Compras grandes vão aparecer aqui para nunca se perder o prazo de acionar uma garantia.")
+                        )
+                        BotaoLume(titulo: "Adicionar garantia", simbolo: "plus") { novaGarantia = true }
+                    }
                     .padding(.top, 12)
+                    .entrada(0)
                 } else if ativas.isEmpty && expiradas.isEmpty {
                     EstadoVazio(ilustracao: .lupa, titulo: String(localized: "Nada encontrado"), texto: String(localized: "Tenta outra palavra: produto ou loja."))
                         .padding(.top, 12)
+                        .transition(.opacity)
                 } else {
                     if !ativas.isEmpty {
                         secao(titulo: String(localized: "Ativas"), garantias: ativas)
+                            .entrada(1)
                     }
                     if !expiradas.isEmpty {
                         secao(titulo: String(localized: "Expiradas"), garantias: expiradas)
+                            .entrada(2)
                     }
                 }
 
-                BotaoLume(titulo: "Adicionar garantia", simbolo: "plus", estilo: .secundario) { novaGarantia = true }
+                if !todas.isEmpty {
+                    BotaoLume(titulo: "Adicionar garantia", simbolo: "plus", estilo: .secundario) { novaGarantia = true }
+                        .entrada(3)
+                }
 
                 preferenciaDeSugestao
+                    .entrada(4)
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 4)
-            .padding(.bottom, 16)
+            .padding(.bottom, 24)
         }
         .background(Tema.fundo)
         .scrollDismissesKeyboard(.interactively)
         .toolbarBackground(Tema.fundo, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .tint(Tema.douradoEscuro)
-        .animation(.snappy(duration: 0.2), value: todas.count)
+        .animation(Tema.Movimento.mola, value: todas.count)
+        .animation(Tema.Movimento.rapido, value: pesquisa.isEmpty)
+        .sensoryFeedback(.impact(weight: .medium), trigger: eliminadas)
+        .confirmationDialog(
+            "Eliminar esta garantia?",
+            isPresented: Binding(get: { garantiaAEliminar != nil }, set: { if !$0 { garantiaAEliminar = nil } }),
+            titleVisibility: .visible,
+            presenting: garantiaAEliminar
+        ) { garantia in
+            Button("Eliminar", role: .destructive) {
+                contexto.delete(garantia)
+                try? contexto.save()
+                eliminadas += 1
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: { garantia in
+            Text("«\(garantia.produto)» deixa de ter avisos antes do fim da garantia.")
+        }
         .sheet(isPresented: $novaGarantia) {
             NovaGarantiaView()
         }
@@ -104,7 +136,7 @@ struct GarantiasView: View {
                 set: { valorMinimo = $0 }
             ))
         }
-        .padding(16)
+        .padding(18)
         .cartao()
     }
 
@@ -113,6 +145,7 @@ struct GarantiasView: View {
             Image(systemName: "magnifyingglass")
                 .font(Tema.fonte(14))
                 .foregroundStyle(Tema.tintaSuave)
+                .accessibilityHidden(true)
             TextField(
                 text: $pesquisa,
                 prompt: Text("Pesquisar produto ou loja").foregroundStyle(Tema.placeholder)
@@ -125,12 +158,17 @@ struct GarantiasView: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(Tema.fonte(14))
                         .foregroundStyle(Tema.tintaSuave)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .accessibilityLabel("Limpar pesquisa")
+                .transition(.opacity)
             }
         }
-        .padding(.horizontal, 14)
-        .frame(height: 44)
-        .cartao()
+        .padding(.leading, 16)
+        .padding(.trailing, pesquisa.isEmpty ? 16 : 4)
+        .frame(height: 48)
+        .cartao(raio: Tema.Raio.campo)
     }
 
     private func secao(titulo: String, garantias: [Garantia]) -> some View {
@@ -145,13 +183,12 @@ struct GarantiasView: View {
                     }
                     .buttonStyle(EscalaAoTocar())
                     .contextMenu {
-                        Button("Eliminar garantia", role: .destructive) {
-                            contexto.delete(garantia)
-                            try? contexto.save()
+                        Button("Eliminar garantia", systemImage: "trash", role: .destructive) {
+                            garantiaAEliminar = garantia
                         }
                     }
                     if garantia.persistentModelID != garantias.last?.persistentModelID {
-                        Divider().overlay(Tema.separador)
+                        Divisoria(recuo: 52)
                     }
                 }
             }
@@ -177,7 +214,7 @@ struct GarantiasView: View {
             Spacer(minLength: 8)
             SeloDeGarantia(dataFim: garantia.dataFim)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -232,7 +269,7 @@ private struct NovaGarantiaView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 20) {
                 CabecalhoDeEcra(
                     legenda: "Garantias",
                     titulo: "Nova garantia",
@@ -286,18 +323,18 @@ private struct NovaGarantiaView: View {
                             DatePicker("Até", selection: $prazoDeDevolucao, displayedComponents: .date)
                                 .font(Tema.fonte(14))
                                 .foregroundStyle(Tema.tinta)
-                                .transition(.opacity)
+                                .transition(.deslizarDeCima)
                         }
                     }
                 }
-                .padding(16)
+                .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cartao()
-                .animation(.snappy(duration: 0.2), value: temPrazoDeDevolucao)
+                .animation(Tema.Movimento.mola, value: temPrazoDeDevolucao)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
-            .padding(.bottom, 16)
+            .padding(.top, Tema.topoDaFolha)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Tema.fundo)

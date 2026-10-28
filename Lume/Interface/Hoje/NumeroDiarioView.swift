@@ -38,7 +38,7 @@ struct NumeroDiarioView: View {
                     .foregroundStyle(Tema.tintaSuave)
             }
             .monospacedDigit()
-            .contentTransition(.numericText())
+            .numeroAnimado(dia.porDia)
             .minimumScaleFactor(0.5)
             .lineLimit(1)
 

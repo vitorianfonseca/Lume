@@ -2,7 +2,6 @@ import SwiftUI
 
 /// "Casa": a prestação do crédito, o IMT Jovem, os guias e os apoios.
 struct CasaView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(EstadoDoDescobrir.self) private var estado
 
     @State private var capital: Decimal = 150_000
@@ -15,42 +14,29 @@ struct CasaView: View {
     private var idade: Int? { estado.idade() }
 
     var body: some View {
-        ScrollView {
+        EcraDoDescobrir(titulo: String(localized: "Casa"), tema: .casa) {
             VStack(alignment: .leading, spacing: 24) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "Casa", aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: .casa, lado: 48)
-                }
-                VStack(alignment: .leading, spacing: 24) {
-                    prestacao
-                    imtJovem
-                }
-                .exigePlus(.simuladores)
-                ConteudoDoTema(tema: .casa)
-                AvisoInformativo()
+                prestacao
+                imtJovem
             }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            .exigePlus(.simuladores)
+            .entrada(0)
+            ConteudoDoTema(tema: .casa, ordemInicial: 1)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .background(Tema.fundo)
-        .navigationTitle("Casa")
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     private var prestacao: some View {
         let valor = SimuladorDeCasa.prestacao(capital: capital, taxaAnual: taxaPercentual / 100, anos: anos)
         let total = valor * Decimal(anos * 12)
         let juros = max(total - capital, 0)
-        return VStack(alignment: .leading, spacing: 12) {
-            TituloDeSeccao(titulo: "Prestação do crédito")
+        return SeccaoDoDescobrir(titulo: "Prestação do crédito") {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Pagas por mês")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                     ValorEmEuros(valor: valor, tamanho: 40, emEuros: true)
-                        .animation(.snappy, value: valor)
+                        .animation(Tema.Movimento.suave, value: valor)
                     Text("\(FormatadorDeMoeda.textoInteiroAgrupado(total)) € no total, dos quais \(FormatadorDeMoeda.textoInteiroAgrupado(juros)) € de juros")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
@@ -73,7 +59,7 @@ struct CasaView: View {
                                 .padding(.horizontal, 10)
                                 .frame(width: 72, height: 36)
                                 .background(Tema.bege, in: RoundedRectangle(cornerRadius: 10))
-                            Text("%").font(Tema.fonte(15, .medium)).foregroundStyle(Tema.tintaSuave)
+                            Text(verbatim: "%").font(Tema.fonte(15, .medium)).foregroundStyle(Tema.tintaSuave)
                         }
                     }
                     Divisoria(recuo: 0)
@@ -81,6 +67,7 @@ struct CasaView: View {
                         HStack(spacing: 10) {
                             BotaoRedondo(simbolo: "minus", rotulo: "Menos um ano") { if anos > 5 { anos -= 1 } }
                                 .disabled(anos <= 5)
+                                .opacity(anos <= 5 ? 0.4 : 1)
                             Text("\(anos) anos")
                                 .font(Tema.fonte(15, .semibold))
                                 .monospacedDigit()
@@ -89,8 +76,9 @@ struct CasaView: View {
                                 .frame(minWidth: 64)
                             BotaoRedondo(simbolo: "plus", rotulo: "Mais um ano") { if anos < 40 { anos += 1 } }
                                 .disabled(anos >= 40)
+                                .opacity(anos >= 40 ? 0.4 : 1)
                         }
-                        .animation(.snappy, value: anos)
+                        .animation(Tema.Movimento.rapido, value: anos)
                         .sensoryFeedback(.selection, trigger: anos)
                     }
                     Text("Sem seguros nem comissões. Compara sempre a TAEG das propostas.")
@@ -118,8 +106,7 @@ struct CasaView: View {
         let isento = idade.flatMap {
             SimuladorDeCasa.imtJovemIsento(preco: preco, idade: $0, primeiraHabitacao: primeiraHabitacao, parametros: estado.pacote?.parametros ?? [:])
         }
-        return VStack(alignment: .leading, spacing: 12) {
-            TituloDeSeccao(titulo: "IMT Jovem")
+        return SeccaoDoDescobrir(titulo: "IMT Jovem") {
             VStack(alignment: .leading, spacing: 14) {
                 linha("Preço da casa") { CampoDeEuros(valor: $preco, largura: 140) }
                 Divisoria(recuo: 0)
@@ -131,6 +118,7 @@ struct CasaView: View {
                     .padding(.top, 4)
             }
             .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .cartao()
         }
     }
@@ -160,6 +148,6 @@ struct CasaView: View {
         }
         .padding(14)
         .background(destaque ? Tema.cafe : Tema.bege, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .animation(.snappy, value: isento)
+        .animation(Tema.Movimento.suave, value: isento)
     }
 }

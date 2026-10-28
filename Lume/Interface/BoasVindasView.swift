@@ -148,7 +148,12 @@ struct BoasVindasView: View {
                 HStack(spacing: 6) {
                     ForEach(0..<3, id: \.self) { posicao in
                         Capsule()
-                            .fill(posicao <= indice ? AnyShapeStyle(Tema.douradoBotao) : AnyShapeStyle(Tema.separador))
+                            .fill(Tema.separador)
+                            .overlay(alignment: .leading) {
+                                Capsule()
+                                    .fill(Tema.douradoBotao)
+                                    .frame(maxWidth: posicao <= indice ? .infinity : 0)
+                            }
                             .frame(height: 3)
                     }
                 }
@@ -193,10 +198,15 @@ struct BoasVindasView: View {
                 alternativa(String(localized: "Prefiro começar sem conta")) { ir(para: .ritmo) }
 
             case .recuperar:
-                BotaoLume(titulo: "Pedir ligação de recuperação") {
-                    recuperacaoPedida = true
+                BotaoLume(
+                    titulo: recuperacaoPedida ? String(localized: "Ligação pedida") : String(localized: "Pedir ligação de recuperação"),
+                    simbolo: recuperacaoPedida ? "checkmark" : nil
+                ) {
+                    withAnimation(Tema.Movimento.suave) { recuperacaoPedida = true }
                 }
-                .disabled(email.isEmpty)
+                // Depois de pedir, não se pede outra vez por engano.
+                .disabled(email.isEmpty || recuperacaoPedida)
+                .sensoryFeedback(.success, trigger: recuperacaoPedida) { _, novo in novo }
                 alternativa(String(localized: "Voltar a entrar")) { voltar() }
 
             case .ritmo:
@@ -329,22 +339,30 @@ struct BoasVindasView: View {
                 .shadow(color: Tema.dourado.opacity(0.3), radius: 22, y: 10)
                 .padding(.bottom, 12)
                 .accessibilityHidden(true)
+                .entrada(0)
 
-            Legenda(legendaDoPasso.0)
+            Group {
+                Legenda(legendaDoPasso.0)
 
-            Text("Menos contas na cabeça.\nMais espaço para viver.")
-                .font(Tema.fonte(28, .semibold))
-                .foregroundStyle(Tema.tinta)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+                Text("Menos contas na cabeça.\nMais espaço para viver.")
+                    .font(Tema.fonte(28, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .entrada(1)
         }
         .frame(maxWidth: .infinity)
 
+        // As três promessas entram uma a uma, depois do título.
         VStack(alignment: .leading, spacing: 16) {
             vantagem(.balao, String(localized: "Escreve como falas"), String(localized: "Ou fala, ou fotografa um talão."))
+                .entrada(2)
             vantagem(.cartoes, String(localized: "Percebe para onde vai"), String(localized: "Movimentos, contas e limites num só lugar."))
+                .entrada(3)
             vantagem(.cadeado, String(localized: "O teu espaço, privado"), String(localized: "Podes começar sem criar conta."))
+                .entrada(4)
         }
         .padding(.top, 16)
     }
@@ -426,8 +444,10 @@ struct BoasVindasView: View {
             recuperacaoPedida
                 ? String(localized: "Pedido enviado. Verifica a tua caixa de entrada.")
                 : String(localized: "Se existir uma conta com este email, receberás as instruções na tua caixa de entrada."),
-            cor: recuperacaoPedida ? Tema.positivo : Tema.tintaSuave
+            // Castanho, não verde: a Lume não usa verde para confirmar.
+            cor: recuperacaoPedida ? Tema.castanho : Tema.tintaSuave
         )
+        .contentTransition(.opacity)
     }
 
     // MARK: - 05 Passo 1 · Ao teu ritmo
@@ -442,10 +462,17 @@ struct BoasVindasView: View {
             TextField("Nome", text: $nome, prompt: exemplo(String(localized: "O teu nome")))
                 .textContentType(.givenName)
         }
+        // A moeda vem da região do iPhone; não é um campo para escrever,
+        // por isso diz onde se muda em vez de parecer editável.
         campo(String(localized: "Moeda principal")) {
-            Text("Euro · EUR")
-                .foregroundStyle(Tema.tintaSuave)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack {
+                Text(verbatim: "\(Moeda.nome(Moeda.atual)) · \(Moeda.atual)")
+                    .foregroundStyle(Tema.tinta)
+                Spacer(minLength: 8)
+                Text("Muda no Perfil")
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
         }
         campo(String(localized: "Nome da primeira conta")) {
             TextField("Nome da conta", text: $nomeDaConta, prompt: exemplo(String(localized: "Conta principal")))
@@ -570,6 +597,7 @@ struct BoasVindasView: View {
                 .shadow(color: Tema.dourado.opacity(0.3), radius: 22, y: 10)
                 .padding(.bottom, 8)
                 .accessibilityHidden(true)
+                .entrada(0)
 
             Legenda(legendaDoPasso.0)
 
@@ -587,7 +615,7 @@ struct BoasVindasView: View {
         .frame(maxWidth: .infinity)
 
         VStack(spacing: 0) {
-            linhaDeResumo(String(localized: "Moeda"), String(localized: "Euro · EUR"))
+            linhaDeResumo(String(localized: "Moeda"), "\(Moeda.nome(Moeda.atual)) · \(Moeda.atual)")
             Divider().overlay(Tema.separador)
             linhaDeResumo(String(localized: "Conta"), contas.first(where: \.principal)?.nome ?? nomeDaConta)
             Divider().overlay(Tema.separador)
@@ -596,6 +624,7 @@ struct BoasVindasView: View {
         .padding(.horizontal, 18)
         .cartao()
         .padding(.top, 8)
+        .entrada(2)
 
         HStack(spacing: 14) {
             icone3D(.balao, lado: 48)
@@ -613,6 +642,7 @@ struct BoasVindasView: View {
         .padding(16)
         .cartaoCafe()
         .accessibilityElement(children: .combine)
+        .entrada(3)
     }
 
     private func linhaDeResumo(_ titulo: String, _ valor: String) -> some View {

@@ -19,6 +19,8 @@ struct OrcamentoView: View {
     @Query(sort: \Meta.nome) private var metas: [Meta]
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
 
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+
     @State private var segmento: Segmento
     /// A mesma conta do Resumo: gasto, reservado e disponível batem certo.
     @State private var calculoDoDia = HojeViewModel()
@@ -50,7 +52,8 @@ struct OrcamentoView: View {
                     titulo: \.rawValue
                 )
 
-                // O conteúdo desliza ao trocar de segmento (transição curta).
+                // O conteúdo desliza ao trocar de segmento (transição curta);
+                // com "Reduzir movimento", só desvanece.
                 Group {
                     switch segmento {
                     case .orcamentos: orcamentos
@@ -58,7 +61,7 @@ struct OrcamentoView: View {
                     case .dividas: DividasView(rendimentoDoMes: rendimentoDoMes)
                     }
                 }
-                .transition(.asymmetric(
+                .transition(reduzirMovimento ? .opacity : .asymmetric(
                     insertion: .move(edge: segmento == .orcamentos ? .leading : .trailing).combined(with: .opacity),
                     removal: .opacity
                 ))
@@ -167,51 +170,74 @@ struct OrcamentoView: View {
     @ViewBuilder
     private var orcamentos: some View {
         cartaoDoMes
+            .entrada(0)
 
-        // As duas ações de apoio: um só estilo, lado a lado.
-        HStack(spacing: 10) {
-            BotaoLume(titulo: "Dividir rendimento", simbolo: "chart.pie.fill", estilo: .secundario) {
-                mostrarDivisao = true
-            }
-            BotaoLume(titulo: "Vale a pena?", simbolo: "sparkle.magnifyingglass", estilo: .secundario) {
-                mostrarSegundaOpiniao = true
-            }
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        // As duas ferramentas, cada uma a dizer o que faz: dividir o
+        // rendimento é a principal (mexe no orçamento); "Vale a pena?" é
+        // uma consulta e fica por baixo, mais discreta.
+        ferramentas
+            .entrada(1)
 
-        if comOrcamento.isEmpty {
-            EstadoVazio(
-                ilustracao: .graficos,
-                titulo: String(localized: "Sem limites definidos"),
-                texto: String(localized: "Toca em \"Editar limites\" para distribuir o orçamento pelas categorias.")
-            )
-        } else {
-            TituloDeSeccao(titulo: "Limites por categoria")
-                .padding(.top, 6)
-
-            // Uma só lista agrupada, como no Perfil: linhas separadas por filetes.
-            VStack(spacing: 0) {
-                ForEach(comOrcamento) { categoria in
-                    Button { categoriaEmDetalhe = categoria } label: {
-                        LinhaDeOrcamento(categoria: categoria, gasto: gastoDoMes(em: categoria))
-                    }
-                    .buttonStyle(.plain)
-                    if categoria.persistentModelID != comOrcamento.last?.persistentModelID {
-                        Divider().overlay(Tema.separador)
-                            .padding(.leading, 50)
+        Group {
+            if comOrcamento.isEmpty {
+                VStack(spacing: 14) {
+                    EstadoVazio(
+                        ilustracao: .graficos,
+                        titulo: String(localized: "Sem limites definidos"),
+                        texto: String(localized: "Distribui o orçamento pelas categorias para veres onde vai cada euro.")
+                    )
+                    BotaoLume(titulo: "Definir limites", simbolo: "slider.horizontal.3", estilo: .secundario) {
+                        mostrarEditarLimites = true
                     }
                 }
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    // O "Editar" vive junto dos limites que edita, com alvo de toque a sério.
+                    HStack(alignment: .center) {
+                        Text("Limites por categoria")
+                            .font(Tema.fonte(17, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        BotaoPequeno(titulo: "Editar", simbolo: "slider.horizontal.3") {
+                            mostrarEditarLimites = true
+                        }
+                        .accessibilityLabel("Editar limites")
+                    }
+
+                    // Uma só lista agrupada, como no Perfil: linhas separadas por filetes.
+                    VStack(spacing: 0) {
+                        ForEach(comOrcamento) { categoria in
+                            Button { categoriaEmDetalhe = categoria } label: {
+                                LinhaDeOrcamento(categoria: categoria, gasto: gastoDoMes(em: categoria))
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Abre os movimentos desta categoria")
+                            if categoria.persistentModelID != comOrcamento.last?.persistentModelID {
+                                Divider().overlay(Tema.separador)
+                                    .padding(.leading, 50)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 4)
+                    .cartao()
+                }
+                .padding(.top, 6)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .cartao()
         }
+        .entrada(2)
 
         insights
+            .entrada(3)
 
         Button { mostrarMesesAnteriores = true } label: {
-            HStack {
+            HStack(spacing: 12) {
+                Image(systemName: "calendar")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .frame(width: 20)
                 Text("Meses anteriores")
                     .font(Tema.fonte(15, .medium))
                     .foregroundStyle(Tema.tinta)
@@ -221,26 +247,45 @@ struct OrcamentoView: View {
                     .foregroundStyle(Tema.placeholder)
             }
             .padding(.horizontal, 16)
-            .frame(height: 50)
+            .frame(height: 52)
+            .contentShape(Rectangle())
             .cartao()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(EscalaAoTocar())
+        .accessibilityHint("Abre o resumo dos meses já fechados")
+        .entrada(4)
+    }
+
+    /// "Dividir o rendimento" e "Vale a pena?" como linhas com uma frase a
+    /// explicar cada uma — dois botões iguais lado a lado não diziam o que faziam.
+    private var ferramentas: some View {
+        VStack(spacing: 0) {
+            LinhaDeFerramenta(
+                simbolo: "chart.pie.fill",
+                titulo: String(localized: "Dividir o rendimento"),
+                texto: String(localized: "Reparte o que recebes pelas categorias e pela poupança."),
+                destaque: true
+            ) { mostrarDivisao = true }
+            Divider().overlay(Tema.separador)
+                .padding(.leading, 62)
+            LinhaDeFerramenta(
+                simbolo: "sparkle.magnifyingglass",
+                titulo: String(localized: "Vale a pena comprar?"),
+                texto: String(localized: "Vê o peso de uma compra no teu mês antes de a fazeres.")
+            ) { mostrarSegundaOpiniao = true }
+        }
+        .cartao()
     }
 
     /// O cartão do mês: rótulo, orçamento, barra com o traço de hoje e a
     /// conta à vista — gasto + reservado + disponível = orçamento.
     private var cartaoDoMes: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Legenda(String(localized: "Orçamento de \(nomeDoMes)"))
-                Spacer()
-                Button("Editar limites") { mostrarEditarLimites = true }
-                    .font(Tema.fonte(12, .medium))
-                    .textoDourado()
-            }
+            Legenda(String(localized: "Orçamento de \(nomeDoMes)"))
 
             HStack(alignment: .center) {
                 ValorEmEuros(valor: rendimentoDoMes, tamanho: 36)
+                    .numeroAnimado(rendimentoDoMes)
                 Spacer(minLength: 8)
                 Ilustracao(tipo: .graficos, escala: 0.42)
             }
@@ -266,10 +311,15 @@ struct OrcamentoView: View {
                     )
                 }
             } else {
-                BarraDeProgresso(fracao: 0)
-                Text("Define o orçamento do mês em \"Editar limites\".")
-                    .font(Tema.fonte(12))
+                // Sem orçamento não há conta a mostrar: a ação fica aqui mesmo.
+                Text("Define quanto tens para gastar este mês e a Lume faz as contas por ti.")
+                    .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
+                BotaoLume(titulo: "Definir orçamento", simbolo: "plus") {
+                    mostrarEditarLimites = true
+                }
+                .padding(.top, 4)
             }
         }
         .padding(20)
@@ -288,6 +338,7 @@ struct OrcamentoView: View {
                 .foregroundStyle(cor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
+                .numeroAnimado(valor)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
@@ -371,8 +422,8 @@ struct OrcamentoView: View {
                     Text(diferenca <= .zero
                         ? String(localized: "Levas menos \(FormatadorDeMoeda.texto(-diferenca)) do que no mês passado por esta altura.")
                         : String(localized: "Levas mais \(FormatadorDeMoeda.texto(diferenca)) do que no mês passado por esta altura."))
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(diferenca <= .zero ? Tema.positivo : Tema.tinta)
+                        .font(Tema.fonte(13, .medium))
+                        .foregroundStyle(Tema.tinta)
                 }
 
                 if let crescimento = categoriaQueMaisCresce {
@@ -419,33 +470,35 @@ struct OrcamentoView: View {
 
     @ViewBuilder
     private var objetivos: some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                Legenda("Já reservaste")
-                ValorEmEuros(valor: totalReservado, tamanho: 35, peso: .medium)
-                Text(metas.count == 1 ? String(localized: "para o teu objetivo") : String(localized: "para os teus \(metas.count) objetivos"))
-                    .font(Tema.fonte(12, .medium))
-                    .foregroundStyle(Tema.tintaSuave)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Com objetivos, o frasco acompanha o total; sem eles, aparece
-            // em grande no estado vazio mais abaixo.
-            if !metas.isEmpty {
-                Ilustracao(tipo: .frasco, escala: 0.5)
-            }
-        }
-        .padding(20)
-        .cartaoCafe()
-
         if metas.isEmpty {
+            // Sem objetivos, o resumo "0 € para os teus 0 objetivos" não diz
+            // nada: fica só o convite, com a ação logo por baixo.
             EstadoVazio(
                 ilustracao: .frasco,
                 titulo: String(localized: "Ainda sem objetivos"),
                 texto: String(localized: "Uma viagem, um fundo de emergência, um portátil novo. Começa por um pequeno.")
             )
+            .padding(.top, 8)
+            .entrada(0)
+        } else {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Legenda("Já reservaste")
+                    ValorEmEuros(valor: totalReservado, tamanho: 35, peso: .medium)
+                        .numeroAnimado(totalReservado)
+                    Text(metas.count == 1 ? String(localized: "para o teu objetivo") : String(localized: "para os teus \(metas.count) objetivos"))
+                        .font(Tema.fonte(12, .medium))
+                        .foregroundStyle(Tema.tintaSuave)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Ilustracao(tipo: .frasco, escala: 0.5)
+            }
+            .padding(20)
+            .cartaoCafe()
+            .entrada(0)
         }
 
-        ForEach(metas) { meta in
+        ForEach(Array(metas.enumerated()), id: \.element.persistentModelID) { indice, meta in
             CartaoDeObjetivo(
                 meta: meta,
                 ritmo: RitmoDoObjetivo(meta: meta, poupancaPorObjetivo: poupancaPorObjetivo),
@@ -453,14 +506,87 @@ struct OrcamentoView: View {
                 aoReforcar: { metaAReforcar = meta }
             )
             // Um objetivo novo cresce para o lugar; um eliminado encolhe.
-            .transition(.scale(scale: 0.92).combined(with: .opacity))
+            .transition(.cartao)
+            .entrada(indice + 1)
         }
-        .animation(.snappy, value: metas.count)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: metas.count)
 
-        BotaoLume(titulo: "Criar novo objetivo", simbolo: "plus") {
+        BotaoLume(titulo: "Criar objetivo", simbolo: "plus") {
             mostrarNovoObjetivo = true
         }
         .padding(.top, 4)
+        .entrada(min(metas.count + 1, 4))
+    }
+}
+
+// MARK: - Peças do Planear
+
+/// Uma ferramenta do Planear: ícone, nome e uma frase a dizer o que faz.
+/// A principal tem o ícone dourado; a outra fica em tons neutros.
+private struct LinhaDeFerramenta: View {
+    let simbolo: String
+    let titulo: String
+    let texto: String
+    var destaque = false
+    let acao: () -> Void
+
+    var body: some View {
+        Button(action: acao) {
+            HStack(spacing: 14) {
+                Image(systemName: simbolo)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(destaque ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
+                    .frame(width: 36, height: 36)
+                    .background(destaque ? Tema.areia : Tema.bege, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titulo)
+                        .font(Tema.fonte(15, destaque ? .semibold : .medium))
+                        .foregroundStyle(Tema.tinta)
+                    Text(texto)
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Tema.placeholder)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(EscalaAoTocar())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Um botão de apoio pequeno (pílula areia com texto dourado), para ações
+/// dentro de cartões e ao lado de títulos — "Editar", "Reforçar". 40 pt de
+/// altura: lê-se como secundário sem ficar abaixo de um alvo confortável.
+private struct BotaoPequeno: View {
+    let titulo: String
+    var simbolo: String?
+    let acao: () -> Void
+
+    var body: some View {
+        Button(action: acao) {
+            HStack(spacing: 5) {
+                if let simbolo {
+                    Image(systemName: simbolo)
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                Text(titulo.traduzido)
+                    .font(Tema.fonte(13, .semibold))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 40)
+        }
+        .buttonStyle(EstiloDeBotaoLume(estilo: .secundario))
     }
 }
 
@@ -592,6 +718,7 @@ private struct CartaoDeObjetivo: View {
 
                     HStack(alignment: .firstTextBaseline) {
                         ValorEmEuros(valor: meta.valorPoupado, tamanho: 24, peso: .medium)
+                            .numeroAnimado(meta.valorPoupado)
                         Spacer()
                         Text("de \(FormatadorDeMoeda.texto(meta.valorAlvo))")
                             .font(Tema.fonte(12))
@@ -619,19 +746,13 @@ private struct CartaoDeObjetivo: View {
                     .foregroundStyle(Tema.tintaSuave)
                 Spacer()
                 // Botão pequeno, com o "+" à esquerda.
-                Button(action: aoReforcar) {
-                    Label("Reforçar", systemImage: "plus")
-                        .font(Tema.fonte(13, .semibold))
-                        .padding(.horizontal, 12)
-                        .frame(height: 32)
-                }
-                .buttonStyle(EstiloDeBotaoLume(estilo: .secundario))
-                .accessibilityLabel("Reforçar \(meta.nome)")
+                BotaoPequeno(titulo: "Reforçar", simbolo: "plus", acao: aoReforcar)
+                    .accessibilityLabel("Reforçar \(meta.nome)")
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 20)
-        .padding(.bottom, 16)
+        // A mesma margem em toda a volta: o "Reforçar" não fica encostado
+        // ao canto curvo do cartão.
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
     }
@@ -674,6 +795,7 @@ private struct DetalheDoObjetivo: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Legenda("Já guardaste")
                             ValorEmEuros(valor: meta.valorPoupado, tamanho: 34, peso: .medium)
+                                .numeroAnimado(meta.valorPoupado)
                             Text("de \(FormatadorDeMoeda.texto(meta.valorAlvo))")
                                 .font(Tema.fonte(13))
                                 .monospacedDigit()
@@ -757,7 +879,7 @@ private struct DetalheDoObjetivo: View {
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
@@ -797,8 +919,10 @@ private struct DetalheDoObjetivo: View {
     }
 }
 
-/// Linha de limite na lista agrupada: ícone, nome e percentagem, barra com
-/// cor de estado, "148,58 € de 160 €" e o que sobra — ou "Passaste X €".
+/// Linha de limite na lista agrupada. Uma leitura por linha, sem sinais a
+/// competir: em cima o nome e o que se gastou ("148,58 € de 160 €"), a
+/// barra com a cor do estado e, por baixo, o que sobra (ou "Passaste X €",
+/// o único texto a vermelho) e a percentagem discreta à direita.
 private struct LinhaDeOrcamento: View {
     let categoria: Categoria
     let gasto: Decimal
@@ -807,29 +931,38 @@ private struct LinhaDeOrcamento: View {
         HStack(alignment: .top, spacing: 12) {
             IconeDeCategoria(categoria: categoria, lado: 38)
             VStack(alignment: .leading, spacing: 7) {
-                HStack(alignment: .center) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(categoria.nome.traduzido)
                         .font(Tema.fonte(15, .semibold))
                         .foregroundStyle(Tema.tinta)
-                    Spacer()
-                    CapsulaDePercentagem(fracao: fracao)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    // O formato partilhado com o Resumo: o gasto em destaque, o limite em cinzento.
+                    Text(FormatadorDeMoeda.texto(gasto))
+                        .font(Tema.fonte(14, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                        .numeroAnimado(gasto)
+                    Text("de \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(orcamento)))")
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
                 }
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 BarraDeProgresso(fracao: fracao, comEstado: true)
                 HStack {
-                    // O formato partilhado com o Resumo.
-                    Text("\(FormatadorDeMoeda.texto(gasto)) de \(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(orcamento)))")
-                        .monospacedDigit()
-                        .foregroundStyle(Tema.tinta)
-                    Spacer()
                     Text(legendaDisponivel)
-                        .monospacedDigit()
                         .fontWeight(ultrapassado ? .semibold : .regular)
                         .foregroundStyle(ultrapassado ? Tema.negativo : Tema.tintaSuave)
+                    Spacer()
+                    Text("\(Int((fracao * 100).rounded()))%")
+                        .foregroundStyle(Tema.tintaSuave)
                 }
-                .font(Tema.fonte(11))
+                .font(Tema.fonte(12))
+                .monospacedDigit()
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(categoria.nome.traduzido): \(FormatadorDeMoeda.texto(gasto)) de \(FormatadorDeMoeda.texto(orcamento)). \(legendaDisponivel)")
     }
@@ -856,8 +989,11 @@ private struct LinhaDeOrcamento: View {
 /// do mês nesta categoria — para perceber de onde vem o número, não só vê-lo.
 private struct DetalheDoLimiteView: View {
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
     let categoria: Categoria
     let transacoes: [Transacao]
+
+    @State private var aEditar = false
 
     private var movimentosDoMes: [Transacao] {
         let calendario = Calendar.current
@@ -902,9 +1038,13 @@ private struct DetalheDoLimiteView: View {
                         CapsulaDePercentagem(fracao: fracao)
                     }
                     BarraDeProgresso(fracao: fracao, comEstado: true)
-                    Text(legendaDisponivel)
-                        .font(Tema.fonte(13, .medium))
-                        .foregroundStyle(orcamento > .zero && gasto > orcamento ? Tema.negativo : Tema.tintaSuave)
+                    HStack {
+                        Text(legendaDisponivel)
+                            .font(Tema.fonte(13, .medium))
+                            .foregroundStyle(orcamento > .zero && gasto > orcamento ? Tema.negativo : Tema.tintaSuave)
+                        Spacer()
+                        BotaoPequeno(titulo: "Editar limite", simbolo: "slider.horizontal.3") { aEditar = true }
+                    }
                 }
                 .padding(20)
                 .cartao()
@@ -931,11 +1071,14 @@ private struct DetalheDoLimiteView: View {
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
         .presentationDragIndicator(.visible)
+        .sheet(isPresented: $aEditar) {
+            EditarLimitesView(categorias: categorias)
+        }
     }
 }
 
@@ -949,6 +1092,7 @@ private struct EditarLimitesView: View {
 
     /// 0 = mês atual; recuar 1 para corrigir, avançar até 6 para planear.
     @State private var deslocacaoDeMes = 0
+    @State private var guardou = 0
 
     private var dataSelecionada: Date {
         Calendar.current.date(byAdding: .month, value: deslocacaoDeMes, to: .now) ?? .now
@@ -983,22 +1127,23 @@ private struct EditarLimitesView: View {
                     simboloDeVoltar: "xmark"
                 )
 
-                // Setas para corrigir o mês anterior ou planear os próximos.
+                // Setas para corrigir o mês anterior ou planear os próximos:
+                // os mesmos botões redondos do resto da app, com alvo a sério.
                 HStack {
-                    Button { deslocacaoDeMes -= 1 } label: { Image(systemName: "chevron.left") }
+                    BotaoRedondo(simbolo: "chevron.left", rotulo: "Mês anterior") { mudarDeMes(-1) }
                         .disabled(deslocacaoDeMes <= -1)
-                        .accessibilityLabel("Mês anterior")
+                        .opacity(deslocacaoDeMes <= -1 ? 0.35 : 1)
                     Spacer()
                     Text(deslocacaoDeMes == 0 ? String(localized: "Este mês") : dataSelecionada.formatted(.dateTime.month(.wide).locale(FormatadorDeMoeda.localidade)).capitalized)
-                        .font(Tema.fonte(15, .medium))
+                        .font(Tema.fonte(15, .semibold))
                         .foregroundStyle(Tema.tinta)
+                        .contentTransition(.opacity)
                     Spacer()
-                    Button { deslocacaoDeMes += 1 } label: { Image(systemName: "chevron.right") }
+                    BotaoRedondo(simbolo: "chevron.right", rotulo: "Mês seguinte") { mudarDeMes(1) }
                         .disabled(deslocacaoDeMes >= 6)
-                        .accessibilityLabel("Mês seguinte")
+                        .opacity(deslocacaoDeMes >= 6 ? 0.35 : 1)
                 }
-                .buttonStyle(.borderless)
-                .textoDourado()
+                .sensoryFeedback(.selection, trigger: deslocacaoDeMes)
 
                 if let selecionadas = definicoesDoMes {
                     cartaoDoOrcamento(selecionadas)
@@ -1017,6 +1162,7 @@ private struct EditarLimitesView: View {
 
                 BotaoLume(titulo: "Guardar limites", simbolo: "checkmark") {
                     try? contexto.save()
+                    guardou += 1
                     dismiss()
                 }
 
@@ -1024,16 +1170,30 @@ private struct EditarLimitesView: View {
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
                     .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
         .scrollDismissesKeyboard(.interactively)
         .presentationDragIndicator(.visible)
+        .sensoryFeedback(.success, trigger: guardou)
         .onAppear { garantirDefinicoes() }
         .onChange(of: deslocacaoDeMes) { garantirDefinicoes() }
+        // Os campos escrevem logo nos dados: fechar com o × ou a deslizar
+        // também guarda, para nunca ficar meio gravado.
+        .onDisappear { try? contexto.save() }
+    }
+
+    private func mudarDeMes(_ delta: Int) {
+        withAnimation(Tema.Movimento.rapido) { deslocacaoDeMes += delta }
+    }
+
+    /// A soma dos limites com a poupança, para comparar com o orçamento.
+    private func somaDistribuida(_ selecionadas: DefinicoesDoMes) -> Decimal {
+        categorias.reduce(Decimal.zero) { $0 + ($1.orcamentoMensal ?? .zero) } + selecionadas.poupancaPlaneada
     }
 
     private func cartaoDoOrcamento(_ selecionadas: DefinicoesDoMes) -> some View {
@@ -1054,12 +1214,31 @@ private struct EditarLimitesView: View {
                 Spacer()
                 CampoDeEuros(valor: $selecionadas.poupancaPlaneada, tamanho: 14)
             }
-            Text("Distribui o valor pelas tuas categorias.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
+            // A conta à vista enquanto se escreve: quanto falta distribuir
+            // pelas categorias, ou quanto se passou do orçamento.
+            let falta = selecionadas.rendimentoEsperado - somaDistribuida(selecionadas)
+            Group {
+                if selecionadas.rendimentoEsperado <= .zero {
+                    Text("Escreve o orçamento e distribui-o pelas categorias.")
+                        .foregroundStyle(Tema.tintaSuave)
+                } else if falta > .zero {
+                    Text("Faltam \(FormatadorDeMoeda.texto(falta)) por distribuir pelas categorias.")
+                        .foregroundStyle(Tema.tintaSuave)
+                } else if falta < .zero {
+                    Text("Os limites passam o orçamento em \(FormatadorDeMoeda.texto(-falta)).")
+                        .foregroundStyle(Tema.negativo)
+                } else {
+                    Label("Orçamento todo distribuído", systemImage: "checkmark")
+                        .foregroundStyle(Tema.ouro)
+                }
+            }
+            .font(Tema.fonte(12, .medium))
+            .monospacedDigit()
+            .contentTransition(.numericText())
+            .animation(Tema.Movimento.suave, value: falta)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
+        .padding(20)
         .cartaoCafe()
     }
 
@@ -1077,8 +1256,9 @@ private struct EditarLimitesView: View {
                     set: { categoria.orcamentoMensal = $0 > .zero ? $0 : nil }
                 )
             )
+            .accessibilityLabel("Limite de \(categoria.nome.traduzido)")
         }
-        .padding(.vertical, 8)
+        .frame(minHeight: 52)
     }
 }
 
@@ -1098,11 +1278,44 @@ private struct FormularioDeObjetivo: View {
     @State private var temPrazo: Bool
     @State private var prazo: Date
     @State private var simbolo: String
+    @State private var confirmarEliminar = false
+    @State private var guardou = 0
+    @FocusState private var campoFocado: Campo?
+    @Namespace private var espacoDoIcone
+
+    private enum Campo { case nome, descricao, valor, inicial }
 
     private static let simbolos = [
         "target", "airplane", "house.fill", "car.fill", "gift.fill",
         "graduationcap.fill", "heart.fill", "banknote.fill",
     ]
+
+    /// Para o VoiceOver: o nome de cada ícone, não o do símbolo.
+    private static func nomeDoIcone(_ simbolo: String) -> String {
+        switch simbolo {
+        case "airplane": String(localized: "Viagem")
+        case "house.fill": String(localized: "Casa")
+        case "car.fill": String(localized: "Carro")
+        case "gift.fill": String(localized: "Presente")
+        case "graduationcap.fill": String(localized: "Estudos")
+        case "heart.fill": String(localized: "Saúde")
+        case "banknote.fill": String(localized: "Dinheiro")
+        default: String(localized: "Objetivo")
+        }
+    }
+
+    private var nomeValido: Bool { !nome.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var podeGuardar: Bool { nomeValido && valorAlvo > .zero }
+
+    /// O que falta para o botão ficar ativo, dito em concreto.
+    private var oQueFalta: String? {
+        switch (nomeValido, valorAlvo > .zero) {
+        case (false, false): String(localized: "Dá um nome e um valor ao objetivo.")
+        case (false, true): String(localized: "Falta o nome do objetivo.")
+        case (true, false): String(localized: "Falta o valor que queres juntar.")
+        case (true, true): nil
+        }
+    }
 
     init(meta: Meta?, aoEliminar: (() -> Void)? = nil) {
         self.meta = meta
@@ -1148,92 +1361,151 @@ private struct FormularioDeObjetivo: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 6) {
                         Legenda("Ícone")
-                        HStack(spacing: 6) {
+                        // Oito ícones a toda a largura, cada um com 44 pt de alvo;
+                        // o círculo da escolha desliza de um para o outro.
+                        HStack(spacing: 2) {
                             ForEach(Self.simbolos, id: \.self) { nome in
-                                Button { simbolo = nome } label: {
+                                let escolhido = nome == simbolo
+                                Button {
+                                    withAnimation(Tema.Movimento.rapido) { simbolo = nome }
+                                } label: {
                                     IconeDourado(simbolo: nome, lado: 26)
-                                        .padding(3)
-                                        .background(
-                                            Circle().fill(nome == simbolo ? Tema.areia : .clear)
-                                        )
+                                        .padding(4)
+                                        .background {
+                                            if escolhido {
+                                                Circle().fill(Tema.areia)
+                                                    .matchedGeometryEffect(id: "icone", in: espacoDoIcone)
+                                            }
+                                        }
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                        .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(EscalaAoTocar())
+                                .accessibilityLabel(Self.nomeDoIcone(nome))
+                                .accessibilityAddTraits(escolhido ? .isSelected : [])
                             }
-                            Spacer(minLength: 0)
                         }
+                        .sensoryFeedback(.selection, trigger: simbolo)
                     }
                     campo("Nome do objetivo") {
                         TextField(text: $nome, prompt: Text("Ex.: próxima viagem").foregroundStyle(Tema.placeholder)) {
                             Text("Nome do objetivo")
                         }
+                        .focused($campoFocado, equals: .nome)
+                        .submitLabel(.next)
+                        .onSubmit { campoFocado = .descricao }
                     }
                     campo("Para que serve? (opcional)") {
                         TextField(text: $descricao, prompt: Text("Ex.: um plano para dezembro").foregroundStyle(Tema.placeholder)) {
                             Text("Para que serve")
                         }
+                        .focused($campoFocado, equals: .descricao)
+                        .submitLabel(.next)
+                        .onSubmit { campoFocado = .valor }
                     }
                     campo("Quanto queres juntar?") {
                         TextField(value: $valorAlvo, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
                             Text("Valor do objetivo")
                         }
                         .keyboardType(.decimalPad)
+                        .monospacedDigit()
+                        .focused($campoFocado, equals: .valor)
                     }
+                    // O interruptor à direita, em tamanho normal; a data
+                    // aparece à esquerda quando há prazo.
                     campo("Até quando?") {
                         HStack {
-                            Toggle("Com prazo", isOn: $temPrazo)
-                                .labelsHidden()
-                                .tint(Tema.dourado)
-                                .scaleEffect(0.8, anchor: .leading)
                             if temPrazo {
                                 DatePicker("Prazo", selection: $prazo, displayedComponents: .date)
                                     .labelsHidden()
                                     .environment(\.locale, FormatadorDeMoeda.localidade)
+                                    .transition(.opacity)
                             } else {
                                 Text("Sem data definida")
                                     .font(Tema.fonte(16, .medium))
                                     .foregroundStyle(Tema.tintaSuave)
+                                    .transition(.opacity)
                             }
+                            Spacer(minLength: 8)
+                            Toggle("Com prazo", isOn: $temPrazo.animation(Tema.Movimento.rapido))
+                                .labelsHidden()
+                                .tint(Tema.dourado)
+                                .padding(.trailing, 6)
                         }
                     }
-                    campo("Valor inicial") {
+                    campo("Já tens guardado") {
                         TextField(value: $valorInicial, format: .euros, prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)) {
-                            Text("Valor inicial")
+                            Text("Valor já guardado")
                         }
                         .keyboardType(.decimalPad)
+                        .monospacedDigit()
+                        .focused($campoFocado, equals: .inicial)
                     }
                 }
                 .padding(20)
                 .cartao()
 
-                BotaoLume(
-                    titulo: meta == nil ? "Criar objetivo" : "Guardar alterações",
-                    simbolo: meta == nil ? "plus" : "checkmark"
-                ) {
-                    guardar()
-                }
-                .disabled(nome.trimmingCharacters(in: .whitespaces).isEmpty || valorAlvo <= .zero)
-
-                Text("Podes alterar o valor ou a data a qualquer momento.")
-                    .font(Tema.fonte(11))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                if let meta {
-                    BotaoLume(titulo: "Eliminar objetivo", simbolo: "trash", estilo: .destrutivo) {
-                        contexto.delete(meta)
-                        try? contexto.save()
-                        dismiss()
-                        aoEliminar?()
+                VStack(alignment: .leading, spacing: 8) {
+                    BotaoLume(
+                        titulo: meta == nil ? "Criar objetivo" : "Guardar alterações",
+                        simbolo: meta == nil ? "plus" : "checkmark"
+                    ) {
+                        guardar()
                     }
+                    .disabled(!podeGuardar)
+
+                    // Enquanto o botão está cinzento, diz-se porquê.
+                    Text(oQueFalta ?? String(localized: "Podes alterar o valor ou a data a qualquer momento."))
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
+                        .contentTransition(.opacity)
+                        .animation(Tema.Movimento.rapido, value: oQueFalta)
+                }
+
+                if meta != nil {
+                    BotaoLume(titulo: "Eliminar objetivo", simbolo: "trash", estilo: .destrutivo) {
+                        confirmarEliminar = true
+                    }
+                    .padding(.top, 8)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
         .scrollDismissesKeyboard(.interactively)
         .presentationDragIndicator(.visible)
+        .sensoryFeedback(.success, trigger: guardou)
+        .toolbar {
+            // O teclado numérico não tem "Enter": um OK para o fechar.
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("OK") { campoFocado = nil }
+                    .font(Tema.fonte(15, .semibold))
+            }
+        }
+        .confirmationDialog(
+            "Eliminar este objetivo?",
+            isPresented: $confirmarEliminar,
+            titleVisibility: .visible
+        ) {
+            Button("Eliminar", role: .destructive) { eliminar() }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("\(meta?.nome ?? "") · \(FormatadorDeMoeda.texto(meta?.valorPoupado ?? .zero)) guardados. Não é possível desfazer.")
+        }
+    }
+
+    private func eliminar() {
+        guard let meta else { return }
+        SomDoSistema.aviso.tocar()
+        contexto.delete(meta)
+        try? contexto.save()
+        dismiss()
+        aoEliminar?()
     }
 
     /// Campo do frame: legenda pequena e caixa de 43 pt (raio 12)
@@ -1248,16 +1520,19 @@ private struct FormularioDeObjetivo: View {
                 Spacer(minLength: 0)
             }
             .padding(.leading, 12)
-            .frame(height: 43)
+            .frame(minHeight: 44)
             .background(Tema.fundo, in: RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .strokeBorder(Tema.separador, lineWidth: 1)
             )
+            .contentShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 
     private func guardar() {
+        let nome = nome.trimmingCharacters(in: .whitespaces)
+        let descricao = descricao.trimmingCharacters(in: .whitespaces)
         if let meta {
             meta.nome = nome
             meta.descricao = descricao.isEmpty ? nil : descricao
@@ -1276,6 +1551,7 @@ private struct FormularioDeObjetivo: View {
             ))
         }
         try? contexto.save()
+        guardou += 1
         dismiss()
     }
 }
@@ -1288,9 +1564,11 @@ private struct ReforcoDeObjetivo: View {
     let meta: Meta
 
     @State private var valor: Decimal?
+    @State private var guardou = 0
+    @FocusState private var focado: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 IconeDourado(simbolo: meta.simbolo, lado: 40)
                 VStack(alignment: .leading, spacing: 3) {
@@ -1308,12 +1586,22 @@ private struct ReforcoDeObjetivo: View {
             .font(Tema.fonte(34, .semibold))
             .monospacedDigit()
             .foregroundStyle(Tema.tinta)
+            .focused($focado)
+
+            // Antes de confirmar, o resultado: com quanto fica o objetivo.
+            Text("Ficas com \(FormatadorDeMoeda.texto(meta.valorPoupado + (valor ?? .zero))) de \(FormatadorDeMoeda.texto(meta.valorAlvo)).")
+                .font(Tema.fonte(13))
+                .monospacedDigit()
+                .foregroundStyle(Tema.tintaSuave)
+                .contentTransition(.numericText())
+                .animation(Tema.Movimento.suave, value: valor)
 
             BotaoLume(titulo: "Adicionar ao objetivo", simbolo: "plus") {
                 let valor = valor ?? .zero
                 meta.valorPoupado += valor
                 contexto.insert(ReforcoDaMeta(valor: valor, meta: meta))
                 try? contexto.save()
+                guardou += 1
                 dismiss()
             }
             .disabled((valor ?? .zero) <= .zero)
@@ -1321,11 +1609,14 @@ private struct ReforcoDeObjetivo: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Tema.margemDoEcra)
-        .padding(.top, 24)
+        .padding(.top, Tema.topoDaFolha + 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Tema.fundo)
-        .presentationDetents([.height(300)])
+        .presentationDetents([.height(330)])
         .presentationDragIndicator(.visible)
+        .sensoryFeedback(.success, trigger: guardou)
+        // O valor é a única coisa a escrever: o teclado abre logo.
+        .onAppear { focado = true }
     }
 }
 

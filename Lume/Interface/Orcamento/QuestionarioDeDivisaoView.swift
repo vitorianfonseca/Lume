@@ -86,7 +86,7 @@ struct QuestionarioDeDivisaoView: View {
                         .transition(.opacity)
                 }
                 .padding(.horizontal, Tema.margemDoEcra)
-                .padding(.top, 18)
+                .padding(.top, Tema.topoDaFolha)
                 .padding(.bottom, 16)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -147,9 +147,13 @@ struct QuestionarioDeDivisaoView: View {
                 BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
                     .disabled(aPensar)
             }
-            .frame(height: 36)
+            // A mesma geometria do `CabecalhoDeEcra` nas folhas: os botões
+            // redondos concêntricos com o canto curvo.
+            .frame(minHeight: 40)
+            .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
 
-            Legenda(legenda.uppercased())
+            Legenda(legenda)
+                .contentTransition(.numericText())
                 .padding(.top, 4)
             BarraDeProgresso(fracao: Double(indice + 1) / Double(max(etapas.count, 1)))
             // É a Lumi quem pergunta: acena na primeira, pensa enquanto
@@ -174,14 +178,15 @@ struct QuestionarioDeDivisaoView: View {
     private var rodape: some View {
         VStack(spacing: 8) {
             if let erro {
-                Text(erro)
-                    .font(Tema.fonte(12))
+                Label(erro, systemImage: "exclamationmark.circle")
+                    .font(Tema.fonte(13, .medium))
                     .foregroundStyle(Tema.negativo)
+                    .transition(.deslizarDeCima)
             }
             if etapa == .resumoDoPerfil {
                 HStack(spacing: 10) {
                     BotaoLume(titulo: String(localized: "Mudou alguma coisa"), estilo: .secundario) {
-                        withAnimation(.snappy(duration: 0.2)) {
+                        withAnimation(Tema.Movimento.rapido) {
                             editarPerfil = true
                             indice = 0
                         }
@@ -218,12 +223,15 @@ struct QuestionarioDeDivisaoView: View {
         .padding(.top, 10)
         .padding(.bottom, 12)
         .background(Tema.fundo)
+        .animation(Tema.Movimento.rapido, value: erro)
+        .animation(Tema.Movimento.rapido, value: aPensar)
+        .sensoryFeedback(.error, trigger: erro) { _, novo in novo != nil }
     }
 
     private func mudar(_ delta: Int) {
         let novo = indice + delta
         guard etapas.indices.contains(novo) else { return }
-        withAnimation(.snappy(duration: 0.2)) { indice = novo }
+        withAnimation(Tema.Movimento.rapido) { indice = novo }
     }
 
     /// Escolha simples: marca a opção e passa à pergunta seguinte logo a
@@ -347,7 +355,7 @@ struct QuestionarioDeDivisaoView: View {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(RespostasDaDivisao.Transporte.allCases, id: \.self) { opcao in
                     escolha(opcao.titulo, selecionada: respostas.transporte == opcao) {
-                        withAnimation(.snappy(duration: 0.15)) { respostas.transporte = opcao }
+                        withAnimation(Tema.Movimento.rapido) { respostas.transporte = opcao }
                     }
                 }
                 Toggle(isOn: $respostas.animais) {
@@ -493,7 +501,7 @@ struct QuestionarioDeDivisaoView: View {
     /// Uma opção a toda a largura, empilhada com as outras.
     private func escolha(_ titulo: String, detalhe: String? = nil, selecionada: Bool, acao: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.snappy(duration: 0.15)) { acao() }
+            withAnimation(Tema.Movimento.rapido) { acao() }
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -518,7 +526,7 @@ struct QuestionarioDeDivisaoView: View {
             .cartao(selecionada ? Tema.areia : Tema.superficie, raio: Tema.Raio.campo)
         }
         .buttonStyle(EscalaAoTocar())
-        .sensoryFeedback(.selection, trigger: selecionada)
+        .sensoryFeedback(.selection, trigger: selecionada) { _, novo in novo }
         .accessibilityAddTraits(selecionada ? [.isSelected] : [])
     }
 
@@ -545,7 +553,7 @@ struct QuestionarioDeDivisaoView: View {
             HStack(spacing: 6) {
                 ForEach(RespostasDaDivisao.Prioridade.allCases, id: \.self) { opcao in
                     Button {
-                        withAnimation(.snappy(duration: 0.15)) { respostas.prioridades[categoria.nome] = opcao }
+                        withAnimation(Tema.Movimento.rapido) { respostas.prioridades[categoria.nome] = opcao }
                     } label: {
                         Text(opcao.titulo)
                             .font(Tema.fonte(12, atual == opcao ? .semibold : .regular))
@@ -553,11 +561,13 @@ struct QuestionarioDeDivisaoView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 32)
+                            .frame(height: 40)
                             .background(atual == opcao ? Tema.areia : Tema.bege,
                                         in: RoundedRectangle(cornerRadius: 10))
+                            .contentShape(RoundedRectangle(cornerRadius: 10))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(EscalaAoTocar())
+                    .sensoryFeedback(.selection, trigger: atual == opcao) { _, novo in novo }
                     .accessibilityLabel("\(categoria.nome.traduzido): \(opcao.titulo)")
                     .accessibilityAddTraits(atual == opcao ? [.isSelected] : [])
                 }

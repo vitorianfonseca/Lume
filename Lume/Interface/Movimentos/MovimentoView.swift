@@ -15,13 +15,16 @@ struct MovimentoView: View {
             VStack(spacing: 12) {
                 // Cabeçalho padrão dos ecrãs secundários, com fechar
                 // (o detalhe abre numa folha).
+                // A legenda diz o tipo; a data completa já está na linha Data.
                 CabecalhoDeEcra(
-                    legenda: legendaDaData,
-                    titulo: "O movimento",
+                    legenda: transacao.tipo == .receita ? String(localized: "Receita") : String(localized: "Despesa"),
+                    titulo: "Movimento",
                     aoVoltar: aoFechar,
                     simboloDeVoltar: "xmark"
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 4)
+                .entrada(0)
 
                 // O cartão do movimento: o ícone 3D da categoria, o nome e o
                 // valor com euros grandes e cêntimos pequenos.
@@ -50,6 +53,7 @@ struct MovimentoView: View {
                 .frame(maxWidth: .infinity)
                 .padding(24)
                 .cartao()
+                .entrada(1)
 
                 // O mesmo padrão de linha do editor, aqui só de leitura.
                 VStack(alignment: .leading, spacing: 0) {
@@ -85,6 +89,7 @@ struct MovimentoView: View {
                 .padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cartao()
+                .entrada(2)
 
                 if transacao.fotoDoTalao != nil {
                     Button {
@@ -99,23 +104,39 @@ struct MovimentoView: View {
                         .cartao()
                     }
                     .buttonStyle(EscalaAoTocar())
+                    .entrada(3)
                 }
 
                 BotaoLume(titulo: "Editar movimento", simbolo: "pencil", estilo: .secundario) { aoEditar() }
                     .padding(.top, 4)
+                    .entrada(3)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            // Folha: o × à mesma distância do topo e do lado (segue o canto).
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
         .sheet(isPresented: $mostrarTalao) {
             if let dados = transacao.fotoDoTalao, let imagem = UIImage(data: dados) {
                 ScrollView {
-                    Image(uiImage: imagem)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(Tema.margemDoEcra)
+                    VStack(alignment: .leading, spacing: 16) {
+                        // Também com fechar à vista — arrastar não é óbvio para todos.
+                        CabecalhoDeEcra(
+                            legenda: titulo,
+                            titulo: "Talão original",
+                            aoVoltar: { mostrarTalao = false },
+                            simboloDeVoltar: "xmark"
+                        )
+                        Image(uiImage: imagem)
+                            .resizable()
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                            .accessibilityLabel("Fotografia do talão")
+                    }
+                    .padding(.horizontal, Tema.margemDoEcra)
+                    .padding(.top, Tema.topoDaFolha)
+                    .padding(.bottom, 16)
                 }
                 .background(Tema.fundo)
                 .presentationDragIndicator(.visible)
@@ -141,23 +162,18 @@ struct MovimentoView: View {
         transacao.conta?.nome ?? "—"
     }
 
-    private var legendaDaData: String {
-        let dia = transacao.data.formatted(
-            .dateTime.day().month(.wide).locale(FormatadorDeMoeda.localidade)
-        )
-        let hora = transacao.data.formatted(
-            .dateTime.hour().minute().locale(FormatadorDeMoeda.localidade)
-        )
-        return "\(dia) · \(hora)".uppercased()
-    }
-
+    /// "28 out. 2026, 13:20". À meia-noite em ponto é um movimento sem
+    /// hora (contas fixas, registos só com a data): a hora fica de fora,
+    /// como nas linhas da lista.
     private var dataCompleta: String {
-        let dia = transacao.data.formatted(
-            .dateTime.day().month(.abbreviated).locale(FormatadorDeMoeda.localidade)
-        )
-        let hora = transacao.data.formatted(
-            .dateTime.hour().minute().locale(FormatadorDeMoeda.localidade)
-        )
+        let localidade = FormatadorDeMoeda.localidade
+        let mesmoAno = Calendar.current.isDate(transacao.data, equalTo: .now, toGranularity: .year)
+        let dia = mesmoAno
+            ? transacao.data.formatted(.dateTime.day().month(.abbreviated).locale(localidade))
+            : transacao.data.formatted(.dateTime.day().month(.abbreviated).year().locale(localidade))
+        let componentes = Calendar.current.dateComponents([.hour, .minute], from: transacao.data)
+        guard componentes.hour != 0 || componentes.minute != 0 else { return dia }
+        let hora = transacao.data.formatted(.dateTime.hour().minute().locale(localidade))
         return "\(dia), \(hora)"
     }
 

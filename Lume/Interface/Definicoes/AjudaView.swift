@@ -57,6 +57,7 @@ struct AjudaView: View {
                 }
                 .padding(.vertical, 4)
                 .cartao()
+                .entrada(0)
 
                 Text("Isto é informação, não aconselhamento financeiro.")
                     .font(Tema.fonte(12))
@@ -75,7 +76,7 @@ struct AjudaView: View {
     private func linha(_ item: Pergunta) -> some View {
         let aberto = aberta == item.id
         return Button {
-            withAnimation(.snappy(duration: 0.25)) { aberta = aberto ? nil : item.id }
+            withAnimation(Tema.Movimento.mola) { aberta = aberto ? nil : item.id }
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -86,7 +87,7 @@ struct AjudaView: View {
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Tema.tintaFosca)
+                        .foregroundStyle(aberto ? Tema.ouro : AnyShapeStyle(Tema.tintaFosca))
                         .rotationEffect(.degrees(aberto ? 180 : 0))
                 }
                 if aberto {
@@ -96,7 +97,7 @@ struct AjudaView: View {
                         .lineSpacing(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                        .transition(.deslizarDeCima)
                 }
             }
             .padding(.horizontal, 18)
@@ -106,6 +107,7 @@ struct AjudaView: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: aberto)
+        .accessibilityAddTraits(aberto ? [.isSelected] : [])
         .accessibilityHint(aberto ? String(localized: "Toca para fechar") : String(localized: "Toca para ver a resposta"))
     }
 }

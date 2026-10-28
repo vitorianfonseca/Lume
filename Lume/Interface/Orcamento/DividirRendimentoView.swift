@@ -32,6 +32,8 @@ struct DividirRendimentoView: View {
 
     /// Depois de guardar: o estado "concluído", com o que ficou guardado.
     @State private var guardado: DivisaoGuardada?
+    @State private var confirmacao = 0
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     private struct DivisaoGuardada {
         var total: Decimal
@@ -56,7 +58,7 @@ struct DividirRendimentoView: View {
         Group {
             if let guardado {
                 concluido(guardado)
-                    .transition(.opacity)
+                    .transition(.cartao)
             } else {
                 divisao
                     .transition(.opacity)
@@ -64,6 +66,7 @@ struct DividirRendimentoView: View {
         }
         .background(Tema.fundo)
         .presentationDragIndicator(.visible)
+        .sensoryFeedback(.success, trigger: guardado != nil) { _, novo in novo }
         #if DEBUG
         .task { if CommandLine.arguments.contains("-questionario") { mostrarQuestionario = true } }
         #endif
@@ -103,7 +106,7 @@ struct DividirRendimentoView: View {
                         TituloDeSeccao(titulo: "Por categoria")
                         // Destrutivo e discreto: separado dos dois atalhos.
                         BotaoLume(titulo: "Limpar", estilo: .texto) {
-                            withAnimation(.snappy(duration: 0.2)) {
+                            withAnimation(Tema.Movimento.rapido) {
                                 valores = [:]
                                 poupanca = .zero
                             }
@@ -128,7 +131,7 @@ struct DividirRendimentoView: View {
                     .foregroundStyle(Tema.tintaSuave)
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
+            .padding(.top, Tema.topoDaFolha)
             .padding(.bottom, 16)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -169,7 +172,7 @@ struct DividirRendimentoView: View {
                     Text("Dividir à minha medida")
                         .font(Tema.fonte(16, .semibold))
                         .foregroundStyle(Tema.tinta)
-                    Text("Responde a 8 perguntas e a Lume propõe a divisão.")
+                    Text("Responde a umas perguntas rápidas e a Lume propõe a divisão.")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .multilineTextAlignment(.leading)
@@ -181,9 +184,12 @@ struct DividirRendimentoView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
             .cartaoCafe()
         }
         .buttonStyle(EscalaAoTocar())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     /// Depois do questionário: a lógica da proposta e quem a fez.
@@ -209,9 +215,9 @@ struct DividirRendimentoView: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-        .padding(.bottom, 4)
+        // O "Refazer" é só texto, mas com margem igual em baixo para não
+        // ficar colado ao canto curvo do cartão.
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartaoCafe()
     }
@@ -244,24 +250,27 @@ struct DividirRendimentoView: View {
                 if tudoDistribuido {
                     Label("Tudo distribuído", systemImage: "checkmark.circle.fill")
                         .font(Tema.fonte(13, .semibold))
-                        .foregroundStyle(Tema.positivo)
+                        .foregroundStyle(Tema.ouro)
+                        .transition(.opacity)
                 } else {
                     Text(FormatadorDeMoeda.textoAbsoluto(porDistribuir))
                         .font(Tema.fonte(14, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(porDistribuir >= .zero ? Tema.tinta : Tema.negativo)
+                        .numeroAnimado(porDistribuir)
                 }
             }
 
             if porDistribuir > .zero, distribuido > .zero {
                 BotaoLume(titulo: "Pôr o resto na poupança", simbolo: "arrow.down.to.line", estilo: .texto) {
-                    withAnimation(.snappy(duration: 0.2)) { poupanca += porDistribuir }
+                    withAnimation(Tema.Movimento.rapido) { poupanca += porDistribuir }
                 }
             }
         }
-        .padding(18)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
+        .animation(Tema.Movimento.rapido, value: tudoDistribuido)
     }
 
     // MARK: - Atalhos
@@ -275,7 +284,7 @@ struct DividirRendimentoView: View {
 
     private func atalho(_ titulo: String, simbolo: String, acao: @escaping () -> Void) -> some View {
         Button {
-            withAnimation(.snappy(duration: 0.2)) {
+            withAnimation(Tema.Movimento.rapido) {
                 acao()
                 proposta = nil
                 motivos = [:]
@@ -287,8 +296,9 @@ struct DividirRendimentoView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 14)
                 .frame(maxWidth: .infinity)
-                .frame(height: 42)
+                .frame(height: 44)
                 .background(Tema.bege, in: RoundedRectangle(cornerRadius: Tema.Raio.chip))
+                .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.chip))
         }
         .buttonStyle(EscalaAoTocar())
     }
@@ -314,6 +324,7 @@ struct DividirRendimentoView: View {
             }
             Spacer(minLength: 8)
             CampoDeEuros(valor: valor)
+                .accessibilityLabel("Valor para \(categoria.nome.traduzido)")
         }
         .padding(.vertical, 10)
     }
@@ -333,6 +344,7 @@ struct DividirRendimentoView: View {
             }
             Spacer(minLength: 8)
             CampoDeEuros(valor: $poupanca)
+                .accessibilityLabel("Valor para a poupança")
         }
         .padding(.vertical, 10)
     }
@@ -427,7 +439,7 @@ struct DividirRendimentoView: View {
             if parte.valor > .zero { novosValores[categoria.persistentModelID] = parte.valor }
             novosMotivos[categoria.persistentModelID] = parte.motivo
         }
-        withAnimation(.snappy(duration: 0.2)) {
+        withAnimation(Tema.Movimento.rapido) {
             valores = novosValores
             motivos = novosMotivos
             poupanca = nova.poupanca
@@ -468,7 +480,7 @@ struct DividirRendimentoView: View {
         try? contexto.save()
 
         SomDoSistema.sucesso.tocar()
-        withAnimation(.easeOut(duration: 0.2)) {
+        withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) {
             guardado = DivisaoGuardada(
                 total: total,
                 poupanca: poupanca,
@@ -484,9 +496,12 @@ struct DividirRendimentoView: View {
         VStack(alignment: .leading, spacing: 20) {
             Spacer(minLength: 0)
 
+            // Dourado da Lume (não verde) e um salto quando aparece.
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 52, weight: .regular))
-                .foregroundStyle(Tema.positivo)
+                .foregroundStyle(Tema.ouro)
+                .symbolEffect(.bounce, value: confirmacao)
+                .onAppear { if !reduzirMovimento { confirmacao += 1 } }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 6) {
@@ -514,7 +529,7 @@ struct DividirRendimentoView: View {
             BotaoLume(titulo: "Feito") { dismiss() }
         }
         .padding(.horizontal, Tema.margemDoEcra)
-        .padding(.top, 24)
+        .padding(.top, Tema.topoDaFolha)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }

@@ -5,7 +5,6 @@ import SwiftUI
 struct DetalheDoDireitoView: View {
     let resultado: ResultadoDeDireito
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(EstadoDoDescobrir.self) private var estado
 
@@ -17,93 +16,81 @@ struct DetalheDoDireitoView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: direito.tema.titulo, titulo: direito.titulo, aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: direito.tema, lado: 48)
-                }
+        EcraDoDescobrir(titulo: direito.titulo, legenda: direito.tema.titulo, tema: direito.tema, espacamento: 20) {
+            destaque.entrada(0)
 
-                destaque
-
-                if !porqueAparece.isEmpty {
-                    CartaoDeSeccao(titulo: "Porque aparece", simbolo: "person.text.rectangle") {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(porqueAparece.enumerated()), id: \.offset) { indice, linha in
-                                if indice > 0 { Divisoria(recuo: 0).padding(.vertical, 12) }
-                                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                    Text(linha.pergunta)
-                                        .font(Tema.fonte(13))
-                                        .foregroundStyle(Tema.tintaSuave)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    Spacer(minLength: 12)
-                                    Text(linha.resposta)
-                                        .font(Tema.fonte(14, .semibold))
-                                        .foregroundStyle(Tema.tinta)
-                                        .multilineTextAlignment(.trailing)
-                                }
-                                .accessibilityElement(children: .combine)
+            if !porqueAparece.isEmpty {
+                CartaoDeSeccao(titulo: "Porque aparece", simbolo: "person.text.rectangle") {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(porqueAparece.enumerated()), id: \.offset) { indice, linha in
+                            if indice > 0 { Divisoria(recuo: 0).padding(.vertical, 12) }
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                Text(linha.pergunta)
+                                    .font(Tema.fonte(13))
+                                    .foregroundStyle(Tema.tintaSuave)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 12)
+                                Text(linha.resposta)
+                                    .font(Tema.fonte(14, .semibold))
+                                    .foregroundStyle(Tema.tinta)
+                                    .multilineTextAlignment(.trailing)
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     }
                 }
-
-                if !direito.passos.isEmpty {
-                    CartaoDeSeccao(titulo: "Como pedir", simbolo: "list.number") {
-                        PassosLigados(passos: direito.passos)
-                        if let fonte = direito.fontes.first {
-                            BotaoLume(titulo: "Abrir site oficial", simbolo: "arrow.up.right") {
-                                openURL(fonte.url)
-                            }
-                            .padding(.top, 4)
-                        }
-                    }
-                } else if let fonte = direito.fontes.first {
-                    BotaoLume(titulo: "Abrir site oficial", simbolo: "arrow.up.right") {
-                        openURL(fonte.url)
-                    }
-                }
-
-                if !direito.documentos.isEmpty {
-                    CartaoDeSeccao(titulo: "Documentos", simbolo: "doc.on.doc") {
-                        VStack(alignment: .leading, spacing: 12) {
-                            ForEach(Array(direito.documentos.enumerated()), id: \.offset) { _, documento in
-                                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                    Image(systemName: "doc.text")
-                                        .font(.system(size: 13, weight: .medium))
-                                        .foregroundStyle(Tema.castanho)
-                                        .frame(width: 18)
-                                    Text(documento)
-                                        .font(Tema.fonte(14))
-                                        .foregroundStyle(Tema.tinta)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if let prazo = direito.prazo {
-                    CartaoDeSeccao(titulo: "Prazo", simbolo: "calendar") {
-                        Text(prazo)
-                            .font(Tema.fonte(14))
-                            .foregroundStyle(Tema.tinta)
-                            .lineSpacing(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                RodapeDeFontes(fontes: direito.fontes, revistoEm: direito.revistoEm, aRever: resultado.aRever)
-                    .padding(.horizontal, 4)
-                AvisoInformativo()
-                    .padding(.horizontal, 4)
+                .entrada(1)
             }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 24)
+
+            if !direito.passos.isEmpty {
+                CartaoDeSeccao(titulo: "Como pedir", simbolo: "list.number") {
+                    PassosLigados(passos: direito.passos)
+                    if let fonte = direito.fontes.first {
+                        BotaoLume(titulo: "Abrir site oficial", simbolo: "arrow.up.right") {
+                            openURL(fonte.url)
+                        }
+                        .padding(.top, 4)
+                    }
+                }
+                .entrada(2)
+            } else if let fonte = direito.fontes.first {
+                BotaoLume(titulo: "Abrir site oficial", simbolo: "arrow.up.right") {
+                    openURL(fonte.url)
+                }
+                .entrada(2)
+            }
+
+            if !direito.documentos.isEmpty {
+                CartaoDeSeccao(titulo: "Documentos", simbolo: "doc.on.doc") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(direito.documentos.enumerated()), id: \.offset) { _, documento in
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Image(systemName: "doc.text")
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(Tema.castanho)
+                                    .frame(width: 18)
+                                Text(documento)
+                                    .font(Tema.fonte(14))
+                                    .foregroundStyle(Tema.tinta)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if let prazo = direito.prazo {
+                CartaoDeSeccao(titulo: "Prazo", simbolo: "calendar") {
+                    Text(prazo)
+                        .font(Tema.fonte(14))
+                        .foregroundStyle(Tema.tinta)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            RodapeDeFontes(fontes: direito.fontes, revistoEm: direito.revistoEm, aRever: resultado.aRever)
         }
-        .background(Tema.fundo)
-        .navigationTitle(direito.titulo)
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     // MARK: - Destaque
@@ -161,7 +148,7 @@ struct DetalheDoDireitoView: View {
                 .foregroundStyle(Tema.castanho)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Tema.superficie.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Tema.superficie.opacity(0.7), in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
             }
         }
         .padding(22)

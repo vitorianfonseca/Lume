@@ -5,7 +5,6 @@ import SwiftUI
 /// categorias ligadas ao IRS), os prazos e os guias.
 struct IRSView: View {
     @Environment(\.modelContext) private var contexto
-    @Environment(\.dismiss) private var dismiss
     @Environment(EstadoDoDescobrir.self) private var estado
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
     @Query private var transacoes: [Transacao]
@@ -34,25 +33,17 @@ struct IRSView: View {
         return pacote.visiveis(pacote.guias).filter { $0.tema == .irs }
     }
 
+    /// Conta as ligações feitas, para confirmar cada uma com um toque.
+    @State private var ligacoes = 0
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                CabecalhoDeEcra(legenda: "Descobrir", titulo: "IRS", aoVoltar: { dismiss() }) {
-                    IconeDeTema(tema: .irs, lado: 48)
-                }
-                esteAno
-                ligarCategorias
-                prazosDoIRS
-                escolhasQuePoupam
-                AvisoInformativo()
-            }
-            .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+        EcraDoDescobrir(titulo: String(localized: "IRS"), tema: .irs) {
+            esteAno.entrada(0)
+            ligarCategorias.entrada(1)
+            prazosDoIRS.entrada(2)
+            escolhasQuePoupam.entrada(3)
         }
-        .background(Tema.fundo)
-        .navigationTitle("IRS")
-        .toolbar(.hidden, for: .navigationBar)
+        .sensoryFeedback(.success, trigger: ligacoes)
         .onAppear(perform: prepararParaCapturas)
     }
 
@@ -86,6 +77,7 @@ struct IRSView: View {
                         .foregroundStyle(Tema.tintaSuave)
                         .padding(.top, 6)
                     ValorEmEuros(valor: total, tamanho: 40, emEuros: true)
+                        .animation(Tema.Movimento.suave, value: total)
                 }
                 VStack(spacing: 0) {
                     ForEach(Array(linhas.enumerated()), id: \.element.id) { indice, linha in
@@ -94,7 +86,7 @@ struct IRSView: View {
                     }
                 }
                 .padding(16)
-                .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
                 Text("Estimativa a partir dos teus movimentos. O valor certo está no e-Fatura e no Portal das Finanças.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
@@ -160,20 +152,26 @@ struct IRSView: View {
                             }
                             Spacer(minLength: 8)
                             Button {
-                                withAnimation(.snappy) {
+                                withAnimation(Tema.Movimento.mola) {
                                     categoria.deducao = tipo
                                     try? contexto.save()
                                 }
+                                ligacoes += 1
                             } label: {
+                                // A cápsula fica com 32 pt, mas o toque apanha 44.
                                 Text("Ligar")
                                     .font(Tema.fonte(13, .semibold))
                                     .foregroundStyle(Tema.castanho)
                                     .padding(.horizontal, 14)
                                     .frame(height: 32)
                                     .background(Tema.cafe, in: Capsule())
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(ToqueDeCartao())
+                            .accessibilityLabel(String(localized: "Ligar \(categoria.nome.traduzido) ao IRS"))
                         }
+                        .transition(.cartao)
                     }
                 }
             }
@@ -185,8 +183,7 @@ struct IRSView: View {
     @ViewBuilder
     private var prazosDoIRS: some View {
         if !prazos.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                TituloDeSeccao(titulo: "Prazos")
+            SeccaoDoDescobrir(titulo: "Prazos") {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(prazos.enumerated()), id: \.element.id) { indice, marcado in
                         if indice > 0 { Divisoria(recuo: 54).padding(.vertical, 12) }
@@ -221,17 +218,14 @@ struct IRSView: View {
     @ViewBuilder
     private var escolhasQuePoupam: some View {
         if !guias.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                TituloDeSeccao(titulo: "Escolhas que poupam")
-                VStack(spacing: 0) {
+            SeccaoDoDescobrir(titulo: "Escolhas que poupam") {
+                CartaoDeLinhas {
                     ForEach(Array(guias.enumerated()), id: \.element.id) { indice, guia in
                         if indice > 0 { Divisoria(recuo: 66) }
                         NavigationLink(value: guia) { LinhaDeGuia(guia: guia) }
                             .buttonStyle(ToqueDeCartao())
                     }
                 }
-                .padding(.vertical, 4)
-                .cartao()
             }
         }
     }

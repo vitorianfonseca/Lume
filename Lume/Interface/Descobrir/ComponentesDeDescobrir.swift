@@ -334,10 +334,87 @@ struct CartaoDeTema: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .multilineTextAlignment(.leading)
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 156, alignment: .topLeading)
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
         .cartao()
         .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao))
+    }
+}
+
+// MARK: - Esqueleto dos ecrãs
+
+/// O esqueleto de todos os ecrãs que se abrem a partir do Descobrir (temas,
+/// direitos, guias): cabeçalho com voltar e o ícone do tema, os blocos e a
+/// nota de rodapé. Um só sítio para margens e espaçamentos — antes cada
+/// ecrã tinha os seus e iam divergindo.
+struct EcraDoDescobrir<Conteudo: View>: View {
+    let titulo: String
+    var legenda = String(localized: "Descobrir")
+    let tema: TemaDoDescobrir
+    /// 24 entre blocos nos temas; 20 nas páginas de leitura (direito, guia).
+    var espacamento: CGFloat = 24
+    @ViewBuilder var conteudo: () -> Conteudo
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: espacamento) {
+                // O ícone vai na linha do voltar: 40 pt, o mesmo tamanho do botão.
+                CabecalhoDeEcra(legenda: legenda, titulo: titulo, aoVoltar: { dismiss() }) {
+                    IconeDeTema(tema: tema, lado: 40)
+                }
+                conteudo()
+                AvisoInformativo()
+            }
+            .padding(.horizontal, Tema.margemDoEcra)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Tema.fundo)
+        .navigationTitle(titulo)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Um título de secção com o conteúdo por baixo — sempre 12 pt entre os dois.
+struct SeccaoDoDescobrir<Conteudo: View>: View {
+    let titulo: String
+    @ViewBuilder var conteudo: () -> Conteudo
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TituloDeSeccao(titulo: titulo)
+            conteudo()
+        }
+    }
+}
+
+/// Uma lista de linhas tocáveis num só cartão (guias, direitos, prazos).
+struct CartaoDeLinhas<Conteudo: View>: View {
+    @ViewBuilder var conteudo: () -> Conteudo
+
+    var body: some View {
+        VStack(spacing: 0) { conteudo() }
+            .padding(.vertical, 4)
+            .cartao()
+    }
+}
+
+/// Uma ligação discreta com seta, no fundo de um cartão ("Abrir contas fixas").
+struct LigacaoComSeta: View {
+    let titulo: LocalizedStringKey
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(titulo)
+            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+        }
+        .font(Tema.fonte(14, .medium))
+        .foregroundStyle(Tema.castanho)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 

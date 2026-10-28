@@ -1,4 +1,3 @@
-import Charts
 import SwiftData
 import SwiftUI
 
@@ -26,7 +25,11 @@ struct HojeView: View {
 
     @State private var viewModel = HojeViewModel()
     @Environment(EstadoDoDescobrir.self) private var descobrir
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
     @State private var transacaoEmEdicao: Transacao?
+    /// Conta as gravações e as eliminações feitas aqui, para a vibração.
+    @State private var guardadosAqui = 0
+    @State private var eliminadosAqui = 0
 
     private var resultado: CalculadoraDoDia.Resultado {
         viewModel.resultadoDoDia(
@@ -40,20 +43,29 @@ struct HojeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 cabecalho
+                    .entrada(0)
                 cartaoDoMes
-                acoesRapidas
+                    .entrada(1)
+                registoRapido
+                    .entrada(2)
                 notaDoRitmo
+                    .entrada(3)
                 paraTi
+                    .entrada(4)
                 primeirosPassos
+                    .entrada(4)
                 limites
+                    .entrada(5)
                 ultimosMovimentos
+                    .entrada(6)
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 4)
             .padding(.bottom, 16)
         }
         .background(Tema.fundo)
-        .animation(.snappy, value: resultado)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: resultado)
+        .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: transacoes.count)
         .onAppear { publicarParaOWidget() }
         .onChange(of: resultado) { publicarParaOWidget() }
         // Para refletir de imediato quem muda "Esconder valores" no Perfil
@@ -68,13 +80,17 @@ struct HojeView: View {
                 aoConfirmar: { proposta in
                     transacao.aplicar(proposta, categorias: categorias)
                     try? contexto.save()
+                    guardadosAqui += 1
                     transacaoEmEdicao = nil
                 },
                 aoCancelar: { transacaoEmEdicao = nil },
                 aoEliminar: {
-                    contexto.delete(transacao)
-                    try? contexto.save()
                     transacaoEmEdicao = nil
+                    eliminadosAqui += 1
+                    withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) {
+                        contexto.delete(transacao)
+                        try? contexto.save()
+                    }
                 },
                 conta: transacao.conta,
                 aoEscolherConta: { transacao.conta = $0 }
@@ -82,6 +98,8 @@ struct HojeView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
+        .sensoryFeedback(.success, trigger: guardadosAqui)
+        .sensoryFeedback(.impact(weight: .medium), trigger: eliminadosAqui)
     }
 
     // MARK: - Cabeçalho
@@ -183,16 +201,10 @@ struct HojeView: View {
                     .fill(Tema.separador)
                     .frame(height: 1)
 
+                // O gráfico "Ritmo do mês" saiu (ela não via o valor dele):
+                // a marca do ideal na barra e o cartão "No ritmo" já dizem
+                // o mesmo, cada um num só sítio.
                 contaDoMes(dia)
-
-                // Antes do dia 3 o gráfico é só uma linha tracejada com um
-                // ponto: não diz nada, por isso não aparece.
-                if diaAtual >= 3 {
-                    Rectangle()
-                        .fill(Tema.separador)
-                        .frame(height: 1)
-                    ritmoDoMes(dia)
-                }
             } else {
                 NumeroDiarioView(resultado: resultado, aoDefinirRendimento: aoDefinirRendimento)
             }
@@ -233,15 +245,38 @@ struct HojeView: View {
             .accessibilityElement(children: .combine)
             .fixedSize()
 
+            // A única barra do cartão: o rendimento já gasto, com o traço do
+            // ideal até hoje (barra à frente do traço = acima do ritmo).
+            // Havia uma segunda barra igual mais abaixo — saiu.
             VStack(alignment: .trailing, spacing: 8) {
                 Text("\(Int((fracao * 100).rounded()))% usado")
                     .font(Tema.fonte(12, .medium))
                     .foregroundStyle(Tema.tintaSuave)
-                    .contentTransition(.numericText())
-                BarraDeProgresso(fracao: fracao, altura: 8)
+                    .numeroAnimado(fracao)
+                BarraDeProgresso(fracao: fracao, altura: 8, marcador: fracaoDoTempo)
+                    .accessibilityLabel("Rendimento já gasto")
+                legendaDoMarcador
             }
             .frame(maxWidth: .infinity)
         }
+    }
+
+    /// A fração do mês já passada — onde fica o traço do ideal.
+    private var fracaoDoTempo: Double { Double(diaAtual) / Double(diasNoMes) }
+
+    /// Explica o traço da barra, que sozinho não se percebia.
+    private var legendaDoMarcador: some View {
+        HStack(spacing: 4) {
+            Capsule()
+                .fill(Tema.tinta.opacity(0.55))
+                .frame(width: 2, height: 10)
+            Text("ideal até hoje")
+                .font(Tema.fonte(11))
+                .foregroundStyle(Tema.tintaSuave)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+        .accessibilityHidden(true)
     }
 
     /// O cartão do ritmo: a cápsula, o conselho e a ilustração — num cartão
@@ -256,15 +291,29 @@ struct HojeView: View {
                     ? String(localized: "Abaixo do ritmo ideal. O que sobrar pode ir para um objetivo.")
                     : String(localized: "Ainda sem gastos este mês."))
                 : String(localized: "Abranda um pouco nos próximos dias e voltas ao caminho.")
+            // O único sítio que diz "acima/abaixo do ritmo" — com os
+            // números que o gráfico mostrava (gasto vs. ideal até hoje).
+            let ideal = Decimal(ritmoIdealDeHoje).arredondadoACentimos()
+            let numeros = String(localized: "Gastaste \(FormatadorDeMoeda.texto(dia.gastoDoMes)) · ideal até hoje \(FormatadorDeMoeda.texto(ideal))")
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
+                    // Sem verde (no escuro ela não gosta): castanho no
+                    // ritmo, rosa empoeirado acima dele.
                     Text(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo"))
                         .font(Tema.fonte(11, .semibold))
-                        .foregroundStyle(noRitmo ? AnyShapeStyle(Tema.positivo) : Tema.ouro)
+                        .foregroundStyle(noRitmo ? Tema.ouro : AnyShapeStyle(Tema.aviso))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(Tema.superficie.opacity(0.6), in: Capsule())
                         .fixedSize()
+                        .contentTransition(.opacity)
+                    if dia.gastoDoMes > .zero {
+                        Text(numeros)
+                            .font(Tema.fonte(12, .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(Tema.tinta)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Text(conselho)
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
@@ -279,15 +328,15 @@ struct HojeView: View {
                     .shadow(color: .black.opacity(0.14), radius: 5, y: 4)
                     .accessibilityHidden(true)
             }
-            .padding(16)
+            .padding(18)
             .cartaoCafe()
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")). \(conselho)")
+            .accessibilityLabel("\(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")). \(dia.gastoDoMes > .zero ? numeros + "." : "") \(conselho)")
         }
     }
 
-    /// A conta à vista: disponível e gasto lado a lado, a barra do que já
-    /// saiu do rendimento e, por baixo, o que está reservado.
+    /// A conta à vista: disponível e gasto lado a lado e, por baixo, o que
+    /// está reservado.
     private func contaDoMes(_ dia: CalculadoraDoDia.Dia) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             // Duas metades iguais, separadas por um fio vertical que acompanha
@@ -301,13 +350,6 @@ struct HojeView: View {
                     .padding(.leading, 16)
             }
             .fixedSize(horizontal: false, vertical: true)
-
-            // O traço marca onde o mês vai: barra à frente do traço = acima do ritmo.
-            BarraDeProgresso(
-                fracao: fracaoDoRendimento(dia),
-                marcador: Double(diaAtual) / Double(diasNoMes)
-            )
-            .accessibilityLabel("Rendimento já gasto")
 
             if dia.reservado > .zero {
                 Text("Reservado \(FormatadorDeMoeda.texto(dia.reservado)) · contas fixas e poupança")
@@ -340,12 +382,6 @@ struct HojeView: View {
 
     // MARK: - Ritmo do mês
 
-    private struct PontoDoRitmo: Identifiable {
-        let dia: Int
-        let acumulado: Double
-        var id: Int { dia }
-    }
-
     /// O ritmo ideal até hoje: o rendimento gasto a ritmo constante.
     private var ritmoIdealDeHoje: Double {
         (rendimentoDoMes as NSDecimalNumber).doubleValue * Double(diaAtual) / Double(diasNoMes)
@@ -356,128 +392,58 @@ struct HojeView: View {
         (dia.gastoDoMes as NSDecimalNumber).doubleValue <= ritmoIdealDeHoje
     }
 
-    /// O gasto acumulado dia a dia, a partir do zero no "dia 0". O ponto de
-    /// hoje é sempre o gasto do mês da calculadora, para bater com o cartão.
-    private func pontosDoRitmo(_ dia: CalculadoraDoDia.Dia) -> [PontoDoRitmo] {
-        let calendario = Calendar.current
-        let despesas = transacoes.filter {
-            $0.tipo == .despesa && calendario.isDate($0.data, equalTo: .now, toGranularity: .month)
-        }
-        var acumulado = 0.0
-        var pontos = [PontoDoRitmo(dia: 0, acumulado: 0)]
-        for numero in 1...max(diaAtual, 1) {
-            let doDia = despesas
-                .filter { calendario.component(.day, from: $0.data) == numero }
-                .reduce(Decimal.zero) { $0 + $1.valor }
-            acumulado += (doDia as NSDecimalNumber).doubleValue
-            pontos.append(PontoDoRitmo(dia: numero, acumulado: acumulado))
-        }
-        pontos[pontos.count - 1] = PontoDoRitmo(dia: diaAtual, acumulado: (dia.gastoDoMes as NSDecimalNumber).doubleValue)
-        return pontos
-    }
+    // MARK: - Registo rápido
 
-    private func ritmoDoMes(_ dia: CalculadoraDoDia.Dia) -> some View {
-        let pontos = pontosDoRitmo(dia)
-        let orcamento = (rendimentoDoMes as NSDecimalNumber).doubleValue
-        let gasto = pontos.last?.acumulado ?? 0
-        let topo = max(orcamento, gasto, 1)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
-                Text("Ritmo do mês · dia \(diaAtual) de \(diasNoMes)")
-                    .font(Tema.fonte(11))
-                    .monospacedDigit()
-                    .foregroundStyle(Tema.tintaSuave)
-                Spacer(minLength: 0)
-                legendaDoGrafico(String(localized: "Gasto"), tracejado: false)
-                legendaDoGrafico(String(localized: "Ideal"), tracejado: true)
-            }
-            Chart {
-                // A referência: gastar o rendimento a ritmo constante.
-                ForEach([0, diasNoMes], id: \.self) { numero in
-                    LineMark(
-                        x: .value("Dia", numero),
-                        y: .value("Ideal", orcamento * Double(numero) / Double(diasNoMes)),
-                        series: .value("Série", "ideal")
-                    )
-                    .foregroundStyle(Tema.tintaSuave.opacity(0.5))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
+    /// Um atalho para o registo, com o aspeto de um campo: "O que gastaste?"
+    /// à esquerda, voz e talão à direita. Eram três blocos iguais
+    /// ("Escrever · Falar · Talão") que pareciam uma segunda barra de
+    /// separadores e competiam com o número do dia; assim lê-se como uma só
+    /// ação — registar — e o modo é um detalhe.
+    private var registoRapido: some View {
+        HStack(spacing: 6) {
+            Button { aoRegistar(.texto) } label: {
+                HStack(spacing: 10) {
+                    IconeDeTexto(tamanho: 15)
+                        .textoDourado()
+                        .accessibilityHidden(true)
+                    Text("O que gastaste?")
+                        .font(Tema.fonte(15))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Spacer(minLength: 0)
                 }
-                // Linha mais fina e ponto mais pequeno — estava pesado.
-                ForEach(pontos) { ponto in
-                    LineMark(
-                        x: .value("Dia", ponto.dia),
-                        y: .value("Gasto", ponto.acumulado),
-                        series: .value("Série", "gasto")
-                    )
-                    .foregroundStyle(Tema.douradoDaBarra)
-                    .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                }
-                // Onde estás hoje: no gasto acumulado real.
-                PointMark(x: .value("Dia", diaAtual), y: .value("Gasto", gasto))
-                    .foregroundStyle(Tema.douradoDaBarra)
-                    .symbolSize(22)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .chartLegend(.hidden)
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .chartXScale(domain: 0...diasNoMes)
-            .chartYScale(domain: 0...(topo * 1.08))
-            .frame(height: 72)
+            .buttonStyle(EscalaAoTocar())
+            .accessibilityLabel("Registar por texto")
+            .accessibilityHint("Abre o Registar para escreveres uma despesa ou receita")
+
+            botaoDeModo("mic", rotulo: String(localized: "Registar por voz")) { aoRegistar(.voz) }
+            botaoDeModo("camera", rotulo: String(localized: "Fotografar talão")) { aoRegistar(.talao) }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Ritmo do mês, dia \(diaAtual) de \(diasNoMes)")
-        .accessibilityValue("Gastaste \(FormatadorDeMoeda.falado(dia.gastoDoMes)); o ritmo ideal até hoje seria \(FormatadorDeMoeda.falado(Decimal(ritmoIdealDeHoje).arredondadoACentimos())). \(dentroDoLimite(dia) ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")).")
+        // Cápsula de 52 pt (raio 26) com círculos de 40 (raio 20) a 6 pt da
+        // borda: concêntricos com a curva da ponta.
+        .padding(.leading, 20)
+        .padding(.trailing, 4)
+        .cartao(raio: 26)
     }
 
-    private func legendaDoGrafico(_ titulo: String, tracejado: Bool) -> some View {
-        HStack(spacing: 4) {
-            Path { caminho in
-                caminho.move(to: CGPoint(x: 0, y: 1))
-                caminho.addLine(to: CGPoint(x: 12, y: 1))
-            }
-            .stroke(
-                tracejado ? AnyShapeStyle(Tema.tintaSuave.opacity(0.6)) : Tema.douradoDaBarra,
-                style: StrokeStyle(lineWidth: tracejado ? 1.2 : 2.2, lineCap: .round, dash: tracejado ? [3, 3] : [])
-            )
-            .frame(width: 12, height: 2)
-            Text(titulo)
-                .font(Tema.fonte(11))
-                .foregroundStyle(Tema.tintaSuave)
-        }
-    }
-
-    // MARK: - Ações rápidas
-
-    private var acoesRapidas: some View {
-        // Três blocos de 48 pt (no mínimo — crescem com o Dynamic Type).
-        HStack(spacing: 8) {
-            acao(String(localized: "Escrever"), simbolo: nil) { aoRegistar(.texto) }
-            acao(String(localized: "Falar"), simbolo: "mic") { aoRegistar(.voz) }
-            acao(String(localized: "Talão"), simbolo: "camera") { aoRegistar(.talao) }
-        }
-    }
-
-    /// Como no frame: ícone dourado + texto 13 Medium, num bloco branco
-    /// de 48 pt. Sem símbolo SF, usa-se o "T" serifado do design.
-    private func acao(_ titulo: String, simbolo: String?, acao: @escaping () -> Void) -> some View {
+    /// Os atalhos de voz e talão: ícone dourado num círculo de 40 pt,
+    /// com 44 pt de alvo.
+    private func botaoDeModo(_ simbolo: String, rotulo: String, acao: @escaping () -> Void) -> some View {
         Button(action: acao) {
-            HStack(spacing: 8) {
-                if let simbolo {
-                    Image(systemName: simbolo)
-                        .font(Tema.fonte(14))
-                        .textoDourado()
-                } else {
-                    IconeDeTexto(tamanho: 14)
-                        .textoDourado()
-                }
-                Text(titulo)
-                    .font(Tema.fonte(13, .medium))
-                    .foregroundStyle(Tema.tinta)
-            }
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .cartao(raio: 16)
+            Image(systemName: simbolo)
+                .font(.system(size: 15, weight: .semibold))
+                .textoDourado()
+                .frame(width: 40, height: 40)
+                .background(Tema.bege, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
+        .buttonStyle(EscalaAoTocar())
+        .accessibilityLabel(rotulo)
     }
 
     // MARK: - Primeiros passos
@@ -536,6 +502,7 @@ struct HojeView: View {
                         Image(systemName: "checkmark")
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(Tema.ouro)
+                            .transition(.scale.combined(with: .opacity))
                     } else {
                         Circle().strokeBorder(Tema.separador, lineWidth: 1.5)
                         Text("\(numero)")
@@ -686,9 +653,15 @@ struct HojeView: View {
                 // Sem divisórias, como no frame — as linhas respiram sozinhas.
                 VStack(spacing: 0) {
                     ForEach(visiveis) { transacao in
-                        LinhaDeTransacao(transacao: transacao)
-                            .contentShape(Rectangle())
-                            .onTapGesture { transacaoEmEdicao = transacao }
+                        // Botão (e não só um gesto): afunda ao toque e o
+                        // VoiceOver anuncia-o como tocável.
+                        Button { transacaoEmEdicao = transacao } label: {
+                            LinhaDeTransacao(transacao: transacao)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(EscalaAoTocar())
+                        .accessibilityHint("Abre para editar")
+                        .transition(.deslizarDeCima)
                     }
                 }
             }

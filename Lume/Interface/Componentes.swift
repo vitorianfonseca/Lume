@@ -20,9 +20,18 @@ struct CabecalhoDeEcra<Acessorio: View>: View {
     @ViewBuilder var acessorio: () -> Acessorio
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             if let aoVoltar {
-                BotaoRedondo(simbolo: simboloDeVoltar, rotulo: simboloDeVoltar == "xmark" ? "Fechar" : "Voltar", acao: aoVoltar)
+                // Voltar/fechar à esquerda e a ação à direita, na mesma linha,
+                // como nas folhas do sistema. Recuados 4 pt para fora da
+                // margem: com `Tema.topoDaFolha` por cima ficam à mesma
+                // distância do topo e do lado, concêntricos com o canto curvo.
+                HStack {
+                    BotaoRedondo(simbolo: simboloDeVoltar, rotulo: simboloDeVoltar == "xmark" ? "Fechar" : "Voltar", acao: aoVoltar)
+                    Spacer()
+                    acessorio()
+                }
+                .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
             }
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -33,7 +42,7 @@ struct CabecalhoDeEcra<Acessorio: View>: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 Spacer()
-                acessorio()
+                if aoVoltar == nil { acessorio() }
                 if mostrarMarca {
                     Image("SimboloLume")
                         .resizable()
@@ -69,20 +78,27 @@ struct Legenda: View {
     }
 }
 
-/// Botão circular de 36 pt para voltar, fechar ou ações de cabeçalho.
+/// Botão circular de 40 pt (alvo de 44 pt) para voltar, fechar ou ações
+/// de cabeçalho — o mesmo tamanho em toda a app.
 struct BotaoRedondo: View {
+    static let tamanho: CGFloat = 40
+
     let simbolo: String
     let rotulo: String
     let acao: () -> Void
+    @Environment(\.isEnabled) private var ativo
 
     var body: some View {
         Button(action: acao) {
             Image(systemName: simbolo)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Tema.tinta)
-                .frame(width: 36, height: 36)
+                .frame(width: Self.tamanho, height: Self.tamanho)
                 .background(Tema.bege, in: Circle())
+                .frame(width: 44, height: 44)
                 .contentShape(Circle())
+                .padding(-2)
+                .opacity(ativo ? 1 : 0.4)
         }
         .buttonStyle(EscalaAoTocar())
         .accessibilityLabel(rotulo.traduzido)
@@ -239,9 +255,17 @@ struct TituloDeSeccao: View {
                 .foregroundStyle(Tema.tinta)
             Spacer()
             if let acao, let aoTocar {
-                Button(acao.traduzido) { aoTocar() }
-                    .font(Tema.fonte(12, .medium))
-                    .textoDourado()
+                // Texto discreto, mas com o alvo de toque inteiro (44 pt).
+                Button { aoTocar() } label: {
+                    Text(acao.traduzido)
+                        .font(Tema.fonte(14, .medium))
+                        .textoDourado()
+                        .frame(minHeight: 44)
+                        .padding(.leading, 12)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(EscalaAoTocar())
+                .padding(.vertical, -12)
             }
         }
     }
@@ -483,6 +507,13 @@ struct EstiloDeBotaoLume: ButtonStyle {
     let estilo: BotaoLume.Estilo
     var fundoPersonalizado: Color?
     @Environment(\.isEnabled) private var ativo
+    @Environment(\.colorScheme) private var esquema
+
+    /// No escuro o fundo do botão principal é creme claro: o texto bege
+    /// claro perdia-se lá, por isso passa a castanho escuro.
+    private var textoPrincipal: AnyShapeStyle {
+        esquema == .dark ? AnyShapeStyle(Color(hex: "3A2C1E")) : Tema.ouro
+    }
 
     static var vermelho: Color { Tema.negativo }
     static var fundoVermelho: Color { Tema.fundoNegativo }
@@ -497,7 +528,7 @@ struct EstiloDeBotaoLume: ButtonStyle {
         case _ where !ativo: (AnyShapeStyle(Self.textoDesativado), AnyShapeStyle(Self.fundoDesativado))
         case .principal where fundoPersonalizado != nil: (Tema.ouro, AnyShapeStyle(fundoPersonalizado!))
         // O mesmo creme das barras — nem dourado metálico, nem amarelo liso.
-        case .principal: (Tema.ouro, Tema.douradoDaBarra)
+        case .principal: (textoPrincipal, Tema.douradoDaBarra)
         // Oliva, não cinza — para não ficar nem bege nem verde a meio.
         case .secundario: (Tema.ouro, AnyShapeStyle(Tema.cafe))
         case .destrutivo: (AnyShapeStyle(Self.vermelho), AnyShapeStyle(Self.fundoVermelho))
@@ -780,4 +811,43 @@ struct SolDeLume: View {
     }
     .padding(24)
     .background(Tema.fundo)
+}
+
+/// Um seletor dentro de um formulário: o valor escolhido com a letra dos
+/// outros campos e as setas pequenas. O `Picker` em menu do sistema
+/// desenhava-se maior do que o resto do formulário e destoava.
+struct SeletorDeFormulario<Valor: Hashable, Opcoes: View>: View {
+    let titulo: String
+    @Binding var selecao: Valor
+    /// O que se mostra do valor escolhido.
+    let texto: String
+    var simbolo: String?
+    @ViewBuilder let opcoes: () -> Opcoes
+
+    var body: some View {
+        Menu {
+            Picker(titulo.traduzido, selection: $selecao) { opcoes() }
+        } label: {
+            HStack(spacing: 8) {
+                if let simbolo {
+                    Image(systemName: simbolo)
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Tema.castanho)
+                }
+                if !texto.isEmpty {
+                    Text(texto)
+                        .font(Tema.fonte(15))
+                        .foregroundStyle(Tema.tinta)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(titulo.traduzido)
+        .accessibilityValue(texto)
+    }
 }

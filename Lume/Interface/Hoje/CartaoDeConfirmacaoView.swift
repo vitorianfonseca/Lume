@@ -47,6 +47,7 @@ struct CartaoDeConfirmacaoView: View {
     @State private var confirmarEliminacao: Bool
     @State private var talaoEscolhido: PhotosPickerItem?
     @FocusState private var focado: Campo?
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     init(
         proposta: PropostaDeTransacao,
@@ -117,9 +118,12 @@ struct CartaoDeConfirmacaoView: View {
                         .disabled(!podeConfirmar)
                         .padding(.top, 6)
                     if aoEliminar != nil {
+                        // Afastado do Guardar: a ação destrutiva não fica
+                        // colada à principal, para não se tocar por engano.
                         BotaoLume(titulo: "Eliminar movimento", simbolo: "trash", estilo: .destrutivo) {
                             confirmarEliminacao = true
                         }
+                        .padding(.top, 10)
                     }
                 }
                 .padding(.horizontal, Tema.margemDoEcra)
@@ -256,6 +260,7 @@ struct CartaoDeConfirmacaoView: View {
                         peso: .medium,
                         cor: proposta.tipo == .receita ? Tema.positivo : Tema.tinta
                     )
+                    .animation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento), value: proposta.valor)
                     .allowsHitTesting(false)
                 }
             }
@@ -285,6 +290,11 @@ struct CartaoDeConfirmacaoView: View {
         Image(systemName: "pencil")
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(Tema.placeholder)
+            // Alvo de 44 pt à volta de um ícone pequeno.
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            .padding(.vertical, -12)
+            .padding(.trailing, -14)
             .onTapGesture { focado = campo }
             .accessibilityHidden(true)
     }
@@ -303,7 +313,7 @@ struct CartaoDeConfirmacaoView: View {
                     .datePickerStyle(.graphical)
                     .labelsHidden()
                     .padding(.bottom, 6)
-                    .transition(.opacity)
+                    .transition(.cartao)
             }
             if mostrarConta {
                 divisor
@@ -318,7 +328,7 @@ struct CartaoDeConfirmacaoView: View {
         .padding(.vertical, 4)
         .cartao()
         .onChange(of: proposta.data) {
-            withAnimation(.snappy(duration: 0.22)) { mostrarCalendario = false }
+            withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { mostrarCalendario = false }
         }
     }
 
@@ -398,7 +408,7 @@ struct CartaoDeConfirmacaoView: View {
     private var linhaDaData: some View {
         Button {
             focado = nil
-            withAnimation(.snappy(duration: 0.22)) { mostrarCalendario.toggle() }
+            withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { mostrarCalendario.toggle() }
         } label: {
             LinhaDeFormulario(rotulo: "Data", simbolo: "calendar") {
                 Text(textoDaData)

@@ -37,12 +37,13 @@ struct SugerirGarantiaView: View {
                 Text("É uma compra que vale a pena lembrar — a Lume avisa antes de a garantia acabar.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 campos
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, 18)
-            .padding(.bottom, 16)
+            .padding(.top, Tema.topoDaFolha)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Tema.fundo)
@@ -51,7 +52,8 @@ struct SugerirGarantiaView: View {
             VStack(spacing: 6) {
                 BotaoLume(titulo: "Guardar garantia", simbolo: "checkmark") { guardar() }
                     .disabled(produto.trimmingCharacters(in: .whitespaces).isEmpty)
-                BotaoLume(titulo: "Não precisas", estilo: .texto) { dismiss() }
+                // Diz o que acontece: fecha sem guardar.
+                BotaoLume(titulo: "Agora não", estilo: .texto) { dismiss() }
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 10)
@@ -94,14 +96,14 @@ struct SugerirGarantiaView: View {
                     DatePicker("Até", selection: $prazoDeDevolucao, displayedComponents: .date)
                         .font(Tema.fonte(14))
                         .foregroundStyle(Tema.tinta)
-                        .transition(.opacity)
+                        .transition(.deslizarDeCima)
                 }
             }
         }
-        .padding(16)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartao()
-        .animation(.snappy(duration: 0.2), value: temPrazoDeDevolucao)
+        .animation(Tema.Movimento.mola, value: temPrazoDeDevolucao)
     }
 
     private func guardar() {
