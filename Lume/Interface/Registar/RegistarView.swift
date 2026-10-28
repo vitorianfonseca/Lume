@@ -195,13 +195,8 @@ struct RegistarView: View {
                 withAnimation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento)) { mostrarGuardado = false }
             }
         }
-        // Chegar ao Registar (pelo + ou por um atalho do Resumo) no modo
-        // texto põe logo o cursor no campo: o registo mais comum fica a
-        // um toque de distância. Não acontece ao abrir a app.
-        .onChange(of: ativo) { _, agora in
-            guard agora, modo == .texto, proposta == nil, !viewModel.aInterpretar else { return }
-            campoFocado = true
-        }
+        // Chegar ao Registar não abre o teclado: ela quer ver o ecrã
+        // primeiro e tocar no campo quando quiser escrever.
         .onChange(of: fotoDeTalao) {
             guard let item = fotoDeTalao else { return }
             fotoDeTalao = nil
