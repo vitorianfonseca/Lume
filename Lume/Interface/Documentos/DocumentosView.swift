@@ -14,10 +14,20 @@ struct DocumentosView: View {
     /// Abre a câmara assim que puder (o atalho "Digitalizar documento");
     /// volta a falso depois de usado, para não reabrir ao regressar.
     var digitalizarAgora: Binding<Bool> = .constant(false)
+    /// Dentro de uma pasta: só os documentos dela, e o que se digitaliza
+    /// aqui fica lá guardado.
+    var pasta: PastaDeDocumentos?
 
     @Environment(\.modelContext) private var contexto
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \Documento.criadoEm, order: .reverse) private var documentos: [Documento]
+    @Query(sort: \Documento.criadoEm, order: .reverse) private var todos: [Documento]
+    @Query(sort: \PastaDeDocumentos.nome) private var pastas: [PastaDeDocumentos]
+    @Namespace private var espacoDaGaleria
+    @State private var novaPasta = false
+    @State private var renomear = false
+    @State private var nomeDaPasta = ""
+    @State private var confirmarApagarPasta = false
+    @State private var aSoltarEm: UUID?
     @State private var pesquisa = ""
     @State private var filtro: TipoDeDocumento?
     @State private var aDigitalizar = false
@@ -29,9 +39,29 @@ struct DocumentosView: View {
     @State private var aberto: Documento?
     @State private var erro: String?
 
+    private var termo: String { pesquisa.trimmingCharacters(in: .whitespaces) }
+
+    /// Uma pasta apagada noutro aparelho não deixa documentos perdidos:
+    /// os que apontam para ela contam como soltos.
+    private func estaNaRaiz(_ documento: Documento) -> Bool {
+        guard let id = documento.pastaID else { return true }
+        return !pastas.contains { $0.id == id }
+    }
+
+    /// Os documentos deste ecrã: os da pasta, ou (na raiz) os soltos. A
+    /// procurar ou a filtrar por tipo, a raiz procura em todas as pastas.
+    private var documentos: [Documento] {
+        if let pasta { return todos.filter { $0.pastaID == pasta.id } }
+        if !termo.isEmpty || filtro != nil { return todos }
+        return todos.filter(estaNaRaiz)
+    }
+
+    private func documentos(em pasta: PastaDeDocumentos) -> [Documento] {
+        todos.filter { $0.pastaID == pasta.id }
+    }
+
     private var visiveis: [Documento] {
         let porTipo = documentos.filter { filtro == nil || $0.tipo == filtro }
-        let termo = pesquisa.trimmingCharacters(in: .whitespaces)
         guard !termo.isEmpty else {
             return porTipo.sorted { ($0.data ?? $0.criadoEm) > ($1.data ?? $1.criadoEm) }
         }
@@ -45,19 +75,27 @@ struct DocumentosView: View {
     }
 
     private var tiposPresentes: [TipoDeDocumento] {
-        TipoDeDocumento.allCases.filter { tipo in documentos.contains { $0.tipo == tipo } }
+        let base = pasta == nil ? todos : documentos
+        return TipoDeDocumento.allCases.filter { tipo in base.contains { $0.tipo == tipo } }
+    }
+
+    /// Sem nada para mostrar: nem documentos, nem (na raiz) pastas.
+    private var semNada: Bool {
+        pasta == nil ? todos.isEmpty && pastas.isEmpty : documentos.isEmpty
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 CabecalhoDeEcra(
-                    legenda: legendaDoCabecalho, titulo: "Documentos",
-                    aoVoltar: naPilha ? { dismiss() } : aoFechar,
-                    simboloDeVoltar: naPilha ? "chevron.left" : "xmark"
-                )
+                    legenda: legendaDoCabecalho, titulo: pasta?.nome ?? "Documentos",
+                    aoVoltar: naPilha || pasta != nil ? { dismiss() } : aoFechar,
+                    simboloDeVoltar: naPilha || pasta != nil ? "chevron.left" : "xmark"
+                ) {
+                    menuDaPasta
+                }
 
-                if documentos.isEmpty {
+                if semNada {
                     vazio
                         .entrada(1)
                 } else {
@@ -70,12 +108,16 @@ struct DocumentosView: View {
                         filtros
                     }
                     .entrada(2)
+                    if pasta == nil, termo.isEmpty, filtro == nil {
+                        seccaoDasPastas
+                            .entrada(3)
+                    }
                     grelha
-                        .entrada(3)
+                        .entrada(4)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, aoFechar == nil && !naPilha ? 4 : Tema.topoDaFolha)
+            .padding(.top, aoFechar == nil && !naPilha && pasta == nil ? 4 : Tema.topoDaFolha)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -117,14 +159,44 @@ struct DocumentosView: View {
         .sheet(item: $paraRever) { novo in
             RevisaoDeDocumentoView(novo: novo)
         }
-        .sheet(item: $aberto) { documento in
-            DocumentoView(documento: documento)
+        .fullScreenCover(item: $aberto) { documento in
+            VisorDeDocumentos(documentos: visiveis, inicial: documento.id, pastas: pastas)
+                .navigationTransition(.zoom(sourceID: documento.id, in: espacoDaGaleria))
+        }
+        .alert("Nova pasta", isPresented: $novaPasta) {
+            TextField("Nome", text: $nomeDaPasta)
+            Button("Cancelar", role: .cancel) {}
+            Button("Criar") { criarPasta() }
+        } message: {
+            Text("Por exemplo: Casa, Carro, IRS 2026.")
+        }
+        .alert("Mudar o nome", isPresented: $renomear) {
+            TextField("Nome", text: $nomeDaPasta)
+            Button("Cancelar", role: .cancel) {}
+            Button("Guardar") {
+                let nome = nomeDaPasta.trimmingCharacters(in: .whitespaces)
+                if let pasta, !nome.isEmpty { pasta.nome = nome; try? contexto.save() }
+            }
+        }
+        .confirmationDialog("Apagar a pasta?", isPresented: $confirmarApagarPasta, titleVisibility: .visible) {
+            Button("Apagar pasta", role: .destructive) { apagarPasta() }
+        } message: {
+            Text("Os documentos não se apagam: passam para fora da pasta.")
         }
         .alert("Não foi possível ler o documento", isPresented: Binding(get: { erro != nil }, set: { if !$0 { erro = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(erro ?? "")
         }
+        #if DEBUG
+        // Para as capturas: -visor abre o primeiro documento na galeria.
+        .task {
+            if CommandLine.arguments.contains("-visor"), pasta == nil {
+                try? await Task.sleep(for: .seconds(1))
+                aberto = visiveis.first
+            }
+        }
+        #endif
         .task(id: digitalizarAgora.wrappedValue) {
             guard digitalizarAgora.wrappedValue else { return }
             digitalizarAgora.wrappedValue = false
@@ -139,10 +211,11 @@ struct DocumentosView: View {
     // MARK: - Partes
 
     private var legendaDoCabecalho: String {
-        switch documentos.count {
-        case 0: String(localized: "Os teus papéis")
-        case 1: String(localized: "1 documento")
-        default: String(localized: "\(documentos.count) documentos")
+        let total = (pasta == nil ? todos : documentos).count
+        switch total {
+        case 0: return pasta == nil ? String(localized: "Os teus papéis") : String(localized: "Pasta vazia")
+        case 1: return String(localized: "1 documento")
+        default: return String(localized: "\(total) documentos")
         }
     }
 
@@ -177,10 +250,12 @@ struct DocumentosView: View {
                 String(localized: "Digitaliza uma fatura e experimenta pedir-ma depois."),
                 String(localized: "Guardo tudo só para ti, no teu iPhone e no teu iCloud."),
             ])
-            Text("Guarda aqui os teus papéis")
+            Text(pasta == nil ? "Guarda aqui os teus papéis" : "Esta pasta está vazia")
                 .font(Tema.fonte(20, .semibold))
                 .foregroundStyle(Tema.tinta)
-            Text("Faturas, contratos, apólices, extratos, IRS. Eu leio-os e encontro-os quando me pedires: «encontra a fatura da luz de março».")
+            Text(pasta == nil
+                 ? "Faturas, contratos, apólices, extratos, IRS. Eu leio-os e encontro-os quando me pedires: «encontra a fatura da luz de março»."
+                 : "Digitaliza aqui ou, no banco de documentos, mantém o dedo num documento e escolhe «Mover para».")
                 .font(Tema.fonte(14))
                 .foregroundStyle(Tema.tintaSuave)
                 .multilineTextAlignment(.center)
@@ -263,26 +338,152 @@ struct DocumentosView: View {
                 .padding(.top, 32)
                 .transition(.opacity)
             } else {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 18) {
-                    ForEach(visiveis) { documento in
-                        Button { aberto = documento } label: {
-                            MosaicoDeDocumento(documento: documento)
-                        }
-                        .buttonStyle(EscalaAoTocar())
-                        .transition(.cartao)
-                        .contextMenu {
-                            Button("Partilhar", systemImage: "square.and.arrow.up") { aberto = documento }
-                            Button("Apagar", systemImage: "trash", role: .destructive) {
-                                withAnimation(Tema.Movimento.mola) {
-                                    contexto.delete(documento)
-                                    try? contexto.save()
-                                }
+                VStack(alignment: .leading, spacing: 12) {
+                    if pasta == nil, termo.isEmpty, filtro == nil, !pastas.isEmpty {
+                        TituloDeSeccao(titulo: "Sem pasta")
+                    }
+                    // Uma galeria: três por linha, como nas Fotos.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 16) {
+                        ForEach(visiveis) { documento in
+                            Button { aberto = documento } label: {
+                                MosaicoDeDocumento(documento: documento)
                             }
+                            .buttonStyle(EscalaAoTocar())
+                            .matchedTransitionSource(id: documento.id, in: espacoDaGaleria)
+                            .transition(.cartao)
+                            // Arrasta-se para cima de uma pasta para a meter lá.
+                            .draggable(documento.id.uuidString) {
+                                Miniatura(dados: documento.miniatura, tipo: documento.tipo)
+                                    .frame(width: 72, height: 96)
+                            }
+                            .contextMenu { menuDoDocumento(documento) }
                         }
                     }
                 }
             }
         }
+    }
+
+    // MARK: - Pastas
+
+    private var seccaoDasPastas: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TituloDeSeccao(titulo: "Pastas", acao: "Nova pasta") { pedirNovaPasta() }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(pastas) { pasta in
+                        NavigationLink {
+                            DocumentosView(pasta: pasta)
+                        } label: {
+                            CartaoDePasta(nome: pasta.nome, documentos: documentos(em: pasta), destacada: aSoltarEm == pasta.id)
+                        }
+                        .buttonStyle(EscalaAoTocar())
+                        .dropDestination(for: String.self) { ids, _ in
+                            mover(ids.compactMap(UUID.init(uuidString:)), para: pasta)
+                            return true
+                        } isTargeted: { aSoltarEm = $0 ? pasta.id : (aSoltarEm == pasta.id ? nil : aSoltarEm) }
+                    }
+                    Button { pedirNovaPasta() } label: {
+                        VStack(spacing: 8) {
+                            Image(systemName: "folder.badge.plus")
+                                .font(.system(size: 24, weight: .regular))
+                                .foregroundStyle(Tema.castanho)
+                            Text("Nova pasta")
+                                .font(Tema.fonte(13, .medium))
+                                .foregroundStyle(Tema.tintaSuave)
+                        }
+                        .frame(width: CartaoDePasta.largura, height: CartaoDePasta.altura)
+                        .background {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .strokeBorder(Tema.separador, style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+                        }
+                    }
+                    .buttonStyle(EscalaAoTocar())
+                }
+                .animation(Tema.Movimento.mola, value: aSoltarEm)
+            }
+            .scrollClipDisabled()
+        }
+    }
+
+    @ViewBuilder
+    private var menuDaPasta: some View {
+        if pasta != nil {
+            Menu {
+                Button("Mudar o nome", systemImage: "pencil") {
+                    nomeDaPasta = pasta?.nome ?? ""
+                    renomear = true
+                }
+                Button("Apagar pasta", systemImage: "trash", role: .destructive) { confirmarApagarPasta = true }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Tema.tinta)
+                    .frame(width: BotaoRedondo.tamanho, height: BotaoRedondo.tamanho)
+                    .background(Tema.bege, in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .accessibilityLabel("Opções da pasta")
+        }
+    }
+
+    @ViewBuilder
+    private func menuDoDocumento(_ documento: Documento) -> some View {
+        Menu("Mover para", systemImage: "folder") {
+            ForEach(pastas.filter { $0.id != documento.pastaID }) { destino in
+                Button(destino.nome, systemImage: "folder") { mover([documento.id], para: destino) }
+            }
+            if documento.pastaID != nil {
+                Button("Tirar da pasta", systemImage: "tray.and.arrow.up") { mover([documento.id], para: nil) }
+            }
+            Divider()
+            Button("Nova pasta…", systemImage: "folder.badge.plus") { pedirNovaPasta(levando: documento) }
+        }
+        Button("Apagar", systemImage: "trash", role: .destructive) {
+            withAnimation(Tema.Movimento.mola) {
+                contexto.delete(documento)
+                try? contexto.save()
+            }
+        }
+    }
+
+    /// O documento que vai para a pasta a criar ("Nova pasta…" no menu).
+    @State private var levarParaANova: UUID?
+
+    private func pedirNovaPasta(levando documento: Documento? = nil) {
+        levarParaANova = documento?.id
+        nomeDaPasta = ""
+        novaPasta = true
+    }
+
+    private func criarPasta() {
+        let nome = nomeDaPasta.trimmingCharacters(in: .whitespaces)
+        guard !nome.isEmpty else { return }
+        let nova = PastaDeDocumentos(nome: nome)
+        withAnimation(Tema.Movimento.mola) {
+            contexto.insert(nova)
+            if let levarParaANova { mover([levarParaANova], para: nova) }
+            try? contexto.save()
+        }
+        levarParaANova = nil
+    }
+
+    private func mover(_ ids: [UUID], para destino: PastaDeDocumentos?) {
+        withAnimation(Tema.Movimento.mola) {
+            for documento in todos where ids.contains(documento.id) {
+                documento.pastaID = destino?.id
+            }
+            try? contexto.save()
+        }
+    }
+
+    private func apagarPasta() {
+        guard let pasta else { return }
+        for documento in documentos { documento.pastaID = nil }
+        contexto.delete(pasta)
+        try? contexto.save()
+        dismiss()
     }
 
     private var aLerDocumento: some View {
@@ -325,7 +526,7 @@ struct DocumentosView: View {
             return
         }
         let leitura = LeitorDeDocumentos.ler(resultado.texto)
-        paraRever = NovoDocumento(resultado: resultado, leitura: leitura)
+        paraRever = NovoDocumento(resultado: resultado, leitura: leitura, pastaID: pasta?.id)
     }
 }
 
@@ -334,6 +535,7 @@ struct NovoDocumento: Identifiable {
     let id = UUID()
     let resultado: ProcessadorDeDocumentos.Resultado
     let leitura: LeitorDeDocumentos.Leitura
+    var pastaID: UUID?
 }
 
 // MARK: - Mosaico
@@ -342,17 +544,17 @@ private struct MosaicoDeDocumento: View {
     let documento: Documento
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Miniatura(dados: documento.miniatura, tipo: documento.tipo)
                 .aspectRatio(0.75, contentMode: .fit)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(documento.titulo)
-                    .font(Tema.fonte(14, .semibold))
+                    .font(Tema.fonte(13, .semibold))
                     .foregroundStyle(Tema.tinta)
-                    .lineLimit(2)
+                    .lineLimit(1)
                     .multilineTextAlignment(.leading)
                 Text(legenda)
-                    .font(Tema.fonte(12))
+                    .font(Tema.fonte(11))
                     .foregroundStyle(Tema.tintaSuave)
                     .lineLimit(1)
             }
@@ -373,9 +575,13 @@ private struct MosaicoDeDocumento: View {
 struct Miniatura: View {
     let dados: Data?
     let tipo: TipoDeDocumento
+    /// Em miniaturas muito pequenas (fita do visor, leque da pasta) o selo
+    /// do tipo tapava a folha toda.
+    var selo = true
+    var raio: CGFloat = 14
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
+        RoundedRectangle(cornerRadius: raio, style: .continuous)
             .fill(Tema.superficie)
             .overlay {
                 if let dados, let imagem = UIImage(data: dados) {
@@ -386,15 +592,17 @@ struct Miniatura: View {
                     FolhaSemImagem(tipo: tipo)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tema.separador))
+            .clipShape(RoundedRectangle(cornerRadius: raio, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: raio, style: .continuous).strokeBorder(Tema.separador))
             .overlay(alignment: .bottomLeading) {
+                if selo {
                 Image(systemName: tipo.simbolo)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Tema.castanho)
                     .frame(width: 26, height: 26)
                     .background(Tema.areia, in: Circle())
                     .padding(8)
+                }
             }
             .sombraDeCartao()
     }
@@ -403,7 +611,7 @@ struct Miniatura: View {
 /// Sem fotografia (um PDF importado sem miniatura): uma folha de papel
 /// desenhada, com o símbolo do tipo e linhas de texto, em vez de um
 /// quadrado vazio.
-private struct FolhaSemImagem: View {
+struct FolhaSemImagem: View {
     let tipo: TipoDeDocumento
 
     var body: some View {
@@ -518,6 +726,7 @@ struct RevisaoDeDocumentoView: View {
             pdf: novo.resultado.pdf,
             miniatura: novo.resultado.miniatura
         )
+        documento.pastaID = novo.pastaID
         contexto.insert(documento)
         try? contexto.save()
         dismiss()
@@ -604,7 +813,7 @@ struct DocumentoView: View {
 }
 
 /// O PDF, com zoom e páginas seguidas.
-private struct VistaDePDF: UIViewRepresentable {
+struct VistaDePDF: UIViewRepresentable {
     let dados: Data
 
     func makeUIView(context: Context) -> PDFView {
@@ -748,6 +957,12 @@ enum DocumentosDeExemplo {
             Documento(titulo: "Recibo de vencimento · setembro 2026", tipo: .salario, entidade: "Empresa", data: dia(2026, 9, 30), valor: 1450),
         ]
         exemplos.forEach(contexto.insert)
+        // Uma pasta com o contrato e o seguro, para se ver a fila de pastas.
+        let casa = PastaDeDocumentos(nome: "Casa e carro")
+        contexto.insert(casa)
+        exemplos[1].pastaID = casa.id
+        exemplos[2].pastaID = casa.id
+        contexto.insert(PastaDeDocumentos(nome: "IRS 2026"))
         try? contexto.save()
     }
 }

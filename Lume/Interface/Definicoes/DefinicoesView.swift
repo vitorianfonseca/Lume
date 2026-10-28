@@ -1822,6 +1822,7 @@ private struct DadosView: View {
         try? contexto.delete(model: ReforcoDaMeta.self)
         try? contexto.delete(model: ReforcoDoLimite.self)
         try? contexto.delete(model: Documento.self)
+        try? contexto.delete(model: PastaDeDocumentos.self)
         try? contexto.delete(model: Meta.self)
         try? contexto.delete(model: Recorrente.self)
         try? contexto.delete(model: Categoria.self)

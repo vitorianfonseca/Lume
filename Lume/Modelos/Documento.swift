@@ -22,6 +22,8 @@ final class Documento {
     @Attribute(.externalStorage) var pdf: Data?
     @Attribute(.externalStorage) var miniatura: Data?
     var criadoEm: Date = Date.now
+    /// A pasta onde está (`PastaDeDocumentos.id`); `nil` é solto, na raiz.
+    var pastaID: UUID?
 
     var tipo: TipoDeDocumento {
         get { TipoDeDocumento(rawValue: tipoRaw) ?? .outro }

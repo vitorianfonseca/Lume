@@ -2442,6 +2442,16 @@
         }
       }
     },
+    "Apagar a pasta?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the folder?"
+          }
+        }
+      }
+    },
     "Apagar conversa": {
       "localizations": {
         "en": {
@@ -2478,6 +2488,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete activity"
+          }
+        }
+      }
+    },
+    "Apagar pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete folder"
           }
         }
       }
@@ -3338,6 +3358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Home"
+          }
+        }
+      }
+    },
+    "Casa e carro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home and car"
           }
         }
       }
@@ -4322,6 +4352,16 @@
         }
       }
     },
+    "Criar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
     "Criar conta": {
       "localizations": {
         "en": {
@@ -4902,6 +4942,16 @@
         }
       }
     },
+    "Detalhes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        }
+      }
+    },
     "Deves": {
       "localizations": {
         "en": {
@@ -4928,6 +4978,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Day 30 of 30 · budget €1,263"
+          }
+        }
+      }
+    },
+    "Digitaliza aqui ou, no banco de documentos, mantém o dedo num documento e escolhe «Mover para».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan here or, in your documents, press and hold a document and choose “Move to”."
           }
         }
       }
@@ -5928,6 +5988,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This account keeps your records organized. You don't need to connect your bank."
+          }
+        }
+      }
+    },
+    "Esta pasta está vazia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This folder is empty"
           }
         }
       }
@@ -7522,6 +7592,16 @@
         }
       }
     },
+    "IRS 2026": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taxes 2026"
+          }
+        }
+      }
+    },
     "IVA por exigir fatura": {
       "localizations": {
         "en": {
@@ -8503,6 +8583,16 @@
         }
       }
     },
+    "Mover para": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to"
+          }
+        }
+      }
+    },
     "Movimento": {
       "localizations": {
         "en": {
@@ -8619,6 +8709,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change profile photo"
+          }
+        }
+      }
+    },
+    "Mudar o nome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
           }
         }
       }
@@ -9049,6 +9149,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "New warranty"
+          }
+        }
+      }
+    },
+    "Nova pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New folder"
+          }
+        }
+      }
+    },
+    "Nova pasta…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New folder…"
           }
         }
       }
@@ -10153,6 +10273,16 @@
         }
       }
     },
+    "Opções da pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder options"
+          }
+        }
+      }
+    },
     "Organiza o meu mês": {
       "localizations": {
         "en": {
@@ -10229,6 +10359,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your current data will be erased and replaced with the file's. There's no going back."
+          }
+        }
+      }
+    },
+    "Os documentos não se apagam: passam para fora da pasta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The documents aren’t deleted: they move out of the folder."
           }
         }
       }
@@ -10823,6 +10963,26 @@
         }
       }
     },
+    "Pasta vazia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty folder"
+          }
+        }
+      }
+    },
+    "Pastas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders"
+          }
+        }
+      }
+    },
     "Pedido copiado": {
       "localizations": {
         "en": {
@@ -11239,6 +11399,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unallocated"
+          }
+        }
+      }
+    },
+    "Por exemplo: Casa, Carro, IRS 2026.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: Home, Car, Taxes 2026."
           }
         }
       }
@@ -13325,6 +13495,16 @@
         }
       }
     },
+    "Sem pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in a folder"
+          }
+        }
+      }
+    },
     "Sem prazo": {
       "localizations": {
         "en": {
@@ -14102,6 +14282,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cut %@ so you don't spend more than you received."
+          }
+        }
+      }
+    },
+    "Tirar da pasta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from folder"
           }
         }
       }

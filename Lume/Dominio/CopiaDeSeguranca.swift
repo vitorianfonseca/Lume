@@ -32,6 +32,7 @@ nonisolated struct CopiaDeSeguranca: Codable {
     var reforcosDoLimite: [ReforcoDoLimiteDTO]?
     // Opcional: as cópias feitas antes do banco de documentos não o têm.
     var documentos: [DocumentoDTO]?
+    var pastasDeDocumentos: [PastaDeDocumentosDTO]?
 }
 
 nonisolated struct CategoriaDTO: Codable {
@@ -100,6 +101,13 @@ nonisolated struct DocumentoDTO: Codable {
     var pdf: Data?
     var miniatura: Data?
     var criadoEm: Date
+    var pastaID: UUID?
+}
+
+nonisolated struct PastaDeDocumentosDTO: Codable {
+    var id: UUID
+    var nome: String
+    var criadaEm: Date
 }
 
 nonisolated struct ReforcoDoLimiteDTO: Codable {

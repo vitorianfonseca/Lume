@@ -210,4 +210,26 @@ struct GestorDeCopiaDeSegurancaTests {
         #expect(try contexto.fetch(FetchDescriptor<Divida>()).isEmpty)
         #expect(try contexto.fetch(FetchDescriptor<Categoria>()).count == 1)
     }
+
+    @Test("Uma pasta de documentos volta com o nome e os documentos lá dentro")
+    func pastaDeDocumentosSobrevive() async throws {
+        let contexto = try novoContexto()
+        let pasta = PastaDeDocumentos(nome: "Casa")
+        contexto.insert(pasta)
+        let dentro = Documento(titulo: "Fatura EDP", tipo: .fatura)
+        dentro.pastaID = pasta.id
+        contexto.insert(dentro)
+        contexto.insert(Documento(titulo: "Solto", tipo: .outro))
+        try contexto.save()
+
+        let dados = try GestorDeCopiaDeSeguranca.exportar(de: contexto)
+        try GestorDeCopiaDeSeguranca.importar(dados, para: contexto)
+
+        let pastas = try contexto.fetch(FetchDescriptor<PastaDeDocumentos>())
+        #expect(pastas.count == 1)
+        #expect(pastas.first?.nome == "Casa")
+        let documentos = try contexto.fetch(FetchDescriptor<Documento>())
+        #expect(documentos.first { $0.titulo == "Fatura EDP" }?.pastaID == pastas.first?.id)
+        #expect(documentos.first { $0.titulo == "Solto" }?.pastaID == nil)
+    }
 }

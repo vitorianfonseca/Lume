@@ -19,6 +19,7 @@ enum ContentorDeDados {
         EstadoDeVerificacao.self,
         Divida.self,
         Documento.self,
+        PastaDeDocumentos.self,
     ])
 
     /// O degrau a que o contentor de produção abriu — o Perfil diz-o.

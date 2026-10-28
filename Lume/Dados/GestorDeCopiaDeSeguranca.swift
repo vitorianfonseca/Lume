@@ -40,8 +40,12 @@ enum GestorDeCopiaDeSeguranca {
         copia.documentos = try contexto.fetch(FetchDescriptor<Documento>()).map {
             DocumentoDTO(
                 id: $0.id, titulo: $0.titulo, tipoRaw: $0.tipoRaw, entidade: $0.entidade, data: $0.data, valor: $0.valor,
-                texto: $0.texto, nota: $0.nota, paginas: $0.paginas, pdf: $0.pdf, miniatura: $0.miniatura, criadoEm: $0.criadoEm
+                texto: $0.texto, nota: $0.nota, paginas: $0.paginas, pdf: $0.pdf, miniatura: $0.miniatura, criadoEm: $0.criadoEm,
+                pastaID: $0.pastaID
             )
+        }
+        copia.pastasDeDocumentos = try contexto.fetch(FetchDescriptor<PastaDeDocumentos>()).map {
+            PastaDeDocumentosDTO(id: $0.id, nome: $0.nome, criadaEm: $0.criadaEm)
         }
         copia.recorrentes = try contexto.fetch(FetchDescriptor<Recorrente>()).map {
             RecorrenteDTO(
@@ -178,7 +182,15 @@ enum GestorDeCopiaDeSeguranca {
             documento.id = dto.id
             documento.nota = dto.nota
             documento.criadoEm = dto.criadoEm
+            documento.pastaID = dto.pastaID
             contexto.insert(documento)
+        }
+
+        for dto in copia.pastasDeDocumentos ?? [] {
+            let pasta = PastaDeDocumentos(nome: dto.nome)
+            pasta.id = dto.id
+            pasta.criadaEm = dto.criadaEm
+            contexto.insert(pasta)
         }
 
         for dto in copia.definicoesDoMes {
@@ -254,6 +266,7 @@ enum GestorDeCopiaDeSeguranca {
     private static func apagarTudo(em contexto: ModelContext) {
         try? contexto.delete(model: Transacao.self)
         try? contexto.delete(model: Documento.self)
+        try? contexto.delete(model: PastaDeDocumentos.self)
         try? contexto.delete(model: ReforcoDaMeta.self)
         try? contexto.delete(model: ReforcoDoLimite.self)
         try? contexto.delete(model: Meta.self)
