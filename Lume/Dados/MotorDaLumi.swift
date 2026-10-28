@@ -36,6 +36,7 @@ final class MotorDaLumi {
             String(localized: "Onde posso poupar?"),
             String(localized: "Que subscrições não valem a pena?"),
             String(localized: "Organiza o meu mês"),
+            String(localized: "Os meus documentos"),
         ]
     }
 
@@ -71,6 +72,7 @@ final class MotorDaLumi {
                 String(localized: "Vamos organizar o mês. Respondes a umas perguntas rápidas e eu proponho a divisão — revês tudo antes de guardar."),
                 cartoes: [.abrirQuestionario]
             )
+        case .documentos(let pedido): return documentos(pedido)
         case .perguntaLivre(let pergunta): return await perguntaLivre(pergunta)
         case .ola:
             return lumi(
@@ -123,6 +125,61 @@ final class MotorDaLumi {
             texto += " " + String(localized: "Onde vai mais: \(primeira.nome.traduzido), com \(FormatadorDeMoeda.texto(primeira.valor)).")
         }
         return lumi(texto, cartoes: [.gastos(resumo)], sugestoes: seguintes)
+    }
+
+    // MARK: - Documentos
+
+    private func documentos(_ pedido: String) -> MensagemDaLumi {
+        let guardados = ((try? contexto.fetch(FetchDescriptor<Documento>())) ?? []).map(\.ficha)
+        guard !guardados.isEmpty else {
+            return lumi(
+                String(localized: "Ainda não tens documentos guardados. Digitaliza faturas, contratos e apólices no banco de documentos e eu encontro-os quando precisares."),
+                cartoes: [.abrirDocumentos]
+            )
+        }
+        var encontrados = PesquisaDeDocumentos.procurar(pedido, em: guardados, hoje: hoje(), calendario: calendario)
+        // "Os meus documentos": sem nada para filtrar, os mais recentes.
+        let geral = encontrados.isEmpty && PesquisaDeDocumentos.ePedidoGeral(pedido)
+        if geral {
+            encontrados = guardados.sorted { ($0.data ?? .distantPast) > ($1.data ?? .distantPast) }
+        }
+        guard !encontrados.isEmpty else {
+            return lumi(
+                String(localized: "Não encontrei esse documento. Experimenta dizer quem o emitiu ou de que mês é — ou procura no banco de documentos."),
+                cartoes: [.abrirDocumentos]
+            )
+        }
+        let mostrados = encontrados.prefix(5).map { ficha -> FichaDeDocumento in
+            var leve = ficha
+            leve.texto = ""
+            return leve
+        }
+        let texto: String
+        if geral {
+            texto = String(localized: "Tens \(guardados.count) documentos guardados. Estes são os mais recentes:")
+        } else if encontrados.count == 1 {
+            texto = String(localized: "Encontrei-o:")
+        } else {
+            texto = String(localized: "Encontrei \(encontrados.count) documentos. Os que mais batem certo:")
+        }
+        return lumi(texto, cartoes: [.documentos(Array(mostrados))])
+    }
+
+    // MARK: - Uma frase rápida (quando se toca na Lumi)
+
+    /// Um facto curto do mês, com os dados reais, para a Lumi dizer quando
+    /// se toca nela. Nada se não houver despesas.
+    func fraseRapida() -> String? {
+        let ano = calendario.component(.year, from: hoje())
+        let mes = calendario.component(.month, from: hoje())
+        let resumo = AnaliseDaLumi.gastos(fotografia(), ano: ano, mes: mes)
+        guard resumo.total > .zero else { return nil }
+        let opcoes: [String?] = [
+            resumo.categorias.first.map { String(localized: "Este mês, onde vai mais é \($0.nome.traduzido): \(FormatadorDeMoeda.texto($0.valor)).") },
+            resumo.lojas.first.map { String(localized: "A loja onde mais gastaste este mês foi \($0.nome): \(FormatadorDeMoeda.texto($0.valor)).") },
+            String(localized: "Até agora, este mês, gastaste \(FormatadorDeMoeda.texto(resumo.total))."),
+        ]
+        return opcoes.compactMap { $0 }.randomElement()
     }
 
     // MARK: - Poupar

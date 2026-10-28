@@ -30,6 +30,8 @@ nonisolated struct CopiaDeSeguranca: Codable {
     var dividas: [DividaDTO]?
     // Opcional: as cópias feitas antes da Lumi não o têm.
     var reforcosDoLimite: [ReforcoDoLimiteDTO]?
+    // Opcional: as cópias feitas antes do banco de documentos não o têm.
+    var documentos: [DocumentoDTO]?
 }
 
 nonisolated struct CategoriaDTO: Codable {
@@ -83,6 +85,21 @@ nonisolated struct ReforcoDaMetaDTO: Codable {
     var valor: Decimal
     var data: Date
     var metaId: UUID?
+}
+
+nonisolated struct DocumentoDTO: Codable {
+    var id: UUID
+    var titulo: String
+    var tipoRaw: String
+    var entidade: String
+    var data: Date?
+    var valor: Decimal?
+    var texto: String
+    var nota: String
+    var paginas: Int
+    var pdf: Data?
+    var miniatura: Data?
+    var criadoEm: Date
 }
 
 nonisolated struct ReforcoDoLimiteDTO: Codable {

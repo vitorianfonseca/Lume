@@ -612,6 +612,16 @@
         }
       }
     },
+    "%lld guardados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld saved"
+          }
+        }
+      }
+    },
     "%lld meses": {
       "localizations": {
         "en": {
@@ -678,6 +688,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld installments"
+          }
+        }
+      }
+    },
+    "%lld páginas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pages"
           }
         }
       }
@@ -942,6 +962,16 @@
         }
       }
     },
+    "1 guardado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 saved"
+          }
+        }
+      }
+    },
     "1 min": {
       "localizations": {
         "en": {
@@ -968,6 +998,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 month"
+          }
+        }
+      }
+    },
+    "1 página": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 page"
           }
         }
       }
@@ -1432,6 +1472,16 @@
         }
       }
     },
+    "A loja onde mais gastaste este mês foi %@: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shop where you spent most this month was %@: %@."
+          }
+        }
+      }
+    },
     "A ordem certa para pagar, e quando ficas livre.": {
       "localizations": {
         "en": {
@@ -1568,6 +1618,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your Lume,\nonly yours."
+          }
+        }
+      }
+    },
+    "A tua assistente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your assistant"
           }
         }
       }
@@ -1722,6 +1782,16 @@
         }
       }
     },
+    "Abrir o banco de documentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the document vault"
+          }
+        }
+      }
+    },
     "Abrir site oficial": {
       "localizations": {
         "en": {
@@ -1808,6 +1878,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add account"
+          }
+        }
+      }
+    },
+    "Adicionar documento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add document"
           }
         }
       }
@@ -1948,6 +2028,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You have no expenses in %@ yet."
+          }
+        }
+      }
+    },
+    "Ainda não tens documentos guardados. Digitaliza faturas, contratos e apólices no banco de documentos e eu encontro-os quando precisares.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You don’t have any documents saved yet. Scan invoices, contracts and policies in the document vault and I’ll find them when you need them."
           }
         }
       }
@@ -2212,6 +2302,26 @@
         }
       }
     },
+    "Apagar documento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete document"
+          }
+        }
+      }
+    },
+    "Apagar este documento?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this document?"
+          }
+        }
+      }
+    },
     "Apagar movimentos": {
       "localizations": {
         "en": {
@@ -2298,6 +2408,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple Pay"
+          }
+        }
+      }
+    },
+    "Apólice auto Fidelidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fidelidade car policy"
           }
         }
       }
@@ -2522,6 +2642,16 @@
         }
       }
     },
+    "Até agora, este mês, gastaste %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So far this month you’ve spent %@."
+          }
+        }
+      }
+    },
     "Até quando?": {
       "localizations": {
         "en": {
@@ -2628,6 +2758,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Action"
+          }
+        }
+      }
+    },
+    "Banco de documentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document vault"
           }
         }
       }
@@ -3602,6 +3742,16 @@
         }
       }
     },
+    "Confirma o documento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the document"
+          }
+        }
+      }
+    },
     "Confirma os detalhes.": {
       "localizations": {
         "en": {
@@ -3852,6 +4002,36 @@
         }
       }
     },
+    "Contrato": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contract"
+          }
+        }
+      }
+    },
+    "Contrato de arrendamento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rental contract"
+          }
+        }
+      }
+    },
+    "Contratos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contracts"
+          }
+        }
+      }
+    },
     "Contratos e consumo": {
       "localizations": {
         "en": {
@@ -4062,6 +4242,16 @@
         }
       }
     },
+    "DATA DO DOCUMENTO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DOCUMENT DATE"
+          }
+        }
+      }
+    },
     "DESIGN DO CARTÃO": {
       "localizations": {
         "en": {
@@ -4128,6 +4318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In a week: %@"
+          }
+        }
+      }
+    },
+    "Das Fotos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Photos"
           }
         }
       }
@@ -4502,6 +4702,36 @@
         }
       }
     },
+    "Digitaliza uma fatura e experimenta pedir-ma depois.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan an invoice and try asking me for it later."
+          }
+        }
+      }
+    },
+    "Digitalizar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan"
+          }
+        }
+      }
+    },
+    "Digitalizar documento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan document"
+          }
+        }
+      }
+    },
     "Dinheiro": {
       "localizations": {
         "en": {
@@ -4692,6 +4922,16 @@
         }
       }
     },
+    "Dos Ficheiros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Files"
+          }
+        }
+      }
+    },
     "Duração da garantia": {
       "localizations": {
         "en": {
@@ -4748,6 +4988,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "EDIT TRANSACTION"
+          }
+        }
+      }
+    },
+    "EMITIDO POR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ISSUED BY"
           }
         }
       }
@@ -5012,12 +5262,42 @@
         }
       }
     },
+    "Empresa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Employer"
+          }
+        }
+      }
+    },
+    "Encontrei %lld documentos. Os que mais batem certo:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I found %lld documents. The best matches:"
+          }
+        }
+      }
+    },
     "Encontrei %lld sítios onde podes poupar. O maior vale cerca de %@ por ano.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "I found %lld places where you can save. The biggest is worth about %@ a year."
+          }
+        }
+      }
+    },
+    "Encontrei-o:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found it:"
           }
         }
       }
@@ -5342,6 +5622,26 @@
         }
       }
     },
+    "Este documento ainda não chegou do iCloud.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This document hasn’t arrived from iCloud yet."
+          }
+        }
+      }
+    },
+    "Este documento já não existe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This document no longer exists."
+          }
+        }
+      }
+    },
     "Este iPhone não tem Face ID, Touch ID nem código configurado.": {
       "localizations": {
         "en": {
@@ -5398,6 +5698,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Less this month"
+          }
+        }
+      }
+    },
+    "Este mês, onde vai mais é %@: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month, most goes to %@: %@."
           }
         }
       }
@@ -5522,6 +5832,26 @@
         }
       }
     },
+    "Ex.: EDP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. EDP"
+          }
+        }
+      }
+    },
+    "Ex.: Fatura EDP · março 2025": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. EDP invoice · March 2025"
+          }
+        }
+      }
+    },
     "Ex.: Ginásio": {
       "localizations": {
         "en": {
@@ -5588,6 +5918,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Try saying"
+          }
+        }
+      }
+    },
+    "Experimenta outra vez, com o documento bem iluminado e direito.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again, with the document well lit and straight."
           }
         }
       }
@@ -5682,6 +6022,26 @@
         }
       }
     },
+    "Extrato": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statement"
+          }
+        }
+      }
+    },
+    "Extratos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statements"
+          }
+        }
+      }
+    },
     "FALA. CONFIRMA. FEITO.": {
       "localizations": {
         "en": {
@@ -5718,6 +6078,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Speak"
+          }
+        }
+      }
+    },
+    "Falar com a Lumi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talk to Lumi"
           }
         }
       }
@@ -5798,6 +6168,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "We need more answers to know."
+          }
+        }
+      }
+    },
+    "Fatura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoice"
+          }
+        }
+      }
+    },
+    "Fatura EDP · setembro 2026": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDP invoice · September 2026"
+          }
+        }
+      }
+    },
+    "Faturas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices"
+          }
+        }
+      }
+    },
+    "Faturas, contratos, apólices, extratos, IRS. Eu leio-os e encontro-os quando me pedires: «encontra a fatura da luz de março».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices, contracts, policies, statements, taxes. I read them and find them when you ask: “find the March electricity bill”."
           }
         }
       }
@@ -5948,6 +6358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You'd have %@ until the end of the month."
+          }
+        }
+      }
+    },
+    "Fidelidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fidelidade"
           }
         }
       }
@@ -6302,6 +6722,26 @@
         }
       }
     },
+    "Guarda aqui os teus papéis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your paperwork here"
+          }
+        }
+      }
+    },
+    "Guarda as faturas no banco de documentos e eu encontro-as por ti.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your invoices in the document vault and I’ll find them for you."
+          }
+        }
+      }
+    },
     "Guardado": {
       "localizations": {
         "en": {
@@ -6422,6 +6862,16 @@
         }
       }
     },
+    "Guardar documento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save document"
+          }
+        }
+      }
+    },
     "Guardar dívida": {
       "localizations": {
         "en": {
@@ -6492,12 +6942,32 @@
         }
       }
     },
+    "Guardo tudo só para ti, no teu iPhone e no teu iCloud.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I keep everything just for you, on your iPhone and in your iCloud."
+          }
+        }
+      }
+    },
     "Guias": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Guides"
+          }
+        }
+      }
+    },
+    "Hehe, isso faz cócegas!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hehe, that tickles!"
           }
         }
       }
@@ -6678,6 +7148,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Import backup"
+          }
+        }
+      }
+    },
+    "Importar das Fotos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from Photos"
+          }
+        }
+      }
+    },
+    "Importar dos Ficheiros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import from Files"
           }
         }
       }
@@ -6989,6 +7479,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You've spent %@ less than at this point last month."
+          }
+        }
+      }
+    },
+    "Li o documento e preenchi o que consegui. Corrige o que estiver mal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I read the document and filled in what I could. Fix anything that’s wrong."
           }
         }
       }
@@ -7309,6 +7809,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kept"
+          }
+        }
+      }
+    },
+    "Mantém o dedo para o banco de documentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press and hold for the document vault"
           }
         }
       }
@@ -7683,6 +8193,16 @@
         }
       }
     },
+    "Nada encontrado. Experimenta o nome de quem o emitiu, o tipo ou o mês.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found. Try the issuer’s name, the type or the month."
+          }
+        }
+      }
+    },
     "Nada para mais tarde, por agora.": {
       "localizations": {
         "en": {
@@ -7709,6 +8229,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing waiting for answers."
+          }
+        }
+      }
+    },
+    "Nenhum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
           }
         }
       }
@@ -7993,6 +8523,16 @@
         }
       }
     },
+    "Não consegui abrir esse ficheiro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t open that file."
+          }
+        }
+      }
+    },
     "Não consegui começar a gravar.": {
       "localizations": {
         "en": {
@@ -8123,6 +8663,16 @@
         }
       }
     },
+    "Não encontrei esse documento. Experimenta dizer quem o emitiu ou de que mês é — ou procura no banco de documentos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t find that document. Try saying who issued it or which month it’s from — or search the document vault."
+          }
+        }
+      }
+    },
     "Não encontrei onde cortar este mês: está tudo dentro do previsto. Bom trabalho.": {
       "localizations": {
         "en": {
@@ -8239,6 +8789,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't import: the file may be damaged or from a newer version of Lume."
+          }
+        }
+      }
+    },
+    "Não foi possível ler o documento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the document"
           }
         }
       }
@@ -8863,6 +9423,16 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "ONDE MAIS": {
       "localizations": {
         "en": {
@@ -8909,6 +9479,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hi! I’m Lumi. I can show where you spend the most, where you can save, which subscriptions to review, and split money that comes in mid-month."
+          }
+        }
+      }
+    },
+    "Olá! Toca-me quando quiseres, estou sempre por aqui.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi! Tap me whenever you like, I’m always here."
           }
         }
       }
@@ -9123,6 +9703,16 @@
         }
       }
     },
+    "Os meus documentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My documents"
+          }
+        }
+      }
+    },
     "Os movimentos existentes mantêm-se no teu histórico.": {
       "localizations": {
         "en": {
@@ -9203,6 +9793,16 @@
         }
       }
     },
+    "Os teus papéis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your paperwork"
+          }
+        }
+      }
+    },
     "Ou fala, ou fotografa um talão.": {
       "localizations": {
         "en": {
@@ -9244,6 +9844,26 @@
       }
     },
     "Outra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Outro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Outros": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -9683,6 +10303,16 @@
         }
       }
     },
+    "Pequenas compras somadas são muitas vezes o maior gasto do mês.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small purchases added up are often the biggest spend of the month."
+          }
+        }
+      }
+    },
     "Percebe para onde vai": {
       "localizations": {
         "en": {
@@ -9733,12 +10363,22 @@
         }
       }
     },
-    "Pergunta-me sobre o teu dinheiro. Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares.": {
+    "Pergunta-me sobre o teu dinheiro ou pede-me um documento. Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask me about your money. I answer with your Lume data and only change something when you confirm."
+            "value": "Ask me about your money or for a document. I answer with your Lume data and only change something when you confirm."
+          }
+        }
+      }
+    },
+    "Pergunta-me «onde posso poupar?» e eu vou ver.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask me “where can I save?” and I’ll take a look."
           }
         }
       }
@@ -10373,6 +11013,16 @@
         }
       }
     },
+    "Procurar: «fatura EDP março»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search: “EDP invoice March”"
+          }
+        }
+      }
+    },
     "Produto": {
       "localizations": {
         "en": {
@@ -10890,6 +11540,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Income"
+          }
+        }
+      }
+    },
+    "Recibo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt"
+          }
+        }
+      }
+    },
+    "Recibo de vencimento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payslip"
+          }
+        }
+      }
+    },
+    "Recibo de vencimento · setembro 2026": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payslip · September 2026"
+          }
+        }
+      }
+    },
+    "Recibos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipts"
           }
         }
       }
@@ -11745,6 +12435,26 @@
         }
       }
     },
+    "Seguro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insurance"
+          }
+        }
+      }
+    },
+    "Seguros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insurance"
+          }
+        }
+      }
+    },
     "Seguros (casa, carro, saúde)": {
       "localizations": {
         "en": {
@@ -11981,6 +12691,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Always the same"
+          }
+        }
+      }
+    },
+    "Senhorio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Landlord"
           }
         }
       }
@@ -12456,6 +13176,16 @@
         }
       }
     },
+    "Tem data": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has a date"
+          }
+        }
+      }
+    },
     "Tem prazo de devolução": {
       "localizations": {
         "en": {
@@ -12502,6 +13232,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "I have pets"
+          }
+        }
+      }
+    },
+    "Tens %lld documentos guardados. Estes são os mais recentes:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have %lld documents saved. These are the most recent:"
           }
         }
       }
@@ -12732,6 +13472,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap an account to make it your main one: it’s the account used for new entries. Press and hold an account to change its card design or delete it."
+          }
+        }
+      }
+    },
+    "Toca para a Lumi dizer alguma coisa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap for Lumi to say something"
           }
         }
       }
@@ -12967,6 +13717,16 @@
         }
       }
     },
+    "TÍTULO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TITLE"
+          }
+        }
+      }
+    },
     "Uber 8,40": {
       "comment": "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras",
       "localizations": {
@@ -13198,6 +13958,16 @@
         }
       }
     },
+    "VALOR (OPCIONAL)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AMOUNT (OPTIONAL)"
+          }
+        }
+      }
+    },
     "Vais de férias? Quanto queres pôr de parte este mês?": {
       "localizations": {
         "en": {
@@ -13354,6 +14124,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empty"
+          }
+        }
+      }
+    },
+    "Vencimentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payslips"
           }
         }
       }
@@ -13729,6 +14509,16 @@
         }
       }
     },
+    "contrato arrendamento casa renda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rental contract home rent"
+          }
+        }
+      }
+    },
     "credito agricola": {
       "localizations": {
         "en": {
@@ -13805,6 +14595,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "of questionnaire answered"
+          }
+        }
+      }
+    },
+    "edp fatura eletricidade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "edp invoice electricity"
           }
         }
       }
@@ -14066,6 +14866,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "balance %@"
+          }
+        }
+      }
+    },
+    "seguro automovel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "car insurance"
           }
         }
       }

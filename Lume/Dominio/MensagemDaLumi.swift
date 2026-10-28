@@ -37,5 +37,9 @@ nonisolated enum CartaoDaLumi: Codable, Equatable, Sendable {
     /// `ano`/`mes`: o mês para que foi feita a proposta — noutro mês já não se aplica.
     case repartir(valor: Decimal, partes: [RepartidorDeExtra.Parte], ano: Int, mes: Int, estado: EstadoDoCartao)
     case abrirQuestionario
+    /// Documentos encontrados no banco de documentos (sem o texto lido).
+    case documentos([FichaDeDocumento])
+    /// Abrir o banco de documentos (para digitalizar ou ver tudo).
+    case abrirDocumentos
     case plus
 }

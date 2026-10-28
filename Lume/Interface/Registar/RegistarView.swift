@@ -630,16 +630,16 @@ struct RegistarView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 60, height: 56)
+                    .pulso(estado == .aOuvir)
                     .accessibilityHidden(true)
                 switch estado {
                 case .aOuvir:
                     Text("A ouvir…")
                         .font(Tema.fonte(23, .medium))
                         .foregroundStyle(Tema.tinta)
-                    // O nível da voz, ao vivo — só se mexe quando se fala.
-                    BarraDeProgresso(fracao: gravador.nivel, altura: 6)
-                        .frame(width: 150)
-                        .accessibilityHidden(true)
+                    // A onda dourada: sobe com a voz, assenta no silêncio.
+                    BarrasDeVoz(nivel: gravador.nivel)
+                        .frame(width: 270, height: 55)
                     if let inicio = inicioDaGravacao {
                         TimelineView(.periodic(from: inicio, by: 1)) { contextoDeTempo in
                             let segundos = max(0, Int(contextoDeTempo.date.timeIntervalSince(inicio)))
@@ -1373,6 +1373,41 @@ private struct BordaDeTalao: Shape {
         }
         path.closeSubpath()
         return path
+    }
+}
+
+/// A onda de voz: 19 barras douradas de 5 pt (raio 3, intervalo 6, até
+/// 55 pt). Mexem-se sempre um pouco, para se ver que está a ouvir, e
+/// crescem com o volume real da voz.
+private struct BarrasDeVoz: View {
+    /// O nível da voz, de 0 a 1.
+    let nivel: Double
+
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    @State private var suave: Double = 0
+
+    var body: some View {
+        TimelineView(.animation(paused: reduzirMovimento)) { contextoDeTempo in
+            let tempo = contextoDeTempo.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 6) {
+                ForEach(0..<19, id: \.self) { indice in
+                    let fase = tempo * 5 + Double(indice) * 0.9
+                    // Mais altas ao centro, como uma voz.
+                    let centro = 1 - abs(Double(indice) - 9) / 12
+                    let forma = (0.35 + 0.65 * abs(sin(Double(indice) * 1.7))) * centro
+                    let respirar = 0.12 + 0.88 * min(1, suave * 1.6)
+                    let altura = 6 + 49 * abs(sin(fase)) * forma * respirar
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(LinearGradient(colors: [Tema.dourado, Tema.douradoEscuro], startPoint: .top, endPoint: .bottom))
+                        .frame(width: 5, height: altura)
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .onChange(of: nivel) { _, novo in
+            withAnimation(.easeOut(duration: 0.12)) { suave = novo }
+        }
+        .accessibilityHidden(true)
     }
 }
 

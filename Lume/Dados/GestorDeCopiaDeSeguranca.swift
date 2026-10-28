@@ -37,6 +37,12 @@ enum GestorDeCopiaDeSeguranca {
         copia.reforcosDoLimite = try contexto.fetch(FetchDescriptor<ReforcoDoLimite>()).map {
             ReforcoDoLimiteDTO(id: $0.id, ano: $0.ano, mes: $0.mes, valor: $0.valor, motivo: $0.motivo, criadoEm: $0.criadoEm, categoriaId: $0.categoria?.id)
         }
+        copia.documentos = try contexto.fetch(FetchDescriptor<Documento>()).map {
+            DocumentoDTO(
+                id: $0.id, titulo: $0.titulo, tipoRaw: $0.tipoRaw, entidade: $0.entidade, data: $0.data, valor: $0.valor,
+                texto: $0.texto, nota: $0.nota, paginas: $0.paginas, pdf: $0.pdf, miniatura: $0.miniatura, criadoEm: $0.criadoEm
+            )
+        }
         copia.recorrentes = try contexto.fetch(FetchDescriptor<Recorrente>()).map {
             RecorrenteDTO(
                 id: $0.id, nome: $0.nome, valor: $0.valor, diaDoMes: $0.diaDoMes, ativa: $0.ativa,
@@ -164,6 +170,17 @@ enum GestorDeCopiaDeSeguranca {
             contexto.insert(reforco)
         }
 
+        for dto in copia.documentos ?? [] {
+            let documento = Documento(
+                titulo: dto.titulo, tipo: TipoDeDocumento(rawValue: dto.tipoRaw) ?? .outro, entidade: dto.entidade,
+                data: dto.data, valor: dto.valor, texto: dto.texto, paginas: dto.paginas, pdf: dto.pdf, miniatura: dto.miniatura
+            )
+            documento.id = dto.id
+            documento.nota = dto.nota
+            documento.criadoEm = dto.criadoEm
+            contexto.insert(documento)
+        }
+
         for dto in copia.definicoesDoMes {
             let definicoes = DefinicoesDoMes(ano: dto.ano, mes: dto.mes, rendimentoEsperado: dto.rendimentoEsperado, poupancaPlaneada: dto.poupancaPlaneada)
             definicoes.id = dto.id
@@ -236,6 +253,7 @@ enum GestorDeCopiaDeSeguranca {
 
     private static func apagarTudo(em contexto: ModelContext) {
         try? contexto.delete(model: Transacao.self)
+        try? contexto.delete(model: Documento.self)
         try? contexto.delete(model: ReforcoDaMeta.self)
         try? contexto.delete(model: ReforcoDoLimite.self)
         try? contexto.delete(model: Meta.self)

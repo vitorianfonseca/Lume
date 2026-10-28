@@ -18,6 +18,7 @@ enum ContentorDeDados {
         PerfilFinanceiro.self,
         EstadoDeVerificacao.self,
         Divida.self,
+        Documento.self,
     ])
 
     /// O degrau a que o contentor de produção abriu — o Perfil diz-o.

@@ -47,6 +47,33 @@ struct MotorDaLumiTests {
         #expect(definicoes.poupancaPlaneada == 104)
     }
 
+    @Test("Pedir um documento: a Lumi encontra-o no banco, sem o texto lido no cartão")
+    func documentos() async throws {
+        let semNada = await motor().responder("encontra a fatura da EDP")
+        #expect(semNada.cartoes == [.abrirDocumentos])
+
+        let edp = Documento(titulo: "Fatura EDP · setembro 2026", tipo: .fatura, entidade: "EDP", texto: "eletricidade")
+        contexto.insert(edp)
+        contexto.insert(Documento(titulo: "Contrato de arrendamento", tipo: .contrato, entidade: "Senhorio"))
+        try contexto.save()
+
+        let resposta = await motor().responder("encontra a fatura da EDP")
+        guard case .documentos(let fichas) = resposta.cartoes.first else {
+            Issue.record("Esperava o cartão dos documentos")
+            return
+        }
+        #expect(fichas.map(\.id) == [edp.id])
+        #expect(fichas.first?.texto == "")
+
+        // Sem dizer o quê: os mais recentes.
+        let todos = await motor(plus: false).responder("os meus documentos")
+        guard case .documentos(let recentes) = todos.cartoes.first else {
+            Issue.record("Esperava os documentos recentes, mesmo sem Plus")
+            return
+        }
+        #expect(recentes.count == 2)
+    }
+
     @Test("Uma proposta de outro mês não se aplica")
     func propostaDeOutroMes() throws {
         let casa = Categoria(nome: "Casa", simbolo: "house", corHex: "C9A45A", orcamentoMensal: 100)

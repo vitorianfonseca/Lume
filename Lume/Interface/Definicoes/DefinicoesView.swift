@@ -32,6 +32,7 @@ struct CopiaDeSegurancaDocument: FileDocument {
 /// nota de privacidade.
 struct DefinicoesView: View {
     @Environment(\.modelContext) private var contexto
+    @Query private var documentos: [Documento]
     @Query private var definicoes: [DefinicoesDoMes]
     @Query(sort: \Conta.nome) private var contas: [Conta]
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
@@ -110,6 +111,9 @@ struct DefinicoesView: View {
                         }
                         linhaDeNavegacao("Garantias", simbolo: "shield.lefthalf.filled", valor: garantias.isEmpty ? String(localized: "Nenhuma") : garantias.count == 1 ? String(localized: "1 guardada") : String(localized: "\(garantias.count) guardadas")) {
                             GarantiasView()
+                        }
+                        linhaDeNavegacao("Documentos", simbolo: "doc.text.magnifyingglass", valor: documentos.isEmpty ? String(localized: "Nenhum") : documentos.count == 1 ? String(localized: "1 guardado") : String(localized: "\(documentos.count) guardados")) {
+                            DocumentosView()
                         }
                     }
 
@@ -1585,6 +1589,7 @@ private struct DadosView: View {
         try? contexto.delete(model: Transacao.self)
         try? contexto.delete(model: ReforcoDaMeta.self)
         try? contexto.delete(model: ReforcoDoLimite.self)
+        try? contexto.delete(model: Documento.self)
         try? contexto.delete(model: Meta.self)
         try? contexto.delete(model: Recorrente.self)
         try? contexto.delete(model: Categoria.self)

@@ -29,6 +29,8 @@ nonisolated enum IntencaoDaLumi: Equatable, Sendable {
     /// O dinheiro que entrou, se foi dito.
     case repartir(Decimal?)
     case organizarMes
+    /// Ir buscar documentos ao banco de documentos (o pedido, tal e qual).
+    case documentos(String)
     case perguntaLivre(String)
     case ola
     case foraDoAmbito
@@ -66,6 +68,10 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
             let nome = subscricoes.first { t.contains(normalizar($0)) }
             return .cancelar(nome)
         }
+
+        // Documentos antes de tudo o resto: "a fatura de 43,87 €" é para
+        // encontrar, não dinheiro que entrou.
+        if tem(Self.pistasDeDocumento) { return .documentos(texto) }
 
         let valor = valorNoTexto(t)
         if tem(["recebi", "ganhei", "entrou", "entraram", "recebemos", "received", "earned"]) {
@@ -119,6 +125,11 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
         return valor
     }
 
+    static let pistasDeDocumento = [
+        "document", "digitaliz", "fatura", "factura", "contrato", "apolice", "declarac", "extrato",
+        "comprovativo", "certificado", "invoice", "receipt", "contract", "papeis", "recibo",
+    ]
+
     static func normalizar(_ texto: String) -> String {
         texto.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "pt_PT"))
     }
@@ -127,7 +138,7 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
 // MARK: - O que o modelo devolve (partilhado pelo Claude e pelo iPhone)
 
 nonisolated enum PedidoDeIntencao {
-    static let intencoes = ["gastos", "poupar", "subscricoes", "cancelar", "repartir", "organizarMes", "perguntaLivre", "ola", "foraDoAmbito"]
+    static let intencoes = ["gastos", "poupar", "subscricoes", "cancelar", "repartir", "organizarMes", "documentos", "perguntaLivre", "ola", "foraDoAmbito"]
 
     static func instrucoes(subscricoes: [String], hoje: Date) -> String {
         let data = hoje.formatted(.iso8601.year().month().day())
@@ -145,6 +156,8 @@ nonisolated enum PedidoDeIntencao {
             - repartir: recebeu dinheiro extra a meio do mês e quer distribuí-lo; valor = só dígitos e \
             ponto decimal, vazio se não disse.
             - organizarMes: organizar/dividir o dinheiro do mês todo, o orçamento.
+            - documentos: encontrar um documento guardado (fatura, recibo, contrato, apólice, extrato, \
+            declaração de IRS, garantia…).
             - perguntaLivre: outra pergunta sobre o dinheiro dela (uma loja, um valor, uma comparação).
             - ola: cumprimento ou agradecimento.
             - foraDoAmbito: nada a ver com o dinheiro da pessoa.
@@ -176,6 +189,7 @@ nonisolated enum PedidoDeIntencao {
             // O valor lê-se sempre do que a pessoa escreveu, nunca do modelo.
             return .repartir(ClassificadorPorRegras.valorNoTexto(texto))
         case "organizarMes": return .organizarMes
+        case "documentos": return .documentos(texto)
         case "perguntaLivre": return .perguntaLivre(texto)
         case "ola": return .ola
         case "foraDoAmbito": return .foraDoAmbito
@@ -282,7 +296,7 @@ nonisolated enum PedidoAoClaude {
 
 @Generable(description: "A intenção de um pedido feito à assistente de finanças")
 nonisolated struct IntencaoGerada {
-    @Guide(description: "Uma de: gastos, poupar, subscricoes, cancelar, repartir, organizarMes, perguntaLivre, ola, foraDoAmbito.")
+    @Guide(description: "Uma de: gastos, poupar, subscricoes, cancelar, repartir, organizarMes, documentos, perguntaLivre, ola, foraDoAmbito.")
     var intencao: String
     @Guide(description: "Para gastos: esteMes, mesPassado ou mes. Vazio nos outros casos.")
     var periodo: String

@@ -433,7 +433,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Lume/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Lume;
-				INFOPLIST_KEY_NSCameraUsageDescription = "A câmara serve para fotografares talões e registares despesas.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "A câmara serve para fotografares talões e digitalizares os teus documentos.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "O microfone serve para ditares despesas em vez de as escreveres.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "A Lume transforma o que dizes num registo de despesa. O reconhecimento é feito no dispositivo.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -484,7 +484,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Lume/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Lume;
-				INFOPLIST_KEY_NSCameraUsageDescription = "A câmara serve para fotografares talões e registares despesas.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "A câmara serve para fotografares talões e digitalizares os teus documentos.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "O microfone serve para ditares despesas em vez de as escreveres.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "A Lume transforma o que dizes num registo de despesa. O reconhecimento é feito no dispositivo.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;

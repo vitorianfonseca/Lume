@@ -7,18 +7,21 @@ import UIKit
 /// pelo avatar do Resumo. Ícones nunca em preto puro.
 struct RaizView: View {
     enum Separador: Hashable {
-        case resumo, movimentos, registar, planear, descobrir
+        case resumo, movimentos, registar, planear, descobrir, lumi
     }
 
     // A app abre logo no Registar — é a ação mais provável ao abrir a app.
     @State private var separador = Separador.registar
+    /// O separador do TabView por baixo enquanto a Lumi está aberta.
+    @State private var ultimoDaBarra: Separador = .registar
+    @State private var abrirDocumentos = false
+    @State private var documentosADigitalizar = false
     @State private var modoDeRegisto = ModoDeRegisto.texto
     @State private var pedidoDeEscuta = 0
     @State private var tecladoVisivel = false
     @State private var abrirRendimento = false
     @State private var abrirPerfil = false
     @State private var abrirPlus = false
-    @State private var abrirLumi = false
     /// Ao mudar a moeda no Perfil, os ecrãs voltam a desenhar-se com ela.
     @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var codigoDaMoeda = ""
     @State private var estadoDoDescobrir = EstadoDoDescobrir()
@@ -36,6 +39,7 @@ struct RaizView: View {
     /// "agora", senão nunca voltaria a pedir Face ID depois de reiniciar.
     @AppStorage("ultimaVezAtivo") private var ultimaVezAtivoTimestamp: Double = 0
     @Environment(\.scenePhase) private var faseDeCena
+    @Environment(\.modelContext) private var contexto
     /// O dia de hoje, para os prazos do Descobrir: muda à meia-noite e ao
     /// voltar à app, mesmo que ela tenha ficado aberta.
     @State private var hoje = Calendar.current.startOfDay(for: .now)
@@ -194,7 +198,6 @@ struct RaizView: View {
                     },
                     aoPlanear: { irPara(.planear) },
                     aoAbrirPerfil: { abrirPerfil = true },
-                    aoAbrirLumi: { abrirLumi = true },
                     aoAbrirDescobrir: { tema in
                         estadoDoDescobrir.temaPedido = tema
                         irPara(.descobrir)
@@ -219,6 +222,15 @@ struct RaizView: View {
                     .modifier(ConteudoDeSeparador())
             }
         }
+        // A Lumi fica fora do TabView: com seis separadores o iPhone mete o
+        // sexto num "Mais" automático. Fica por cima, com a mesma barra.
+        .overlay {
+            if separador == .lumi {
+                LumiView(emSeparador: true)
+                    .modifier(ConteudoDeSeparador())
+                    .transition(.opacity)
+            }
+        }
         .id(codigoDaMoeda)
         .environment(estadoDoDescobrir)
         // O Descobrir recalcula ao abrir a app, quando as respostas mudam e
@@ -233,7 +245,11 @@ struct RaizView: View {
             }
         }
         .sheet(isPresented: $abrirPlus) { AssinaturaView() }
-        .fullScreenCover(isPresented: $abrirLumi) { LumiView() }
+        .sheet(isPresented: $abrirDocumentos) {
+            NavigationStack {
+                DocumentosView(aoFechar: { abrirDocumentos = false }, comecarADigitalizar: documentosADigitalizar)
+            }
+        }
         .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
             DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
                 .environment(estadoDoDescobrir)
@@ -242,7 +258,10 @@ struct RaizView: View {
             // Com o teclado aberto a barra sai de cena, como a nativa, em
             // vez de subir e ficar colada por cima do teclado.
             if !tecladoVisivel {
-                BarraDeSeparadores(ativo: separador) { irPara($0) }
+                BarraDeSeparadores(ativo: separador, aoEscolher: { irPara($0) }, aoAbrirDocumentos: { digitalizar in
+                    documentosADigitalizar = digitalizar
+                    abrirDocumentos = true
+                })
                     .ignoresSafeArea(.keyboard)
                     .transition(.opacity)
             }
@@ -277,6 +296,11 @@ struct RaizView: View {
         // Capturas de ecrã: `-abrir lume://descobrir/irs` ao arrancar.
         .task {
             let argumentos = CommandLine.arguments
+            // -documentosDeExemplo: quatro documentos no banco, para capturas.
+            if argumentos.contains("-documentosDeExemplo"),
+               ((try? contexto.fetchCount(FetchDescriptor<Documento>())) ?? 0) == 0 {
+                DocumentosDeExemplo.inserir(em: contexto)
+            }
             if let i = argumentos.firstIndex(of: "-abrir"), i + 1 < argumentos.count, let url = URL(string: argumentos[i + 1]) {
                 abrir(url)
             }
@@ -367,7 +391,10 @@ struct RaizView: View {
                 irPara(.resumo)
                 abrirPerfil = true
             case "plus": abrirPlus = true
-            case "lumi": abrirLumi = true
+            case "lumi": irPara(.lumi)
+            case "documentos":
+                documentosADigitalizar = detalhe == "digitalizar"
+                abrirDocumentos = true
             default: irPara(.resumo)
             }
         }
@@ -375,7 +402,7 @@ struct RaizView: View {
 
     private var selecao: Binding<Separador> {
         Binding(
-            get: { separador },
+            get: { separador == .lumi ? ultimoDaBarra : separador },
             set: { novo in
                 irPara(novo)
             }
@@ -396,6 +423,7 @@ struct RaizView: View {
     }
 
     private func irPara(_ novo: Separador) {
+        if novo != .lumi { ultimoDaBarra = novo }
         separador = novo
     }
 
@@ -428,6 +456,7 @@ private struct BarraDeSeparadores: View {
 
     let ativo: RaizView.Separador
     let aoEscolher: (RaizView.Separador) -> Void
+    var aoAbrirDocumentos: (_ digitalizar: Bool) -> Void = { _ in }
 
     @Namespace private var espacoDoIndicador
 
@@ -446,17 +475,26 @@ private struct BarraDeSeparadores: View {
     ]
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(itens, id: \.separador) { item in
-                botao(item)
+        // A Lumi flutua por cima, no canto direito; a barra fica centrada.
+        // No ecrã da própria Lumi não aparece (taparia onde se escreve).
+        VStack(alignment: .trailing, spacing: 12) {
+            if ativo != .lumi {
+                BotaoDaLumi(acao: { aoEscolher(.lumi) }, aoAbrirDocumentos: aoAbrirDocumentos)
+                    .padding(.trailing, 20)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
+            HStack(spacing: 0) {
+                ForEach(itens, id: \.separador) { item in
+                    botao(item)
+                }
+            }
+            .padding(5)
+            .frame(height: Self.altura)
+            // Fundo sólido (sem vidro): o conteúdo não se vê por baixo. Mesmo
+            // contorno e sombra dos cartões, para parecer uma peça da app.
+            .cartao(raio: Self.altura / 2)
+            .padding(.horizontal, 20)
         }
-        .padding(5)
-        .frame(height: Self.altura)
-        // Fundo sólido (sem vidro): o conteúdo não se vê por baixo. Mesmo
-        // contorno e sombra dos cartões, para parecer uma peça da app.
-        .cartao(raio: Self.altura / 2)
-        .padding(.horizontal, 20)
         .animation(.snappy(duration: 0.25), value: ativo)
     }
 
@@ -506,6 +544,33 @@ private struct BarraDeSeparadores: View {
 #Preview {
     RaizView()
         .modelContainer(ContentorDeDados.emMemoria())
+}
+
+/// A Lumi a flutuar acima da barra: a um toque de qualquer ecrã, e viva
+/// (pisca os olhos, mexe o braço).
+private struct BotaoDaLumi: View {
+    let acao: () -> Void
+    var aoAbrirDocumentos: (_ digitalizar: Bool) -> Void = { _ in }
+
+    var body: some View {
+        Button(action: acao) {
+            MascoteLumi(humor: .repouso, altura: 46)
+                .frame(width: 64, height: 64)
+                .background(Tema.superficie, in: Circle())
+                .overlay(Circle().strokeBorder(Tema.separador))
+                .sombraDeCartao()
+                .contentShape(Circle())
+        }
+        .buttonStyle(EscalaAoTocar())
+        // Manter o dedo: o banco de documentos, sem passar pela conversa.
+        .contextMenu {
+            Button("Falar com a Lumi", systemImage: "bubble.left.and.text.bubble.right", action: acao)
+            Button("Banco de documentos", systemImage: "doc.text.magnifyingglass") { aoAbrirDocumentos(false) }
+            Button("Digitalizar documento", systemImage: "doc.viewfinder") { aoAbrirDocumentos(true) }
+        }
+        .accessibilityLabel("Lumi, a tua assistente")
+        .accessibilityHint("Mantém o dedo para o banco de documentos")
+    }
 }
 
 #Preview("Barra de separadores") {

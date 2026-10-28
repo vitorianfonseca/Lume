@@ -6,6 +6,10 @@ import SwiftData
 /// cartões. O motor faz as contas; isto só guarda e atualiza a conversa.
 @Observable @MainActor
 final class ConversaDaLumi {
+    /// Uma só conversa para a app: o separador da Lumi e a Lumi aberta a
+    /// partir do Registar mostram e guardam a mesma.
+    static let partilhada = ConversaDaLumi()
+
     private(set) var mensagens: [MensagemDaLumi] = []
     private(set) var aPensar = false
     private let historico: HistoricoDaLumi
@@ -47,6 +51,9 @@ final class ConversaDaLumi {
         aPensar = false
         acrescentar(resposta)
     }
+
+    /// Uma frase com os números do mês, para quando se toca na Lumi.
+    func fraseRapida() -> String? { motor?.fraseRapida() }
 
     func apagarConversa() {
         mensagens = []

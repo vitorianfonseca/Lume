@@ -7,11 +7,17 @@ import SwiftUI
 struct LumiView: View {
     /// Um pedido para fazer logo ao abrir (ex.: repartir a receita registada).
     var pedidoInicial: (intencao: IntencaoDaLumi, texto: String)?
+    /// No separador da Lumi não há × para fechar; aberta por cima, há.
+    var emSeparador = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var contexto
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
-    @State private var conversa = ConversaDaLumi()
+    @State private var conversa = ConversaDaLumi.partilhada
+    @State private var verDocumentos = false
+    /// Acena só quando aparece; depois fica em repouso.
+    @State private var jaAcenou = false
+    @State private var documentoAberto: DocumentoAberto?
     @State private var texto = ""
     @State private var gravador = GravadorDeVoz()
     @State private var ajustar: AjusteAberto?
@@ -20,6 +26,10 @@ struct LumiView: View {
     @FocusState private var campoFocado: Bool
     @Query private var definicoes: [DefinicoesDoMes]
     @AppStorage("nomeDePerfil") private var nomeDePerfil = ""
+
+    private struct DocumentoAberto: Identifiable {
+        let id: UUID
+    }
 
     private struct AjusteAberto: Identifiable {
         let id = UUID()
@@ -52,14 +62,15 @@ struct LumiView: View {
                     .padding(.top, 12)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .defaultScrollAnchor(.bottom)
+                // Vazia, começa em cima (a Lumi à vista); com conversa, no fim.
+                .defaultScrollAnchor(conversa.mensagens.isEmpty ? .top : .bottom)
                 .onChange(of: conversa.mensagens.count) {
                     withAnimation(.snappy) { leitor.scrollTo("fim", anchor: .bottom) }
                 }
                 .onChange(of: conversa.aPensar) {
                     withAnimation(.snappy) { leitor.scrollTo("fim", anchor: .bottom) }
                 }
-                .onAppear { leitor.scrollTo("fim", anchor: .bottom) }
+                .onAppear { if !conversa.mensagens.isEmpty { leitor.scrollTo("fim", anchor: .bottom) } }
             }
             barraDeEscrita
         }
@@ -90,6 +101,10 @@ struct LumiView: View {
             guard antes, !agora else { return }
             enviar()
         }
+        .sheet(isPresented: $verDocumentos) {
+            NavigationStack { DocumentosView(aoFechar: { verDocumentos = false }) }
+        }
+        .sheet(item: $documentoAberto) { DocumentoPorID(id: $0.id) }
         .sheet(item: $ajustar) { aberto in
             AjustarReparticaoView(valor: aberto.valor, partes: aberto.partes) { novas in
                 conversa.substituirPartes(mensagem: aberto.mensagem, cartao: aberto.cartao, partes: novas)
@@ -114,26 +129,36 @@ struct LumiView: View {
     // MARK: - Topo
 
     private var topo: some View {
-        HStack(spacing: 12) {
-            BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
-            Spacer()
-            HStack(spacing: 6) {
-                MascoteLumi(humor: .repouso, altura: 34)
-                Text("Lumi")
-                    .font(Tema.fonte(17, .semibold))
-                    .foregroundStyle(Tema.tinta)
+        HStack(alignment: .center, spacing: 10) {
+            if !emSeparador {
+                BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 2) {
+                Legenda("A tua assistente")
+                Text("Lumi")
+                    .font(Tema.fonte(27, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Spacer()
+            Button { verDocumentos = true } label: {
+                Image(systemName: "doc.text.magnifyingglass")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Tema.tinta)
+                    .frame(width: 42, height: 42)
+                    .background(Tema.bege, in: Circle())
+            }
+            .buttonStyle(EscalaAoTocar())
+            .accessibilityLabel("Banco de documentos")
             Menu {
+                Button("Banco de documentos", systemImage: "doc.text.magnifyingglass") { verDocumentos = true }
                 Button("Apagar conversa", systemImage: "trash", role: .destructive) { confirmarApagar = true }
                     .disabled(conversa.mensagens.isEmpty)
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Tema.tinta)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 42, height: 42)
                     .background(Tema.bege, in: Circle())
             }
             .accessibilityLabel("Mais opções")
@@ -154,22 +179,33 @@ struct LumiView: View {
 
     private var boasVindas: some View {
         VStack(alignment: .leading, spacing: 22) {
-            VStack(alignment: .leading, spacing: 12) {
-                MascoteLumi(humor: .ola, altura: 112)
-                    .padding(.leading, -6)
+            VStack(spacing: 10) {
+                // Ao centro e viva: toca-se nela e responde. Enquanto se
+                // escreve, fica atenta.
+                MascoteInterativa(
+                    humor: campoFocado || !texto.isEmpty ? .atenta : (jaAcenou ? .repouso : .ola),
+                    altura: 150,
+                    frase: { conversa.fraseRapida() }
+                )
                 Text(saudacao)
                     .font(Tema.fonte(30, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("Pergunta-me sobre o teu dinheiro. Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares.")
+                Text("Pergunta-me sobre o teu dinheiro ou pede-me um documento. Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares.")
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tintaSuave)
+                    .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 24)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 4)
+            .task {
+                try? await Task.sleep(for: .seconds(2.5))
+                jaAcenou = true
+            }
 
             VStack(spacing: 10) {
-                let simbolos = ["chart.bar.xaxis", "leaf", "repeat", "square.grid.2x2"]
+                let simbolos = ["chart.bar.xaxis", "leaf", "repeat", "square.grid.2x2", "doc.text.magnifyingglass"]
                 ForEach(Array(MotorDaLumi.sugestoesIniciais.enumerated()), id: \.offset) { i, sugestao in
                     Button {
                         enviar(sugestao)
@@ -188,7 +224,7 @@ struct LumiView: View {
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(Tema.tintaSuave)
                         }
-                        .padding(14)
+                        .padding(.horizontal, 14).padding(.vertical, 10)
                         .cartao(raio: 20)
                     }
                     .buttonStyle(EscalaAoTocar())
@@ -268,6 +304,10 @@ struct LumiView: View {
             .sensoryFeedback(.success, trigger: estado == .feito)
         case .abrirQuestionario:
             BotaoLume(titulo: String(localized: "Organizar o mês"), simbolo: "square.grid.2x2") { organizar = true }
+        case .documentos(let fichas):
+            CartaoDeDocumentosDaLumi(fichas: fichas) { documentoAberto = DocumentoAberto(id: $0) }
+        case .abrirDocumentos:
+            BotaoLume(titulo: String(localized: "Abrir o banco de documentos"), simbolo: "doc.text.magnifyingglass") { verDocumentos = true }
         case .plus:
             BloqueioPlus(funcionalidade: .lumi)
         }
