@@ -1572,16 +1572,6 @@
         }
       }
     },
-    "A pensar…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thinking…"
-          }
-        }
-      }
-    },
     "A perceber…": {
       "localizations": {
         "en": {
@@ -8213,6 +8203,16 @@
         }
       }
     },
+    "Lumi viva": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi alive"
+          }
+        }
+      }
+    },
     "Lumi, a tua assistente": {
       "localizations": {
         "en": {
@@ -8309,16 +8309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kept"
-          }
-        }
-      }
-    },
-    "Mantém o dedo para mais opções": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Press and hold for more options"
           }
         }
       }
@@ -14192,6 +14182,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap to edit details"
+          }
+        }
+      }
+    },
+    "Toca para falar com a Lumi. Arrasta para a mudar de canto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to talk to Lumi. Drag to move her to the other corner."
           }
         }
       }

@@ -9,11 +9,14 @@ import VisionKit
 struct DocumentosView: View {
     /// Quando abre numa folha (a partir da Lumi), mostra o × para fechar.
     var aoFechar: (() -> Void)?
+    /// Aberto dentro do Perfil: mostra a seta de voltar.
+    var naPilha = false
     /// Abre a câmara assim que puder (o atalho "Digitalizar documento");
     /// volta a falso depois de usado, para não reabrir ao regressar.
     var digitalizarAgora: Binding<Bool> = .constant(false)
 
     @Environment(\.modelContext) private var contexto
+    @Environment(\.dismiss) private var dismiss
     @Query(sort: \Documento.criadoEm, order: .reverse) private var documentos: [Documento]
     @State private var pesquisa = ""
     @State private var filtro: TipoDeDocumento?
@@ -50,7 +53,8 @@ struct DocumentosView: View {
             VStack(alignment: .leading, spacing: 18) {
                 CabecalhoDeEcra(
                     legenda: legendaDoCabecalho, titulo: "Documentos",
-                    aoVoltar: aoFechar, simboloDeVoltar: "xmark"
+                    aoVoltar: naPilha ? { dismiss() } : aoFechar,
+                    simboloDeVoltar: naPilha ? "chevron.left" : "xmark"
                 )
 
                 if documentos.isEmpty {
@@ -71,7 +75,7 @@ struct DocumentosView: View {
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
-            .padding(.top, aoFechar == nil ? 4 : Tema.topoDaFolha)
+            .padding(.top, aoFechar == nil && !naPilha ? 4 : Tema.topoDaFolha)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)

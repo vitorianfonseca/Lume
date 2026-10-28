@@ -208,22 +208,11 @@ struct DefinicoesView: View {
         .sheet(isPresented: $verPlus) { AssinaturaView() }
     }
 
-    /// Os Documentos têm separador próprio: daqui, fecha-se o Perfil e vai-se
-    /// para lá. Fora da RaizView (pré-visualizações), abre na pilha.
-    @ViewBuilder
+    /// O banco de documentos vive aqui, no Perfil, junto ao resto do teu dinheiro.
     private var linhaDosDocumentos: some View {
         let valor = documentos.isEmpty ? String(localized: "Nenhum") : documentos.count == 1 ? String(localized: "1 guardado") : String(localized: "\(documentos.count) guardados")
-        if let abrirDocumentos {
-            linhaDeAcao("Documentos", valor: valor, acao: {
-                aoFechar?()
-                abrirDocumentos(false)
-            }) {
-                IconeDourado(simbolo: "doc.text.magnifyingglass", lado: 28)
-            }
-        } else {
-            linhaDeNavegacao("Documentos", simbolo: "doc.text.magnifyingglass", valor: valor) {
-                DocumentosView()
-            }
+        return linhaDeNavegacao("Documentos", simbolo: "doc.text.magnifyingglass", valor: valor) {
+            DocumentosView(naPilha: true)
         }
     }
 

@@ -1,6 +1,12 @@
 {
-  "images" : [
-    { "filename" : "icone-contas.png", "idiom" : "universal" }
+  "images": [
+    {
+      "filename": "icone-contas.png",
+      "idiom": "universal"
+    }
   ],
-  "info" : { "author" : "xcode", "version" : 1 }
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
 }

@@ -25,6 +25,9 @@ struct LumiView: View {
     @State private var ajustar: AjusteAberto?
     @State private var organizar = false
     @State private var confirmarApagar = false
+    /// A resposta que acabou de chegar e se está a escrever. As do
+    /// histórico aparecem já inteiras.
+    @State private var aEscrever: UUID?
     @FocusState private var campoFocado: Bool
     @Query private var definicoes: [DefinicoesDoMes]
     @AppStorage("nomeDePerfil") private var nomeDePerfil = ""
@@ -47,7 +50,7 @@ struct LumiView: View {
             topo
             ScrollViewReader { leitor in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 18) {
+                    LazyVStack(alignment: .leading, spacing: 16) {
                         if conversa.mensagens.isEmpty {
                             boasVindas
                         }
@@ -69,13 +72,20 @@ struct LumiView: View {
                 .scrollDismissesKeyboard(.interactively)
                 // Vazia, começa em cima (a Lumi à vista); com conversa, no fim.
                 .defaultScrollAnchor(conversa.mensagens.isEmpty ? .top : .bottom)
-                .onChange(of: conversa.mensagens.count) {
+                .onChange(of: conversa.mensagens.count) { antes, depois in
+                    if depois > antes, let ultima = conversa.mensagens.last, ultima.autor == .lumi {
+                        aEscrever = ultima.id
+                    }
                     withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { leitor.scrollTo("fim", anchor: .bottom) }
                 }
                 .onChange(of: conversa.aPensar) {
                     withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { leitor.scrollTo("fim", anchor: .bottom) }
                 }
                 .onAppear { if !conversa.mensagens.isEmpty { leitor.scrollTo("fim", anchor: .bottom) } }
+                // Os cartões chegam depois do texto: o fim desce com eles.
+                .onChange(of: aEscrever) {
+                    withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { leitor.scrollTo("fim", anchor: .bottom) }
+                }
             }
             barraDeEscrita
         }
@@ -293,27 +303,19 @@ struct LumiView: View {
                     ))
             }
         case .lumi:
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 8) {
-                    // Só a resposta mais recente ganha vida (ri-se quando
-                    // chega); as anteriores ficam quietas.
-                    MascoteLumi(
-                        humor: mensagem.id == conversa.mensagens.last?.id && !conversa.aPensar ? .contente : .parada,
-                        altura: 36
-                    )
-                    .padding(.top, -6)
-                    Text(mensagem.texto)
-                        .font(Tema.fonte(15))
-                        .foregroundStyle(Tema.tinta)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                        .padding(.top, 3)
-                }
+            let ultima = mensagem.id == conversa.mensagens.last?.id
+            RespostaDaLumi(
+                texto: mensagem.texto,
+                // Só a resposta mais recente ganha vida (ri-se quando
+                // chega); as anteriores ficam quietas.
+                viva: ultima && !conversa.aPensar,
+                escrever: mensagem.id == aEscrever,
+                aoAcabar: { if aEscrever == mensagem.id { aEscrever = nil } }
+            ) {
                 ForEach(Array(mensagem.cartoes.enumerated()), id: \.offset) { indice, cartao in
                     vista(cartao, mensagem: mensagem.id, indice: indice)
                 }
-                if mensagem.id == conversa.mensagens.last?.id, !mensagem.sugestoes.isEmpty, !conversa.aPensar {
+                if ultima, !mensagem.sugestoes.isEmpty, !conversa.aPensar {
                     sugestoes(mensagem.sugestoes)
                         .transition(.opacity.combined(with: .offset(y: 6)))
                 }
@@ -376,7 +378,6 @@ struct LumiView: View {
                     .buttonStyle(EscalaAoTocar())
                 }
             }
-            .padding(.leading, 36)
         }
         .scrollClipDisabled()
     }
@@ -477,45 +478,146 @@ private struct APensar: View {
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     var body: some View {
-        HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .bottom, spacing: 8) {
             MascoteLumi(humor: .aPensar, altura: 36)
-            HStack(spacing: 10) {
-                // Funcional (diz que se espera), não decorativo: só existe
-                // enquanto a Lumi responde.
-                TimelineView(.animation(paused: reduzirMovimento)) { contexto in
-                    let t = contexto.date.timeIntervalSinceReferenceDate
-                    HStack(spacing: 4) {
-                        ForEach(0..<3, id: \.self) { i in
-                            let fase = max(0, sin(t * 6 - Double(i) * 0.9))
-                            Circle()
-                                .fill(Tema.castanho)
-                                .frame(width: 7, height: 7)
-                                .opacity(reduzirMovimento ? 0.7 : 0.35 + 0.65 * fase)
-                                .offset(y: reduzirMovimento ? 0 : -3 * fase)
-                        }
+            // Funcional (diz que se espera), não decorativo: só existe
+            // enquanto a Lumi responde.
+            TimelineView(.animation(paused: reduzirMovimento)) { contexto in
+                let t = contexto.date.timeIntervalSinceReferenceDate
+                HStack(spacing: 5) {
+                    ForEach(0..<3, id: \.self) { i in
+                        let fase = max(0, sin(t * 6 - Double(i) * 0.9))
+                        Circle()
+                            .fill(Tema.castanho)
+                            .frame(width: 8, height: 8)
+                            .opacity(reduzirMovimento ? 0.7 : 0.35 + 0.65 * fase)
+                            .offset(y: reduzirMovimento ? 0 : -3.5 * fase)
                     }
                 }
-                Text("A pensar…")
-                    .font(Tema.fonte(13, .medium))
-                    .foregroundStyle(Tema.tintaSuave)
             }
-            .padding(.horizontal, 14)
-            .frame(height: 36)
-            .background(Tema.superficie, in: UnevenRoundedRectangle(
-                topLeadingRadius: 6, bottomLeadingRadius: 18,
-                bottomTrailingRadius: 18, topTrailingRadius: 18,
-                style: .continuous
-            ))
-            .overlay {
-                UnevenRoundedRectangle(
-                    topLeadingRadius: 6, bottomLeadingRadius: 18,
-                    bottomTrailingRadius: 18, topTrailingRadius: 18,
-                    style: .continuous
-                )
-                .strokeBorder(Tema.separador, lineWidth: 0.5)
-            }
+            .padding(.horizontal, 18)
+            .frame(height: 44)
+            .modifier(BolhaDaLumi())
         }
         .accessibilityElement()
         .accessibilityLabel("A Lumi está a pensar")
+    }
+}
+
+/// O fundo das falas da Lumi: superfície com contorno fino e o canto de
+/// baixo, do lado dela, menos redondo (a "cauda").
+private struct BolhaDaLumi: ViewModifier {
+    private var forma: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: 20, bottomLeadingRadius: 6,
+            bottomTrailingRadius: 20, topTrailingRadius: 20,
+            style: .continuous
+        )
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .background(Tema.superficie, in: forma)
+            .overlay { forma.strokeBorder(Tema.separador, lineWidth: 0.5) }
+    }
+}
+
+/// Uma resposta da Lumi. Acabada de chegar, o balão abre-se com mola a
+/// partir da Lumi, o texto escreve-se letra a letra (cada uma desvanece e
+/// assenta) e só depois chegam os cartões e as sugestões. As do histórico
+/// aparecem já inteiras; com "Reduzir movimento", também.
+private struct RespostaDaLumi<Extra: View>: View {
+    let texto: String
+    let viva: Bool
+    let aoAcabar: () -> Void
+    @ViewBuilder let extra: () -> Extra
+
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    @State private var progresso: Double
+    @State private var aberta: Bool
+    @State private var mostrarExtra: Bool
+
+    init(texto: String, viva: Bool, escrever: Bool, aoAcabar: @escaping () -> Void, @ViewBuilder extra: @escaping () -> Extra) {
+        self.texto = texto
+        self.viva = viva
+        self.aoAcabar = aoAcabar
+        self.extra = extra
+        _progresso = State(initialValue: escrever ? 0 : 1)
+        _aberta = State(initialValue: !escrever)
+        _mostrarExtra = State(initialValue: !escrever)
+    }
+
+    /// Rápido o bastante para não fazer esperar: ~70 letras por segundo,
+    /// nunca mais de 2 s.
+    private var duracao: Double { min(max(Double(texto.count) / 70, 0.35), 2) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .bottom, spacing: 8) {
+                MascoteLumi(humor: viva ? .contente : .parada, altura: 36)
+                Text(texto)
+                    .font(Tema.fonte(15))
+                    .foregroundStyle(Tema.tinta)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .textRenderer(EscritaDaLumi(progresso: progresso))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .modifier(BolhaDaLumi())
+                    .scaleEffect(aberta ? 1 : 0.4, anchor: .bottomLeading)
+                    .opacity(aberta ? 1 : 0)
+                Spacer(minLength: 24)
+            }
+            if mostrarExtra {
+                extra()
+                    .transition(.opacity.combined(with: .offset(y: 12)))
+            }
+        }
+        .task {
+            guard progresso < 1 else { return }
+            if reduzirMovimento {
+                progresso = 1; aberta = true; mostrarExtra = true
+                aoAcabar()
+                return
+            }
+            withAnimation(.spring(duration: 0.4, bounce: 0.35)) { aberta = true }
+            try? await Task.sleep(for: .seconds(0.12))
+            withAnimation(.linear(duration: duracao)) { progresso = 1 }
+            try? await Task.sleep(for: .seconds(duracao))
+            withAnimation(.spring(duration: 0.45, bounce: 0.2)) { mostrarExtra = true }
+            aoAcabar()
+        }
+    }
+}
+
+/// Desenha o texto até onde vai a escrita: cada letra aparece um pouco
+/// depois da anterior, a desvanecer e a subir 3 pt. O texto ocupa logo o
+/// lugar todo, por isso o balão não salta enquanto se escreve.
+private struct EscritaDaLumi: TextRenderer, Animatable {
+    var progresso: Double
+
+    var animatableData: Double {
+        get { progresso }
+        set { progresso = newValue }
+    }
+
+    func draw(layout: Text.Layout, in contexto: inout GraphicsContext) {
+        let letras = layout.flatMap { $0 }.flatMap { $0 }
+        guard progresso < 1 else {
+            for letra in letras { contexto.draw(letra) }
+            return
+        }
+        // Quantas letras estão a meio de aparecer ao mesmo tempo.
+        let janela = 8.0
+        let frente = progresso * (Double(letras.count) + janela)
+        for (i, letra) in letras.enumerated() {
+            let t = min(max((frente - Double(i)) / janela, 0), 1)
+            guard t > 0 else { break }
+            var copia = contexto
+            copia.opacity = t
+            copia.translateBy(x: 0, y: (1 - t) * 3)
+            copia.draw(letra)
+        }
     }
 }

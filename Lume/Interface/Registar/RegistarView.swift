@@ -1183,6 +1183,8 @@ struct RegistarView: View {
         self.proposta = nil
         contaEscolhida = nil
         guardadoAgora = Guardado(de: transacao)
+        // A Lumi, no canto, dá um salto contente.
+        NotificationCenter.default.post(name: .lumiCelebra, object: nil)
 
         let regras = RegrasDeGarantia.atuais
         let valorMinimo = Decimal(string: valorMinimoDeGarantiaTexto, locale: Locale(identifier: "en_US_POSIX"))

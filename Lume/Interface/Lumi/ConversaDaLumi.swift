@@ -37,7 +37,7 @@ final class ConversaDaLumi {
         guard !limpo.isEmpty, let motor, !aPensar else { return }
         acrescentar(MensagemDaLumi(autor: .pessoa, texto: limpo))
         aPensar = true
-        let resposta = await motor.responder(limpo, soRegras: sugestao)
+        let resposta = await comPausa { await motor.responder(limpo, soRegras: sugestao) }
         aPensar = false
         acrescentar(resposta)
     }
@@ -47,7 +47,7 @@ final class ConversaDaLumi {
         guard let motor, !aPensar else { return }
         acrescentar(MensagemDaLumi(autor: .pessoa, texto: texto))
         aPensar = true
-        let resposta = await motor.responder(a: intencao)
+        let resposta = await comPausa { await motor.responder(a: intencao) }
         aPensar = false
         acrescentar(resposta)
     }
@@ -120,6 +120,16 @@ final class ConversaDaLumi {
     }
 
     // MARK: - Ajudantes
+
+    /// Os pontos de "a escrever" ficam pelo menos um instante: uma resposta
+    /// instantânea fazia o balão piscar e parecia que nem tinha pensado.
+    private func comPausa(_ responder: () async -> MensagemDaLumi) async -> MensagemDaLumi {
+        let inicio = ContinuousClock.now
+        let resposta = await responder()
+        let falta = .milliseconds(850) - (ContinuousClock.now - inicio)
+        if falta > .zero { try? await Task.sleep(for: falta) }
+        return resposta
+    }
 
     private func cartao(_ mensagem: UUID, _ indice: Int) -> CartaoDaLumi? {
         guard let m = mensagens.first(where: { $0.id == mensagem }), m.cartoes.indices.contains(indice) else { return nil }

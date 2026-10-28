@@ -25,14 +25,26 @@ struct MascoteLumi: View {
     /// Muda a cada toque: a Lumi reage (ri, pisca o olho ou acena) e volta
     /// ao humor em que estava.
     var toque = 0
+    /// Uma expressão pedida de fora (a `LumiViva` combina-a com o movimento
+    /// do corpo). Muda o `id` para a repetir.
+    var expressao = Expressao()
+
+    /// Uma cara a fazer uma vez, por cima do humor em que está.
+    struct Expressao: Equatable {
+        enum Tipo: CaseIterable { case rir, piscarOlho, acenar, surpresa, tonta, olharDeLado, pensar, contente }
+        var id = 0
+        var tipo = Tipo.rir
+    }
 
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
     @State private var desenho = Desenho.neutro
     @State private var toqueVisto = 0
+    @State private var expressaoVista = 0
 
     private struct Estado: Equatable {
         var humor: Humor
         var toque: Int
+        var expressao: Expressao
     }
 
     var body: some View {
@@ -46,7 +58,7 @@ struct MascoteLumi: View {
         }
         .frame(width: altura * Self.proporcao, height: altura)
         .accessibilityHidden(true)
-        .task(id: Estado(humor: humor, toque: toque)) { await animar() }
+        .task(id: Estado(humor: humor, toque: toque, expressao: expressao)) { await animar() }
     }
 
     /// Largura ÷ altura dos desenhos.
@@ -77,6 +89,23 @@ struct MascoteLumi: View {
     ]
     private static let rir: [Passo] = [(.alegre, 0.3), (.riso, 0.5), (.alegre, 0.25), (.piscarOlho, 0.4), (.neutro, 0)]
 
+    /// As caras das expressões pedidas de fora.
+    private static func passos(_ tipo: Expressao.Tipo) -> [Passo] {
+        switch tipo {
+        case .rir: rir
+        case .piscarOlho: [(.alegre, 0.15), (.piscarOlho, 0.55), (.alegre, 0.2), (.neutro, 0)]
+        case .acenar: acenar
+        case .surpresa: [(.olhosFechados, 0.06), (.boca, 0.55), (.alegre, 0.3), (.neutro, 0)]
+        case .tonta: [
+            (.olhosFechados, 0.15), (.meioPiscar, 0.1), (.olhosFechados, 0.15), (.meioPiscar, 0.1),
+            (.boca, 0.35), (.riso, 0.45), (.alegre, 0.3), (.neutro, 0),
+        ]
+        case .olharDeLado: [(.bracoAMeio, 0.35), (.bracoEmBaixo, 0.5), (.meioPiscar, 0.05), (.neutro, 0)]
+        case .pensar: [(.maoNaCara, 0.8), (.piscarComMao, 0.22), (.maoNaCara, 0.5), (.neutro, 0)]
+        case .contente: [(.alegre, 0.4), (.riso, 0.45), (.alegre, 0.3), (.piscarOlho, 0.35), (.neutro, 0)]
+        }
+    }
+
     /// As reações a um toque, para não ser sempre igual.
     private static let reacoes: [[Passo]] = [
         [(.riso, 0.55), (.alegre, 0.3), (.neutro, 0)],
@@ -90,6 +119,12 @@ struct MascoteLumi: View {
             desenho = humor == .contente ? .alegre : (humor == .aPensar ? .maoNaCara : .neutro)
             if toque != toqueVisto { toqueVisto = toque; desenho = .alegre }
             return
+        }
+        if expressao.id != expressaoVista {
+            expressaoVista = expressao.id
+            await tocar(Self.passos(expressao.tipo))
+            guard !Task.isCancelled else { return }
+            if humor == .ola || humor == .contente { await repousar(); return }
         }
         if toque != toqueVisto {
             toqueVisto = toque
@@ -222,7 +257,7 @@ struct MascoteInterativa: View {
             }
             .frame(minHeight: 56, alignment: .bottom)
 
-            MascoteLumi(humor: humor, altura: altura, toque: toques)
+            LumiViva(humor: humor, altura: altura, toque: toques)
                 .background(alignment: .bottom) {
                     // A sombra no chão: assenta-a, como um objeto a sério.
                     Ellipse()

@@ -103,6 +103,16 @@ struct IconeDourado: View {
         "airplane.fill": "IconeCategoria-viagens",
         "briefcase.fill": "IconeCategoria-trabalho",
         "briefcase": "IconeCategoria-trabalho",
+        // Objetivos, garantias e documentos.
+        "target": "IconeObjetivo",
+        "gift.fill": "IconePresente",
+        "gift": "IconePresente",
+        "graduationcap.fill": "IconeEstudos",
+        "graduationcap": "IconeEstudos",
+        "shield.lefthalf.filled": "IconeGarantias",
+        "checkmark.shield.fill": "IconeGarantias",
+        "doc.text.magnifyingglass": "IconeDocumentos",
+        "folder.fill": "IconeDocumentos",
         "ellipsis": "IconeCategoria-outras",
         "ellipsis.circle.fill": "IconeCategoria-outras",
     ]
