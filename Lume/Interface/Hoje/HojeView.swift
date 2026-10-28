@@ -48,12 +48,10 @@ struct HojeView: View {
                     .entrada(0)
                 cartaoDoMes
                     .entrada(1)
-                registoRapido
-                    .entrada(2)
                 notaDoRitmo
-                    .entrada(3)
+                    .entrada(2)
                 paraTi
-                    .entrada(4)
+                    .entrada(3)
                 primeirosPassos
                     .entrada(4)
                 limites
@@ -373,60 +371,6 @@ struct HojeView: View {
     /// Dentro do limite = gasto do mês abaixo do ritmo ideal (a mesma regra do widget).
     private func dentroDoLimite(_ dia: CalculadoraDoDia.Dia) -> Bool {
         (dia.gastoDoMes as NSDecimalNumber).doubleValue <= ritmoIdealDeHoje
-    }
-
-    // MARK: - Registo rápido
-
-    /// Um atalho para o registo, com o aspeto de um campo: "O que gastaste?"
-    /// à esquerda, voz e talão à direita. Eram três blocos iguais
-    /// ("Escrever · Falar · Talão") que pareciam uma segunda barra de
-    /// separadores e competiam com o número do dia; assim lê-se como uma só
-    /// ação — registar — e o modo é um detalhe.
-    private var registoRapido: some View {
-        HStack(spacing: 6) {
-            Button { aoRegistar(.texto) } label: {
-                HStack(spacing: 10) {
-                    IconeDeTexto(tamanho: 15)
-                        .textoDourado()
-                        .accessibilityHidden(true)
-                    Text("O que gastaste?")
-                        .font(Tema.fonte(15))
-                        .foregroundStyle(Tema.tintaSuave)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(EscalaAoTocar())
-            .accessibilityLabel("Registar por texto")
-            .accessibilityHint("Abre o Registar para escreveres uma despesa ou receita")
-
-            botaoDeModo("mic", rotulo: String(localized: "Registar por voz")) { aoRegistar(.voz) }
-            botaoDeModo("camera", rotulo: String(localized: "Fotografar talão")) { aoRegistar(.talao) }
-        }
-        // Cápsula de 52 pt (raio 26) com círculos de 40 (raio 20) a 6 pt da
-        // borda: concêntricos com a curva da ponta.
-        .padding(.leading, 20)
-        .padding(.trailing, 4)
-        .cartao(raio: 26)
-    }
-
-    /// Os atalhos de voz e talão: ícone dourado num círculo de 40 pt,
-    /// com 44 pt de alvo.
-    private func botaoDeModo(_ simbolo: String, rotulo: String, acao: @escaping () -> Void) -> some View {
-        Button(action: acao) {
-            Image(systemName: simbolo)
-                .font(.system(size: 15, weight: .semibold))
-                .textoDourado()
-                .frame(width: 40, height: 40)
-                .background(Tema.bege, in: Circle())
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-        }
-        .buttonStyle(EscalaAoTocar())
-        .accessibilityLabel(rotulo)
     }
 
     // MARK: - Primeiros passos
