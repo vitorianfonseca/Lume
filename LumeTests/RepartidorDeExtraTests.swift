@@ -35,6 +35,29 @@ struct RepartidorDeExtraTests {
         #expect(soma(partes) == 10)
     }
 
+    @Test("Uma categoria quase no limite não leva o dinheiro todo")
+    func quaseNoLimiteNaoLevaTudo() {
+        let partes = RepartidorDeExtra.propor(
+            valor: 10,
+            categorias: [
+                .init(nome: "Supermercado", base: 250, limite: 250, gasto: 240),
+                .init(nome: "Lazer", base: 100, limite: 100, gasto: 10),
+            ],
+            metas: [], hoje: hoje, calendario: calendario
+        )
+        #expect(partes.first { $0.destino == .categoria("Supermercado") }?.motivo == .quaseNoLimite)
+        #expect((partes.first { $0.destino == .categoria("Lazer") }?.valor ?? 0) > 0)
+        #expect(soma(partes) == 10)
+    }
+
+    @Test("O resto vai no máximo para as três categorias com mais plano, não aos cêntimos por todas")
+    func noMaximoTres() {
+        let categorias = (1...8).map { RepartidorDeExtra.CategoriaDoMes(nome: "C\($0)", base: Decimal($0 * 10), limite: Decimal($0 * 10), gasto: 0) }
+        let partes = RepartidorDeExtra.propor(valor: 10, categorias: categorias, metas: [], hoje: hoje, calendario: calendario)
+        #expect(Set(partes.map(\.destino)) == [.categoria("C8"), .categoria("C7"), .categoria("C6")])
+        #expect(soma(partes) == 10)
+    }
+
     @Test("Sem limites nem metas, tudo fica de folga")
     func tudoFolga() {
         let partes = RepartidorDeExtra.propor(valor: 10, categorias: [], metas: [], hoje: hoje, calendario: calendario)

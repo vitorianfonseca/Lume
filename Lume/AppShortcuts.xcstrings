@@ -1,6 +1,18 @@
 {
   "sourceLanguage": "pt-PT",
   "strings": {
+    "Abrir a Lumi no ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Open Lumi in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Apontar um gasto no ${applicationName}": {
       "localizations": {
         "en": {
@@ -8,6 +20,18 @@
             "state": "translated",
             "values": [
               "Note a purchase in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Pergunta à Lumi no ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ask Lumi in ${applicationName}"
             ]
           }
         }

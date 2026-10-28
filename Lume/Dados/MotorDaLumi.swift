@@ -162,7 +162,7 @@ final class MotorDaLumi {
     private func cancelar(_ nome: String?) -> MensagemDaLumi {
         let ativas = recorrentes().filter(\.ativa)
         guard let nome, let recorrente = ativas.first(where: { $0.nome == nome }) else {
-            let subscricoes = ativas.filter(\.eSubscricao)
+            let subscricoes = ativas.filter { $0.eSubscricao || $0.categoria?.nome == "Subscrições" }
             guard !subscricoes.isEmpty else {
                 return lumi(String(localized: "Ainda não tens subscrições registadas. Marca-as em Perfil → Contas fixas e eu ajudo-te a cancelar."))
             }
@@ -298,7 +298,10 @@ final class MotorDaLumi {
             categorias: categoriasGuardadas().map { .init(nome: $0.nome, limite: $0.limite(em: agora, calendario: calendario)) },
             recorrentes: recorrentes().map { r in
                 .init(
-                    id: r.id, nome: r.nome, valor: r.valor, ativa: r.ativa, eSubscricao: r.eSubscricao,
+                    // Também conta como subscrição o que está na categoria Subscrições,
+                    // mesmo que não se tenha marcado à mão.
+                    id: r.id, nome: r.nome, valor: r.valor, ativa: r.ativa,
+                    eSubscricao: r.eSubscricao || r.categoria?.nome == "Subscrições",
                     fimDaFidelizacao: r.fimDaFidelizacao, ultimaPerguntaDeUso: r.ultimaPerguntaDeUso,
                     pagamentos: (r.pagamentos ?? []).sorted { $0.data < $1.data }.map(\.valor)
                 )

@@ -72,6 +72,8 @@ struct RegistarView: View {
     @State private var mostrarEdicaoDoTalao = false
     @State private var mostrarGuardado = false
     @State private var receitaParaDividir: ValorParaDividir?
+    /// Dinheiro que entra com o mês já dividido: a Lumi reparte-o por cima.
+    @State private var receitaParaALumi: ValorParaDividir?
     @State private var toquesNosExemplos = 0
     /// Só na primeira vez que se vê este ecrã nesta sessão — a app abre aqui.
     @State private var mostrarBanner = true
@@ -209,6 +211,12 @@ struct RegistarView: View {
         }
         .sheet(item: $receitaParaDividir) { receita in
             DividirRendimentoView(valor: receita.valor)
+        }
+        .fullScreenCover(item: $receitaParaALumi) { receita in
+            LumiView(pedidoInicial: (
+                .repartir(receita.valor),
+                String(localized: "Recebi \(FormatadorDeMoeda.texto(receita.valor)). Reparte por mim.")
+            ))
         }
         .sheet(item: $transacaoParaGarantia) { transacao in
             SugerirGarantiaView(transacao: transacao)
@@ -1103,9 +1111,16 @@ struct RegistarView: View {
 
     private func guardar() {
         guard let proposta else { return }
-        // Recebeste dinheiro: propõe logo dividi-lo pelas categorias.
+        // Recebeste dinheiro: propõe logo dividi-lo pelas categorias. Se o
+        // mês já está dividido, é dinheiro extra — a Lumi reparte-o por cima
+        // dos limites, sem desfazer a divisão do início do mês.
         if proposta.tipo == .receita, proposta.valor > .zero {
-            receitaParaDividir = ValorParaDividir(valor: proposta.valor)
+            let mesJaDividido = categorias.contains { ($0.orcamentoMensal ?? .zero) > .zero }
+            if mesJaDividido, LojaDaLume.partilhada.pode(.lumi) {
+                receitaParaALumi = ValorParaDividir(valor: proposta.valor)
+            } else {
+                receitaParaDividir = ValorParaDividir(valor: proposta.valor)
+            }
         }
         let transacao = viewModel.confirmar(
             proposta,

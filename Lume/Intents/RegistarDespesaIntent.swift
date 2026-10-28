@@ -81,6 +81,21 @@ struct RegistarPorVozIntent: AppIntent {
     }
 }
 
+/// Abre a conversa com a Lumi.
+struct PerguntarALumiIntent: AppIntent {
+    static let title: LocalizedStringResource = "Perguntar à Lumi"
+    static let description = IntentDescription("Abre a Lumi, a assistente da Lume, para perguntares onde gastas mais, onde poupar ou o que fazer ao dinheiro que entrou.")
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if let endereco = URL(string: "lume://lumi") {
+            await UIApplication.shared.open(endereco)
+        }
+        return .result()
+    }
+}
+
 /// As frases que a Siri reconhece sem configurar nada.
 struct AtalhosDaLume: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
@@ -102,6 +117,15 @@ struct AtalhosDaLume: AppShortcutsProvider {
             ],
             shortTitle: "Registar por voz",
             systemImageName: "mic.fill"
+        )
+        AppShortcut(
+            intent: PerguntarALumiIntent(),
+            phrases: [
+                "Pergunta à Lumi no \(.applicationName)",
+                "Abrir a Lumi no \(.applicationName)",
+            ],
+            shortTitle: "Perguntar à Lumi",
+            systemImageName: "bubble.left.and.text.bubble.right"
         )
     }
 }

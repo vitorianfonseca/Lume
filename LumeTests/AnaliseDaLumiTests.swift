@@ -78,6 +78,22 @@ struct AnaliseDaLumiTests {
         #expect(AnaliseDaLumi.poupancas(f).contains(.subiu(categoria: "Lazer", atual: 140, media: 100)))
     }
 
+    @Test("A média só conta os meses em que já havia registos — sem histórico não há subida")
+    func mediaSoComHistorico() {
+        let f = fotografia(movimentos: [
+            despesa("100", "Casa", data(2026, 9, 5)),
+            despesa("700", "Casa", data(2026, 10, 5)),
+        ])
+        #expect(!AnaliseDaLumi.poupancas(f).contains { if case .subiu = $0 { true } else { false } })
+
+        let comHistorico = fotografia(movimentos: [
+            despesa("100", "Lazer", data(2026, 8, 5)),
+            despesa("100", "Lazer", data(2026, 9, 5)),
+            despesa("150", "Lazer", data(2026, 10, 5)),
+        ])
+        #expect(AnaliseDaLumi.poupancas(comHistorico).contains(.subiu(categoria: "Lazer", atual: 150, media: 100)))
+    }
+
     @Test("Subscrição que subiu de preço fica a rever")
     func subscricaoSubiu() {
         let netflix = AnaliseDaLumi.RecorrenteF(

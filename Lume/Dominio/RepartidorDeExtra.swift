@@ -69,10 +69,16 @@ nonisolated enum RepartidorDeExtra {
             dar(.categoria(nome), excesso, .tapaExcesso(excesso))
         }
 
-        // 2. Folga para o que está a 90% ou mais: até 10% da base.
+        // 2. Folga para o que está a 90% ou mais: até 10% da base, e no
+        //    total nunca mais de metade do que sobra — o resto do plano
+        //    também conta.
+        var paraQuase = centimos(restante / 2, .down)
         for c in categorias {
-            guard let limite = c.limite, limite > .zero, c.gasto <= limite, c.gasto >= limite * Decimal(string: "0.9")! else { continue }
-            dar(.categoria(c.nome), (c.base ?? limite) / 10, .quaseNoLimite)
+            guard paraQuase > .zero, let limite = c.limite, limite > .zero, c.gasto <= limite,
+                  c.gasto >= limite * Decimal(string: "0.9")! else { continue }
+            let quanto = min(centimos((c.base ?? limite) / 10, .down), paraQuase)
+            paraQuase -= quanto
+            dar(.categoria(c.nome), quanto, .quaseNoLimite)
         }
 
         // 3. Metas com prazo: até metade do que sobra, sem passar do que
@@ -91,8 +97,13 @@ nonisolated enum RepartidorDeExtra {
             }
         }
 
-        // 4. O resto na proporção da divisão do início do mês.
-        let comBase = categorias.filter { ($0.base ?? .zero) > .zero }
+        // 4. O resto na proporção da divisão do início do mês, entre as três
+        //    categorias com mais plano — cêntimos espalhados por todas não
+        //    ajudam ninguém.
+        let comBase = Array(categorias
+            .filter { ($0.base ?? .zero) > .zero }
+            .sorted { ($0.base ?? 0) > ($1.base ?? 0) }
+            .prefix(3))
         let totalDasBases = comBase.reduce(Decimal.zero) { $0 + ($1.base ?? .zero) }
         if restante > .zero, totalDasBases > .zero {
             let aRepartir = restante

@@ -18,6 +18,7 @@ struct RaizView: View {
     @State private var abrirRendimento = false
     @State private var abrirPerfil = false
     @State private var abrirPlus = false
+    @State private var abrirLumi = false
     /// Ao mudar a moeda no Perfil, os ecrãs voltam a desenhar-se com ela.
     @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var codigoDaMoeda = ""
     @State private var estadoDoDescobrir = EstadoDoDescobrir()
@@ -160,6 +161,7 @@ struct RaizView: View {
                     },
                     aoPlanear: { irPara(.planear) },
                     aoAbrirPerfil: { abrirPerfil = true },
+                    aoAbrirLumi: { abrirLumi = true },
                     aoAbrirDescobrir: { tema in
                         estadoDoDescobrir.temaPedido = tema
                         irPara(.descobrir)
@@ -198,6 +200,7 @@ struct RaizView: View {
             }
         }
         .sheet(isPresented: $abrirPlus) { AssinaturaView() }
+        .fullScreenCover(isPresented: $abrirLumi) { LumiView() }
         .sheet(isPresented: $abrirPerfil, onDismiss: { abrirRendimento = false }) {
             DefinicoesView(abrirRendimento: $abrirRendimento, aoFechar: { abrirPerfil = false })
                 .environment(estadoDoDescobrir)
@@ -294,7 +297,7 @@ struct RaizView: View {
     }
 
     /// As ligações do widget e do Centro de Controlo: lume://registar/voz,
-    /// lume://movimentos, lume://planear, lume://descobrir, lume://plus, lume://resumo.
+    /// lume://movimentos, lume://planear, lume://descobrir, lume://plus, lume://lumi, lume://resumo.
     private func abrir(_ url: URL) {
         guard url.scheme == "lume" else { return }
         let destino = url.host() ?? ""
@@ -320,6 +323,7 @@ struct RaizView: View {
                 irPara(.resumo)
                 abrirPerfil = true
             case "plus": abrirPlus = true
+            case "lumi": abrirLumi = true
             default: irPara(.resumo)
             }
         }

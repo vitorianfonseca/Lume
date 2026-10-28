@@ -127,12 +127,16 @@ nonisolated enum AnaliseDaLumi {
             if gasto > limite { sinais.append(.acimaDoLimite(categoria: categoria.nome, excesso: gasto - limite)) }
         }
 
-        // Média dos três meses completos anteriores.
-        let anteriores = (1...3).map { recuar(ano: ano, mes: mes, meses: $0) }
-        for (nome, atual) in porCategoria where !nome.isEmpty {
+        // Média dos meses completos anteriores (até três) em que já havia
+        // registos: meses antes de a pessoa usar a Lume não contam como zero.
+        // Com menos de dois meses de histórico, ainda não há "subida".
+        let anteriores = (1...3)
+            .map { recuar(ano: ano, mes: mes, meses: $0) }
+            .filter { !despesas(f, ano: $0.ano, mes: $0.mes).isEmpty }
+        for (nome, atual) in porCategoria where !nome.isEmpty && anteriores.count >= 2 {
             let media = anteriores
                 .map { soma(despesas(f, ano: $0.ano, mes: $0.mes).filter { $0.categoria == nome }) }
-                .reduce(Decimal.zero, +) / 3
+                .reduce(Decimal.zero, +) / Decimal(anteriores.count)
             guard media > .zero else { continue }
             if atual > media * Decimal(string: "1.2")!, atual - media >= 15,
                !sinais.contains(where: { if case .acimaDoLimite(nome, _) = $0 { true } else { false } }) {

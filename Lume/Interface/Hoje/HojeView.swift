@@ -20,6 +20,7 @@ struct HojeView: View {
     var aoRegistar: (ModoDeRegisto) -> Void = { _ in }
     var aoPlanear: () -> Void = {}
     var aoAbrirPerfil: () -> Void = {}
+    var aoAbrirLumi: () -> Void = {}
     var aoAbrirDescobrir: (TemaDoDescobrir) -> Void = { _ in }
     @AppStorage("nomeDePerfil") private var nomeDePerfil = DefinicoesView.nomePorOmissao
     @AppStorage("fotoDePerfil") private var fotoDePerfilData = Data()
@@ -99,6 +100,12 @@ struct HojeView: View {
         // o cartão já não repete o mês. No canto, o avatar abre o Perfil
         // (que saiu da barra para dar lugar ao Descobrir).
         CabecalhoDeEcra(legenda: dataDoCabecalho, titulo: "O teu mês") {
+            Button(action: aoAbrirLumi) {
+                MarcaDaLumi(lado: 42)
+            }
+            .buttonStyle(EscalaAoTocar())
+            .accessibilityLabel("Lumi, a tua assistente")
+            .padding(.trailing, 4)
             Button(action: aoAbrirPerfil) {
                 Group {
                     if let foto = UIImage(data: fotoDePerfilData) {
