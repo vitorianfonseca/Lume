@@ -6563,7 +6563,14 @@
       }
     },
     "Humores": {
-      "extractionState": "manual"
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moods"
+          }
+        }
+      }
     },
     "Há alguma coisa diferente este mês?": {
       "localizations": {
