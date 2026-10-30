@@ -271,11 +271,15 @@ private struct MovimentosDaContaView: View {
 
 /// Carrossel reutilizável dos cartões (Perfil → Contas e carteiras).
 struct CarrosselDeContas: View {
+    /// Com isto, tocar num cartão (ou em "Mudar o design") abre a escolha
+    /// do desenho dessa conta.
+    var aoEditar: ((Conta) -> Void)?
+
     @Query(sort: \Conta.nome) private var contas: [Conta]
     @State private var selecionada: PersistentIdentifier?
 
     var body: some View {
-        CarrosselDeCartoes(contas: contas.ordenadasPorPrincipal, selecionada: $selecionada)
+        CarrosselDeCartoes(contas: contas.ordenadasPorPrincipal, selecionada: $selecionada, aoEditar: aoEditar)
     }
 }
 
@@ -285,6 +289,7 @@ struct CarrosselDeContas: View {
 private struct CarrosselDeCartoes: View {
     let contas: [Conta]
     @Binding var selecionada: PersistentIdentifier?
+    var aoEditar: ((Conta) -> Void)?
 
     /// Quanto do próximo cartão fica à vista.
     private let espreitadela: CGFloat = 28
@@ -299,6 +304,9 @@ private struct CarrosselDeCartoes: View {
                 HStack(spacing: 12) {
                     ForEach(contas) { conta in
                         CartaoDeConta(conta: conta)
+                            .contentShape(Rectangle())
+                            .onTapGesture { aoEditar?(conta) }
+                            .accessibilityAction(named: Text("Mudar o design")) { aoEditar?(conta) }
                             .containerRelativeFrame(.horizontal) { largura, _ in
                                 contas.count > 1 ? max(largura - espreitadela, 0) : largura
                             }
@@ -317,6 +325,19 @@ private struct CarrosselDeCartoes: View {
 
             if contas.count > 1 {
                 pontos
+            }
+            if let aoEditar, let conta = contas.first(where: { $0.persistentModelID == atual }) {
+                Button { aoEditar(conta) } label: {
+                    Label("Mudar o design", systemImage: "paintbrush")
+                        .font(Tema.fonte(14, .semibold))
+                        .foregroundStyle(Tema.ouro)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 40)
+                        .background(Tema.cafe, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(EscalaAoTocar())
+                .padding(.top, 6)
             }
         }
         // Um toque leve a cada cartão que assenta.

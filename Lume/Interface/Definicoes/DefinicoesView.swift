@@ -705,7 +705,8 @@ private struct ContasECarteirasView: View {
 
     var body: some View {
         PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Contas e carteiras") {
-            CarrosselDeContas()
+            // Tocar no cartão (ou em "Mudar o design") escolhe o desenho.
+            CarrosselDeContas(aoEditar: { contaAMudar = $0 })
                 .padding(.horizontal, -Tema.margemDoEcra)
 
             // O resumo de cada conta (recebido, gasto, movimentos) vive no
@@ -772,7 +773,7 @@ private struct ContasECarteirasView: View {
 
             BotaoLume(titulo: "Adicionar conta", simbolo: "plus", estilo: .secundario) { mostrarNovaConta = true }
 
-            Text("Toca numa conta para a tornares principal: é a conta usada nos novos registos. Mantém o dedo numa conta para mudar o design do cartão ou a eliminar.")
+            Text("Toca num cartão para mudar o design. Toca numa conta da lista para a tornares principal: é a conta usada nos novos registos. Mantém o dedo numa conta para a eliminar.")
                 .font(Tema.fonte(12))
                 .foregroundStyle(Tema.tintaSuave)
         }

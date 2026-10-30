@@ -34,29 +34,17 @@ extension AnyTransition {
     }
 }
 
-/// A primeira vez que um ecrã aparece, o conteúdo entra em cascata:
-/// cada bloco desvanece e sobe 10 pt, um pouco depois do anterior.
-/// Só na primeira vez — ao voltar ao separador, já lá está.
+/// Os ecrãs aparecem já no sítio, sem cascata: ela não gostou de ver o
+/// conteúdo a entrar aos bocados ao abrir uma página pela primeira vez.
+/// O modificador fica (é usado em todo o lado) mas não anima nada.
 private struct Entrada: ViewModifier {
     let ordem: Int
-    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
-    @State private var visivel = false
 
-    func body(content: Content) -> some View {
-        content
-            .opacity(visivel || reduzirMovimento ? 1 : 0)
-            .offset(y: visivel || reduzirMovimento ? 0 : 10)
-            .onAppear {
-                guard !visivel else { return }
-                // A cascata nunca passa de ~0,3 s, mesmo com muitos blocos.
-                let atraso = Double(min(ordem, 8)) * Tema.Movimento.cascata
-                withAnimation(.smooth(duration: 0.45).delay(atraso)) { visivel = true }
-            }
-    }
+    func body(content: Content) -> some View { content }
 }
 
 extension View {
-    /// Entrada em cascata ao aparecer pela primeira vez (`ordem` 0, 1, 2…).
+    /// A ordem do bloco no ecrã (`ordem` 0, 1, 2…). Já não anima.
     func entrada(_ ordem: Int = 0) -> some View {
         modifier(Entrada(ordem: ordem))
     }

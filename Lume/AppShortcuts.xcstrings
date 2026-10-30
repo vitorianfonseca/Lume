@@ -1,85 +1,120 @@
 {
-  "sourceLanguage": "pt-PT",
-  "strings": {
-    "Abrir a Lumi no ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+  "sourceLanguage" : "pt-PT",
+  "strings" : {
+    "Abrir a Lumi no ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
               "Open Lumi in ${applicationName}"
             ]
           }
         }
       }
     },
-    "Apontar um gasto no ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+    "Apontar um gasto no ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
               "Note a purchase in ${applicationName}"
             ]
           }
         }
       }
     },
-    "Pergunta à Lumi no ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+    "Pergunta à Lumi no ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
               "Ask Lumi in ${applicationName}"
             ]
           }
-        }
-      }
-    },
-    "Regista por voz no ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Log by voice in ${applicationName}"
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Pergunta à Lumi no ${applicationName}",
+              "Abrir a Lumi no ${applicationName}"
             ]
           }
         }
       }
     },
-    "Regista uma despesa no ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+    "Regista por voz no ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
+              "Log by voice in ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Regista por voz no ${applicationName}",
+              "Registar por voz no ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Regista uma despesa no ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "needs_review",
+            "values" : [
               "Log an expense in ${applicationName}",
               "Add an expense in ${applicationName}"
             ]
           }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Regista uma despesa no ${applicationName}",
+              "Registar despesa no ${applicationName}",
+              "Apontar um gasto no ${applicationName}"
+            ]
+          }
         }
       }
     },
-    "Registar despesa no ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+    "Registar despesa no ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
               "Add expense in ${applicationName}"
             ]
           }
         }
       }
     },
-    "Registar por voz no ${applicationName}": {
-      "localizations": {
-        "en": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
+    "Registar por voz no ${applicationName}" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
               "Add by voice in ${applicationName}"
             ]
           }
@@ -87,5 +122,5 @@
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

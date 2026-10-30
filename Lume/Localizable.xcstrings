@@ -1970,6 +1970,7 @@
       }
     },
     "Abre o Registar para escreveres uma despesa ou receita" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13578,6 +13579,7 @@
       }
     },
     "Registar por texto" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
