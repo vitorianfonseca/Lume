@@ -24,396 +24,6 @@
         }
       }
     },
-    "%@ € no total · %@ € de juros" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "€%@ in total · €%@ in interest"
-          }
-        }
-      }
-    },
-    "%@ abaixo do ideal até hoje" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ below the ideal so far"
-          }
-        }
-      }
-    },
-    "%@ acima do ideal. Abranda um pouco." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ above the ideal. Slow down a little."
-          }
-        }
-      }
-    },
-    "%@. %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@. %2$@"
-          }
-        }
-      }
-    },
-    "%lld fracionados ao mesmo tempo: pesam como um crédito." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld instalment plans at once: together they weigh like a loan."
-          }
-        }
-      }
-    },
-    "A barra mostra quanto já usaste do teto e quanto falta em despesas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The bar shows how much of the cap you've used and how much is left in expenses."
-          }
-        }
-      }
-    },
-    "A conta é opcional. Podes criá-la mais tarde." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An account is optional. You can create one later."
-          }
-        }
-      }
-    },
-    "A data de fim" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The end date"
-          }
-        }
-      }
-    },
-    "A explicação precisa do Apple Intelligence ativo." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The explanation needs Apple Intelligence turned on."
-          }
-        }
-      }
-    },
-    "A idade vem da data de nascimento do questionário de Apoios. O resultado é uma estimativa." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your age comes from the date of birth in the benefits questionnaire. The result is an estimate."
-          }
-        }
-      }
-    },
-    "A Lume avisa-te 30 dias antes: boa altura para comparar e negociar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lume reminds you 30 days before: a good time to compare and negotiate."
-          }
-        }
-      }
-    },
-    "A Lume avisa-te antes de a garantia acabar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lume reminds you before the warranty ends."
-          }
-        }
-      }
-    },
-    "A Lume lembra-te um dia antes de cada pagamento." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lume reminds you a day before each payment."
-          }
-        }
-      }
-    },
-    "A Lume pede Face ID ou o código do iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lume asks for Face ID or your iPhone passcode."
-          }
-        }
-      }
-    },
-    "A pesquisa na internet usa o Claude, da Anthropic. Basta ligá-lo uma vez, com a tua chave." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The web search uses Claude, by Anthropic. Connect it once with your key."
-          }
-        }
-      }
-    },
-    "A prestação não inclui seguros nem comissões. Compara sempre a TAEG das propostas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The payment doesn't include insurance or fees. Always compare the APR of each offer."
-          }
-        }
-      }
-    },
-    "À tua medida" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Made for you"
-          }
-        }
-      }
-    },
-    "Abre a Lume já a ouvir." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens Lume already listening."
-          }
-        }
-      }
-    },
-    "Abre os movimentos do mês dessa categoria." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens that category's transactions for the month."
-          }
-        }
-      }
-    },
-    "Acionar a garantia" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claiming the warranty"
-          }
-        }
-      }
-    },
-    "Ainda nada confirmado" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing confirmed yet"
-          }
-        }
-      }
-    },
-    "Ainda não se aplica, mas pode vir a aplicar-se." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doesn't apply yet, but it may later."
-          }
-        }
-      }
-    },
-    "Ainda não tens contas fixas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No bills yet"
-          }
-        }
-      }
-    },
-    "Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses. Não há volta a dar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletes transactions, bills, categories, accounts, goals, debts, Discover answers and monthly settings. This can't be undone."
-          }
-        }
-      }
-    },
-    "Aparece com o primeiro movimento de %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows up with the first transaction in %@."
-          }
-        }
-      }
-    },
-    "Aparecem quando um mês com movimentos chegar ao fim." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "They show up when a month with transactions ends."
-          }
-        }
-      }
-    },
-    "As autorizações geres nas Definições do iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage permissions in the iPhone's Settings."
-          }
-        }
-      }
-    },
-    "As contas fixas ativas saem logo do cálculo do número diário." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active bills come straight out of the daily amount."
-          }
-        }
-      }
-    },
-    "As conversas só existem neste iPhone. Podes mudar-lhes o nome, arquivá-las ou apagá-las no menu." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chats only exist on this iPhone. You can rename, archive or delete them from the menu."
-          }
-        }
-      }
-    },
-    "As ferramentas que vão mais longe." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The tools that go further."
-          }
-        }
-      }
-    },
-    "As respostas ficam só no teu iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your answers stay on your iPhone."
-          }
-        }
-      }
-    },
-    "As respostas não saem do teu iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your answers never leave your iPhone."
-          }
-        }
-      }
-    },
-    "As verificações vistas descem para o fim. Toca em \"Desfazer\" para voltar a abrir." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checks you've done move to the end. Tap \"Undo\" to reopen them."
-          }
-        }
-      }
-    },
-    "Aviso 30 dias antes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reminder 30 days before"
-          }
-        }
-      }
-    },
-    "Aviso antes do fim" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reminder before it ends"
-          }
-        }
-      }
-    },
-    "Aviso na véspera" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reminder the day before"
-          }
-        }
-      }
-    },
-    "Cada consulta fica aqui, com o preço." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each lookup stays here, with the price."
-          }
-        }
-      }
-    },
-    "Cada uma leva poucos minutos. Segue os passos e marca \"Já verifiquei\" ou \"Não se aplica\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each takes a few minutes. Follow the steps and mark \"I've checked\" or \"Doesn't apply\"."
-          }
-        }
-      }
-    },
-    "Cadeado" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lock"
-          }
-        }
-      }
-    },
     "“café 1,20”" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -421,496 +31,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“coffee 1.20”"
-          }
-        }
-      }
-    },
-    "Código próprio" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lume passcode"
-          }
-        }
-      }
-    },
-    "Com o Apple Intelligence ativo, a Lume diz-te o que o documento diz e o que tens de fazer." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With Apple Intelligence on, Lume tells you what the document says and what you need to do."
-          }
-        }
-      }
-    },
-    "Com o Claude" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With Claude"
-          }
-        }
-      }
-    },
-    "Com os teus dados" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With your data"
-          }
-        }
-      }
-    },
-    "Com os teus dados. Nada muda sem confirmares." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With your data. Nothing changes until you confirm."
-          }
-        }
-      }
-    },
-    "Com um código da Lume definido, é ele a reserva do Face ID, não o código do iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With a Lume passcode set, it's the Face ID fallback instead of your iPhone passcode."
-          }
-        }
-      }
-    },
-    "Com uma chave em Perfil → Inteligência, podes pedir uma explicação melhor ao Claude." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With a key in Profile → Intelligence, you can ask Claude for a better explanation."
-          }
-        }
-      }
-    },
-    "Compara o líquido por ano nos dois regimes, com a faturação e as despesas que indicares. A seta marca o que fica com mais." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compares the yearly net income under both regimes, with the revenue and expenses you enter. The arrow marks the one that leaves you more."
-          }
-        }
-      }
-    },
-    "Compara preços" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compares prices"
-          }
-        }
-      }
-    },
-    "Contacta a loja o quanto antes, com o talão." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact the store as soon as possible, with the receipt."
-          }
-        }
-      }
-    },
-    "Contacta a loja ou o fabricante o quanto antes, com o talão e a descrição do problema." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact the store or manufacturer as soon as possible, with the receipt and a description of the problem."
-          }
-        }
-      }
-    },
-    "Continuam no Planear, em \"Editar limites\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "They're still in Plan, under \"Edit limits\"."
-          }
-        }
-      }
-    },
-    "Conversas no iPhone" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chats on your iPhone"
-          }
-        }
-      }
-    },
-    "Créditos, cartões, compras a prestações…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loans, cards, instalment purchases…"
-          }
-        }
-      }
-    },
-    "Cria, edita e elimina contas no Perfil, em Contas e carteiras." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create, edit and delete accounts in Profile, under Accounts and wallets."
-          }
-        }
-      }
-    },
-    "Cria-a em console.anthropic.com. Fica no Keychain deste iPhone e só sai nos pedidos ao Claude." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create it at console.anthropic.com. It stays in this iPhone's Keychain and only leaves in requests to Claude."
-          }
-        }
-      }
-    },
-    "Cria-as no Perfil, em Contas e carteiras." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create them in Profile, under Accounts and wallets."
-          }
-        }
-      }
-    },
-    "Custo ao teu mês" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cost to your month"
-          }
-        }
-      }
-    },
-    "Define um valor e uma data." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set an amount and a date."
-          }
-        }
-      }
-    },
-    "Demora alguns segundos." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Takes a few seconds."
-          }
-        }
-      }
-    },
-    "Depois de uma compra grande, nas categorias certas, a Lume sugere guardar a garantia." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "After a big purchase in the right categories, Lume suggests saving the warranty."
-          }
-        }
-      }
-    },
-    "Descontadas ao mês inteiro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taken from the whole month"
-          }
-        }
-      }
-    },
-    "Desliga \"Perguntar antes de executar\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn off \"Ask Before Running\"."
-          }
-        }
-      }
-    },
-    "Desliza os cartões. Os pontos dizem quantas contas tens." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Swipe the cards. The dots show how many accounts you have."
-          }
-        }
-      }
-    },
-    "Digitaliza aqui ou move documentos para cá." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scan here or move documents here."
-          }
-        }
-      }
-    },
-    "Dinheiro que pode estar à tua espera." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Money that may be waiting for you."
-          }
-        }
-      }
-    },
-    "Diz como a categoria conta nas deduções." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows how the category counts towards deductions."
-          }
-        }
-      }
-    },
-    "Diz o que gastaste. A gravação só é guardada depois de confirmares." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Say what you spent. The entry is only saved after you confirm."
-          }
-        }
-      }
-    },
-    "Dois avisos, nada mais." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Two reminders, nothing more."
-          }
-        }
-      }
-    },
-    "E encontro-o quando me pedires: «encontra a fatura da luz de março»." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And I find it when you ask: “find the March electricity bill”."
-          }
-        }
-      }
-    },
-    "É o limite mensal. Edita-o no Planear, em \"Editar limites\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It's the monthly limit. Edit it in Plan, under \"Edit limits\"."
-          }
-        }
-      }
-    },
-    "E vês quanto podes gastar por dia." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And see how much you can spend per day."
-          }
-        }
-      }
-    },
-    "Em Portugal tens direito a reparação, substituição, redução do preço ou devolução do dinheiro." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Portugal you're entitled to a repair, replacement, price reduction or refund."
-          }
-        }
-      }
-    },
-    "Em simples" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In plain words"
-          }
-        }
-      }
-    },
-    "Escolhe a conta onde recebes da atividade. A Lume vê o que entrou este ano e calcula quanto pôr de lado por mês para impostos e Segurança Social." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the account where you get paid for your work. Lume looks at what came in this year and works out how much to set aside each month for taxes and Social Security."
-          }
-        }
-      }
-    },
-    "Escolhe-a e a Lume calcula quanto pôr de lado." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose it and Lume works out how much to set aside."
-          }
-        }
-      }
-    },
-    "Este tema é sempre escuro." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This theme is always dark."
-          }
-        }
-      }
-    },
-    "Estimativa pela duração legal mínima (%lld meses), revista em %@. Confirma na loja; não é aconselhamento legal." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated from the minimum legal term (%1$lld months), reviewed %2$@. Check with the store; this isn't legal advice."
-          }
-        }
-      }
-    },
-    "Explicação automática. Confirma sempre no documento original." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic explanation. Always check the original document."
-          }
-        }
-      }
-    },
-    "Face ao mês passado" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compared to last month"
-          }
-        }
-      }
-    },
-    "Face ID sempre que voltas à app." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Face ID every time you return to the app."
-          }
-        }
-      }
-    },
-    "Falta 1 pergunta" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 question left"
-          }
-        }
-      }
-    },
-    "Falta a data de nascimento, no questionário de Apoios." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your date of birth is missing from the benefits questionnaire."
-          }
-        }
-      }
-    },
-    "Falta um passo, que aparece em cada linha." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One step left, shown on each line."
-          }
-        }
-      }
-    },
-    "Faltam %lld perguntas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld questions left"
-          }
-        }
-      }
-    },
-    "Faturas, contratos, apólices, extratos, IRS…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invoices, contracts, policies, statements, taxes…"
-          }
-        }
-      }
-    },
-    "Ficam só no teu iPhone. Quanto mais respondes, mais certo fica o resultado." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "They stay on your iPhone. The more you answer, the more accurate the result."
-          }
-        }
-      }
-    },
-    "Fotografa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Take a photo"
-          }
-        }
-      }
-    },
-    "Fotografa uma carta e percebe o que diz." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Take a photo of a letter and understand what it says."
           }
         }
       }
@@ -935,1242 +55,12 @@
         }
       }
     },
-    "Gerir contas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage accounts"
-          }
-        }
-      }
-    },
-    "Indica o email da tua conta." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter your account email."
-          }
-        }
-      }
-    },
-    "iPhone 15 Pro e seguintes. Sem Botão de Ação, diz \"Ei Siri, registar por voz no Lume\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone 15 Pro and later. Without an Action button, say \"Hey Siri, add by voice in Lume\"."
-          }
-        }
-      }
-    },
-    "Junta a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Lume's \"Add payment\" action, with Merchant, Amount and Card."
-          }
-        }
-      }
-    },
-    "Junta a data de fim da fidelização em Contas fixas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add the contract end date in Bills."
-          }
-        }
-      }
-    },
-    "Leio cada documento" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I read every document"
-          }
-        }
-      }
-    },
-    "Ler o talão" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reading the receipt"
-          }
-        }
-      }
-    },
-    "Liga categorias ao IRS e a Lume conta as despesas delas nas deduções. Podes mudar em Perfil → Categorias." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Link categories to your tax return and Lume counts their expenses as deductions. You can change this in Profile → Categories."
-          }
-        }
-      }
-    },
-    "Liga categorias e a Lume conta as deduções." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Link categories and Lume counts the deductions."
-          }
-        }
-      }
-    },
-    "Ligar categorias" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Link categories"
-          }
-        }
-      }
-    },
-    "Limites do mês" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This month's limits"
-          }
-        }
-      }
-    },
-    "Mantém o dedo num documento e escolhe «Mover para»." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold a document and choose “Move to”."
-          }
-        }
-      }
-    },
-    "Mantém o dedo numa categoria." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold a category."
-          }
-        }
-      }
-    },
-    "Mantém o dedo numa conta. Os movimentos já registados ficam." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold an account. Existing transactions stay."
-          }
-        }
-      }
-    },
-    "Mantém o dedo numa garantia." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold a warranty."
-          }
-        }
-      }
-    },
-    "Mantém o dedo numa linha. Os pagamentos já registados ficam." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touch and hold a row. Existing payments stay."
-          }
-        }
-      }
-    },
-    "Marca o dia do mês em que estás. Barra à frente do traço: estás a gastar mais depressa do que o mês passa." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It marks today's place in the month. Bar past the mark: you're spending faster than the month is passing."
-          }
-        }
-      }
-    },
-    "Média diária, 7 dias" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily average, 7 days"
-          }
-        }
-      }
-    },
-    "Mover para uma pasta" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move to a folder"
-          }
-        }
-      }
-    },
-    "Muda o valor, a taxa (TAN) e o prazo para ver quanto pagas por mês, no total e em juros." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change the amount, the rate and the term to see what you pay per month, in total and in interest."
-          }
-        }
-      }
-    },
-    "Mudar de conta" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Switch account"
-          }
-        }
-      }
-    },
-    "Mudar o design" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change the design"
-          }
-        }
-      }
-    },
-    "Mudou alguma coisa? Revê as respostas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Something changed? Review your answers."
-          }
-        }
-      }
-    },
-    "Nada à espera de respostas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing waiting for answers"
-          }
-        }
-      }
-    },
-    "Nada a um passo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing one step away"
-          }
-        }
-      }
-    },
-    "Nada muda sem ti" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing changes without you"
-          }
-        }
-      }
-    },
-    "Nada para mais tarde" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing for later"
-          }
-        }
-      }
-    },
-    "Nada sai do iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing leaves your iPhone."
-          }
-        }
-      }
-    },
-    "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial: cada regra tem a ligação." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No. It's information from official sources, with the date it was last reviewed. Before deciding, always check the official website: every rule has the link."
-          }
-        }
-      }
-    },
-    "No iPhone. Com a chave, percebe frases mais difíceis." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On your iPhone. With the key, it understands trickier sentences."
-          }
-        }
-      }
-    },
-    "No teu iPhone e no teu iCloud. Sem servidores." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On your iPhone and in your iCloud. No servers."
-          }
-        }
-      }
-    },
-    "Nos Atalhos, cria uma automação \"Transação\" com os teus cartões." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Shortcuts, create a \"Transaction\" automation with your cards."
-          }
-        }
-      }
-    },
-    "O botão só aparece quando escolhes um tema diferente do atual." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The button only appears when you pick a theme other than the current one."
-          }
-        }
-      }
-    },
-    "O essencial é e vai ser sempre grátis." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The essentials are and will always be free."
-          }
-        }
-      }
-    },
-    "O essencial é sempre grátis. O Plus vai mais longe." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The essentials are always free. Plus goes further."
-          }
-        }
-      }
-    },
-    "O peso de uma compra no teu mês." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What a purchase means for your month."
-          }
-        }
-      }
-    },
-    "O Plus ajuda a Lume a continuar assim." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus helps Lume stay that way."
-          }
-        }
-      }
-    },
-    "O que contar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What to count"
-          }
-        }
-      }
-    },
-    "O que diz e o que tens de fazer, em simples." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What it says and what you need to do, in plain words."
-          }
-        }
-      }
-    },
-    "O que esperas receber este mês: salário, bolsa ou mesada." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you expect to receive this month: salary, grant or allowance."
-          }
-        }
-      }
-    },
-    "O que marcas fica guardado neste iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you tick is saved on this iPhone."
-          }
-        }
-      }
-    },
-    "O que o Plus junta" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What Plus adds"
-          }
-        }
-      }
-    },
-    "O registo continua a funcionar com a Lume bloqueada. Abrir a app pede sempre autenticação." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adding entries still works while Lume is locked. Opening the app always asks you to authenticate."
-          }
-        }
-      }
-    },
-    "O resultado das tuas respostas, em quatro listas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What your answers show, in four lists."
-          }
-        }
-      }
-    },
-    "O ritmo do objetivo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The goal's pace"
-          }
-        }
-      }
-    },
-    "O selo do IRS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The tax badge"
-          }
-        }
-      }
-    },
-    "O teto de cada dedução" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each deduction's cap"
-          }
-        }
-      }
-    },
-    "O total recebido passa a ser o orçamento do mês." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The total you receive becomes the month's budget."
-          }
-        }
-      }
-    },
-    "O traço na barra" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The mark on the bar"
-          }
-        }
-      }
-    },
-    "O valor à direita" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The amount on the right"
-          }
-        }
-      }
-    },
-    "O valor de cada categoria passa a ser o seu limite deste mês." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each category's amount becomes its limit for this month."
-          }
-        }
-      }
-    },
-    "O valor é estimado a partir das tuas respostas. Quanto mais respondes, mais certa fica a estimativa." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The amount is estimated from your answers. The more you answer, the more accurate the estimate."
-          }
-        }
-      }
-    },
-    "O valor é uma estimativa: o certo depende do teu caso." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The amount is an estimate: the exact figure depends on your case."
-          }
-        }
-      }
-    },
-    "Onde mais cresces" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where you're spending more"
-          }
-        }
-      }
-    },
-    "Opcional. Fica neste iPhone para a próxima divisão." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optional. Saved on this iPhone for the next split."
-          }
-        }
-      }
-    },
-    "Orçamento do mês" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This month's budget"
-          }
-        }
-      }
-    },
-    "Organiza os teus registos, sem ligar o banco." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Organize your entries without connecting your bank."
-          }
-        }
-      }
-    },
-    "Os que estão quase aparecem aqui." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The ones you almost qualify for show up here."
-          }
-        }
-      }
-    },
-    "Os que precisam de respostas aparecem aqui." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The ones that need answers show up here."
-          }
-        }
-      }
-    },
-    "Os que valem mais à frente aparecem aqui." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The ones that apply later show up here."
-          }
-        }
-      }
-    },
-    "Os temas com cadeado são do Lume Plus." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Themes with a lock are part of Lume Plus."
-          }
-        }
-      }
-    },
-    "Os teus direitos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your rights"
-          }
-        }
-      }
-    },
-    "Ou fala" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or speak"
-          }
-        }
-      }
-    },
-    "Ou fotografa o talão" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or take a photo of the receipt"
-          }
-        }
-      }
-    },
-    "Pagas com Apple Pay, a Lume regista sozinha." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pay with Apple Pay and Lume adds it on its own."
-          }
-        }
-      }
-    },
-    "Para as tuas despesas. Ajustas quando quiseres." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For your expenses. Adjust whenever you like."
-          }
-        }
-      }
-    },
-    "Para nunca perderes o prazo de acionar uma garantia." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So you never miss the deadline to claim a warranty."
-          }
-        }
-      }
-    },
-    "Passaste o de %@ em %@. Sem drama." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You went over %1$@ by %2$@. No drama."
-          }
-        }
-      }
-    },
-    "Pelas categorias e pela poupança." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Across categories and savings."
-          }
-        }
-      }
-    },
-    "Pelas tuas respostas, cumpres as condições." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Based on your answers, you meet the conditions."
-          }
-        }
-      }
-    },
-    "Pergunta como falas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask the way you talk"
-          }
-        }
-      }
-    },
-    "Pergunta-me sobre o teu dinheiro ou pede um documento." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask me about your money or ask for a document."
-          }
-        }
-      }
-    },
-    "por ano · estimativa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "per year · estimate"
-          }
-        }
-      }
-    },
-    "Pôr de lado por mês" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set aside per month"
-          }
-        }
-      }
-    },
-    "Por exemplo, “café 1,20”. Nada fica guardado sem confirmares." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For example, “coffee 1.20”. Nothing is saved until you confirm."
-          }
-        }
-      }
-    },
-    "Preços e opiniões, com o Claude, da Anthropic." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prices and reviews, with Claude by Anthropic."
-          }
-        }
-      }
-    },
-    "Preenchi o que li. Corrige o que estiver mal." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I filled in what I read. Fix anything that's wrong."
-          }
-        }
-      }
-    },
-    "Primeira consulta de «%@»" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First lookup of “%@”"
-          }
-        }
-      }
-    },
-    "Procura em lojas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Searches stores"
-          }
-        }
-      }
-    },
-    "Quando o serviço confirmar, marca aqui: deixa de contar no mês." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When the service confirms, mark it here: it stops counting in your month."
-          }
-        }
-      }
-    },
-    "Quanto mais respondes, mais certo fica." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The more you answer, the more accurate it gets."
-          }
-        }
-      }
-    },
-    "Quanto tens para gastar este mês?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How much do you have to spend this month?"
-          }
-        }
-      }
-    },
     "“Recebi 1450 de salário”" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Got 1450 in salary”"
-          }
-        }
-      }
-    },
-    "Reforça, poupa mais este mês ou adia a data." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top it up, save more this month or push the date back."
-          }
-        }
-      }
-    },
-    "Renda, ginásio, subscrições…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rent, gym, subscriptions…"
-          }
-        }
-      }
-    },
-    "Reparte o que recebes pelas categorias e pela poupança. A Lume pode propor a divisão." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Split what you earn across categories and savings. Lume can suggest the split."
-          }
-        }
-      }
-    },
-    "Repetir um registo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repeat an entry"
-          }
-        }
-      }
-    },
-    "Responde ao questionário para descobrir." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Answer the questionnaire to find out."
-          }
-        }
-      }
-    },
-    "Respondes ao questionário e a Lume mostra a que podes ter direito." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Answer the questionnaire and Lume shows what you may be entitled to."
-          }
-        }
-      }
-    },
-    "Respondo com o que está na Lume, em cartões com números e ações." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I answer with what's in Lume, in cards with numbers and actions."
-          }
-        }
-      }
-    },
-    "Respostas privadas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Private answers"
-          }
-        }
-      }
-    },
-    "Revês antes de guardar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Review before saving"
-          }
-        }
-      }
-    },
-    "São sempre escuros. Escolhe um tema claro para usar o modo claro." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "They're always dark. Pick a light theme to use light mode."
-          }
-        }
-      }
-    },
-    "Se a conta existir, recebes as instruções por email." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If the account exists, you'll get instructions by email."
-          }
-        }
-      }
-    },
-    "Se nada mudou, passamos às perguntas deste mês." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If nothing changed, we'll move on to this month's questions."
-          }
-        }
-      }
-    },
-    "Se o Claude falhar, a Lume usa o iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If Claude fails, Lume uses your iPhone."
-          }
-        }
-      }
-    },
-    "Sem anúncios, sem servidores" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No ads, no servers"
-          }
-        }
-      }
-    },
-    "Sem contas fixas ativas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No active bills."
-          }
-        }
-      }
-    },
-    "Sem fidelizações" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No contracts"
-          }
-        }
-      }
-    },
-    "Sem uso confirmado há mais de 3 meses." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No confirmed use in over 3 months."
-          }
-        }
-      }
-    },
-    "Sempre grátis" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Always free"
-          }
-        }
-      }
-    },
-    "Sempre que voltas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every time you come back"
-          }
-        }
-      }
-    },
-    "Siri e Atalhos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siri and Shortcuts"
-          }
-        }
-      }
-    },
-    "Só muda o símbolo, não converte valores. Formato da região: %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only changes the symbol, doesn't convert amounts. Region format: %@."
-          }
-        }
-      }
-    },
-    "Só mudo alguma coisa quando carregas em «Aplicar» ou «Já cancelei»." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I only change something when you tap “Apply” or “I’ve canceled”."
-          }
-        }
-      }
-    },
-    "Só neste iPhone" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only on this iPhone"
-          }
-        }
-      }
-    },
-    "Só no teu iPhone" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only on your iPhone"
-          }
-        }
-      }
-    },
-    "Só pagamentos Apple Pay. Compras online, débitos diretos e o cartão físico registas à mão." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Pay payments only. Add online purchases, direct debits and physical card payments yourself."
-          }
-        }
-      }
-    },
-    "Só para ti" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Just for you"
-          }
-        }
-      }
-    },
-    "Sobre o teu dinheiro, ou pede-me um documento." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About your money, or ask me for a document."
-          }
-        }
-      }
-    },
-    "Subscrições ativas em que não confirmas há mais de 3 meses que ainda as usas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active subscriptions you haven't confirmed using in over 3 months."
-          }
-        }
-      }
-    },
-    "Substitui tudo por três meses de exemplo." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Replaces everything with three sample months."
-          }
-        }
-      }
-    },
-    "Sugeridas ao registar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggested when you add"
-          }
-        }
-      }
-    },
-    "Supermercado, casa, lazer…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Groceries, home, leisure…"
-          }
-        }
-      }
-    },
-    "Telemóvel, computador, eletrodomésticos…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone, computer, appliances…"
-          }
-        }
-      }
-    },
-    "Telemóvel, internet, ginásio…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone, internet, gym…"
-          }
-        }
-      }
-    },
-    "Temas escuros" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dark themes"
-          }
-        }
-      }
-    },
-    "Toca em Rever e guardar. Nada fica guardado sem confirmares." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap Review and save. Nothing is saved until you confirm."
-          }
-        }
-      }
-    },
-    "Toca num cartão para escolher o desenho." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a card to choose its design."
-          }
-        }
-      }
-    },
-    "Toca num dos últimos registos para o registar outra vez, com a data de hoje." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap one of your latest entries to add it again with today's date."
-          }
-        }
-      }
-    },
-    "Toca num ponto da lista para o marcar como feito. Toca outra vez para desmarcar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap an item on the list to mark it done. Tap again to undo."
-          }
-        }
-      }
-    },
-    "Toca numa categoria" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a category"
-          }
-        }
-      }
-    },
-    "Toca numa conta da lista para a tornares principal: é a conta usada nos novos registos." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap an account in the list to make it your main one: it's the account used for new entries."
-          }
-        }
-      }
-    },
-    "Toca numa miniatura para veres o Resumo nesse tema." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap a thumbnail to see the Summary in that theme."
           }
         }
       }
@@ -2436,7 +326,18 @@
         }
       }
     },
+    "%@ € no total · %@ € de juros" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "€%@ in total · €%@ in interest"
+          }
+        }
+      }
+    },
     "%@ € no total, dos quais %@ € de juros" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2452,6 +353,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ more than paying all at once."
+          }
+        }
+      }
+    },
+    "%@ abaixo do ideal até hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ below the ideal so far"
+          }
+        }
+      }
+    },
+    "%@ acima do ideal. Abranda um pouco." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ above the ideal. Slow down a little."
           }
         }
       }
@@ -2477,6 +398,7 @@
       }
     },
     "%@ é onde mais cresces: +%@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2697,7 +619,18 @@
         }
       }
     },
+    "%@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        }
+      }
+    },
     "%@. %@ %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2853,6 +786,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld documents"
+          }
+        }
+      }
+    },
+    "%lld fracionados ao mesmo tempo: pesam como um crédito." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld instalment plans at once: together they weigh like a loan."
           }
         }
       }
@@ -3103,6 +1046,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%@"
+          }
+        }
+      }
+    },
+    "~%@ €" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~€%@"
           }
         }
       }
@@ -3457,6 +1410,16 @@
         }
       }
     },
+    "A barra mostra quanto já usaste do teto e quanto falta em despesas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bar shows how much of the cap you've used and how much is left in expenses."
+          }
+        }
+      }
+    },
     "A categoria que mais subiu foi %@, mais %@ do que no mês passado." : {
       "localizations" : {
         "en" : {
@@ -3518,12 +1481,32 @@
         }
       }
     },
+    "A conta é opcional. Podes criá-la mais tarde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An account is optional. You can create one later."
+          }
+        }
+      }
+    },
     "A conversa só existe neste iPhone. Os teus dados na Lume não mudam." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The conversation only exists on this iPhone. Your Lume data won’t change."
+          }
+        }
+      }
+    },
+    "A data de fim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end date"
           }
         }
       }
@@ -3549,6 +1532,7 @@
       }
     },
     "A entrada é opcional. Podes usar a Lume localmente e configurar a conta mais tarde." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3579,7 +1563,18 @@
         }
       }
     },
+    "A explicação precisa do Apple Intelligence ativo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The explanation needs Apple Intelligence turned on."
+          }
+        }
+      }
+    },
     "A explicação precisa do Apple Intelligence ativo. Aqui está o texto que a Lume leu." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3669,6 +1664,16 @@
         }
       }
     },
+    "A idade vem da data de nascimento do questionário de Apoios. O resultado é uma estimativa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your age comes from the date of birth in the benefits questionnaire. The result is an estimate."
+          }
+        }
+      }
+    },
     "A ler o documento…" : {
       "localizations" : {
         "en" : {
@@ -3719,6 +1724,26 @@
         }
       }
     },
+    "A Lume avisa-te 30 dias antes: boa altura para comparar e negociar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume reminds you 30 days before: a good time to compare and negotiate."
+          }
+        }
+      }
+    },
+    "A Lume avisa-te antes de a garantia acabar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume reminds you before the warranty ends."
+          }
+        }
+      }
+    },
     "A Lume envia alguma coisa para a internet?" : {
       "localizations" : {
         "en" : {
@@ -3730,6 +1755,7 @@
       }
     },
     "A Lume está a ver lojas e o que dizem os compradores. Demora alguns segundos." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3749,7 +1775,28 @@
         }
       }
     },
+    "A Lume lembra-te um dia antes de cada pagamento." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume reminds you a day before each payment."
+          }
+        }
+      }
+    },
+    "A Lume pede Face ID ou o código do iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume asks for Face ID or your iPhone passcode."
+          }
+        }
+      }
+    },
     "A Lume percebe os teus registos sem enviar nada para fora. Para usar o \"Vale a pena?\", adiciona uma chave da Anthropic." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3869,6 +1916,16 @@
         }
       }
     },
+    "A pesquisa na internet usa o Claude, da Anthropic. Basta ligá-lo uma vez, com a tua chave." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The web search uses Claude, by Anthropic. Connect it once with your key."
+          }
+        }
+      }
+    },
     "A poupança planeada não chega para o prazo. Reforça, aumenta a poupança do mês ou adia a data." : {
       "localizations" : {
         "en" : {
@@ -3905,6 +1962,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparing to cancel"
+          }
+        }
+      }
+    },
+    "A prestação não inclui seguros nem comissões. Compara sempre a TAEG das propostas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The payment doesn't include insurance or fees. Always compare the APR of each offer."
           }
         }
       }
@@ -3989,6 +2056,16 @@
         }
       }
     },
+    "À tua medida" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made for you"
+          }
+        }
+      }
+    },
     "A vigiar" : {
       "localizations" : {
         "en" : {
@@ -4000,6 +2077,7 @@
       }
     },
     "Abaixo do ritmo ideal. O que sobrar pode ir para um objetivo." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4010,6 +2088,7 @@
       }
     },
     "Abranda um pouco nos próximos dias e voltas ao caminho." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4035,6 +2114,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens Lume already listening, ready for you to add an expense by voice."
+          }
+        }
+      }
+    },
+    "Abre a Lume já a ouvir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Lume already listening."
           }
         }
       }
@@ -4116,6 +2205,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens this category’s transactions"
+          }
+        }
+      }
+    },
+    "Abre os movimentos do mês dessa categoria." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens that category's transactions for the month."
           }
         }
       }
@@ -4253,7 +2352,18 @@
         }
       }
     },
+    "Acionar a garantia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claiming the warranty"
+          }
+        }
+      }
+    },
     "Adiciona a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão como variáveis da transação." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4390,7 +2500,18 @@
         }
       }
     },
+    "Ainda nada confirmado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing confirmed yet"
+          }
+        }
+      }
+    },
     "Ainda nada confirmado.\nResponde ao questionário para descobrir." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4430,6 +2551,16 @@
         }
       }
     },
+    "Ainda não se aplica, mas pode vir a aplicar-se." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doesn't apply yet, but it may later."
+          }
+        }
+      }
+    },
     "Ainda não sei" : {
       "localizations" : {
         "en" : {
@@ -4450,7 +2581,18 @@
         }
       }
     },
+    "Ainda não tens contas fixas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No bills yet"
+          }
+        }
+      }
+    },
     "Ainda não tens contas fixas. Junta a renda, o ginásio ou as subscrições: a Lume desconta-as ao mês inteiro e avisa-te na véspera." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4704,7 +2846,18 @@
         }
       }
     },
+    "Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses. Não há volta a dar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes transactions, bills, categories, accounts, goals, debts, Discover answers and monthly settings. This can't be undone."
+          }
+        }
+      }
+    },
     "Apaga todos os dados. Não há volta a dar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4825,6 +2978,26 @@
         }
       }
     },
+    "Aparece com o primeiro movimento de %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows up with the first transaction in %@."
+          }
+        }
+      }
+    },
+    "Aparecem quando um mês com movimentos chegar ao fim." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They show up when a month with transactions ends."
+          }
+        }
+      }
+    },
     "Aplicado aos limites deste mês" : {
       "localizations" : {
         "en" : {
@@ -4919,6 +3092,16 @@
         }
       }
     },
+    "As autorizações geres nas Definições do iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage permissions in the iPhone's Settings."
+          }
+        }
+      }
+    },
     "As contas do mês" : {
       "localizations" : {
         "en" : {
@@ -4929,7 +3112,18 @@
         }
       }
     },
+    "As contas fixas ativas saem logo do cálculo do número diário." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active bills come straight out of the daily amount."
+          }
+        }
+      }
+    },
     "As contas fixas ativas são descontadas ao mês inteiro no cálculo do número diário. Mantém o dedo numa linha para a eliminar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4945,6 +3139,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accounts, categories, and recurring items stay."
+          }
+        }
+      }
+    },
+    "As conversas só existem neste iPhone. Podes mudar-lhes o nome, arquivá-las ou apagá-las no menu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats only exist on this iPhone. You can rename, archive or delete them from the menu."
+          }
+        }
+      }
+    },
+    "As ferramentas que vão mais longe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tools that go further."
           }
         }
       }
@@ -4969,6 +3183,16 @@
         }
       }
     },
+    "As respostas ficam só no teu iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answers stay on your iPhone."
+          }
+        }
+      }
+    },
     "As respostas já dadas ficam guardadas" : {
       "localizations" : {
         "en" : {
@@ -4979,7 +3203,28 @@
         }
       }
     },
+    "As respostas não saem do teu iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answers never leave your iPhone."
+          }
+        }
+      }
+    },
+    "As verificações vistas descem para o fim. Toca em \"Desfazer\" para voltar a abrir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checks you've done move to the end. Tap \"Undo\" to reopen them."
+          }
+        }
+      }
+    },
     "Assim a Lume conta estas despesas nas deduções. Podes mudar em Perfil → Categorias." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5184,6 +3429,7 @@
       }
     },
     "Ativas, e sem confirmares há mais de 3 meses que ainda as usas." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5259,6 +3505,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alert me"
+          }
+        }
+      }
+    },
+    "Aviso 30 dias antes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder 30 days before"
+          }
+        }
+      }
+    },
+    "Aviso antes do fim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder before it ends"
+          }
+        }
+      }
+    },
+    "Aviso na véspera" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder the day before"
           }
         }
       }
@@ -5487,6 +3763,16 @@
         }
       }
     },
+    "Cada consulta fica aqui, com o preço." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each lookup stays here, with the price."
+          }
+        }
+      }
+    },
     "Cada cor tem um só papel — nunca duas cores a competir pelo mesmo trabalho." : {
       "localizations" : {
         "en" : {
@@ -5498,11 +3784,32 @@
       }
     },
     "Cada uma leva poucos minutos." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Each one takes just a few minutes."
+          }
+        }
+      }
+    },
+    "Cada uma leva poucos minutos. Segue os passos e marca \"Já verifiquei\" ou \"Não se aplica\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each takes a few minutes. Follow the steps and mark \"I've checked\" or \"Doesn't apply\"."
+          }
+        }
+      }
+    },
+    "Cadeado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock"
           }
         }
       }
@@ -5936,6 +4243,16 @@
         }
       }
     },
+    "Código próprio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume passcode"
+          }
+        }
+      }
+    },
     "Coisa" : {
       "localizations" : {
         "en" : {
@@ -6018,12 +4335,53 @@
         }
       }
     },
+    "Com o Apple Intelligence ativo, a Lume diz-te o que o documento diz e o que tens de fazer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Apple Intelligence on, Lume tells you what the document says and what you need to do."
+          }
+        }
+      }
+    },
     "Com o bloqueio ativo, a Lume pede Face ID (ou o código do iPhone) sempre que voltas à app." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "With lock on, Lume asks for Face ID (or your iPhone passcode) every time you return to the app."
+          }
+        }
+      }
+    },
+    "Com o Claude" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Claude"
+          }
+        }
+      }
+    },
+    "Com os teus dados" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With your data"
+          }
+        }
+      }
+    },
+    "Com os teus dados. Nada muda sem confirmares." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With your data. Nothing changes until you confirm."
           }
         }
       }
@@ -6048,7 +4406,18 @@
         }
       }
     },
+    "Com um código da Lume definido, é ele a reserva do Face ID, não o código do iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a Lume passcode set, it's the Face ID fallback instead of your iPhone passcode."
+          }
+        }
+      }
+    },
     "Com um código definido, é ele a reserva do Face ID — não o código do iPhone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6074,6 +4443,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With a set amount, gifts don’t eat the whole month."
+          }
+        }
+      }
+    },
+    "Com uma chave em Perfil → Inteligência, podes pedir uma explicação melhor ao Claude." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a key in Profile → Intelligence, you can ask Claude for a better explanation."
           }
         }
       }
@@ -6171,7 +4550,6 @@
       }
     },
     "Como funciona" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6264,6 +4642,26 @@
         }
       }
     },
+    "Compara o líquido por ano nos dois regimes, com a faturação e as despesas que indicares. A seta marca o que fica com mais." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compares the yearly net income under both regimes, with the revenue and expenses you enter. The arrow marks the one that leaves you more."
+          }
+        }
+      }
+    },
+    "Compara preços" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compares prices"
+          }
+        }
+      }
+    },
     "Comparar" : {
       "localizations" : {
         "en" : {
@@ -6326,6 +4724,7 @@
       }
     },
     "Compras grandes vão aparecer aqui para nunca se perder o prazo de acionar uma garantia." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6570,6 +4969,7 @@
       }
     },
     "Conta o que esperas receber este mês: salário, bolsa ou mesada. Os limites por categoria continuam no Planear, em \"Editar limites\"." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6599,7 +4999,28 @@
         }
       }
     },
+    "Contacta a loja o quanto antes, com o talão." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact the store as soon as possible, with the receipt."
+          }
+        }
+      }
+    },
+    "Contacta a loja ou o fabricante o quanto antes, com o talão e a descrição do problema." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact the store or manufacturer as soon as possible, with the receipt and a description of the problem."
+          }
+        }
+      }
+    },
     "Contacta a loja ou o fabricante o quanto antes, com o talão e a descrição do problema. Em Portugal tens direito a reparação, substituição, redução do preço ou devolução do dinheiro." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6610,7 +5031,6 @@
       }
     },
     "Contas" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6667,6 +5087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick up where you left off"
+          }
+        }
+      }
+    },
+    "Continuam no Planear, em \"Editar limites\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They're still in Plan, under \"Edit limits\"."
           }
         }
       }
@@ -6763,6 +5193,16 @@
         }
       }
     },
+    "Conversas no iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chats on your iPhone"
+          }
+        }
+      }
+    },
     "Copiar o pedido de cancelamento" : {
       "localizations" : {
         "en" : {
@@ -6836,6 +5276,16 @@
         }
       }
     },
+    "Créditos, cartões, compras a prestações…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loans, cards, instalment purchases…"
+          }
+        }
+      }
+    },
     "Cria a tua primeira conta." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6848,6 +5298,7 @@
       }
     },
     "Cria contas no Perfil, em Contas e carteiras, para as veres aqui." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6888,11 +5339,42 @@
       }
     },
     "Cria-a em console.anthropic.com. Fica no Keychain deste iPhone e nunca sai daqui, a não ser nos pedidos ao Claude." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create one at console.anthropic.com. It stays in this iPhone's Keychain and never leaves it, except in requests to Claude."
+          }
+        }
+      }
+    },
+    "Cria-a em console.anthropic.com. Fica no Keychain deste iPhone e só sai nos pedidos ao Claude." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create it at console.anthropic.com. It stays in this iPhone's Keychain and only leaves in requests to Claude."
+          }
+        }
+      }
+    },
+    "Cria-as no Perfil, em Contas e carteiras." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create them in Profile, under Accounts and wallets."
+          }
+        }
+      }
+    },
+    "Cria, edita e elimina contas no Perfil, em Contas e carteiras." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create, edit and delete accounts in Profile, under Accounts and wallets."
           }
         }
       }
@@ -6955,6 +5437,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Build an emergency fund"
+          }
+        }
+      }
+    },
+    "Custo ao teu mês" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost to your month"
           }
         }
       }
@@ -7111,6 +5603,7 @@
       }
     },
     "Define quanto tens para gastar este mês e a Lume faz as contas por ti." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7120,7 +5613,18 @@
         }
       }
     },
+    "Define um valor e uma data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set an amount and a date."
+          }
+        }
+      }
+    },
     "Define um valor e uma data. A Lume ajuda-te a acompanhar o caminho." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7202,6 +5706,16 @@
         }
       }
     },
+    "Demora alguns segundos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes a few seconds."
+          }
+        }
+      }
+    },
     "Depois da compra" : {
       "localizations" : {
         "en" : {
@@ -7228,6 +5742,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "After 5 minutes"
+          }
+        }
+      }
+    },
+    "Depois de uma compra grande, nas categorias certas, a Lume sugere guardar a garantia." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a big purchase in the right categories, Lume suggests saving the warranty."
           }
         }
       }
@@ -7325,6 +5849,16 @@
         }
       }
     },
+    "Descontadas ao mês inteiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken from the whole month"
+          }
+        }
+      }
+    },
     "Descrição" : {
       "localizations" : {
         "en" : {
@@ -7367,11 +5901,22 @@
       }
     },
     "Desliga \"Perguntar antes de executar\" para correr sozinha, sem notificação a pedir confirmação." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn off \"Ask Before Running\" so it runs on its own, without a notification asking you to confirm."
+          }
+        }
+      }
+    },
+    "Desliga \"Perguntar antes de executar\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off \"Ask Before Running\"."
           }
         }
       }
@@ -7392,6 +5937,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scroll to the \"Shortcut\" option."
+          }
+        }
+      }
+    },
+    "Desliza os cartões. Os pontos dizem quantas contas tens." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe the cards. The dots show how many accounts you have."
           }
         }
       }
@@ -7527,7 +6082,18 @@
         }
       }
     },
+    "Digitaliza aqui ou move documentos para cá." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan here or move documents here."
+          }
+        }
+      }
+    },
     "Digitaliza aqui ou, no banco de documentos, mantém o dedo num documento e escolhe «Mover para»." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7608,6 +6174,16 @@
         }
       }
     },
+    "Dinheiro que pode estar à tua espera." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money that may be waiting for you."
+          }
+        }
+      }
+    },
     "Disponível" : {
       "localizations" : {
         "en" : {
@@ -7640,6 +6216,7 @@
       }
     },
     "Distribui o orçamento pelas categorias para veres onde vai cada euro." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7712,7 +6289,6 @@
       }
     },
     "Dividir o dinheiro" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7752,12 +6328,32 @@
         }
       }
     },
+    "Diz como a categoria conta nas deduções." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows how the category counts towards deductions."
+          }
+        }
+      }
+    },
     "Diz o que gastaste" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Say what you spent"
+          }
+        }
+      }
+    },
+    "Diz o que gastaste. A gravação só é guardada depois de confirmares." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say what you spent. The entry is only saved after you confirm."
           }
         }
       }
@@ -7799,6 +6395,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Documents"
+          }
+        }
+      }
+    },
+    "Dois avisos, nada mais." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two reminders, nothing more."
           }
         }
       }
@@ -7883,12 +6489,32 @@
         }
       }
     },
+    "E encontro-o quando me pedires: «encontra a fatura da luz de março»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And I find it when you ask: “find the March electricity bill”."
+          }
+        }
+      }
+    },
     "E no mês passado?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "And last month?"
+          }
+        }
+      }
+    },
+    "É o limite mensal. Edita-o no Planear, em \"Editar limites\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's the monthly limit. Edit it in Plan, under \"Edit limits\"."
           }
         }
       }
@@ -7915,6 +6541,7 @@
       }
     },
     "É uma compra que vale a pena lembrar — a Lume avisa antes de a garantia acabar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7940,6 +6567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It's a subscription"
+          }
+        }
+      }
+    },
+    "E vês quanto podes gastar por dia." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And see how much you can spend per day."
           }
         }
       }
@@ -8261,6 +6898,26 @@
         }
       }
     },
+    "Em Portugal tens direito a reparação, substituição, redução do preço ou devolução do dinheiro." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Portugal you're entitled to a repair, replacement, price reduction or refund."
+          }
+        }
+      }
+    },
+    "Em simples" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In plain words"
+          }
+        }
+      }
+    },
     "Em uso" : {
       "localizations" : {
         "en" : {
@@ -8426,11 +7083,22 @@
       }
     },
     "Escolhe a conta onde recebes da atividade para a Lume calcular quanto pôr de lado." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose the account where you get your freelance income so Lume can work out how much to set aside."
+          }
+        }
+      }
+    },
+    "Escolhe a conta onde recebes da atividade. A Lume vê o que entrou este ano e calcula quanto pôr de lado por mês para impostos e Segurança Social." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the account where you get paid for your work. Lume looks at what came in this year and works out how much to set aside each month for taxes and Social Security."
           }
         }
       }
@@ -8446,11 +7114,22 @@
       }
     },
     "Escolhe um valor para as tuas despesas. Podes ajustá-lo a qualquer momento." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose an amount for your expenses. You can change it anytime."
+          }
+        }
+      }
+    },
+    "Escolhe-a e a Lume calcula quanto pôr de lado." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose it and Lume works out how much to set aside."
           }
         }
       }
@@ -8556,6 +7235,7 @@
       }
     },
     "Escreve, por exemplo, “café 1,20” e toca em Rever e guardar. Nada fica guardado sem confirmares." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8657,6 +7337,7 @@
       }
     },
     "Esta conta organiza os teus registos. Não precisas de ligar o teu banco." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8667,6 +7348,7 @@
       }
     },
     "Esta é a primeira vez que consultas «%@». A partir de agora, cada consulta fica aqui e podes ver o preço a mexer-se." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8856,6 +7538,16 @@
         }
       }
     },
+    "Este tema é sempre escuro." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This theme is always dark."
+          }
+        }
+      }
+    },
     "Estilo" : {
       "localizations" : {
         "en" : {
@@ -8877,6 +7569,7 @@
       }
     },
     "Estimativa — o valor certo depende do teu caso." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8887,6 +7580,7 @@
       }
     },
     "Estimativa a partir das tuas respostas. Ficam só no teu iPhone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8907,11 +7601,22 @@
       }
     },
     "Estimativa com base na duração legal mínima (%lld meses) — revisto em %@. Confirma sempre as condições junto da loja; isto não é aconselhamento legal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimate based on the legal minimum period (%lld months) — reviewed %@. Always check the terms with the store; this isn't legal advice."
+          }
+        }
+      }
+    },
+    "Estimativa pela duração legal mínima (%lld meses), revista em %@. Confirma na loja; não é aconselhamento legal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated from the minimum legal term (%1$lld months), reviewed %2$@. Check with the store; this isn't legal advice."
           }
         }
       }
@@ -9118,11 +7823,22 @@
       }
     },
     "Explicação automática — confirma sempre no documento original." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic explanation — always check the original document."
+          }
+        }
+      }
+    },
+    "Explicação automática. Confirma sempre no documento original." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic explanation. Always check the original document."
           }
         }
       }
@@ -9178,6 +7894,26 @@
         }
       }
     },
+    "Face ao mês passado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compared to last month"
+          }
+        }
+      }
+    },
+    "Face ID sempre que voltas à app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID every time you return to the app."
+          }
+        }
+      }
+    },
     "Fala assim que carregas." : {
       "localizations" : {
         "en" : {
@@ -9228,12 +7964,33 @@
         }
       }
     },
+    "Falta 1 pergunta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 question left"
+          }
+        }
+      }
+    },
     "Falta 1 pergunta para a estimativa ficar mais certa." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 more question will make the estimate more accurate."
+          }
+        }
+      }
+    },
+    "Falta a data de nascimento, no questionário de Apoios." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your date of birth is missing from the benefits questionnaire."
           }
         }
       }
@@ -9284,6 +8041,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter how much you want to save."
+          }
+        }
+      }
+    },
+    "Falta um passo, que aparece em cada linha." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One step left, shown on each line."
           }
         }
       }
@@ -9348,7 +8115,18 @@
         }
       }
     },
+    "Faltam %lld perguntas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld questions left"
+          }
+        }
+      }
+    },
     "Faltam %lld perguntas para a estimativa ficar mais certa." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9430,11 +8208,22 @@
       }
     },
     "Faturas, contratos, apólices, extratos, IRS. Eu leio-os e encontro-os quando me pedires: «encontra a fatura da luz de março»." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invoices, contracts, policies, statements, taxes. I read them and find them when you ask: “find the March electricity bill”."
+          }
+        }
+      }
+    },
+    "Faturas, contratos, apólices, extratos, IRS…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoices, contracts, policies, statements, taxes…"
           }
         }
       }
@@ -9521,6 +8310,7 @@
       }
     },
     "Fica tudo no teu iPhone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9557,6 +8347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "They stay on your iPhone."
+          }
+        }
+      }
+    },
+    "Ficam só no teu iPhone. Quanto mais respondes, mais certo fica o resultado." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They stay on your iPhone. The more you answer, the more accurate the result."
           }
         }
       }
@@ -9623,7 +8423,6 @@
       }
     },
     "Fidelizações" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9703,12 +8502,33 @@
         }
       }
     },
+    "Fotografa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo"
+          }
+        }
+      }
+    },
     "Fotografa e a Lume diz-te, em simples, o que diz e o que tens de fazer." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snap a photo and Lume tells you, in plain words, what it says and what you need to do."
+          }
+        }
+      }
+    },
+    "Fotografa uma carta e percebe o que diz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo of a letter and understand what it says."
           }
         }
       }
@@ -9866,6 +8686,7 @@
       }
     },
     "Gastaste %@ · ideal até hoje %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9954,6 +8775,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manage subscription"
+          }
+        }
+      }
+    },
+    "Gerir contas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage accounts"
           }
         }
       }
@@ -10489,7 +9320,6 @@
       }
     },
     "IMT Jovem" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10500,6 +9330,7 @@
       }
     },
     "Indica o email associado à tua conta para pedires uma ligação de recuperação." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10509,7 +9340,18 @@
         }
       }
     },
+    "Indica o email da tua conta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your account email."
+          }
+        }
+      }
+    },
     "Indica quanto esperas receber e a Lume calcula o teu número diário — quanto podes gastar por dia." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10585,6 +9427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter passcode"
+          }
+        }
+      }
+    },
+    "iPhone 15 Pro e seguintes. Sem Botão de Ação, diz \"Ei Siri, registar por voz no Lume\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone 15 Pro and later. Without an Action button, say \"Hey Siri, add by voice in Lume\"."
           }
         }
       }
@@ -10776,7 +9628,28 @@
         }
       }
     },
+    "Junta a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Lume's \"Add payment\" action, with Merchant, Amount and Card."
+          }
+        }
+      }
+    },
+    "Junta a data de fim da fidelização em Contas fixas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the contract end date in Bills."
+          }
+        }
+      }
+    },
     "Junta créditos, cartões e compras a prestações para ver quanto custam e quando ficas livre." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10818,6 +9691,26 @@
         }
       }
     },
+    "Leio cada documento" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I read every document"
+          }
+        }
+      }
+    },
+    "Ler o talão" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the receipt"
+          }
+        }
+      }
+    },
     "Ler um talão da fototeca" : {
       "localizations" : {
         "en" : {
@@ -10829,6 +9722,7 @@
       }
     },
     "Levas mais %@ do que no mês passado por esta altura." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10839,6 +9733,7 @@
       }
     },
     "Levas menos %@ do que no mês passado por esta altura." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10849,6 +9744,7 @@
       }
     },
     "Li o documento e preenchi o que consegui. Corrige o que estiver mal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10858,12 +9754,33 @@
         }
       }
     },
+    "Liga categorias ao IRS e a Lume conta as despesas delas nas deduções. Podes mudar em Perfil → Categorias." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link categories to your tax return and Lume counts their expenses as deductions. You can change this in Profile → Categories."
+          }
+        }
+      }
+    },
     "Liga categorias ao IRS e a Lume conta as tuas despesas nas deduções." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link categories to IRS and Lume will count your expenses toward deductions."
+          }
+        }
+      }
+    },
+    "Liga categorias e a Lume conta as deduções." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link categories and Lume counts the deductions."
           }
         }
       }
@@ -10894,6 +9811,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link %@ to tax deductions"
+          }
+        }
+      }
+    },
+    "Ligar categorias" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link categories"
           }
         }
       }
@@ -10977,6 +9904,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget limits"
+          }
+        }
+      }
+    },
+    "Limites do mês" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This month's limits"
           }
         }
       }
@@ -11233,6 +10170,56 @@
         }
       }
     },
+    "Mantém o dedo num documento e escolhe «Mover para»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold a document and choose “Move to”."
+          }
+        }
+      }
+    },
+    "Mantém o dedo numa categoria." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold a category."
+          }
+        }
+      }
+    },
+    "Mantém o dedo numa conta. Os movimentos já registados ficam." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold an account. Existing transactions stay."
+          }
+        }
+      }
+    },
+    "Mantém o dedo numa garantia." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold a warranty."
+          }
+        }
+      }
+    },
+    "Mantém o dedo numa linha. Os pagamentos já registados ficam." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold a row. Existing payments stay."
+          }
+        }
+      }
+    },
     "Manter" : {
       "localizations" : {
         "en" : {
@@ -11284,6 +10271,16 @@
         }
       }
     },
+    "Marca o dia do mês em que estás. Barra à frente do traço: estás a gastar mais depressa do que o mês passa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It marks today's place in the month. Bar past the mark: you're spending faster than the month is passing."
+          }
+        }
+      }
+    },
     "Marfim" : {
       "localizations" : {
         "en" : {
@@ -11300,6 +10297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Screen margin: %lld pt"
+          }
+        }
+      }
+    },
+    "Média diária, 7 dias" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily average, 7 days"
           }
         }
       }
@@ -11497,6 +10504,16 @@
         }
       }
     },
+    "Mover para uma pasta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to a folder"
+          }
+        }
+      }
+    },
     "Movimento" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -11579,7 +10596,18 @@
         }
       }
     },
+    "Muda o valor, a taxa (TAN) e o prazo para ver quanto pagas por mês, no total e em juros." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the amount, the rate and the term to see what you pay per month, in total and in interest."
+          }
+        }
+      }
+    },
     "Muda só a forma de escrever os valores — a Lume não converte nada. Os números seguem as regras da região do iPhone: %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11595,6 +10623,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change category"
+          }
+        }
+      }
+    },
+    "Mudar de conta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch account"
           }
         }
       }
@@ -11615,6 +10653,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change profile photo"
+          }
+        }
+      }
+    },
+    "Mudar o design" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the design"
           }
         }
       }
@@ -11650,6 +10698,7 @@
       }
     },
     "Mudou alguma coisa na tua vida? Revê as respostas." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11659,7 +10708,18 @@
         }
       }
     },
+    "Mudou alguma coisa? Revê as respostas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something changed? Review your answers."
+          }
+        }
+      }
+    },
     "Na app Atalhos, cria uma Automação Pessoal do tipo \"Transação\" e escolhe os teus cartões." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11679,7 +10739,18 @@
         }
       }
     },
+    "Nada à espera de respostas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing waiting for answers"
+          }
+        }
+      }
+    },
     "Nada à espera de respostas." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11689,7 +10760,18 @@
         }
       }
     },
+    "Nada a um passo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing one step away"
+          }
+        }
+      }
+    },
     "Nada a um passo de distância." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11719,7 +10801,28 @@
         }
       }
     },
+    "Nada muda sem ti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing changes without you"
+          }
+        }
+      }
+    },
+    "Nada para mais tarde" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing for later"
+          }
+        }
+      }
+    },
     "Nada para mais tarde, por agora." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11735,6 +10838,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing leaves your iPhone until you tap “Use Claude”."
+          }
+        }
+      }
+    },
+    "Nada sai do iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing leaves your iPhone."
           }
         }
       }
@@ -12111,11 +11224,22 @@
       }
     },
     "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial — cada regra tem a ligação." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No. It's information from official sources, with the date it was last reviewed. Before deciding, always check the official website — each rule has the link."
+          }
+        }
+      }
+    },
+    "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial: cada regra tem a ligação." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No. It's information from official sources, with the date it was last reviewed. Before deciding, always check the official website: every rule has the link."
           }
         }
       }
@@ -12161,6 +11285,7 @@
       }
     },
     "Nenhuma conta fixa com fidelização. Junta a data de fim em Contas fixas e a Lume avisa-te 30 dias antes — boa altura para comparar e negociar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12221,11 +11346,22 @@
       }
     },
     "No iPhone, sempre. Com a chave, o Claude percebe frases mais difíceis." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Always on iPhone. With the key, Claude understands trickier phrases."
+          }
+        }
+      }
+    },
+    "No iPhone. Com a chave, percebe frases mais difíceis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your iPhone. With the key, it understands trickier sentences."
           }
         }
       }
@@ -12256,6 +11392,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On your iPhone and in your private iCloud. Lume has no servers: no one but you sees your activity."
+          }
+        }
+      }
+    },
+    "No teu iPhone e no teu iCloud. Sem servidores." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your iPhone and in your iCloud. No servers."
           }
         }
       }
@@ -12351,7 +11497,18 @@
         }
       }
     },
+    "Nos Atalhos, cria uma automação \"Transação\" com os teus cartões." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Shortcuts, create a \"Transaction\" automation with your cards."
+          }
+        }
+      }
+    },
     "Nos iPhone 15 Pro e seguintes, o Botão de Ação pode abrir a Lume já a ouvir, pronta para registares uma despesa a falar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12362,6 +11519,7 @@
       }
     },
     "Nos últimos 7 dias gastaste em média %@ por dia." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12497,7 +11655,18 @@
         }
       }
     },
+    "O botão só aparece quando escolhes um tema diferente do atual." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The button only appears when you pick a theme other than the current one."
+          }
+        }
+      }
+    },
     "O Claude interpreta os registos e responde ao \"Vale a pena?\". Se falhar, a Lume volta ao que corre no iPhone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12527,12 +11696,33 @@
         }
       }
     },
+    "O essencial é e vai ser sempre grátis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The essentials are and will always be free."
+          }
+        }
+      }
+    },
     "O essencial é e vai ser sempre grátis. O Plus junta as ferramentas que vão mais longe — e ajuda a Lume a continuar sem anúncios e sem servidores." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The essentials are and always will be free. Plus adds the tools that go further — and helps Lume stay ad-free and server-free."
+          }
+        }
+      }
+    },
+    "O essencial é sempre grátis. O Plus vai mais longe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The essentials are always free. Plus goes further."
           }
         }
       }
@@ -12549,6 +11739,7 @@
       }
     },
     "O fecho aparece depois do primeiro movimento registado em %@." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12585,6 +11776,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The original: cream, sand, and gold."
+          }
+        }
+      }
+    },
+    "O peso de uma compra no teu mês." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a purchase means for your month."
+          }
+        }
+      }
+    },
+    "O Plus ajuda a Lume a continuar assim." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus helps Lume stay that way."
           }
         }
       }
@@ -12629,12 +11840,42 @@
         }
       }
     },
+    "O que contar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to count"
+          }
+        }
+      }
+    },
+    "O que diz e o que tens de fazer, em simples." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What it says and what you need to do, in plain words."
+          }
+        }
+      }
+    },
     "O que é mais importante para ti agora?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "What matters most to you right now?"
+          }
+        }
+      }
+    },
+    "O que esperas receber este mês: salário, bolsa ou mesada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you expect to receive this month: salary, grant or allowance."
           }
         }
       }
@@ -12691,6 +11932,16 @@
         }
       }
     },
+    "O que marcas fica guardado neste iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you tick is saved on this iPhone."
+          }
+        }
+      }
+    },
     "O que não usas pode ir para a poupança ou para onde falta." : {
       "localizations" : {
         "en" : {
@@ -12707,6 +11958,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What the State can give you"
+          }
+        }
+      }
+    },
+    "O que o Plus junta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Plus adds"
           }
         }
       }
@@ -12771,7 +12032,18 @@
         }
       }
     },
+    "O registo continua a funcionar com a Lume bloqueada. Abrir a app pede sempre autenticação." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding entries still works while Lume is locked. Opening the app always asks you to authenticate."
+          }
+        }
+      }
+    },
     "O registo por Siri e Atalhos continua a funcionar com a Lume bloqueada; abrir a app pede sempre autenticação." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12781,7 +12053,28 @@
         }
       }
     },
+    "O resultado das tuas respostas, em quatro listas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your answers show, in four lists."
+          }
+        }
+      }
+    },
+    "O ritmo do objetivo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goal's pace"
+          }
+        }
+      }
+    },
     "O saldo está em %@. Uma receita ou transferência repõe-no acima de zero." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -12791,12 +12084,33 @@
         }
       }
     },
+    "O selo do IRS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tax badge"
+          }
+        }
+      }
+    },
     "O tema atual é sempre escuro. Escolhe um tema claro para usar o modo claro." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The current theme is always dark. Choose a light theme to use Light Mode."
+          }
+        }
+      }
+    },
+    "O teto de cada dedução" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each deduction's cap"
           }
         }
       }
@@ -12993,7 +12307,38 @@
         }
       }
     },
+    "O total recebido passa a ser o orçamento do mês." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The total you receive becomes the month's budget."
+          }
+        }
+      }
+    },
+    "O traço na barra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mark on the bar"
+          }
+        }
+      }
+    },
+    "O valor à direita" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount on the right"
+          }
+        }
+      }
+    },
     "O valor à direita é o limite mensal — edita-o no Planear, em \"Editar limites\". O selo do IRS diz como a categoria conta nas deduções. Mantém o dedo numa categoria para a eliminar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13004,11 +12349,42 @@
       }
     },
     "O valor de cada categoria passa a ser o seu limite deste mês, e o total recebido passa a ser o orçamento do mês." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Each category's amount becomes its limit for this month, and the total received becomes the month's budget."
+          }
+        }
+      }
+    },
+    "O valor de cada categoria passa a ser o seu limite deste mês." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each category's amount becomes its limit for this month."
+          }
+        }
+      }
+    },
+    "O valor é estimado a partir das tuas respostas. Quanto mais respondes, mais certa fica a estimativa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount is estimated from your answers. The more you answer, the more accurate the estimate."
+          }
+        }
+      }
+    },
+    "O valor é uma estimativa: o certo depende do teu caso." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount is an estimate: the exact figure depends on your case."
           }
         }
       }
@@ -13135,6 +12511,16 @@
         }
       }
     },
+    "Onde mais cresces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where you're spending more"
+          }
+        }
+      }
+    },
     "Onde não abdicas e onde podes cortar?" : {
       "localizations" : {
         "en" : {
@@ -13216,11 +12602,22 @@
       }
     },
     "Opcional. As respostas ficam guardadas neste iPhone para a próxima divisão." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optional. Your answers are saved on this iPhone for the next split."
+          }
+        }
+      }
+    },
+    "Opcional. Fica neste iPhone para a próxima divisão." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Saved on this iPhone for the next split."
           }
         }
       }
@@ -13251,6 +12648,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ budget"
+          }
+        }
+      }
+    },
+    "Orçamento do mês" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This month's budget"
           }
         }
       }
@@ -13292,6 +12699,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Organize my month"
+          }
+        }
+      }
+    },
+    "Organiza os teus registos, sem ligar o banco." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organize your entries without connecting your bank."
           }
         }
       }
@@ -13426,12 +12843,52 @@
         }
       }
     },
+    "Os que estão quase aparecem aqui." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ones you almost qualify for show up here."
+          }
+        }
+      }
+    },
+    "Os que precisam de respostas aparecem aqui." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ones that need answers show up here."
+          }
+        }
+      }
+    },
+    "Os que valem mais à frente aparecem aqui." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ones that apply later show up here."
+          }
+        }
+      }
+    },
     "Os registos feitos nesta conta aparecem aqui." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entries added to this account appear here."
+          }
+        }
+      }
+    },
+    "Os temas com cadeado são do Lume Plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Themes with a lock are part of Lume Plus."
           }
         }
       }
@@ -13467,6 +12924,16 @@
         }
       }
     },
+    "Os teus direitos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rights"
+          }
+        }
+      }
+    },
     "Os teus limites" : {
       "localizations" : {
         "en" : {
@@ -13487,12 +12954,32 @@
         }
       }
     },
+    "Ou fala" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or speak"
+          }
+        }
+      }
+    },
     "Ou fala, ou fotografa um talão." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Or speak, or snap a receipt."
+          }
+        }
+      }
+    },
+    "Ou fotografa o talão" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or take a photo of the receipt"
           }
         }
       }
@@ -13597,6 +13084,16 @@
         }
       }
     },
+    "Pagas com Apple Pay, a Lume regista sozinha." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay with Apple Pay and Lume adds it on its own."
+          }
+        }
+      }
+    },
     "Pagas mais %@ do que o mais barato encontrado." : {
       "localizations" : {
         "en" : {
@@ -13647,6 +13144,16 @@
         }
       }
     },
+    "Para as tuas despesas. Ajustas quando quiseres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For your expenses. Adjust whenever you like."
+          }
+        }
+      }
+    },
     "Para chegares à meta %@ a tempo faltam %@ por mês. Contamos com isso?" : {
       "localizations" : {
         "en" : {
@@ -13683,6 +13190,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To dictate entries, allow speech recognition in Settings."
+          }
+        }
+      }
+    },
+    "Para nunca perderes o prazo de acionar uma garantia." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So you never miss the deadline to claim a warranty."
           }
         }
       }
@@ -13739,6 +13256,7 @@
       }
     },
     "Para saber se vale a pena, a Lume procura preços e opiniões na internet com o Claude, da Anthropic. Basta ligá-lo uma vez, com a tua chave." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -13841,11 +13359,22 @@
       }
     },
     "Passaste o de %@ em %@ — sem drama, é só para saberes." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You went over your %@ limit by %@ — no drama, just so you know."
+          }
+        }
+      }
+    },
+    "Passaste o de %@ em %@. Sem drama." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You went over %1$@ by %2$@. No drama."
           }
         }
       }
@@ -13972,6 +13501,26 @@
         }
       }
     },
+    "Pelas categorias e pela poupança." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Across categories and savings."
+          }
+        }
+      }
+    },
+    "Pelas tuas respostas, cumpres as condições." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your answers, you meet the conditions."
+          }
+        }
+      }
+    },
     "Pequenas compras somadas são muitas vezes o maior gasto do mês." : {
       "localizations" : {
         "en" : {
@@ -14053,6 +13602,16 @@
         }
       }
     },
+    "Pergunta como falas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the way you talk"
+          }
+        }
+      }
+    },
     "Pergunta-me «onde posso poupar?» e eu vou ver." : {
       "localizations" : {
         "en" : {
@@ -14083,7 +13642,18 @@
         }
       }
     },
+    "Pergunta-me sobre o teu dinheiro ou pede um documento." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask me about your money or ask for a document."
+          }
+        }
+      }
+    },
     "Pergunta-me sobre o teu dinheiro ou pede-me um documento. Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14334,6 +13904,7 @@
       }
     },
     "Põe de lado ~%@ €/mês para impostos e Segurança Social." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14364,7 +13935,18 @@
         }
       }
     },
+    "por ano · estimativa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per year · estimate"
+          }
+        }
+      }
+    },
     "por ano, estimado a partir das tuas respostas" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14426,6 +14008,16 @@
         }
       }
     },
+    "Pôr de lado por mês" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside per month"
+          }
+        }
+      }
+    },
     "Pôr de parte" : {
       "localizations" : {
         "en" : {
@@ -14462,6 +14054,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unallocated"
+          }
+        }
+      }
+    },
+    "Por exemplo, “café 1,20”. Nada fica guardado sem confirmares." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example, “coffee 1.20”. Nothing is saved until you confirm."
           }
         }
       }
@@ -14730,12 +14332,32 @@
         }
       }
     },
+    "Preços e opiniões, com o Claude, da Anthropic." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices and reviews, with Claude by Anthropic."
+          }
+        }
+      }
+    },
     "Preenche o campo com este exemplo" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fill in the field with this example"
+          }
+        }
+      }
+    },
+    "Preenchi o que li. Corrige o que estiver mal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I filled in what I read. Fix anything that's wrong."
           }
         }
       }
@@ -14782,7 +14404,6 @@
       }
     },
     "Prestação do crédito" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14810,6 +14431,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PAYMENTS LEFT"
+          }
+        }
+      }
+    },
+    "Primeira consulta de «%@»" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First lookup of “%@”"
           }
         }
       }
@@ -14885,12 +14516,21 @@
       }
     },
     "Privacidade" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Procura em lojas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searches stores"
           }
         }
       }
@@ -15037,6 +14677,7 @@
       }
     },
     "Quando o serviço confirmar, marca aqui para deixar de contar no teu mês." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15046,7 +14687,18 @@
         }
       }
     },
+    "Quando o serviço confirmar, marca aqui: deixa de contar no mês." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the service confirms, mark it here: it stops counting in your month."
+          }
+        }
+      }
+    },
     "Quando pagas com Apple Pay, a Lume regista a despesa sozinha, a partir de uma automação que crias uma vez nos Atalhos." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15087,11 +14739,22 @@
       }
     },
     "Quanto mais respondes, mais certo fica o resultado." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The more you answer, the more accurate the result."
+          }
+        }
+      }
+    },
+    "Quanto mais respondes, mais certo fica." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The more you answer, the more accurate it gets."
           }
         }
       }
@@ -15133,6 +14796,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How much do you want to save up?"
+          }
+        }
+      }
+    },
+    "Quanto tens para gastar este mês?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much do you have to spend this month?"
           }
         }
       }
@@ -15239,6 +14912,7 @@
       }
     },
     "Recebe avisos quando estiveres perto de um limite e um resumo no fim da semana." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15259,6 +14933,7 @@
       }
     },
     "Recebes um aviso na véspera de cada conta fixa ativa. Gere as autorizações nas Definições do iPhone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15514,6 +15189,16 @@
         }
       }
     },
+    "Reforça, poupa mais este mês ou adia a data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top it up, save more this month or push the date back."
+          }
+        }
+      }
+    },
     "Reforçar" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15588,6 +15273,7 @@
       }
     },
     "Regista sem rede. Tudo fica no teu iPhone e no teu iCloud — a Lume não tem servidores." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15810,6 +15496,16 @@
         }
       }
     },
+    "Renda, ginásio, subscrições…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rent, gym, subscriptions…"
+          }
+        }
+      }
+    },
     "Rendas da casa" : {
       "localizations" : {
         "en" : {
@@ -15851,11 +15547,22 @@
       }
     },
     "Reparte o que recebes pelas categorias e pela poupança." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share what you earn between categories and savings."
+          }
+        }
+      }
+    },
+    "Reparte o que recebes pelas categorias e pela poupança. A Lume pode propor a divisão." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split what you earn across categories and savings. Lume can suggest the split."
           }
         }
       }
@@ -15866,6 +15573,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Split %@"
+          }
+        }
+      }
+    },
+    "Repetir um registo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat an entry"
           }
         }
       }
@@ -15882,6 +15599,7 @@
       }
     },
     "Repor a app apaga movimentos, recorrentes, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15962,6 +15680,7 @@
       }
     },
     "Responde à data de nascimento no questionário de Apoios para saber." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15981,6 +15700,16 @@
         }
       }
     },
+    "Responde ao questionário para descobrir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer the questionnaire to find out."
+          }
+        }
+      }
+    },
     "Responder ao questionário" : {
       "localizations" : {
         "en" : {
@@ -15991,7 +15720,18 @@
         }
       }
     },
+    "Respondes ao questionário e a Lume mostra a que podes ter direito." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer the questionnaire and Lume shows what you may be entitled to."
+          }
+        }
+      }
+    },
     "Respondeste a isto antes. Se nada mudou, passamos já às perguntas deste mês." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16001,7 +15741,18 @@
         }
       }
     },
+    "Respondo com o que está na Lume, em cartões com números e ações." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I answer with what's in Lume, in cards with numbers and actions."
+          }
+        }
+      }
+    },
     "Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16017,6 +15768,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Answers saved"
+          }
+        }
+      }
+    },
+    "Respostas privadas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private answers"
           }
         }
       }
@@ -16108,6 +15869,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Review answers"
+          }
+        }
+      }
+    },
+    "Revês antes de guardar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review before saving"
           }
         }
       }
@@ -16306,12 +16077,32 @@
         }
       }
     },
+    "São sempre escuros. Escolhe um tema claro para usar o modo claro." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They're always dark. Pick a light theme to use light mode."
+          }
+        }
+      }
+    },
     "Saúde" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Health"
+          }
+        }
+      }
+    },
+    "Se a conta existir, recebes as instruções por email." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the account exists, you'll get instructions by email."
           }
         }
       }
@@ -16327,11 +16118,22 @@
       }
     },
     "Se existir uma conta com este email, receberás as instruções na tua caixa de entrada." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "If an account exists with this email, you'll get instructions in your inbox."
+          }
+        }
+      }
+    },
+    "Se nada mudou, passamos às perguntas deste mês." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If nothing changed, we'll move on to this month's questions."
           }
         }
       }
@@ -16342,6 +16144,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If it doesn’t fit this month, Lume won’t force it — it just lets you know."
+          }
+        }
+      }
+    },
+    "Se o Claude falhar, a Lume usa o iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Claude fails, Lume uses your iPhone."
           }
         }
       }
@@ -16467,7 +16279,18 @@
         }
       }
     },
+    "Sem anúncios, sem servidores" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ads, no servers"
+          }
+        }
+      }
+    },
     "Sem Botão de Ação, o mesmo atalho funciona por Siri: \"Ei Siri, registar por voz no Lume\"." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16518,6 +16341,16 @@
         }
       }
     },
+    "Sem contas fixas ativas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active bills."
+          }
+        }
+      }
+    },
     "Sem custo a mais do que pagar de uma vez." : {
       "localizations" : {
         "en" : {
@@ -16544,6 +16377,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No debts added"
+          }
+        }
+      }
+    },
+    "Sem fidelizações" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No contracts"
           }
         }
       }
@@ -16632,6 +16475,7 @@
       }
     },
     "Sem recorrentes ativas — ativa uma em Contas fixas para receberes lembretes." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -16642,11 +16486,22 @@
       }
     },
     "Sem seguros nem comissões. Compara sempre a TAEG das propostas." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Without insurance or fees. Always compare the APR (TAEG) of each offer."
+          }
+        }
+      }
+    },
+    "Sem uso confirmado há mais de 3 meses." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No confirmed use in over 3 months."
           }
         }
       }
@@ -16661,12 +16516,32 @@
         }
       }
     },
+    "Sempre grátis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always free"
+          }
+        }
+      }
+    },
     "Sempre igual" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Always the same"
+          }
+        }
+      }
+    },
+    "Sempre que voltas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every time you come back"
           }
         }
       }
@@ -16774,6 +16649,16 @@
         }
       }
     },
+    "Siri e Atalhos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri and Shortcuts"
+          }
+        }
+      }
+    },
     "sk-ant-…" : {
       "localizations" : {
         "en" : {
@@ -16805,11 +16690,42 @@
       }
     },
     "Só funciona com pagamentos Apple Pay. Compras online, débitos diretos e pagamentos com o cartão físico não entram — regista-os à mão, como sempre." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only works with Apple Pay payments. Online purchases, direct debits, and physical card payments aren't included — add those by hand, as usual."
+          }
+        }
+      }
+    },
+    "Só muda o símbolo, não converte valores. Formato da região: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only changes the symbol, doesn't convert amounts. Region format: %@."
+          }
+        }
+      }
+    },
+    "Só mudo alguma coisa quando carregas em «Aplicar» ou «Já cancelei»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I only change something when you tap “Apply” or “I’ve canceled”."
+          }
+        }
+      }
+    },
+    "Só neste iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on this iPhone"
           }
         }
       }
@@ -16824,12 +16740,42 @@
         }
       }
     },
+    "Só no teu iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on your iPhone"
+          }
+        }
+      }
+    },
     "Só o que importa" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Just what matters"
+          }
+        }
+      }
+    },
+    "Só pagamentos Apple Pay. Compras online, débitos diretos e o cartão físico registas à mão." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay payments only. Add online purchases, direct debits and physical card payments yourself."
+          }
+        }
+      }
+    },
+    "Só para ti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just for you"
           }
         }
       }
@@ -16870,6 +16816,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On %@ received."
+          }
+        }
+      }
+    },
+    "Sobre o teu dinheiro, ou pede-me um documento." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About your money, or ask me for a document."
           }
         }
       }
@@ -16991,8 +16947,17 @@
         }
       }
     },
+    "Subscrições ativas em que não confirmas há mais de 3 meses que ainda as usas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active subscriptions you haven't confirmed using in over 3 months."
+          }
+        }
+      }
+    },
     "Subscrições esquecidas" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17003,11 +16968,22 @@
       }
     },
     "Substitui tudo por dados realistas: três meses de movimentos, limites, contas e objetivos." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replaces everything with realistic data: three months of transactions, limits, accounts, and goals."
+          }
+        }
+      }
+    },
+    "Substitui tudo por três meses de exemplo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces everything with three sample months."
           }
         }
       }
@@ -17042,6 +17018,16 @@
         }
       }
     },
+    "Sugeridas ao registar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested when you add"
+          }
+        }
+      }
+    },
     "sugerido" : {
       "localizations" : {
         "en" : {
@@ -17068,6 +17054,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groceries"
+          }
+        }
+      }
+    },
+    "Supermercado, casa, lazer…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groceries, home, leisure…"
           }
         }
       }
@@ -17186,6 +17182,26 @@
         }
       }
     },
+    "Telemóvel, computador, eletrodomésticos…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone, computer, appliances…"
+          }
+        }
+      }
+    },
+    "Telemóvel, internet, ginásio…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone, internet, gym…"
+          }
+        }
+      }
+    },
     "Tem data" : {
       "localizations" : {
         "en" : {
@@ -17227,6 +17243,16 @@
         }
       }
     },
+    "Temas escuros" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark themes"
+          }
+        }
+      }
+    },
     "Tendências" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17259,6 +17285,7 @@
       }
     },
     "Tens %lld pagamentos fracionados ao mesmo tempo. Somados, pesam como um crédito." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17482,6 +17509,16 @@
         }
       }
     },
+    "Toca em Rever e guardar. Nada fica guardado sem confirmares." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Review and save. Nothing is saved until you confirm."
+          }
+        }
+      }
+    },
     "Toca no + da barra para registar o primeiro." : {
       "localizations" : {
         "en" : {
@@ -17492,7 +17529,28 @@
         }
       }
     },
+    "Toca num cartão para escolher o desenho." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a card to choose its design."
+          }
+        }
+      }
+    },
+    "Toca num dos últimos registos para o registar outra vez, com a data de hoje." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap one of your latest entries to add it again with today's date."
+          }
+        }
+      }
+    },
     "Toca num para o registar outra vez, com a data de hoje." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17502,12 +17560,53 @@
         }
       }
     },
+    "Toca num ponto da lista para o marcar como feito. Toca outra vez para desmarcar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap an item on the list to mark it done. Tap again to undo."
+          }
+        }
+      }
+    },
+    "Toca numa categoria" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a category"
+          }
+        }
+      }
+    },
+    "Toca numa conta da lista para a tornares principal: é a conta usada nos novos registos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap an account in the list to make it your main one: it's the account used for new entries."
+          }
+        }
+      }
+    },
     "Toca numa conta para a tornares principal: é a conta usada nos novos registos. Mantém o dedo numa conta para mudar o design do cartão ou a eliminar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap an account to make it your main one: it’s the account used for new entries. Press and hold an account to change its card design or delete it."
+          }
+        }
+      }
+    },
+    "Toca numa miniatura para veres o Resumo nesse tema." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a thumbnail to see the Summary in that theme."
           }
         }
       }
@@ -17871,6 +17970,7 @@
       }
     },
     "Um ficheiro .lume com tudo: movimentos, categorias, contas, objetivos, contas fixas e garantias. Importar substitui os dados atuais." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -17932,6 +18032,7 @@
       }
     },
     "Um ponto de partida, sem pressão." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18022,6 +18123,7 @@
       }
     },
     "Uma despesa ou uma receita, numa frase. Toca num exemplo:" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18052,6 +18154,7 @@
       }
     },
     "Uma viagem, um fundo de emergência, um portátil novo. Começa por um pequeno." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18102,6 +18205,7 @@
       }
     },
     "Umas perguntas rápidas. As respostas ficam só no teu iPhone." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18132,6 +18236,7 @@
       }
     },
     "Usamos isto para sugerir a tua divisão: uma casa maior pede mais folga." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18549,7 +18654,6 @@
       }
     },
     "Verificações" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18700,6 +18804,7 @@
       }
     },
     "Volta aqui depois do fim do primeiro mês com movimentos registados." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18757,16 +18862,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Worten"
-          }
-        }
-      }
-    },
-    "~%@ €" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "~€%@"
           }
         }
       }

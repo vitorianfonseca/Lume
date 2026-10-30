@@ -547,7 +547,7 @@ struct BarraDeSeparadores: View {
     private var itens: [Item] {
         // O Início junta o Resumo e o Registar; o item usa `.registar`
         // e a RaizView leva à metade vista por último.
-        let inicio = Item(separador: .registar, titulo: String(localized: "Início"), simbolo: "house.fill")
+        let inicio = Item(separador: .registar, titulo: String(localized: "Início"), simbolo: "plus")
         let movimentos = Item(separador: .movimentos, titulo: String(localized: "Movimentos"), simbolo: "list.bullet")
         let planear = Item(separador: .planear, titulo: String(localized: "Planear"), simbolo: "creditcard")
         let descobrir = Item(separador: .descobrir, titulo: String(localized: "Descobrir"), simbolo: "sparkle.magnifyingglass")
@@ -580,9 +580,9 @@ struct BarraDeSeparadores: View {
             // Só o ícone, sem o nome por baixo — ela quis a barra mais limpa.
             Group {
                 if eInicio {
-                    // O mosaico dourado com a casa em branco, como os
+                    // O mosaico dourado com o "+" em branco, como os
                     // ícones. Maior que os outros: é o centro da app.
-                    IconeDourado(simbolo: "house.fill", lado: 44, comRender: false)
+                    IconeDourado(simbolo: "plus", lado: 44, comRender: false)
                         .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
                 } else {
                     // O ativo com o dourado do texto; os outros em cinzento.
@@ -597,7 +597,7 @@ struct BarraDeSeparadores: View {
             .background {
                 // O indicador areia desliza entre os separadores.
                 // Com margem por dentro, para nunca encostar ao rebordo da barra.
-                // A casa dourada já se destaca sozinha: sem fundo areia.
+                // O "+" dourado já se destaca sozinha: sem fundo areia.
                 if selecionado && !eInicio {
                     Capsule()
                         .fill(Tema.areia)

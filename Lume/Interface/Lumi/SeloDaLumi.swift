@@ -61,6 +61,8 @@ struct SeloInterativo: View {
     var frases: [String] = []
     /// Um facto do momento, com dados reais (ex.: onde gastas mais).
     var frase: (() -> String?)?
+    /// Na conversa, a Lumi com cara (`PersonagemDaLumi`) em vez do selo.
+    var comCara = false
 
     @State private var toques = 0
     @State private var balao: String?
@@ -95,7 +97,13 @@ struct SeloInterativo: View {
             }
             .frame(minHeight: 48, alignment: .bottom)
 
-            SeloDaLumi(lado: lado, estado: estado, toque: toques)
+            Group {
+                if comCara {
+                    PersonagemDaLumi(lado: lado, estado: estado, celebrar: toques)
+                } else {
+                    SeloDaLumi(lado: lado, estado: estado, toque: toques)
+                }
+            }
                 .contentShape(Circle())
                 .onTapGesture { tocar() }
                 .accessibilityElement()

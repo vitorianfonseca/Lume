@@ -286,7 +286,7 @@ struct LumiView: View {
         let relance = conversa.relance()
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
-                SeloDaLumi(lado: 40)
+                PersonagemDaLumi(lado: 44)
                 VStack(alignment: .leading, spacing: 4) {
                     if let relance {
                         Text("Este mês já gastaste \(FormatadorDeMoeda.texto(relance.total)).")
@@ -452,8 +452,9 @@ struct LumiView: View {
                 // escreve, o brilho corre mais depressa (está atenta).
                 SeloInterativo(
                     estado: campoFocado || !texto.isEmpty ? .atento : .repouso,
-                    lado: 96,
-                    frase: { conversa.fraseRapida() }
+                    lado: 112,
+                    frase: { conversa.fraseRapida() },
+                    comCara: true
                 )
                 Text(saudacao)
                     .font(Tema.fonte(30, .semibold))
@@ -709,7 +710,7 @@ private struct APensar: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            SeloDaLumi(lado: 30, estado: .aPensar)
+            PersonagemDaLumi(lado: 34, estado: .aPensar)
             // Funcional (diz que se espera), não decorativo: só existe
             // enquanto a Lumi responde.
             TimelineView(.animation(paused: reduzirMovimento)) { contexto in
@@ -784,7 +785,7 @@ private struct RespostaDaLumi<Extra: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .bottom, spacing: 8) {
-                SeloDaLumi(lado: 30, estado: viva ? .contente : .repouso, animado: viva)
+                PersonagemDaLumi(lado: 34, estado: viva ? .contente : .repouso, animado: viva)
                 Text(texto)
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tinta)
