@@ -24,7 +24,16 @@ struct GuiaView: View {
     }
 
     var body: some View {
-        EcraDoDescobrir(titulo: guia.titulo, legenda: guia.tema.titulo, tema: guia.tema, espacamento: 20) {
+        EcraDoDescobrir(
+            titulo: guia.titulo,
+            legenda: guia.tema.titulo,
+            tema: guia.tema,
+            espacamento: 20,
+            explicacao: guia.checklist.isEmpty ? nil : BotaoDeExplicacao(titulo: "A tua lista", pontos: [
+                PontoDeExplicacao("checklist", "Vai marcando", "Toca num ponto da lista para o marcar como feito. Toca outra vez para desmarcar."),
+                PontoDeExplicacao("iphone", "Só neste iPhone", "O que marcas fica guardado neste iPhone."),
+            ])
+        ) {
             Text(guia.resumo)
                 .font(Tema.fonte(16))
                 .foregroundStyle(Tema.tinta)

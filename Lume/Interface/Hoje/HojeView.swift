@@ -267,15 +267,15 @@ struct HojeView: View {
     private var notaDoRitmo: some View {
         if case .calculado(let dia) = resultado {
             let noRitmo = dentroDoLimite(dia)
-            let conselho = noRitmo
-                ? (dia.gastoDoMes > .zero
-                    ? String(localized: "Abaixo do ritmo ideal. O que sobrar pode ir para um objetivo.")
-                    : String(localized: "Ainda sem gastos este mês."))
-                : String(localized: "Abranda um pouco nos próximos dias e voltas ao caminho.")
-            // O único sítio que diz "acima/abaixo do ritmo" — com os
-            // números que o gráfico mostrava (gasto vs. ideal até hoje).
+            // Uma ideia só: a distância ao ideal até hoje. O gasto e o
+            // traço do ideal já estão no cartão do mês, não se repetem.
             let ideal = Decimal(ritmoIdealDeHoje).arredondadoACentimos()
-            let numeros = String(localized: "Gastaste \(FormatadorDeMoeda.texto(dia.gastoDoMes)) · ideal até hoje \(FormatadorDeMoeda.texto(ideal))")
+            let distancia = FormatadorDeMoeda.texto(abs(dia.gastoDoMes - ideal))
+            let conselho = dia.gastoDoMes == .zero
+                ? String(localized: "Ainda sem gastos este mês.")
+                : noRitmo
+                    ? String(localized: "\(distancia) abaixo do ideal até hoje")
+                    : String(localized: "\(distancia) acima do ideal. Abranda um pouco.")
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     // Sem verde (no escuro ela não gosta): castanho no
@@ -288,16 +288,10 @@ struct HojeView: View {
                         .background(Tema.superficie.opacity(0.6), in: Capsule())
                         .fixedSize()
                         .contentTransition(.opacity)
-                    if dia.gastoDoMes > .zero {
-                        Text(numeros)
-                            .font(Tema.fonte(12, .medium))
-                            .monospacedDigit()
-                            .foregroundStyle(Tema.tinta)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                     Text(conselho)
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(Tema.tintaSuave)
+                        .font(Tema.fonte(13, .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(Tema.tinta)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -312,7 +306,7 @@ struct HojeView: View {
             .padding(18)
             .cartaoCafe()
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")). \(dia.gastoDoMes > .zero ? numeros + "." : "") \(conselho)")
+            .accessibilityLabel("\(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")). \(conselho)")
         }
     }
 

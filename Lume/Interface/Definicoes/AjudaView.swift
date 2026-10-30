@@ -26,7 +26,7 @@ struct AjudaView: View {
         ),
         Pergunta(
             pergunta: String(localized: "O Descobrir é aconselhamento financeiro?"),
-            resposta: String(localized: "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial — cada regra tem a ligação.")
+            resposta: String(localized: "Não. É informação a partir de fontes oficiais, com a data em que foi revista. Antes de decidir, confirma sempre no site oficial: cada regra tem a ligação.")
         ),
         Pergunta(
             pergunta: String(localized: "As minhas respostas do questionário saem do iPhone?"),
@@ -59,9 +59,7 @@ struct AjudaView: View {
                 .cartao()
                 .entrada(0)
 
-                Text("Isto é informação, não aconselhamento financeiro.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
+                NotaDeRodape("Isto é informação, não aconselhamento financeiro.")
                     .padding(.horizontal, 4)
             }
             .padding(.horizontal, Tema.margemDoEcra)

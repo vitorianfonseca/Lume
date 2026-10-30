@@ -283,7 +283,15 @@ struct RegistarView: View {
             CabecalhoDeEcra(
                 legenda: aReverVoz ? String(localized: "REGISTADO POR VOZ") : modo.legenda,
                 titulo: "Registar"
-            )
+            ) {
+                BotaoDeExplicacao(titulo: "Registar", pontos: [
+                    PontoDeExplicacao("text.bubble", "Escreve como falas", "Uma despesa ou uma receita, numa frase. Toca num exemplo para experimentar."),
+                    PontoDeExplicacao("mic", "Ou fala", "Diz o que gastaste. A gravação só é guardada depois de confirmares."),
+                    PontoDeExplicacao("camera", "Ou fotografa o talão", "A fotografia fica associada ao movimento."),
+                    PontoDeExplicacao("checkmark.circle", "Revês antes de guardar", "Toca em Rever e guardar. Nada fica guardado sem confirmares."),
+                    PontoDeExplicacao("arrow.clockwise", "Repetir um registo", "Toca num dos últimos registos para o registar outra vez, com a data de hoje."),
+                ])
+            }
             // Resumo | Registar, por baixo do título (como no Planear).
             seletorDoInicio
         }
@@ -309,7 +317,7 @@ struct RegistarView: View {
                 Text("Regista o teu primeiro gasto")
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("Escreve, por exemplo, “café 1,20” e toca em Rever e guardar. Nada fica guardado sem confirmares.")
+                Text("Por exemplo, “café 1,20”. Nada fica guardado sem confirmares.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
@@ -517,7 +525,7 @@ struct RegistarView: View {
                     Text("Escreve como falas")
                         .font(Tema.fonte(14, .semibold))
                         .foregroundStyle(Tema.tinta)
-                    Text("Uma despesa ou uma receita, numa frase. Toca num exemplo:")
+                    Text("Uma despesa ou uma receita, numa frase.")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
@@ -591,9 +599,6 @@ struct RegistarView: View {
                 }
                 .padding(.horizontal, 16)
                 .cartao()
-                Text("Toca num para o registar outra vez, com a data de hoje.")
-                    .font(Tema.fonte(11))
-                    .foregroundStyle(Tema.tintaSuave)
             }
         }
     }

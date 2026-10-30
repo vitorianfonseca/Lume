@@ -26,6 +26,7 @@ struct LumiView: View {
     @State private var nomeNovo = ""
     @State private var aApagar: UUID?
     @State private var verArquivadas = false
+    @State private var verExplicacao = false
     /// A resposta que acabou de chegar e se está a escrever. As do
     /// histórico aparecem já inteiras.
     @State private var aEscrever: UUID?
@@ -151,6 +152,9 @@ struct LumiView: View {
         .sheet(isPresented: $organizar) {
             DividirRendimentoView(valor: rendimentoDoMes)
         }
+        .sheet(isPresented: $verExplicacao) {
+            FolhaDeExplicacao(titulo: "Lumi", pontos: Self.explicacao)
+        }
     }
 
     private var rendimentoDoMes: Decimal {
@@ -188,6 +192,7 @@ struct LumiView: View {
                     }
                 }
                 Button("Banco de documentos", systemImage: "doc.text.magnifyingglass", action: verOsDocumentos)
+                Button("Como funciona", systemImage: "info.circle") { verExplicacao = true }
                 if let atual = conversa.conversaAtual {
                     Button("Apagar conversa", systemImage: "trash", role: .destructive) { aApagar = atual.id }
                 }
@@ -222,12 +227,16 @@ struct LumiView: View {
     private var listaDeConversas: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Legenda("Lumi")
-                    Text("Conversas")
-                        .font(Tema.fonte(27, .semibold))
-                        .foregroundStyle(Tema.tinta)
-                        .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Legenda("Lumi")
+                        Text("Conversas")
+                            .font(Tema.fonte(27, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    Spacer()
+                    BotaoDeExplicacao(titulo: "Lumi", pontos: Self.explicacao)
                 }
                 .padding(.top, emSeparador ? 8 : 0)
 
@@ -301,7 +310,7 @@ struct LumiView: View {
                             .font(Tema.fonte(16, .semibold))
                             .foregroundStyle(Tema.tinta)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares.")
+                        Text("Com os teus dados. Nada muda sem confirmares.")
                             .font(Tema.fonte(14))
                             .foregroundStyle(Tema.tintaSuave)
                             .fixedSize(horizontal: false, vertical: true)
@@ -417,6 +426,16 @@ struct LumiView: View {
         abrirDocumentos(false)
     }
 
+    // MARK: - Como funciona
+
+    /// O que antes estava escrito por extenso no início da conversa.
+    static let explicacao: [PontoDeExplicacao] = [
+        PontoDeExplicacao("text.bubble", "Pergunta como falas", "Sobre o teu dinheiro, ou pede-me um documento."),
+        PontoDeExplicacao("chart.bar.xaxis", "Com os teus dados", "Respondo com o que está na Lume, em cartões com números e ações."),
+        PontoDeExplicacao("checkmark.seal", "Nada muda sem ti", "Só mudo alguma coisa quando carregas em «Aplicar» ou «Já cancelei»."),
+        PontoDeExplicacao("iphone", "Conversas no iPhone", "As conversas só existem neste iPhone. Podes mudar-lhes o nome, arquivá-las ou apagá-las no menu."),
+    ]
+
     // MARK: - Início da conversa
 
     private var saudacao: String {
@@ -439,7 +458,7 @@ struct LumiView: View {
                 Text(saudacao)
                     .font(Tema.fonte(30, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("Pergunta-me sobre o teu dinheiro ou pede-me um documento. Respondo com os teus dados da Lume e só mudo alguma coisa quando confirmares.")
+                Text("Pergunta-me sobre o teu dinheiro ou pede um documento.")
                     .font(Tema.fonte(15))
                     .foregroundStyle(Tema.tintaSuave)
                     .multilineTextAlignment(.center)

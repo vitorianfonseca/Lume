@@ -18,7 +18,14 @@ struct TemasView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                CabecalhoDeEcra(legenda: "Perfil", titulo: "Tema")
+                CabecalhoDeEcra(legenda: "Perfil", titulo: "Tema") {
+                    BotaoDeExplicacao(titulo: "Tema", pontos: [
+                        PontoDeExplicacao("hand.tap", "Ver em grande", "Toca numa miniatura para veres o Resumo nesse tema."),
+                        PontoDeExplicacao("paintbrush", "Usar o tema", "O botão só aparece quando escolhes um tema diferente do atual."),
+                        PontoDeExplicacao("moon", "Temas escuros", "São sempre escuros. Escolhe um tema claro para usar o modo claro."),
+                        PontoDeExplicacao("lock", "Cadeado", "Os temas com cadeado são do Lume Plus."),
+                    ])
+                }
 
                 VStack(alignment: .leading, spacing: 8) {
                     SeletorSegmentado(
@@ -28,7 +35,7 @@ struct TemasView: View {
                         simbolo: { $0.simbolo }
                     )
                     if Paleta.com(id: paletaEscolhida).sempreEscura {
-                        Text("O tema atual é sempre escuro. Escolhe um tema claro para usar o modo claro.")
+                        Text("Este tema é sempre escuro.")
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     }

@@ -7,7 +7,10 @@ struct TemaView: View {
     let tema: TemaDoDescobrir
 
     var body: some View {
-        EcraDoDescobrir(titulo: tema.titulo, tema: tema) {
+        EcraDoDescobrir(titulo: tema.titulo, tema: tema, explicacao: tema == .contratos ? BotaoDeExplicacao(titulo: "Fidelizações", pontos: [
+            PontoDeExplicacao("calendar", "A data de fim", "Junta a data de fim da fidelização em Contas fixas."),
+            PontoDeExplicacao("bell", "Aviso 30 dias antes", "A Lume avisa-te 30 dias antes: boa altura para comparar e negociar."),
+        ]) : nil) {
             ConteudoDoTema(tema: tema)
             if tema == .contratos {
                 Fidelizacoes().entrada(3)
@@ -101,10 +104,14 @@ private struct Fidelizacoes: View {
         SeccaoDoDescobrir(titulo: "Fidelizações") {
             VStack(alignment: .leading, spacing: 14) {
                 if comFidelizacao.isEmpty {
-                    Text("Nenhuma conta fixa com fidelização. Junta a data de fim em Contas fixas e a Lume avisa-te 30 dias antes — boa altura para comparar e negociar.")
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(Tema.tintaSuave)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Sem fidelizações")
+                            .font(Tema.fonte(15, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                        Text("Telemóvel, internet, ginásio…")
+                            .font(Tema.fonte(13))
+                            .foregroundStyle(Tema.tintaSuave)
+                    }
                 } else {
                     ForEach(comFidelizacao) { recorrente in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {

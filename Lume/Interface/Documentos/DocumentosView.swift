@@ -92,7 +92,15 @@ struct DocumentosView: View {
                     aoVoltar: naPilha || pasta != nil ? { dismiss() } : aoFechar,
                     simboloDeVoltar: naPilha || pasta != nil ? "chevron.left" : "xmark"
                 ) {
-                    menuDaPasta
+                    HStack(spacing: 8) {
+                        BotaoDeExplicacao(titulo: "Banco de documentos", pontos: [
+                            PontoDeExplicacao("text.viewfinder", "Leio cada documento", "E encontro-o quando me pedires: «encontra a fatura da luz de março»."),
+                            PontoDeExplicacao("magnifyingglass", "Pesquisar", "Experimenta o nome de quem o emitiu, o tipo ou o mês."),
+                            PontoDeExplicacao("folder", "Mover para uma pasta", "Mantém o dedo num documento e escolhe «Mover para»."),
+                            PontoDeExplicacao("icloud", "Só para ti", "Guardo tudo só para ti, no teu iPhone e no teu iCloud."),
+                        ])
+                        menuDaPasta
+                    }
                 }
 
                 if semNada {
@@ -254,8 +262,8 @@ struct DocumentosView: View {
                 .font(Tema.fonte(20, .semibold))
                 .foregroundStyle(Tema.tinta)
             Text(pasta == nil
-                 ? "Faturas, contratos, apólices, extratos, IRS. Eu leio-os e encontro-os quando me pedires: «encontra a fatura da luz de março»."
-                 : "Digitaliza aqui ou, no banco de documentos, mantém o dedo num documento e escolhe «Mover para».")
+                 ? "Faturas, contratos, apólices, extratos, IRS…"
+                 : "Digitaliza aqui ou move documentos para cá.")
                 .font(Tema.fonte(14))
                 .foregroundStyle(Tema.tintaSuave)
                 .multilineTextAlignment(.center)
@@ -676,7 +684,7 @@ struct RevisaoDeDocumentoView: View {
                     Text(novo.resultado.paginas == 1 ? String(localized: "1 página") : String(localized: "\(novo.resultado.paginas) páginas"))
                         .font(Tema.fonte(13, .medium))
                         .foregroundStyle(Tema.tintaSuave)
-                    Text("Li o documento e preenchi o que consegui. Corrige o que estiver mal.")
+                    Text("Preenchi o que li. Corrige o que estiver mal.")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)

@@ -167,7 +167,7 @@ struct FechoDoMesView: View {
                 EstadoVazio(
                     ilustracao: .graficos,
                     titulo: String(localized: "Ainda sem dados neste mês"),
-                    texto: String(localized: "O fecho aparece depois do primeiro movimento registado em \(nomeDoMes).")
+                    texto: String(localized: "Aparece com o primeiro movimento de \(nomeDoMes).")
                 )
                 .padding(.horizontal, Tema.margemDoEcra)
                 .frame(maxHeight: .infinity)
@@ -431,7 +431,7 @@ private struct CartaoDeLimites: View {
                         .font(Tema.fonte(16))
                         .foregroundStyle(Tema.tintaSuave)
                     if let categoria = limites.categoriaMaisExcedida {
-                        Text("Passaste o de \(categoria.traduzido) em \(FormatadorDeMoeda.texto(limites.excesso)) — sem drama, é só para saberes.")
+                        Text("Passaste o de \(categoria.traduzido) em \(FormatadorDeMoeda.texto(limites.excesso)). Sem drama.")
                             .font(Tema.fonte(13))
                             .foregroundStyle(Tema.tintaSuave)
                             .multilineTextAlignment(.center)

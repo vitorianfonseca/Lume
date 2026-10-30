@@ -28,7 +28,11 @@ struct RecuperaView: View {
     }
 
     var body: some View {
-        EcraDoDescobrir(titulo: String(localized: "Recupera"), tema: .recupera) {
+        EcraDoDescobrir(titulo: String(localized: "Recupera"), tema: .recupera, explicacao: BotaoDeExplicacao(titulo: "Recupera", introducao: "Dinheiro que pode estar à tua espera.", pontos: [
+            PontoDeExplicacao("checklist", "Verificações", "Cada uma leva poucos minutos. Segue os passos e marca \"Já verifiquei\" ou \"Não se aplica\"."),
+            PontoDeExplicacao("arrow.uturn.backward", "Desfazer", "As verificações vistas descem para o fim. Toca em \"Desfazer\" para voltar a abrir."),
+            PontoDeExplicacao("repeat", "Subscrições esquecidas", "Subscrições ativas em que não confirmas há mais de 3 meses que ainda as usas."),
+        ])) {
             resumo.entrada(0)
             if !ordenadas.isEmpty {
                 SeccaoDoDescobrir(titulo: "Verificações") {
@@ -102,9 +106,6 @@ struct RecuperaView: View {
                             .numeroAnimado(Double(vistas))
                     }
                     BarraDeProgresso(fracao: Double(vistas) / Double(estado.verificacoes.count), altura: 5, trilho: Tema.superficie.opacity(0.8))
-                    Text("Cada uma leva poucos minutos.")
-                        .font(Tema.fonte(12))
-                        .foregroundStyle(Tema.tintaSuave)
                 }
             }
         }
@@ -120,7 +121,7 @@ struct RecuperaView: View {
         if !esquecidas.isEmpty {
             SeccaoDoDescobrir(titulo: "Subscrições esquecidas") {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Ativas, e sem confirmares há mais de 3 meses que ainda as usas.")
+                Text("Sem uso confirmado há mais de 3 meses.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)

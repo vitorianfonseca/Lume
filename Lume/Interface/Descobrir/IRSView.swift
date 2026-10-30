@@ -37,11 +37,17 @@ struct IRSView: View {
     @State private var ligacoes = 0
 
     var body: some View {
-        EcraDoDescobrir(titulo: String(localized: "IRS"), tema: .irs) {
+        EcraDoDescobrir(titulo: String(localized: "IRS"), tema: .irs, explicacao: BotaoDeExplicacao(titulo: "IRS", pontos: [
+            PontoDeExplicacao("link", "Ligar categorias", "Liga categorias ao IRS e a Lume conta as despesas delas nas deduções. Podes mudar em Perfil → Categorias."),
+            PontoDeExplicacao("chart.bar", "O teto de cada dedução", "A barra mostra quanto já usaste do teto e quanto falta em despesas."),
+        ])) {
             esteAno.entrada(0)
             ligarCategorias.entrada(1)
             prazosDoIRS.entrada(2)
             escolhasQuePoupam.entrada(3)
+            if !linhas.isEmpty {
+                NotaDeRodape("Estimativa a partir dos teus movimentos. O valor certo está no e-Fatura e no Portal das Finanças.")
+            }
         }
         .sensoryFeedback(.success, trigger: ligacoes)
         .onAppear(perform: prepararParaCapturas)
@@ -59,7 +65,7 @@ struct IRSView: View {
                             .font(Tema.fonte(22, .semibold))
                             .foregroundStyle(Tema.tinta)
                             .padding(.top, 4)
-                        Text("Liga categorias ao IRS e a Lume conta as tuas despesas nas deduções.")
+                        Text("Liga categorias e a Lume conta as deduções.")
                             .font(Tema.fonte(13))
                             .foregroundStyle(Tema.tintaSuave)
                             .fixedSize(horizontal: false, vertical: true)
@@ -87,10 +93,6 @@ struct IRSView: View {
                 }
                 .padding(16)
                 .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
-                Text("Estimativa a partir dos teus movimentos. O valor certo está no e-Fatura e no Portal das Finanças.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(22)
@@ -131,11 +133,8 @@ struct IRSView: View {
     @ViewBuilder
     private var ligarCategorias: some View {
         if !sugestoes.isEmpty {
+            // Sem frase de apoio: o cartão de cima já diz para que serve.
             CartaoDeSeccao(titulo: "Ligar categorias ao IRS", simbolo: "link") {
-                Text("Assim a Lume conta estas despesas nas deduções. Podes mudar em Perfil → Categorias.")
-                    .font(Tema.fonte(13))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
                     ForEach(Array(sugestoes.enumerated()), id: \.element.0.id) { indice, par in
                         let (categoria, tipo) = par

@@ -403,7 +403,7 @@ struct BoasVindasView: View {
                 .accessibilityLabel("Esqueci-me da palavra-passe")
         }
 
-        nota(String(localized: "A entrada é opcional. Podes usar a Lume localmente e configurar a conta mais tarde."))
+        nota(String(localized: "A conta é opcional. Podes criá-la mais tarde."))
     }
 
     @ViewBuilder
@@ -435,7 +435,7 @@ struct BoasVindasView: View {
         cartaoDeDestaque(
             ilustracao: .cadeado,
             titulo: String(localized: "Vamos ajudar-te a voltar a entrar."),
-            texto: String(localized: "Indica o email associado à tua conta para pedires uma ligação de recuperação.")
+            texto: String(localized: "Indica o email da tua conta.")
         )
 
         campoDeEmail()
@@ -443,7 +443,7 @@ struct BoasVindasView: View {
         nota(
             recuperacaoPedida
                 ? String(localized: "Pedido enviado. Verifica a tua caixa de entrada.")
-                : String(localized: "Se existir uma conta com este email, receberás as instruções na tua caixa de entrada."),
+                : String(localized: "Se a conta existir, recebes as instruções por email."),
             // Castanho, não verde: a Lume não usa verde para confirmar.
             cor: recuperacaoPedida ? Tema.castanho : Tema.tintaSuave
         )
@@ -481,7 +481,7 @@ struct BoasVindasView: View {
         cartaoDeDestaque(
             ilustracao: .cartoes,
             titulo: String(localized: "Começa com o que já sabes."),
-            texto: String(localized: "Esta conta organiza os teus registos. Não precisas de ligar o teu banco.")
+            texto: String(localized: "Organiza os teus registos, sem ligar o banco.")
         )
     }
 
@@ -505,7 +505,7 @@ struct BoasVindasView: View {
             Text("Quanto queres gastar por mês?")
                 .font(Tema.fonte(17, .semibold))
                 .foregroundStyle(Tema.tinta)
-            Text("Escolhe um valor para as tuas despesas. Podes ajustá-lo a qualquer momento.")
+            Text("Para as tuas despesas. Ajustas quando quiseres.")
                 .font(Tema.fonte(13))
                 .foregroundStyle(Tema.tintaSuave)
         }
@@ -518,9 +518,6 @@ struct BoasVindasView: View {
                 .monospacedDigit()
                 .foregroundStyle(Tema.tinta)
             Divider().overlay(Tema.dourado)
-            Text("Um ponto de partida, sem pressão.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -556,7 +553,7 @@ struct BoasVindasView: View {
         cartaoDeDestaque(
             simbolo: "bell",
             titulo: String(localized: "Um lembrete na altura certa."),
-            texto: String(localized: "Recebe avisos quando estiveres perto de um limite e um resumo no fim da semana.")
+            texto: String(localized: "Dois avisos, nada mais.")
         )
 
         VStack(alignment: .leading, spacing: 0) {

@@ -186,7 +186,7 @@ struct QuestionarioView: View {
                                     .foregroundStyle(Tema.tintaSuave)
                                     .padding(.top, 6)
                                 ValorEmEuros(valor: resultado.valorEstimadoMaximo, tamanho: 40, emEuros: true)
-                                Text("por ano")
+                                Text("por ano · estimativa")
                                     .font(Tema.fonte(12))
                                     .foregroundStyle(Tema.tintaSuave)
                             } else {
@@ -200,10 +200,6 @@ struct QuestionarioView: View {
                         Ilustracao(tipo: .frasco, escala: 0.56)
                             .padding(.trailing, -12)
                     }
-                    Text("Estimativa a partir das tuas respostas. Ficam só no teu iPhone.")
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(Tema.tintaSuave)
-                        .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         contador("Tens direito", resultado.temDireito.count, simbolo: "checkmark.seal.fill")
                         contador("Quase", resultado.quase.count, simbolo: "circle.lefthalf.filled")
@@ -259,8 +255,11 @@ struct QuestionarioView: View {
                     .cartao()
                 }
                 .entrada(2)
-                AvisoInformativo()
-                    .entrada(3)
+                VStack(alignment: .leading, spacing: 4) {
+                    NotaDeRodape("As respostas ficam só no teu iPhone.", simbolo: "lock.fill")
+                    AvisoInformativo()
+                }
+                .entrada(3)
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.bottom, 24)

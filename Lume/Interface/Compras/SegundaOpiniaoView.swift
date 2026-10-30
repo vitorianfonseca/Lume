@@ -61,7 +61,15 @@ struct SegundaOpiniaoView: View {
                     titulo: "Vale a pena?",
                     aoVoltar: { dismiss() },
                     simboloDeVoltar: "xmark"
-                )
+                ) {
+                    BotaoDeExplicacao(titulo: "Como funciona", pontos: [
+                        PontoDeExplicacao("magnifyingglass", "Procura em lojas", "A Lume procura o preço em lojas e o que dizem os compradores."),
+                        PontoDeExplicacao("arrow.left.arrow.right", "Compara preços", "Compara com o que vais pagar e com o que já viu antes."),
+                        PontoDeExplicacao("calendar", "Custo ao teu mês", "Mostra o que esta compra custa ao teu mês, em dias do teu ritmo."),
+                        PontoDeExplicacao("sparkles", "Com o Claude", "A pesquisa na internet usa o Claude, da Anthropic. Basta ligá-lo uma vez, com a tua chave."),
+                        PontoDeExplicacao("lock", "Privacidade", "Precisa de internet. Só a pergunta sai do teu iPhone."),
+                    ])
+                }
 
                 // A dependência vem primeiro, não depois de preencher tudo.
                 if !temChave {
@@ -79,9 +87,6 @@ struct SegundaOpiniaoView: View {
                 } else if let mensagemDeErro {
                     erro(mensagemDeErro)
                         .transition(.deslizarDeCima)
-                } else {
-                    comoFunciona
-                        .transition(.opacity)
                 }
             }
             .padding(.horizontal, Tema.margemDoEcra)
@@ -123,7 +128,7 @@ struct SegundaOpiniaoView: View {
                     Text("Ativa a análise inteligente")
                         .font(Tema.fonte(16, .semibold))
                         .foregroundStyle(Tema.tinta)
-                    Text("Para saber se vale a pena, a Lume procura preços e opiniões na internet com o Claude, da Anthropic. Basta ligá-lo uma vez, com a tua chave.")
+                    Text("Preços e opiniões, com o Claude, da Anthropic.")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
@@ -215,7 +220,7 @@ struct SegundaOpiniaoView: View {
                 Text("A procurar preços e opiniões…")
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("A Lume está a ver lojas e o que dizem os compradores. Demora alguns segundos.")
+                Text("Demora alguns segundos.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
@@ -242,40 +247,6 @@ struct SegundaOpiniaoView: View {
         .padding(18)
         .cartao(Tema.fundoDoAviso)
         .accessibilityElement(children: .combine)
-    }
-
-    private var comoFunciona: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Legenda("Como funciona")
-            linhaDeExplicacao(1, String(localized: "A Lume procura o preço em lojas e o que dizem os compradores."))
-            linhaDeExplicacao(2, String(localized: "Compara com o que vais pagar e com o que já viu antes."))
-            linhaDeExplicacao(3, String(localized: "Mostra o que esta compra custa ao teu mês, em dias do teu ritmo."))
-            if temChave {
-                Text("Precisa de internet. Só a pergunta sai do teu iPhone.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .padding(.top, 2)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
-        .cartao(Tema.bege)
-    }
-
-    private func linhaDeExplicacao(_ numero: Int, _ texto: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("\(numero)")
-                .font(Tema.fonte(12, .semibold))
-                .monospacedDigit()
-                .foregroundStyle(Tema.ouro)
-                .frame(width: 22, height: 22)
-                .background(Tema.superficie, in: Circle())
-                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
-            Text(texto)
-                .font(Tema.fonte(14))
-                .foregroundStyle(Tema.tinta)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     // MARK: - Resultado
@@ -587,10 +558,7 @@ struct SegundaOpiniaoView: View {
                     }
                 }
             }
-            Text("Os preços mudam. Confirma na loja antes de pagar.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
-                .padding(.top, 2)
+            NotaDeRodape("Os preços mudam. Confirma na loja antes de pagar.")
         }
         .padding(.horizontal, 4)
     }
@@ -747,10 +715,14 @@ private struct HistoricoDePrecosView: View {
                 CabecalhoDeEcra(legenda: "Vale a pena?", titulo: "Histórico de preços", aoVoltar: { dismiss() }, simboloDeVoltar: "xmark")
 
                 if doProduto.isEmpty {
-                    Text("Esta é a primeira vez que consultas «\(produto)». A partir de agora, cada consulta fica aqui e podes ver o preço a mexer-se.")
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(Tema.tintaSuave)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Primeira consulta de «\(produto)»")
+                            .font(Tema.fonte(15, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                        Text("Cada consulta fica aqui, com o preço.")
+                            .font(Tema.fonte(13))
+                            .foregroundStyle(Tema.tintaSuave)
+                    }
                 } else {
                     VStack(spacing: 0) {
                         ForEach(doProduto) { consulta in

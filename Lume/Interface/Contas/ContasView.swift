@@ -35,14 +35,19 @@ struct ContasView: View {
                     legenda: legenda,
                     titulo: "Contas",
                     aoVoltar: foiAberto ? { dismiss() } : nil
-                )
+                ) {
+                    BotaoDeExplicacao(titulo: "Contas", pontos: [
+                        PontoDeExplicacao("hand.draw", "Mudar de conta", "Desliza os cartões. Os pontos dizem quantas contas tens."),
+                        PontoDeExplicacao("gearshape", "Gerir contas", "Cria, edita e elimina contas no Perfil, em Contas e carteiras."),
+                    ])
+                }
                 .padding(.horizontal, Tema.margemDoEcra)
 
                 if contas.isEmpty {
                     EstadoVazio(
                         ilustracao: .cartoes,
                         titulo: String(localized: "Sem contas"),
-                        texto: String(localized: "Cria contas no Perfil, em Contas e carteiras, para as veres aqui.")
+                        texto: String(localized: "Cria-as no Perfil, em Contas e carteiras.")
                     )
                     .padding(.horizontal, Tema.margemDoEcra)
                     .padding(.top, 40)
@@ -91,7 +96,7 @@ struct ContasView: View {
                 Text("Conta a descoberto")
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.negativo)
-                Text("O saldo está em \(FormatadorDeMoeda.texto(conta.saldoAtual)). Uma receita ou transferência repõe-no acima de zero.")
+                Text("Uma receita ou transferência repõe o saldo.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tinta)
                     .fixedSize(horizontal: false, vertical: true)

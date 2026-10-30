@@ -52,12 +52,16 @@ struct TrabalhoView: View {
     }
 
     var body: some View {
-        EcraDoDescobrir(titulo: String(localized: "Trabalho e empresa"), tema: .trabalho) {
+        EcraDoDescobrir(titulo: String(localized: "Trabalho e empresa"), tema: .trabalho, explicacao: BotaoDeExplicacao(titulo: "Trabalho e empresa", pontos: [
+            PontoDeExplicacao("scalemass", "Recibos verdes ou empresa", "Compara o líquido por ano nos dois regimes, com a faturação e as despesas que indicares. A seta marca o que fica com mais."),
+            PontoDeExplicacao("building.columns", "Conta da atividade", "Escolhe a conta onde recebes da atividade. A Lume vê o que entrou este ano e calcula quanto pôr de lado por mês para impostos e Segurança Social."),
+        ])) {
             simulador
                 .exigePlus(.simuladores)
                 .entrada(0)
             gerirAtividade.entrada(1)
             ConteudoDoTema(tema: .trabalho, ordemInicial: 2)
+            NotaDeRodape("Em casos complexos, fala com um contabilista certificado.", simbolo: "person.crop.circle.badge.questionmark")
         }
         .onAppear(perform: migrar)
     }
@@ -95,12 +99,6 @@ struct TrabalhoView: View {
             .animation(Tema.Movimento.mola, value: melhor)
             .padding(.top, 2)
 
-            Label("Em casos complexos, fala com um contabilista certificado.", systemImage: "person.crop.circle.badge.questionmark")
-                .font(Tema.fonte(13, .medium))
-                .foregroundStyle(Tema.castanho)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 4)
-                .padding(.top, 2)
         }
     }
 
@@ -238,13 +236,20 @@ struct TrabalhoView: View {
                             .foregroundStyle(Tema.tinta)
                     }
                     if let reserva {
-                        Text("Põe de lado ~\(FormatadorDeMoeda.textoInteiroAgrupado(reserva)) €/mês para impostos e Segurança Social.")
-                            .font(Tema.fonte(14, .medium))
-                            .foregroundStyle(Tema.castanho)
-                            .fixedSize(horizontal: false, vertical: true)
+                        // O valor é o dado; o "para quê" está no ⓘ.
+                        HStack {
+                            Text("Pôr de lado por mês")
+                                .font(Tema.fonte(14))
+                                .foregroundStyle(Tema.tintaSuave)
+                            Spacer()
+                            Text("~\(FormatadorDeMoeda.textoInteiroAgrupado(reserva)) €")
+                                .font(Tema.fonte(15, .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(Tema.castanho)
+                        }
                     }
                 } else {
-                    Text("Escolhe a conta onde recebes da atividade para a Lume calcular quanto pôr de lado.")
+                    Text("Escolhe-a e a Lume calcula quanto pôr de lado.")
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)

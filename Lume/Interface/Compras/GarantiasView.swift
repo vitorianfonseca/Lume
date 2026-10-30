@@ -41,7 +41,13 @@ struct GarantiasView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: "O teu dinheiro", titulo: "Garantias")
+                CabecalhoDeEcra(legenda: "O teu dinheiro", titulo: "Garantias") {
+                    BotaoDeExplicacao(titulo: "Garantias", pontos: [
+                        PontoDeExplicacao("cart", "Sugeridas ao registar", "Depois de uma compra grande, nas categorias certas, a Lume sugere guardar a garantia."),
+                        PontoDeExplicacao("bell", "Aviso antes do fim", "Para nunca perderes o prazo de acionar uma garantia."),
+                        PontoDeExplicacao("hand.tap", "Eliminar", "Mantém o dedo numa garantia."),
+                    ])
+                }
 
                 if !todas.isEmpty {
                     campoDePesquisa.entrada(0)
@@ -53,7 +59,7 @@ struct GarantiasView: View {
                         EstadoVazio(
                             ilustracao: .carteira,
                             titulo: String(localized: "Sem garantias guardadas"),
-                            texto: String(localized: "Compras grandes vão aparecer aqui para nunca se perder o prazo de acionar uma garantia.")
+                            texto: String(localized: "Telemóvel, computador, eletrodomésticos…")
                         )
                         BotaoLume(titulo: "Adicionar garantia", simbolo: "plus") { novaGarantia = true }
                     }

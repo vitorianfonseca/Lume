@@ -46,7 +46,7 @@ struct QuestionarioDeDivisaoView: View {
         /// Uma linha a explicar porquê — perguntar sem dizer para quê tira confiança.
         var porque: String {
             switch self {
-            case .casa: String(localized: "Usamos isto para sugerir a tua divisão: uma casa maior pede mais folga.")
+            case .casa: String(localized: "Uma casa maior pede mais folga.")
             case .rendimento: String(localized: "Com um rendimento variável, a Lume deixa mais margem.")
             case .fixos: String(localized: "Os compromissos ficam cobertos antes de tudo o resto.")
             case .vida: String(localized: "Carro, passe e animais pesam no mês de formas diferentes.")
@@ -119,7 +119,7 @@ struct QuestionarioDeDivisaoView: View {
 
     private var porque: String {
         switch etapa {
-        case .resumoDoPerfil: String(localized: "Respondeste a isto antes. Se nada mudou, passamos já às perguntas deste mês.")
+        case .resumoDoPerfil: String(localized: "Se nada mudou, passamos às perguntas deste mês.")
         case .perfil(let passo): passo.porque
         case .doMes(let i): perguntasDoMes[i].porque
         }
@@ -488,7 +488,7 @@ struct QuestionarioDeDivisaoView: View {
                 .lineLimit(4...8)
                 .padding(16)
                 .cartao()
-                Text("Opcional. As respostas ficam guardadas neste iPhone para a próxima divisão.")
+                Text("Opcional. Fica neste iPhone para a próxima divisão.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }

@@ -17,7 +17,14 @@ struct DescobrirView: View {
         NavigationStack(path: $caminho) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    CabecalhoDeEcra(legenda: "O mundo à volta do teu dinheiro", titulo: "Descobrir")
+                    CabecalhoDeEcra(legenda: "O mundo à volta do teu dinheiro", titulo: "Descobrir") {
+                        BotaoDeExplicacao(titulo: "Descobrir", pontos: [
+                            PontoDeExplicacao("checklist", "Umas perguntas rápidas", "Respondes ao questionário e a Lume mostra a que podes ter direito."),
+                            PontoDeExplicacao("eurosign", "Valores estimados", "O valor é estimado a partir das tuas respostas. Quanto mais respondes, mais certa fica a estimativa."),
+                            PontoDeExplicacao("lock", "Só no teu iPhone", "As respostas não saem do teu iPhone."),
+                            PontoDeExplicacao("text.viewfinder", "Explica-me isto", "Fotografa uma carta, fatura ou contrato e percebe o que diz."),
+                        ])
+                    }
 
                     if estado.erro != nil {
                         EstadoVazio(
@@ -112,7 +119,7 @@ struct DescobrirView: View {
                             .foregroundStyle(Tema.tintaSuave)
                             .padding(.top, 6)
                         ValorEmEuros(valor: valorMostrado, tamanho: 42, emEuros: true)
-                        Text("por ano, estimado a partir das tuas respostas")
+                        Text("por ano · estimativa")
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     } else {
@@ -121,7 +128,7 @@ struct DescobrirView: View {
                             .foregroundStyle(Tema.tinta)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 6)
-                        Text("Umas perguntas rápidas. As respostas ficam só no teu iPhone.")
+                        Text("Umas perguntas rápidas, só no teu iPhone.")
                             .font(Tema.fonte(13))
                             .foregroundStyle(Tema.tintaSuave)
                             .fixedSize(horizontal: false, vertical: true)
@@ -162,8 +169,8 @@ struct DescobrirView: View {
                     let faltam = perguntasEmFalta
                     if faltam > 0 {
                         Text(faltam == 1
-                             ? String(localized: "Falta 1 pergunta para a estimativa ficar mais certa.")
-                             : String(localized: "Faltam \(faltam) perguntas para a estimativa ficar mais certa."))
+                             ? String(localized: "Falta 1 pergunta")
+                             : String(localized: "Faltam \(faltam) perguntas"))
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                             .fixedSize(horizontal: false, vertical: true)
@@ -259,7 +266,7 @@ struct DescobrirView: View {
                 Text("Explica-me isto")
                     .font(Tema.fonte(17, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("Fotografa uma carta, fatura ou contrato e percebe o que diz.")
+                Text("Fotografa uma carta e percebe o que diz.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)

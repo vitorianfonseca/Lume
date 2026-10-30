@@ -20,6 +20,11 @@ struct AssinaturaView: View {
                 HStack {
                     BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
                     Spacer()
+                    BotaoDeExplicacao(titulo: "Lume Plus", pontos: [
+                        PontoDeExplicacao("gift", "Sempre grátis", "O essencial é e vai ser sempre grátis."),
+                        PontoDeExplicacao("sparkles", "O que o Plus junta", "As ferramentas que vão mais longe."),
+                        PontoDeExplicacao("lock.shield", "Sem anúncios, sem servidores", "O Plus ajuda a Lume a continuar assim."),
+                    ])
                 }
                 .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
 
@@ -87,11 +92,9 @@ struct AssinaturaView: View {
                 .font(Tema.fonte(32, .semibold))
                 .foregroundStyle(Tema.tinta)
                 .accessibilityAddTraits(.isHeader)
-            Text("O essencial é e vai ser sempre grátis. O Plus junta as ferramentas que vão mais longe — e ajuda a Lume a continuar sem anúncios e sem servidores.")
+            Text("O essencial é sempre grátis. O Plus vai mais longe.")
                 .font(Tema.fonte(14))
                 .foregroundStyle(Tema.tintaSuave)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -227,11 +230,8 @@ struct AssinaturaView: View {
             }
             .font(Tema.fonte(13, .semibold))
             .foregroundStyle(Tema.castanho)
-            Text("A assinatura renova sozinha até a cancelares, pelo menos 24 horas antes do fim do período, em Definições → Apple ID → Assinaturas. O pagamento é feito pela tua conta Apple.")
-                .font(Tema.fonte(11))
-                .foregroundStyle(Tema.tintaSuave)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            // Texto exigido pela App Store junto à compra: fica à vista.
+            NotaDeRodape("A assinatura renova sozinha até a cancelares, pelo menos 24 horas antes do fim do período, em Definições → Apple ID → Assinaturas. O pagamento é feito pela tua conta Apple.", simbolo: "arrow.clockwise")
         }
         .frame(maxWidth: .infinity)
     }

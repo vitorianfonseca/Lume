@@ -44,7 +44,14 @@ struct OrcamentoView: View {
                 CabecalhoDeEcra(
                     legenda: Date.now.formatted(.dateTime.month(.wide).year().locale(FormatadorDeMoeda.localidade)),
                     titulo: "Planear"
-                )
+                ) {
+                    BotaoDeExplicacao(titulo: "Planear", pontos: [
+                        PontoDeExplicacao("chart.pie", "Dividir o rendimento", "Reparte o que recebes pelas categorias e pela poupança. A Lume pode propor a divisão."),
+                        PontoDeExplicacao("sparkle.magnifyingglass", "Vale a pena comprar?", "Vê o peso de uma compra no teu mês antes de a fazeres."),
+                        PontoDeExplicacao("chart.bar", "O traço na barra", "Marca o dia do mês em que estás. Barra à frente do traço: estás a gastar mais depressa do que o mês passa."),
+                        PontoDeExplicacao("hand.tap", "Toca numa categoria", "Abre os movimentos do mês dessa categoria."),
+                    ])
+                }
 
                 SeletorSegmentado(
                     opcoes: Segmento.allCases,
@@ -184,7 +191,7 @@ struct OrcamentoView: View {
                     EstadoVazio(
                         ilustracao: .graficos,
                         titulo: String(localized: "Sem limites definidos"),
-                        texto: String(localized: "Distribui o orçamento pelas categorias para veres onde vai cada euro.")
+                        texto: String(localized: "Supermercado, casa, lazer…")
                     )
                     BotaoLume(titulo: "Definir limites", simbolo: "slider.horizontal.3", estilo: .secundario) {
                         mostrarEditarLimites = true
@@ -263,7 +270,7 @@ struct OrcamentoView: View {
             LinhaDeFerramenta(
                 simbolo: "chart.pie.fill",
                 titulo: String(localized: "Dividir o rendimento"),
-                texto: String(localized: "Reparte o que recebes pelas categorias e pela poupança."),
+                texto: String(localized: "Pelas categorias e pela poupança."),
                 destaque: true
             ) { mostrarDivisao = true }
             Divider().overlay(Tema.separador)
@@ -271,7 +278,7 @@ struct OrcamentoView: View {
             LinhaDeFerramenta(
                 simbolo: "sparkle.magnifyingglass",
                 titulo: String(localized: "Vale a pena comprar?"),
-                texto: String(localized: "Vê o peso de uma compra no teu mês antes de a fazeres.")
+                texto: String(localized: "O peso de uma compra no teu mês.")
             ) { mostrarSegundaOpiniao = true }
         }
         .cartao()
@@ -312,7 +319,7 @@ struct OrcamentoView: View {
                 }
             } else {
                 // Sem orçamento não há conta a mostrar: a ação fica aqui mesmo.
-                Text("Define quanto tens para gastar este mês e a Lume faz as contas por ti.")
+                Text("Quanto tens para gastar este mês?")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
@@ -417,29 +424,46 @@ struct OrcamentoView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Legenda("Tendências")
 
+                // Cada tendência é um dado: rótulo à esquerda, valor à direita.
                 if passado > .zero {
                     let diferenca = atual - passado
-                    Text(diferenca <= .zero
-                        ? String(localized: "Levas menos \(FormatadorDeMoeda.texto(-diferenca)) do que no mês passado por esta altura.")
-                        : String(localized: "Levas mais \(FormatadorDeMoeda.texto(diferenca)) do que no mês passado por esta altura."))
-                        .font(Tema.fonte(13, .medium))
-                        .foregroundStyle(Tema.tinta)
+                    linhaDeTendencia(
+                        String(localized: "Face ao mês passado"),
+                        diferenca <= .zero ? "−\(FormatadorDeMoeda.texto(-diferenca))" : "+\(FormatadorDeMoeda.texto(diferenca))"
+                    )
                 }
 
                 if let crescimento = categoriaQueMaisCresce {
-                    Text("\(crescimento.nome.traduzido) é onde mais cresces: +\(FormatadorDeMoeda.texto(crescimento.diferenca)).")
-                        .font(Tema.fonte(13))
-                        .foregroundStyle(Tema.tintaSuave)
+                    linhaDeTendencia(
+                        String(localized: "Onde mais cresces"),
+                        "\(crescimento.nome.traduzido) +\(FormatadorDeMoeda.texto(crescimento.diferenca))"
+                    )
                 }
 
-                Text("Nos últimos 7 dias gastaste em média \(FormatadorDeMoeda.texto(mediaDosUltimosSeteDias)) por dia.")
-                    .font(Tema.fonte(13))
-                    .foregroundStyle(Tema.tintaSuave)
+                linhaDeTendencia(
+                    String(localized: "Média diária, 7 dias"),
+                    FormatadorDeMoeda.texto(mediaDosUltimosSeteDias)
+                )
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
             .cartao(Tema.bege)
             .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func linhaDeTendencia(_ rotulo: String, _ valor: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(rotulo)
+                .font(Tema.fonte(13))
+                .foregroundStyle(Tema.tintaSuave)
+            Spacer(minLength: 12)
+            Text(verbatim: valor)
+                .font(Tema.fonte(13, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Tema.tinta)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
     }
 
@@ -476,7 +500,7 @@ struct OrcamentoView: View {
             EstadoVazio(
                 ilustracao: .frasco,
                 titulo: String(localized: "Ainda sem objetivos"),
-                texto: String(localized: "Uma viagem, um fundo de emergência, um portátil novo. Começa por um pequeno.")
+                texto: String(localized: "Uma viagem, uma almofada, um portátil novo…")
             )
             .padding(.top, 8)
             .entrada(0)
@@ -788,7 +812,14 @@ private struct DetalheDoObjetivo: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                CabecalhoDeEcra(legenda: "Objetivo", titulo: meta.nome, aoVoltar: { dismiss() }, simboloDeVoltar: "xmark")
+                CabecalhoDeEcra(legenda: "Objetivo", titulo: meta.nome, aoVoltar: { dismiss() }, simboloDeVoltar: "xmark") {
+                    BotaoDeExplicacao(titulo: "O ritmo do objetivo", pontos: [
+                        PontoDeExplicacao("checkmark.circle", "No ritmo", "A poupança planeada para este mês chega para o ritmo que o prazo pede."),
+                        PontoDeExplicacao("exclamationmark.circle", "Atrasado", "A poupança planeada não chega para o prazo. Reforça, aumenta a poupança do mês ou adia a data."),
+                        PontoDeExplicacao("calendar", "Sem prazo", "Define uma data para a Lume calcular quanto precisas de guardar por mês."),
+                        PontoDeExplicacao("flag.checkered", "Concluído", "Chegaste ao valor. Podes manter o objetivo ou criar um novo."),
+                    ])
+                }
 
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top) {
@@ -868,10 +899,14 @@ private struct DetalheDoObjetivo: View {
                         .foregroundStyle(Tema.tintaSuave)
                 }
 
-                Text(explicacao)
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .fixedSize(horizontal: false, vertical: true)
+                // A explicação de cada selo vive no "ⓘ"; à vista fica só
+                // o que fazer quando o objetivo está atrasado.
+                if ritmo.estado == .atrasado {
+                    Text("Reforça, poupa mais este mês ou adia a data.")
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
                 VStack(spacing: 10) {
                     BotaoLume(titulo: "Reforçar objetivo", simbolo: "plus") { aReforcar = true }
@@ -890,15 +925,6 @@ private struct DetalheDoObjetivo: View {
         .sheet(isPresented: $aEditar) {
             // Se o objetivo for eliminado, o detalhe fecha também.
             FormularioDeObjetivo(meta: meta, aoEliminar: { dismiss() })
-        }
-    }
-
-    private var explicacao: String {
-        switch ritmo.estado {
-        case .concluido: String(localized: "Chegaste ao valor. Podes manter o objetivo ou criar um novo.")
-        case .noRitmo: String(localized: "A poupança planeada para este mês chega para o ritmo que o prazo pede.")
-        case .atrasado: String(localized: "A poupança planeada não chega para o prazo. Reforça, aumenta a poupança do mês ou adia a data.")
-        case .semPrazo: String(localized: "Define uma data para a Lume calcular quanto precisas de guardar por mês.")
         }
     }
 
@@ -1348,7 +1374,7 @@ private struct FormularioDeObjetivo: View {
                                 .font(Tema.fonte(17, .semibold))
                                 .foregroundStyle(Tema.tinta)
                         }
-                        Text("Define um valor e uma data. A Lume ajuda-te a acompanhar o caminho.")
+                        Text("Define um valor e uma data.")
                             .font(Tema.fonte(13))
                             .foregroundStyle(Tema.tintaSuave)
                     }

@@ -380,7 +380,7 @@ struct CartaoDeCancelarDaLumi: View {
                 .padding(.horizontal, 14)
                 .background(Tema.fundo, in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
 
-                Text("Quando o serviço confirmar, marca aqui para deixar de contar no teu mês.")
+                Text("Quando o serviço confirmar, marca aqui: deixa de contar no mês.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)

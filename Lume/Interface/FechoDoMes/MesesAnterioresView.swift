@@ -43,7 +43,7 @@ struct MesesAnterioresView: View {
                     EstadoVazio(
                         ilustracao: .graficos,
                         titulo: String(localized: "Ainda não há meses fechados"),
-                        texto: String(localized: "Volta aqui depois do fim do primeiro mês com movimentos registados.")
+                        texto: String(localized: "Aparecem quando um mês com movimentos chegar ao fim.")
                     )
                     .padding(.top, 24)
                     .entrada(0)

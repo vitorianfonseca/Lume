@@ -34,7 +34,7 @@ struct SugerirGarantiaView: View {
                     simboloDeVoltar: "xmark"
                 )
 
-                Text("É uma compra que vale a pena lembrar — a Lume avisa antes de a garantia acabar.")
+                Text("A Lume avisa-te antes de a garantia acabar.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)

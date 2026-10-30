@@ -90,6 +90,10 @@ struct DetalheDoDireitoView: View {
             }
 
             RodapeDeFontes(fontes: direito.fontes, revistoEm: direito.revistoEm, aRever: resultado.aRever)
+
+            if direito.estimativa != nil {
+                NotaDeRodape("O valor é uma estimativa: o certo depende do teu caso.")
+            }
         }
     }
 
@@ -126,7 +130,7 @@ struct DetalheDoDireitoView: View {
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    Text("Estimativa — o valor certo depende do teu caso.")
+                    Text("estimativa")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                 }

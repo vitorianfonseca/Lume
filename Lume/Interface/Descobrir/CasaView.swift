@@ -14,7 +14,10 @@ struct CasaView: View {
     private var idade: Int? { estado.idade() }
 
     var body: some View {
-        EcraDoDescobrir(titulo: String(localized: "Casa"), tema: .casa) {
+        EcraDoDescobrir(titulo: String(localized: "Casa"), tema: .casa, explicacao: BotaoDeExplicacao(titulo: "Casa", pontos: [
+            PontoDeExplicacao("house", "Prestação do crédito", "Muda o valor, a taxa (TAN) e o prazo para ver quanto pagas por mês, no total e em juros."),
+            PontoDeExplicacao("checkmark.seal", "IMT Jovem", "A idade vem da data de nascimento do questionário de Apoios. O resultado é uma estimativa."),
+        ])) {
             VStack(alignment: .leading, spacing: 24) {
                 prestacao
                 imtJovem
@@ -22,6 +25,7 @@ struct CasaView: View {
             .exigePlus(.simuladores)
             .entrada(0)
             ConteudoDoTema(tema: .casa, ordemInicial: 1)
+            NotaDeRodape("A prestação não inclui seguros nem comissões. Compara sempre a TAEG das propostas.")
         }
     }
 
@@ -37,7 +41,7 @@ struct CasaView: View {
                         .foregroundStyle(Tema.tintaSuave)
                     ValorEmEuros(valor: valor, tamanho: 40, emEuros: true)
                         .animation(Tema.Movimento.suave, value: valor)
-                    Text("\(FormatadorDeMoeda.textoInteiroAgrupado(total)) € no total, dos quais \(FormatadorDeMoeda.textoInteiroAgrupado(juros)) € de juros")
+                    Text("\(FormatadorDeMoeda.textoInteiroAgrupado(total)) € no total · \(FormatadorDeMoeda.textoInteiroAgrupado(juros)) € de juros")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
@@ -81,11 +85,6 @@ struct CasaView: View {
                         .animation(Tema.Movimento.rapido, value: anos)
                         .sensoryFeedback(.selection, trigger: anos)
                     }
-                    Text("Sem seguros nem comissões. Compara sempre a TAEG das propostas.")
-                        .font(Tema.fonte(12))
-                        .foregroundStyle(Tema.tintaSuave)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 2)
                 }
                 .padding(20)
             }
@@ -127,7 +126,7 @@ struct CasaView: View {
     private func resultadoDoIMT(_ isento: Bool?) -> some View {
         let (simbolo, texto, destaque): (String, String, Bool) =
             if idade == nil {
-                ("questionmark.circle", String(localized: "Responde à data de nascimento no questionário de Apoios para saber."), false)
+                ("questionmark.circle", String(localized: "Falta a data de nascimento, no questionário de Apoios."), false)
             } else if let isento {
                 isento
                     ? ("checkmark.seal.fill", String(localized: "Ficas isento de IMT e Imposto do Selo (estimativa)."), true)

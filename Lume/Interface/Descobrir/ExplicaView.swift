@@ -22,7 +22,11 @@ struct ExplicaView: View {
     }
 
     var body: some View {
-        EcraDoDescobrir(titulo: String(localized: "Explica-me isto"), tema: .explica) {
+        EcraDoDescobrir(titulo: String(localized: "Explica-me isto"), tema: .explica, explicacao: BotaoDeExplicacao(titulo: "Explica-me isto", pontos: [
+            PontoDeExplicacao("camera", "Fotografa", "Uma carta, uma fatura ou um contrato. A Lume lê o texto no iPhone."),
+            PontoDeExplicacao("sparkles", "Em simples", "Com o Apple Intelligence ativo, a Lume diz-te o que o documento diz e o que tens de fazer."),
+            PontoDeExplicacao("key", "Com o Claude", "Com uma chave em Perfil → Inteligência, podes pedir uma explicação melhor ao Claude."),
+        ])) {
             VStack(alignment: .leading, spacing: 20) {
                 if linhas.isEmpty && !aTrabalhar && explicacao == nil {
                     convite
@@ -55,9 +59,6 @@ struct ExplicaView: View {
                             Text(linhas.isEmpty ? String(localized: "A ler o documento…") : String(localized: "A explicar…"))
                                 .font(Tema.fonte(15, .semibold))
                                 .foregroundStyle(Tema.tinta)
-                            Text("Fica tudo no teu iPhone.")
-                                .font(Tema.fonte(12))
-                                .foregroundStyle(Tema.tintaSuave)
                         }
                         Spacer(minLength: 0)
                         ProgressView().tint(Tema.castanho)
@@ -86,7 +87,7 @@ struct ExplicaView: View {
 
                 if !linhas.isEmpty {
                     if explicacao == nil && !aTrabalhar && !ExplicadorDeDocumentos.noDispositivoDisponivel {
-                        Label("A explicação precisa do Apple Intelligence ativo. Aqui está o texto que a Lume leu.",
+                        Label("A explicação precisa do Apple Intelligence ativo.",
                               systemImage: "sparkles")
                             .font(Tema.fonte(13, .medium))
                             .foregroundStyle(Tema.tintaSuave)
@@ -94,7 +95,7 @@ struct ExplicaView: View {
                     }
                     textoReconhecido
                     if let chaveClaude, !aTrabalhar {
-                        BotaoLume(titulo: "Usar o Claude para uma explicação melhor", simbolo: "sparkles", estilo: .secundario) {
+                        BotaoLume(titulo: "Usar o Claude", simbolo: "sparkles", estilo: .secundario) {
                             Task { await explicarComClaude(chave: chaveClaude) }
                         }
                     }
@@ -103,15 +104,12 @@ struct ExplicaView: View {
             .exigePlus(.explica)
             .entrada(0)
 
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 11, weight: .semibold))
-                    .padding(.top, 1)
-                Text("Nada sai do iPhone sem tu tocares em «Usar o Claude».")
-                    .font(Tema.fonte(12))
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 4) {
+                if explicacao != nil {
+                    NotaDeRodape("Explicação automática. Confirma sempre no documento original.")
+                }
+                NotaDeRodape("Nada sai do iPhone sem tu tocares em «Usar o Claude».", simbolo: "lock.fill")
             }
-            .foregroundStyle(Tema.tintaSuave)
             .entrada(1)
         }
         .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: explicacao)
@@ -184,7 +182,7 @@ struct ExplicaView: View {
                     .font(Tema.fonte(18, .semibold))
                     .foregroundStyle(Tema.tinta)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Fotografa e a Lume diz-te, em simples, o que diz e o que tens de fazer.")
+                Text("O que diz e o que tens de fazer, em simples.")
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
@@ -244,9 +242,6 @@ struct ExplicaView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Tema.superficie.opacity(0.75), in: RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
             }
-            Text("Explicação automática — confirma sempre no documento original.")
-                .font(Tema.fonte(11))
-                .foregroundStyle(Tema.tintaSuave)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)

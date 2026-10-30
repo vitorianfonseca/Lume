@@ -24,7 +24,7 @@ struct DividasView: View {
         VStack(alignment: .leading, spacing: 16) {
             if dividas.isEmpty {
                 EstadoVazio(ilustracao: .cartoes, titulo: String(localized: "Sem dívidas registadas"),
-                            texto: String(localized: "Junta créditos, cartões e compras a prestações para ver quanto custam e quando ficas livre."))
+                            texto: String(localized: "Créditos, cartões, compras a prestações…"))
                     .frame(maxWidth: .infinity)
                     .padding(.top, 16)
                     .entrada(0)
@@ -113,7 +113,7 @@ struct DividasView: View {
         // Ícone em cima, alinhado com a primeira linha do texto.
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "exclamationmark.triangle")
-            Text("Tens \(fracionados) pagamentos fracionados ao mesmo tempo. Somados, pesam como um crédito.")
+            Text("\(fracionados) fracionados ao mesmo tempo: pesam como um crédito.")
                 .fixedSize(horizontal: false, vertical: true)
         }
             .font(Tema.fonte(13, .medium))
@@ -216,9 +216,7 @@ struct DividasView: View {
                     .font(Tema.fonte(14, .medium))
                     .foregroundStyle(Tema.aviso)
             }
-            Text("Estimativa: juros mensais sobre o saldo, sem comissões nem seguros.")
-                .font(Tema.fonte(11))
-                .foregroundStyle(Tema.tintaSuave)
+            NotaDeRodape("Estimativa: juros mensais sobre o saldo, sem comissões nem seguros.")
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)

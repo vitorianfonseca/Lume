@@ -35,7 +35,13 @@ struct ApoiosView: View {
     }
 
     var body: some View {
-        EcraDoDescobrir(titulo: String(localized: "Apoios e direitos"), tema: .apoios) {
+        EcraDoDescobrir(titulo: String(localized: "Apoios e direitos"), tema: .apoios, explicacao: BotaoDeExplicacao(titulo: "Apoios e direitos", introducao: "O resultado das tuas respostas, em quatro listas.", pontos: [
+            PontoDeExplicacao("checkmark.seal.fill", "Tens direito", "Pelas tuas respostas, cumpres as condições."),
+            PontoDeExplicacao("circle.lefthalf.filled", "Quase", "Falta um passo, que aparece em cada linha."),
+            PontoDeExplicacao("questionmark.circle.fill", "Talvez", "Faltam respostas para saber."),
+            PontoDeExplicacao("hourglass", "Mais tarde", "Ainda não se aplica, mas pode vir a aplicar-se."),
+            PontoDeExplicacao("lock", "Respostas privadas", "Ficam só no teu iPhone. Quanto mais respondes, mais certo fica o resultado."),
+        ])) {
             cartaoDoQuestionario.entrada(0)
             VStack(alignment: .leading, spacing: 12) {
                 SeletorSegmentado(opcoes: Segmento.allCases, escolhida: $segmento) { opcao in
@@ -90,8 +96,8 @@ struct ApoiosView: View {
                         .font(Tema.fonte(18, .semibold))
                         .foregroundStyle(Tema.tinta)
                     Text(completo
-                         ? String(localized: "Mudou alguma coisa na tua vida? Revê as respostas.")
-                         : String(localized: "Quanto mais respondes, mais certo fica o resultado."))
+                         ? String(localized: "Mudou alguma coisa? Revê as respostas.")
+                         : String(localized: "Quanto mais respondes, mais certo fica."))
                         .font(Tema.fonte(13))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
@@ -126,8 +132,12 @@ struct ApoiosView: View {
                     .background(Tema.bege, in: Circle())
                     .padding(.bottom, 6)
                     .accessibilityHidden(true)
-                Text(textoVazio)
-                    .font(Tema.fonte(14))
+                Text(vazio.titulo)
+                    .font(Tema.fonte(15, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                    .multilineTextAlignment(.center)
+                Text(vazio.linha)
+                    .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -158,12 +168,13 @@ struct ApoiosView: View {
         }
     }
 
-    private var textoVazio: String {
+    /// O estado vazio de cada segmento: um título curto e uma linha.
+    private var vazio: (titulo: String, linha: String) {
         switch segmento {
-        case .temDireito: String(localized: "Ainda nada confirmado.\nResponde ao questionário para descobrir.")
-        case .quase: String(localized: "Nada a um passo de distância.")
-        case .talvez: String(localized: "Nada à espera de respostas.")
-        case .futuro: String(localized: "Nada para mais tarde, por agora.")
+        case .temDireito: (String(localized: "Ainda nada confirmado"), String(localized: "Responde ao questionário para descobrir."))
+        case .quase: (String(localized: "Nada a um passo"), String(localized: "Os que estão quase aparecem aqui."))
+        case .talvez: (String(localized: "Nada à espera de respostas"), String(localized: "Os que precisam de respostas aparecem aqui."))
+        case .futuro: (String(localized: "Nada para mais tarde"), String(localized: "Os que valem mais à frente aparecem aqui."))
         }
     }
 

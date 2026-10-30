@@ -90,7 +90,13 @@ struct DividirRendimentoView: View {
                     titulo: "Dividir o dinheiro",
                     aoVoltar: { dismiss() },
                     simboloDeVoltar: "xmark"
-                )
+                ) {
+                    BotaoDeExplicacao(titulo: "Dividir o dinheiro", pontos: [
+                        PontoDeExplicacao("sparkles", "À tua medida", "Responde a umas perguntas rápidas e a Lume propõe a divisão."),
+                        PontoDeExplicacao("chart.bar", "Limites do mês", "O valor de cada categoria passa a ser o seu limite deste mês."),
+                        PontoDeExplicacao("banknote", "Orçamento do mês", "O total recebido passa a ser o orçamento do mês."),
+                    ])
+                }
 
                 if let proposta {
                     cartaoDaProposta(proposta)
@@ -125,10 +131,6 @@ struct DividirRendimentoView: View {
                     .padding(.vertical, 4)
                     .cartao()
                 }
-
-                Text("O valor de cada categoria passa a ser o seu limite deste mês, e o total recebido passa a ser o orçamento do mês.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, Tema.topoDaFolha)
@@ -172,7 +174,7 @@ struct DividirRendimentoView: View {
                     Text("Dividir à minha medida")
                         .font(Tema.fonte(16, .semibold))
                         .foregroundStyle(Tema.tinta)
-                    Text("Responde a umas perguntas rápidas e a Lume propõe a divisão.")
+                    Text("Umas perguntas rápidas e a Lume propõe.")
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .multilineTextAlignment(.leading)

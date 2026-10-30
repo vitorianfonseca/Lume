@@ -18,7 +18,13 @@ struct DetalheDaGarantiaView: View {
                     titulo: garantia.produto,
                     aoVoltar: { dismiss() },
                     simboloDeVoltar: "xmark"
-                )
+                ) {
+                    BotaoDeExplicacao(titulo: "Garantia", pontos: [
+                        PontoDeExplicacao("phone", "Acionar a garantia", "Contacta a loja ou o fabricante o quanto antes, com o talão e a descrição do problema."),
+                        PontoDeExplicacao("checkmark.shield", "Os teus direitos", "Em Portugal tens direito a reparação, substituição, redução do preço ou devolução do dinheiro."),
+                        PontoDeExplicacao("hand.pinch", "Ler o talão", "Afasta dois dedos para ampliar; toque duplo repõe."),
+                    ])
+                }
 
                 resumo.entrada(0)
 
@@ -32,7 +38,7 @@ struct DetalheDaGarantiaView: View {
                 } else if Garantias.aAproximarSeDoFim(dataFim: garantia.dataFim) {
                     aviso(
                         titulo: String(localized: "Preciso de acionar?"),
-                        texto: String(localized: "Contacta a loja ou o fabricante o quanto antes, com o talão e a descrição do problema. Em Portugal tens direito a reparação, substituição, redução do preço ou devolução do dinheiro."),
+                        texto: String(localized: "Contacta a loja o quanto antes, com o talão."),
                         cor: Tema.aviso,
                         fundo: Tema.fundoDoAviso
                     )
@@ -47,18 +53,11 @@ struct DetalheDaGarantiaView: View {
                         Legenda("Talão")
                             .padding(.leading, 4)
                         VisualizadorComZoom(imagem: imagem)
-                        Text("Afasta dois dedos para ampliar; toque duplo repõe.")
-                            .font(Tema.fonte(11))
-                            .foregroundStyle(Tema.tintaSuave)
-                            .padding(.leading, 4)
                     }
                     .entrada(2)
                 }
 
-                Text("Estimativa com base na duração legal mínima (\(RegrasDeGarantia.atuais.duracaoLegalEmMeses) meses) — revisto em \(RegrasDeGarantia.atuais.revistoEm). Confirma sempre as condições junto da loja; isto não é aconselhamento legal.")
-                    .font(Tema.fonte(11))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .fixedSize(horizontal: false, vertical: true)
+                NotaDeRodape("Estimativa pela duração legal mínima (\(RegrasDeGarantia.atuais.duracaoLegalEmMeses) meses), revista em \(RegrasDeGarantia.atuais.revistoEm). Confirma na loja; não é aconselhamento legal.")
                     .padding(.horizontal, 4)
 
                 // A ação destrutiva fica no fim, separada do resto.

@@ -353,6 +353,8 @@ struct EcraDoDescobrir<Conteudo: View>: View {
     let tema: TemaDoDescobrir
     /// 24 entre blocos nos temas; 20 nas páginas de leitura (direito, guia).
     var espacamento: CGFloat = 24
+    /// O "ⓘ" do canto: como funciona o ecrã, fora do texto à vista.
+    var explicacao: BotaoDeExplicacao?
     @ViewBuilder var conteudo: () -> Conteudo
 
     @Environment(\.dismiss) private var dismiss
@@ -361,7 +363,9 @@ struct EcraDoDescobrir<Conteudo: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: espacamento) {
                 // Sem o ícone do tema no canto: ela quis o topo limpo.
-                CabecalhoDeEcra(legenda: legenda, titulo: titulo, aoVoltar: { dismiss() })
+                CabecalhoDeEcra(legenda: legenda, titulo: titulo, aoVoltar: { dismiss() }) {
+                    if let explicacao { explicacao }
+                }
                 conteudo()
                 AvisoInformativo()
             }
@@ -455,16 +459,6 @@ struct Divisoria: View {
 /// A nota de rodapé de todos os ecrãs do Descobrir.
 struct AvisoInformativo: View {
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "info.circle")
-                .font(.system(size: 12, weight: .medium))
-                .padding(.top, 1)
-            Text("Isto é informação, não aconselhamento. Confirma sempre na fonte oficial.")
-                .font(Tema.fonte(12))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(Tema.tintaSuave)
-        .padding(.top, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        NotaDeRodape("Isto é informação, não aconselhamento. Confirma sempre na fonte oficial.")
     }
 }

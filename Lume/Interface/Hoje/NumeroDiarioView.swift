@@ -63,7 +63,7 @@ struct NumeroDiarioView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Indica quanto esperas receber e a Lume calcula o teu número diário — quanto podes gastar por dia.")
+            Text("E vês quanto podes gastar por dia.")
                 .font(Tema.fonte(15))
                 .foregroundStyle(Tema.tintaSuave)
                 .fixedSize(horizontal: false, vertical: true)
