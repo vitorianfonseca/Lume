@@ -316,7 +316,7 @@ struct DefinicoesView: View {
                 Text("Os teus dados são teus.")
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text("Regista sem rede. Tudo fica no teu iPhone e no teu iCloud — a Lume não tem servidores.")
+                Text("No teu iPhone e no teu iCloud. Sem servidores.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
@@ -593,12 +593,16 @@ private struct PaginaDePerfil<Conteudo: View>: View {
     let legenda: String
     let titulo: String
     var aoFechar: (() -> Void)?
+    /// O "ⓘ" do canto: como funciona a página, gestos e pormenores.
+    var explicacao: BotaoDeExplicacao?
     @ViewBuilder let conteudo: () -> Conteudo
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                CabecalhoDeEcra(legenda: legenda, titulo: titulo, aoVoltar: aoFechar, simboloDeVoltar: "xmark")
+                CabecalhoDeEcra(legenda: legenda, titulo: titulo, aoVoltar: aoFechar, simboloDeVoltar: "xmark") {
+                    if let explicacao { explicacao }
+                }
                 conteudo()
             }
             .padding(.horizontal, Tema.margemDoEcra)
@@ -643,7 +647,11 @@ private struct RendimentoView: View {
     var body: some View {
         PaginaDePerfil(
             legenda: Date.now.formatted(.dateTime.month(.wide).year().locale(FormatadorDeMoeda.localidade)).uppercased(),
-            titulo: "Rendimento do mês"
+            titulo: "Rendimento do mês",
+            explicacao: BotaoDeExplicacao(titulo: "Rendimento do mês", pontos: [
+                PontoDeExplicacao("banknote", "O que contar", "O que esperas receber este mês: salário, bolsa ou mesada."),
+                PontoDeExplicacao("chart.bar", "Limites por categoria", "Continuam no Planear, em \"Editar limites\"."),
+            ])
         ) {
             if let selecionadas = definicoesDoMes {
                 cartao(selecionadas)
@@ -654,9 +662,6 @@ private struct RendimentoView: View {
                 dismiss()
             }
 
-            Text("Conta o que esperas receber este mês: salário, bolsa ou mesada. Os limites por categoria continuam no Planear, em \"Editar limites\".")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
         }
         .onAppear { garantirDefinicoes() }
     }
@@ -704,7 +709,11 @@ private struct ContasECarteirasView: View {
     @State private var contaAEliminar: Conta?
 
     var body: some View {
-        PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Contas e carteiras") {
+        PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Contas e carteiras", explicacao: BotaoDeExplicacao(titulo: "Contas e carteiras", pontos: [
+            PontoDeExplicacao("creditcard", "Mudar o design", "Toca num cartão para escolher o desenho."),
+            PontoDeExplicacao("star", "Conta principal", "Toca numa conta da lista para a tornares principal: é a conta usada nos novos registos."),
+            PontoDeExplicacao("hand.tap", "Eliminar", "Mantém o dedo numa conta. Os movimentos já registados ficam."),
+        ])) {
             // Tocar no cartão (ou em "Mudar o design") escolhe o desenho.
             CarrosselDeContas(aoEditar: { contaAMudar = $0 })
                 .padding(.horizontal, -Tema.margemDoEcra)
@@ -773,9 +782,6 @@ private struct ContasECarteirasView: View {
 
             BotaoLume(titulo: "Adicionar conta", simbolo: "plus", estilo: .secundario) { mostrarNovaConta = true }
 
-            Text("Toca num cartão para mudar o design. Toca numa conta da lista para a tornares principal: é a conta usada nos novos registos. Mantém o dedo numa conta para a eliminar.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
         }
         // Contas novas ou eliminadas entram e saem com mola.
         .animation(Tema.Movimento.mola, value: contas.count)
@@ -822,7 +828,11 @@ private struct CategoriasView: View {
     @State private var categoriaAEliminar: Categoria?
 
     var body: some View {
-        PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Categorias") {
+        PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Categorias", explicacao: BotaoDeExplicacao(titulo: "Categorias", pontos: [
+            PontoDeExplicacao("gauge.with.needle", "O valor à direita", "É o limite mensal. Edita-o no Planear, em \"Editar limites\"."),
+            PontoDeExplicacao("doc.text", "O selo do IRS", "Diz como a categoria conta nas deduções."),
+            PontoDeExplicacao("hand.tap", "Eliminar", "Mantém o dedo numa categoria."),
+        ])) {
             VStack(spacing: 0) {
                 ForEach(categorias) { categoria in
                     HStack {
@@ -850,9 +860,6 @@ private struct CategoriasView: View {
 
             BotaoLume(titulo: "Adicionar categoria", simbolo: "plus", estilo: .secundario) { mostrarNovaCategoria = true }
 
-            Text("O valor à direita é o limite mensal — edita-o no Planear, em \"Editar limites\". O selo do IRS diz como a categoria conta nas deduções. Mantém o dedo numa categoria para a eliminar.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
         }
         .animation(Tema.Movimento.mola, value: categorias.count)
         .confirmationDialog(
@@ -945,7 +952,11 @@ struct RecorrentesView: View {
     }
 
     var body: some View {
-        PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Contas fixas") {
+        PaginaDePerfil(legenda: "O teu dinheiro", titulo: "Contas fixas", explicacao: BotaoDeExplicacao(titulo: "Contas fixas", pontos: [
+            PontoDeExplicacao("calendar", "Descontadas ao mês inteiro", "As contas fixas ativas saem logo do cálculo do número diário."),
+            PontoDeExplicacao("bell", "Aviso na véspera", "A Lume lembra-te um dia antes de cada pagamento."),
+            PontoDeExplicacao("hand.tap", "Eliminar", "Mantém o dedo numa linha. Os pagamentos já registados ficam."),
+        ])) {
             if custoAnualTotal > .zero {
                 VStack(alignment: .leading, spacing: 4) {
                     Legenda("Por ano, nas ativas")
@@ -969,10 +980,14 @@ struct RecorrentesView: View {
             }
 
             if recorrentes.isEmpty {
-                Text("Ainda não tens contas fixas. Junta a renda, o ginásio ou as subscrições: a Lume desconta-as ao mês inteiro e avisa-te na véspera.")
-                    .font(Tema.fonte(13))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Ainda não tens contas fixas")
+                        .font(Tema.fonte(15, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                    Text("Renda, ginásio, subscrições…")
+                        .font(Tema.fonte(13))
+                        .foregroundStyle(Tema.tintaSuave)
+                }
             }
 
             BotaoLume(titulo: "Adicionar conta fixa", simbolo: "plus", estilo: .secundario) { mostrarNovaRecorrente = true }
@@ -986,10 +1001,6 @@ struct RecorrentesView: View {
                     }
                 }
             }
-
-            Text("As contas fixas ativas são descontadas ao mês inteiro no cálculo do número diário. Mantém o dedo numa linha para a eliminar.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
         }
         .animation(Tema.Movimento.mola, value: recorrentes.count)
         .animation(Tema.Movimento.mola, value: sugestoes.map(\.nome))
@@ -1056,7 +1067,7 @@ private struct NotificacoesView: View {
                         .font(Tema.fonte(13))
                         .textoDourado()
                 }
-                Text("Recebes um aviso na véspera de cada conta fixa ativa. Gere as autorizações nas Definições do iPhone.")
+                Text("Um aviso na véspera de cada conta fixa ativa.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }
@@ -1081,10 +1092,12 @@ private struct NotificacoesView: View {
             }
 
             if !recorrentes.contains(where: \.ativa) {
-                Text("Sem recorrentes ativas — ativa uma em Contas fixas para receberes lembretes.")
-                    .font(Tema.fonte(12))
+                Text("Sem contas fixas ativas.")
+                    .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
             }
+
+            NotaDeRodape("As autorizações geres nas Definições do iPhone.", simbolo: "gear")
         }
     }
 }
@@ -1102,7 +1115,7 @@ private struct BotaoDeAcaoView: View {
                         .font(Tema.fonte(13))
                         .textoDourado()
                 }
-                Text("Nos iPhone 15 Pro e seguintes, o Botão de Ação pode abrir a Lume já a ouvir, pronta para registares uma despesa a falar.")
+                Text("Abre a Lume já a ouvir.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }
@@ -1120,9 +1133,7 @@ private struct BotaoDeAcaoView: View {
             .padding(.vertical, 4)
             .cartao()
 
-            Text("Sem Botão de Ação, o mesmo atalho funciona por Siri: \"Ei Siri, registar por voz no Lume\".")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
+            NotaDeRodape("iPhone 15 Pro e seguintes. Sem Botão de Ação, diz \"Ei Siri, registar por voz no Lume\".")
         }
     }
 
@@ -1159,7 +1170,7 @@ private struct RegistoAutomaticoView: View {
                         .font(Tema.fonte(13))
                         .textoDourado()
                 }
-                Text("Quando pagas com Apple Pay, a Lume regista a despesa sozinha, a partir de uma automação que crias uma vez nos Atalhos.")
+                Text("Pagas com Apple Pay, a Lume regista sozinha.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }
@@ -1168,9 +1179,9 @@ private struct RegistoAutomaticoView: View {
             .cartao(Tema.bege)
 
             VStack(alignment: .leading, spacing: 14) {
-                passo(numero: 1, texto: "Na app Atalhos, cria uma Automação Pessoal do tipo \"Transação\" e escolhe os teus cartões.")
-                passo(numero: 2, texto: "Desliga \"Perguntar antes de executar\" para correr sozinha, sem notificação a pedir confirmação.")
-                passo(numero: 3, texto: "Adiciona a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão como variáveis da transação.")
+                passo(numero: 1, texto: "Nos Atalhos, cria uma automação \"Transação\" com os teus cartões.")
+                passo(numero: 2, texto: "Desliga \"Perguntar antes de executar\".")
+                passo(numero: 3, texto: "Junta a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
@@ -1197,9 +1208,7 @@ private struct RegistoAutomaticoView: View {
                 }
             }
 
-            Text("Só funciona com pagamentos Apple Pay. Compras online, débitos diretos e pagamentos com o cartão físico não entram — regista-os à mão, como sempre.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
+            NotaDeRodape("Só pagamentos Apple Pay. Compras online, débitos diretos e o cartão físico registas à mão.")
         }
     }
 
@@ -1302,7 +1311,11 @@ private struct PrivacidadeView: View {
     }
 
     var body: some View {
-        PaginaDePerfil(legenda: "Privacidade", titulo: "Bloqueio") {
+        PaginaDePerfil(legenda: "Privacidade", titulo: "Bloqueio", explicacao: BotaoDeExplicacao(titulo: "Bloqueio", pontos: [
+            PontoDeExplicacao("faceid", "Sempre que voltas", "A Lume pede Face ID ou o código do iPhone."),
+            PontoDeExplicacao("lock", "Código próprio", "Com um código da Lume definido, é ele a reserva do Face ID, não o código do iPhone."),
+            PontoDeExplicacao("mic", "Siri e Atalhos", "O registo continua a funcionar com a Lume bloqueada. Abrir a app pede sempre autenticação."),
+        ])) {
             VStack(alignment: .leading, spacing: 6) {
                 Label {
                     Text("A tua identidade, só tua.")
@@ -1313,7 +1326,7 @@ private struct PrivacidadeView: View {
                         .font(Tema.fonte(13))
                         .textoDourado()
                 }
-                Text("Com o bloqueio ativo, a Lume pede Face ID (ou o código do iPhone) sempre que voltas à app.")
+                Text("Face ID sempre que voltas à app.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }
@@ -1406,10 +1419,6 @@ private struct PrivacidadeView: View {
                     DefinirCodigoView(codigoAtivo: $codigoAtivo)
                 }
 
-                Text("Com um código definido, é ele a reserva do Face ID — não o código do iPhone.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .transition(.opacity)
             }
 
             VStack(spacing: 0) {
@@ -1431,10 +1440,6 @@ private struct PrivacidadeView: View {
             }
             .padding(.horizontal, 16)
             .cartao()
-
-            Text("O registo por Siri e Atalhos continua a funcionar com a Lume bloqueada; abrir a app pede sempre autenticação.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
         }
         .animation(Tema.Movimento.mola, value: bloqueioAtivo)
         .animation(Tema.Movimento.mola, value: codigoAtivo)
@@ -1487,10 +1492,7 @@ private struct MoedaView: View {
                 }
             }
 
-            Text("Muda só a forma de escrever os valores — a Lume não converte nada. Os números seguem as regras da região do iPhone: \(FormatadorDeMoeda.texto(1092.9)).")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
-                .fixedSize(horizontal: false, vertical: true)
+            NotaDeRodape("Só muda o símbolo, não converte valores. Formato da região: \(FormatadorDeMoeda.texto(1092.9)).")
         }
         .onChange(of: escolhido) {
             // O widget escreve com a moeda na próxima vez que desenhar.
@@ -1575,14 +1577,11 @@ struct InteligenciaView: View {
                         para: CofreDeChaves.contaClaude
                     )
                 }
-                Text("Cria-a em console.anthropic.com. Fica no Keychain deste iPhone e nunca sai daqui, a não ser nos pedidos ao Claude.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
-                    .fixedSize(horizontal: false, vertical: true)
+                NotaDeRodape("Cria-a em console.anthropic.com. Fica no Keychain deste iPhone e só sai nos pedidos ao Claude.", simbolo: "key")
             }
 
             VStack(alignment: .leading, spacing: 0) {
-                linha("iphone", "Registos por texto, voz e talão", "No iPhone, sempre. Com a chave, o Claude percebe frases mais difíceis.")
+                linha("iphone", "Registos por texto, voz e talão", "No iPhone. Com a chave, percebe frases mais difíceis.")
                 Divider().overlay(Tema.separador)
                 linha("checkmark.seal", "\"Vale a pena?\"", "Precisa da chave: procura preços e opiniões na internet.")
                 Divider().overlay(Tema.separador)
@@ -1611,8 +1610,8 @@ struct InteligenciaView: View {
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
                 Text(comChave
-                    ? String(localized: "O Claude interpreta os registos e responde ao \"Vale a pena?\". Se falhar, a Lume volta ao que corre no iPhone.")
-                    : String(localized: "A Lume percebe os teus registos sem enviar nada para fora. Para usar o \"Vale a pena?\", adiciona uma chave da Anthropic."))
+                    ? String(localized: "Se o Claude falhar, a Lume usa o iPhone.")
+                    : String(localized: "Nada sai do iPhone."))
                     .font(Tema.fonte(13))
                     .foregroundStyle(Tema.tintaSuave)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1694,9 +1693,7 @@ private struct DadosView: View {
                         .foregroundStyle(Tema.negativo)
                         .transition(.deslizarDeCima)
                 }
-                Text("Um ficheiro .lume com tudo: movimentos, categorias, contas, objetivos, contas fixas e garantias. Importar substitui os dados atuais.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
+                NotaDeRodape("Um ficheiro .lume com todos os teus dados. Importar substitui os atuais.", simbolo: "doc")
             }
 
             // Para experimentar a app cheia: três meses de movimentos,
@@ -1707,7 +1704,7 @@ private struct DadosView: View {
                 }
                 Text(dadosDeTesteCarregados
                     ? String(localized: "Dados de teste carregados. Vê o Resumo.")
-                    : String(localized: "Substitui tudo por dados realistas: três meses de movimentos, limites, contas e objetivos."))
+                    : String(localized: "Substitui tudo por três meses de exemplo."))
                     .font(Tema.fonte(12, dadosDeTesteCarregados ? .medium : .regular))
                     .foregroundStyle(dadosDeTesteCarregados ? AnyShapeStyle(Tema.castanho) : AnyShapeStyle(Tema.tintaSuave))
                     .contentTransition(.opacity)
@@ -1728,10 +1725,6 @@ private struct DadosView: View {
                     .foregroundStyle(Tema.castanho)
                     .transition(.deslizarDeCima)
             }
-
-            Text("Repor a app apaga movimentos, recorrentes, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
         }
         .animation(Tema.Movimento.mola, value: importacaoConcluida)
         .animation(Tema.Movimento.mola, value: erroDeExportacao)
@@ -1758,7 +1751,7 @@ private struct DadosView: View {
         .confirmationDialog("Repor a app?", isPresented: $confirmarReposicao, titleVisibility: .visible) {
             Button("Apagar tudo", role: .destructive, action: reporApp)
         } message: {
-            Text("Apaga todos os dados. Não há volta a dar.")
+            Text("Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses. Não há volta a dar.")
         }
         .confirmationDialog("Importar esta cópia de segurança?", isPresented: $confirmarImportacao, titleVisibility: .visible) {
             Button("Substituir tudo", role: .destructive, action: importar)
