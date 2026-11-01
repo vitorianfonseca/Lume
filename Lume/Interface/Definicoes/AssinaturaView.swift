@@ -183,8 +183,8 @@ struct AssinaturaView: View {
                         // O preço depois da oferta é do período do plano (antes dizia
                         // sempre "/ano", também no mensal).
                         Text(anual
-                            ? String(localized: "\(Self.periodo(oferta.period).capitalized) grátis, depois \(produto.displayPrice)/ano")
-                            : String(localized: "\(Self.periodo(oferta.period).capitalized) grátis, depois \(produto.displayPrice)/mês"))
+                            ? String(localized: "\(Self.periodo(oferta.period)) grátis, depois \(produto.displayPrice)/ano")
+                            : String(localized: "\(Self.periodo(oferta.period)) grátis, depois \(produto.displayPrice)/mês"))
                             .font(Tema.fonte(12))
                             .foregroundStyle(Tema.tintaSuave)
                     } else {

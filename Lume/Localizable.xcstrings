@@ -34,6 +34,16 @@
         }
       }
     },
+    "Aberto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
+          }
+        }
+      }
+    },
     "Ainda sem gastos" : {
       "localizations" : {
         "en" : {
@@ -51,6 +61,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“coffee 1.20”"
+          }
+        }
+      }
+    },
+    "Como verificar · %lld passos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to check · %lld steps"
+          }
+        }
+      }
+    },
+    "Como verificar · 1 passo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to check · 1 step"
+          }
+        }
+      }
+    },
+    "Fechado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
           }
         }
       }

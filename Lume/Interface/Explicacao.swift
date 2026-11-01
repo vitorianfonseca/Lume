@@ -51,6 +51,12 @@ struct BotaoDeExplicacao: View {
         .sheet(isPresented: $aberta) {
             FolhaDeExplicacao(titulo: titulo, introducao: introducao, pontos: pontos)
         }
+        .onAppear {
+            // "-abrirExplicacao" abre a folha ao arrancar — só para capturas.
+            #if DEBUG
+            if CommandLine.arguments.contains("-abrirExplicacao") { aberta = true }
+            #endif
+        }
     }
 }
 
@@ -66,17 +72,17 @@ struct FolhaDeExplicacao: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                HStack {
-                    Spacer()
-                    BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
-                }
-                .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
-
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(titulo)
-                        .font(Tema.fonte(24, .semibold))
-                        .foregroundStyle(Tema.tinta)
-                        .accessibilityAddTraits(.isHeader)
+                    // O título na linha do "fechar": sem uma faixa vazia por cima.
+                    HStack(alignment: .center) {
+                        Text(titulo)
+                            .font(Tema.fonte(24, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 12)
+                        BotaoRedondo(simbolo: "xmark", rotulo: "Fechar") { dismiss() }
+                            .padding(.trailing, Tema.topoDaFolha - Tema.margemDoEcra)
+                    }
                     if let introducao {
                         Text(introducao)
                             .font(Tema.fonte(15))

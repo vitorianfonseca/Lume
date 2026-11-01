@@ -159,6 +159,10 @@ private struct CartaoDeVerificacao: View {
     let estado: EstadoDaVerificacao
     let aoMudar: (EstadoDaVerificacao) -> Void
 
+    /// Os passos e as fontes ficam recolhidos: 11 cartões com tudo aberto
+    /// eram uma parede de texto.
+    @State private var comPassos = false
+
     var body: some View {
         Group {
             if estado == .porVer { aberto } else { fechado }
@@ -214,11 +218,32 @@ private struct CartaoDeVerificacao: View {
             }
             if !verificacao.comoVerificar.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    Legenda("Como verificar")
-                    PassosLigados(passos: verificacao.comoVerificar, tamanho: 13)
+                    Button {
+                        withAnimation(Tema.Movimento.mola) { comPassos.toggle() }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(verificacao.comoVerificar.count == 1 ? String(localized: "Como verificar · 1 passo") : String(localized: "Como verificar · \(verificacao.comoVerificar.count) passos"))
+                                .font(Tema.fonte(14, .semibold))
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 11, weight: .semibold))
+                                .rotationEffect(.degrees(comPassos ? 180 : 0))
+                        }
+                        .foregroundStyle(Tema.castanho)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, -10)
+                    .accessibilityValue(comPassos ? String(localized: "Aberto") : String(localized: "Fechado"))
+                    if comPassos {
+                        PassosLigados(passos: verificacao.comoVerificar, tamanho: 13)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
                 }
             }
-            RodapeDeFontes(fontes: verificacao.fontes, revistoEm: verificacao.revistoEm, aRever: verificacao.aRever(hoje: .now))
+            if comPassos || verificacao.comoVerificar.isEmpty {
+                RodapeDeFontes(fontes: verificacao.fontes, revistoEm: verificacao.revistoEm, aRever: verificacao.aRever(hoje: .now))
+            }
             HStack(spacing: 10) {
                 BotaoLume(titulo: "Já verifiquei", simbolo: "checkmark", estilo: .secundario) { aoMudar(.feito) }
                 Button("Não se aplica") { aoMudar(.naoSeAplica) }
