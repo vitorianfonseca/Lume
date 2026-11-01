@@ -260,8 +260,8 @@ struct HojeView: View {
         .accessibilityHidden(true)
     }
 
-    /// O cartão do ritmo: a cápsula, o conselho e a ilustração — num cartão
-    /// próprio em verde-oliva, separado do cartão principal (ela quer esta
+    /// O cartão do ritmo: o estado como título, a distância ao ideal e o
+    /// objeto 3D a sair por cima — num cartão próprio em verde-oliva, separado do cartão principal (ela quer esta
     /// parte "fora desse cartão", como um destaque à parte).
     @ViewBuilder
     private var notaDoRitmo: some View {
@@ -271,42 +271,48 @@ struct HojeView: View {
             // traço do ideal já estão no cartão do mês, não se repetem.
             let ideal = Decimal(ritmoIdealDeHoje).arredondadoACentimos()
             let distancia = FormatadorDeMoeda.texto(abs(dia.gastoDoMes - ideal))
-            let conselho = dia.gastoDoMes == .zero
-                ? String(localized: "Ainda sem gastos este mês.")
+            let semGastos = dia.gastoDoMes == .zero
+            // O estado é o título; a distância ao ideal é a linha de dados.
+            let titulo = semGastos
+                ? String(localized: "Ainda sem gastos")
+                : noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")
+            let linha = semGastos
+                ? String(localized: "O ritmo começa no 1.º gasto.")
                 : noRitmo
                     ? String(localized: "\(distancia) abaixo do ideal até hoje")
-                    : String(localized: "\(distancia) acima do ideal. Abranda um pouco.")
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    // Sem verde (no escuro ela não gosta): castanho no
-                    // ritmo, rosa empoeirado acima dele.
-                    Text(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo"))
-                        .font(Tema.fonte(11, .semibold))
-                        .foregroundStyle(noRitmo ? Tema.ouro : AnyShapeStyle(Tema.aviso))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Tema.superficie.opacity(0.6), in: Capsule())
-                        .fixedSize()
+                    : String(localized: "\(distancia) acima do ideal até hoje")
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    // Sem verde (no escuro ela não gosta): tinta no ritmo,
+                    // rosa empoeirado acima dele.
+                    Text(titulo)
+                        .font(Tema.fonte(21, .semibold))
+                        .foregroundStyle(noRitmo ? Tema.tinta : Tema.aviso)
                         .contentTransition(.opacity)
-                    Text(conselho)
-                        .font(Tema.fonte(13, .medium))
+                    Text(linha)
+                        .font(Tema.fonte(14))
                         .monospacedDigit()
-                        .foregroundStyle(Tema.tinta)
+                        .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
+                // Maior e a sair por cima do cartão: o objeto é o destaque.
                 Image(noRitmo ? Ilustracao.Tipo.frasco.imagem : Ilustracao.Tipo.graficos.imagem)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: 64, height: 78)
-                    .shadow(color: .black.opacity(0.14), radius: 5, y: 4)
+                    .frame(width: 86, height: 100)
+                    .shadow(color: .black.opacity(0.16), radius: 8, y: 6)
+                    .padding(.vertical, -18)
+                    .offset(y: -10)
                     .accessibilityHidden(true)
             }
-            .padding(18)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 20)
             .cartaoCafe()
+            .padding(.top, 8)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(noRitmo ? String(localized: "No ritmo") : String(localized: "Acima do ritmo")). \(conselho)")
+            .accessibilityLabel("\(titulo). \(linha)")
         }
     }
 
