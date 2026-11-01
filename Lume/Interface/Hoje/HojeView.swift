@@ -634,10 +634,10 @@ private struct LinhaParaTi: View {
             Spacer(minLength: 0)
             if let valor = aviso.valor {
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("até")
+                    Text(String(localized: "paraTi.ate", defaultValue: "até", comment: "Antes do valor máximo a recuperar: \"até 900 €\""))
                         .font(Tema.fonte(11))
                         .foregroundStyle(Tema.tintaSuave)
-                    Text(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(valor)))
+                    Text(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(valor), codigo: "EUR"))  // o Descobrir fala sempre em euros
                         .font(Tema.fonte(15, .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Tema.tinta)

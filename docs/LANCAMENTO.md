@@ -42,7 +42,7 @@ git push -u origin main
 - [ ] **Subscrições:** Funcionalidades → Subscrições → grupo "Lume Plus" com os dois produtos de [`app-store/metadados.md`](app-store/metadados.md#compras-na-app). Os IDs têm de ser exatamente os do código. Cada produto precisa de uma captura do ecrã de assinatura para revisão: corre a app pelo Xcode (⌘R, que usa o `Lume.storekit`) e fotografa Perfil → Lume Plus com os preços à vista.
 - [ ] **Textos:** copia de [`app-store/metadados.md`](app-store/metadados.md) (pt-PT e en-US).
 - [ ] **Privacidade da app, classificação etária e encriptação:** responde com [`app-store/questionarios.md`](app-store/questionarios.md).
-- [ ] **Screenshots:** pelo menos 3 de 6,9". Gera-os como está em `metadados.md` → Screenshots.
+- [ ] **Screenshots:** carrega os 6 de `docs/app-store/capturas/pt-PT` e de `en-US` (já em 6,9").
 - [ ] **Ícone:** vem da build (`AppIcon` no catálogo); não é preciso carregar à parte.
 
 ## 4. A build
@@ -77,4 +77,4 @@ git push -u origin main
 |---|---|---|
 | 🔴 | **Lumi e "Explica-me isto" sem chave da Anthropic** | Sem Apple Intelligence, quem paga o Plus fica sem estas funções a não ser que crie uma conta na Anthropic. Precisa de um pequeno servidor que valide a assinatura. |
 | 🟠 | **Palavra-passe na cópia `.lume`** | O ficheiro exportado leva todas as finanças sem encriptação. |
-| 🟡 | **Screenshots da loja com moldura e frase** | Os de `docs/screenshots` são em bruto. |
+

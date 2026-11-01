@@ -211,4 +211,4 @@ A App Store exige pelo menos 3 imagens de 6,9" (1320 × 2868 px; o iPhone 18 Pro
 | 5 | Lumi | Pergunta à Lumi onde poupar | Ask Lumi where to save |
 | 6 | Perfil / privacidade | Sem conta. Sem anúncios. Só teu. | No account. No ads. Just yours. |
 
-Os screenshots em bruto estão em `docs/screenshots/`. As imagens finais, com moldura e frase, geram-se com `docs/app-store/gerar-capturas.swift`.
+Os screenshots em bruto estão em `docs/screenshots/`. As imagens finais, com moldura e frase, já estão em `docs/app-store/capturas/pt-PT` e `en-US` (1320 × 2868, prontas a carregar). Para as refazer: `swift docs/app-store/gerar-capturas.swift <pasta-dos-screenshots> pt-PT docs/app-store/capturas/pt-PT`.

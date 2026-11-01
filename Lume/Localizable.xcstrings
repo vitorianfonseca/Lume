@@ -155,6 +155,24 @@
         }
       }
     },
+    "paraTi.ate" : {
+      "comment" : "Antes do valor máximo a recuperar: \"até 900 €\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "up to"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "até"
+          }
+        }
+      }
+    },
     "Política de privacidade" : {
       "localizations" : {
         "en" : {
