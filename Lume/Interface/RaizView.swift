@@ -654,11 +654,13 @@ struct LumiFlutuante: View {
 
     private var escondida: Bool { recolhida && !aArrastar }
 
-    /// A bola branca com as estrelas douradas: cintilam sozinhas; a bola
-    /// inclina-se ao ser arrastada, cresce ao levantar e pula quando algo
-    /// corre bem.
+    /// A Lumi em 3D (a cara de pérola na fita dourada), a flutuar sem
+    /// bola por trás: inclina-se ao ser arrastada, cresce ao levantar e
+    /// pula quando algo corre bem.
     private var lumi: some View {
-        SeloDaLumi(lado: Self.lado, estado: aArrastar ? .atento : .repouso, celebrar: celebrar)
+        PersonagemDaLumi(lado: Self.lado + 10, estado: aArrastar ? .atento : .repouso, celebrar: celebrar, comSombra: false)
+            .shadow(color: Tema.sombraDoOuro.opacity(0.25), radius: 6, y: 4)
+            .frame(width: Self.lado, height: Self.lado)
             .contentShape(Circle())
             .scaleEffect(aArrastar ? 1.1 : 1)
             .rotationEffect(.degrees(inclinacao))
