@@ -637,6 +637,18 @@ private struct LinhaParaTi: View {
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
+            if let valor = aviso.valor {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text("até")
+                        .font(Tema.fonte(11))
+                        .foregroundStyle(Tema.tintaSuave)
+                    Text(FormatadorDeMoeda.comSimbolo(FormatadorDeMoeda.textoInteiroAgrupado(valor)))
+                        .font(Tema.fonte(15, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Tema.tinta)
+                }
+                .fixedSize()
+            }
             Image(systemName: "chevron.right")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Tema.tintaFosca)

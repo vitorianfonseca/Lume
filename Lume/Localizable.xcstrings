@@ -85,6 +85,16 @@
         }
       }
     },
+    "Para recuperar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To get back"
+          }
+        }
+      }
+    },
     "“Recebi 1450 de salário”" : {
       "localizations" : {
         "en" : {

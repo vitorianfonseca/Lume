@@ -241,10 +241,12 @@ struct DocumentosView: View {
             } label: {
                 Label("Importar", systemImage: "square.and.arrow.down")
                     .font(Tema.fonte(15, .semibold))
-                    .foregroundStyle(Tema.ouro)
+                    .foregroundStyle(Tema.castanho)
                     .frame(maxWidth: podeDigitalizar ? nil : .infinity, minHeight: 52)
                     .padding(.horizontal, podeDigitalizar ? 20 : 0)
-                    .background(Tema.cafe, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                    // Ao lado do dourado, só o contorno: digitalizar manda.
+                    .background(Tema.superficie, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                    .overlay(RoundedRectangle(cornerRadius: Tema.Raio.campo).strokeBorder(Tema.separador))
                     .contentShape(RoundedRectangle(cornerRadius: Tema.Raio.campo))
             }
             .buttonStyle(EscalaAoTocar())
@@ -376,7 +378,8 @@ struct DocumentosView: View {
 
     private var seccaoDasPastas: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TituloDeSeccao(titulo: "Pastas", acao: "Nova pasta") { pedirNovaPasta() }
+            // "Nova pasta" fica só no cartão tracejado, no fim da fila.
+            TituloDeSeccao(titulo: "Pastas")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(pastas) { pasta in

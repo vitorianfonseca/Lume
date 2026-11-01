@@ -10,6 +10,8 @@ nonisolated struct AvisoParaTi: Identifiable, Hashable, Sendable {
     let titulo: String
     let detalhe: String
     let destino: TemaDoDescobrir
+    /// O dinheiro em jogo, quando há: vai à direita, em destaque.
+    var valor: Decimal? = nil
 }
 
 /// Os 1 a 3 avisos mais importantes de hoje, para o cartão "Para ti" do
@@ -36,8 +38,8 @@ nonisolated enum ParaTi {
             .sorted { ($0.valorPossivel?.maximo ?? 0) > ($1.valorPossivel?.maximo ?? 0) }
             .map {
                 AvisoParaTi(id: "verificacao-\($0.id)", tipo: .recuperar, titulo: $0.titulo,
-                            detalhe: String(localized: "Até \(FormatadorDeMoeda.emEuros($0.valorPossivel?.maximo ?? 0)) que podes recuperar."),
-                            destino: .recupera)
+                            detalhe: String(localized: "Para recuperar"),
+                            destino: .recupera, valor: $0.valorPossivel?.maximo)
             }
 
         return Array((perto + novos + recuperar + longe).prefix(maximo))
