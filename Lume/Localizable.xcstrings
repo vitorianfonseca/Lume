@@ -95,6 +95,16 @@
         }
       }
     },
+    "Escrever ao suporte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact support"
+          }
+        }
+      }
+    },
     "Fechado" : {
       "localizations" : {
         "en" : {
@@ -145,12 +155,32 @@
         }
       }
     },
+    "Política de privacidade" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
     "“Recebi 1450 de salário”" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Got 1450 in salary”"
+          }
+        }
+      }
+    },
+    "Termos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms"
           }
         }
       }
@@ -17471,7 +17501,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terms of use"
+            "value" : "Terms of Use"
           }
         }
       }

@@ -59,7 +59,20 @@ struct AjudaView: View {
                 .cartao()
                 .entrada(0)
 
-                NotaDeRodape("Isto é informação, não aconselhamento financeiro.")
+                VStack(spacing: 0) {
+                    if let email = LigacoesDaLume.escreverAoSuporte {
+                        ligacao("Escrever ao suporte", simbolo: "envelope", url: email)
+                        Rectangle().fill(Tema.separador).frame(height: 0.5).padding(.leading, 18)
+                    }
+                    ligacao("Política de privacidade", simbolo: "hand.raised", url: LigacoesDaLume.privacidade)
+                    Rectangle().fill(Tema.separador).frame(height: 0.5).padding(.leading, 18)
+                    ligacao("Termos de utilização", simbolo: "doc.text", url: LigacoesDaLume.termos)
+                }
+                .padding(.vertical, 4)
+                .cartao()
+                .entrada(1)
+
+                NotaDeRodape(verbatim: String(localized: "Isto é informação, não aconselhamento financeiro.") + " · Lume \(LigacoesDaLume.versao)")
                     .padding(.horizontal, 4)
             }
             .padding(.horizontal, Tema.margemDoEcra)
@@ -69,6 +82,28 @@ struct AjudaView: View {
         .background(Tema.fundo)
         .navigationTitle("Ajuda e apoio")
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func ligacao(_ titulo: LocalizedStringKey, simbolo: String, url: URL) -> some View {
+        Link(destination: url) {
+            HStack(spacing: 12) {
+                Image(systemName: simbolo)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Tema.ouro)
+                    .frame(width: 22)
+                Text(titulo)
+                    .font(Tema.fonte(15, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Tema.tintaFosca)
+            }
+            .padding(.horizontal, 18)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func linha(_ item: Pergunta) -> some View {

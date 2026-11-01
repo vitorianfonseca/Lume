@@ -223,10 +223,11 @@ struct AssinaturaView: View {
             HStack(spacing: 18) {
                 Button("Restaurar compras") { Task { await loja.restaurar() } }
                     .frame(minHeight: 44)
-                Button("Termos de utilização") {
-                    if let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") { openURL(url) }
-                }
-                .frame(minHeight: 44)
+                // A App Store pede os termos e a privacidade junto à compra.
+                Button("Termos") { openURL(LigacoesDaLume.termos) }
+                    .frame(minHeight: 44)
+                Button("Privacidade") { openURL(LigacoesDaLume.privacidade) }
+                    .frame(minHeight: 44)
             }
             .font(Tema.fonte(13, .semibold))
             .foregroundStyle(Tema.castanho)
