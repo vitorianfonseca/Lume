@@ -10,4 +10,12 @@ extension UNUserNotificationCenter {
         #endif
         return (try? await requestAuthorization(options: [.alert, .sound])) ?? false
     }
+
+    /// Para os agendamentos feitos ao abrir a app: só diz se já há
+    /// autorização, sem perguntar. Quem disse "Agora não" nas boas-vindas
+    /// não volta a ver o pedido a cada arranque.
+    nonisolated func autorizadoSemPerguntar() async -> Bool {
+        let estado = await notificationSettings().authorizationStatus
+        return estado == .authorized || estado == .provisional || estado == .ephemeral
+    }
 }

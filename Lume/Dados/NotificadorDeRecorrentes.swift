@@ -11,7 +11,7 @@ enum NotificadorDeRecorrentes {
 
     static func agendar(_ recorrentes: [Recorrente]) async {
         let centro = UNUserNotificationCenter.current()
-        let autorizado = await centro.pedirAutorizacao()
+        let autorizado = await centro.autorizadoSemPerguntar()
         guard autorizado else { return }
 
         let pendentes = await centro.pendingNotificationRequests()

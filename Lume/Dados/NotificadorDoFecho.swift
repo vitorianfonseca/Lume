@@ -10,7 +10,7 @@ enum NotificadorDoFecho {
 
     static func agendar(hoje: Date = .now) async {
         let centro = UNUserNotificationCenter.current()
-        let autorizado = await centro.pedirAutorizacao()
+        let autorizado = await centro.autorizadoSemPerguntar()
         guard autorizado else { return }
 
         centro.removePendingNotificationRequests(withIdentifiers: [identificador])

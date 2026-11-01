@@ -269,9 +269,9 @@ struct HojeView: View {
             let noRitmo = dentroDoLimite(dia)
             // Uma ideia só: a distância ao ideal até hoje. O gasto e o
             // traço do ideal já estão no cartão do mês, não se repetem.
-            let ideal = Decimal(ritmoIdealDeHoje).arredondadoACentimos()
-            let distancia = FormatadorDeMoeda.texto(abs(dia.gastoDoMes - ideal))
-            let semGastos = dia.gastoDoMes == .zero
+            let ideal = dia.idealAteHoje(dia: diaAtual, diasNoMes: diasNoMes)
+            let distancia = FormatadorDeMoeda.texto(abs(dia.gastoVariavel - ideal))
+            let semGastos = dia.gastoVariavel == .zero
             // O estado é o título; a distância ao ideal é a linha de dados.
             let titulo = semGastos
                 ? String(localized: "Ainda sem gastos")
@@ -363,14 +363,9 @@ struct HojeView: View {
 
     // MARK: - Ritmo do mês
 
-    /// O ritmo ideal até hoje: o rendimento gasto a ritmo constante.
-    private var ritmoIdealDeHoje: Double {
-        (rendimentoDoMes as NSDecimalNumber).doubleValue * Double(diaAtual) / Double(diasNoMes)
-    }
-
-    /// Dentro do limite = gasto do mês abaixo do ritmo ideal (a mesma regra do widget).
+    /// Dentro do limite = gasto variável abaixo do ritmo ideal (a mesma regra do widget).
     private func dentroDoLimite(_ dia: CalculadoraDoDia.Dia) -> Bool {
-        (dia.gastoDoMes as NSDecimalNumber).doubleValue <= ritmoIdealDeHoje
+        dia.noRitmo(dia: diaAtual, diasNoMes: diasNoMes)
     }
 
     // MARK: - Primeiros passos

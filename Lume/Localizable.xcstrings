@@ -44,6 +44,16 @@
         }
       }
     },
+    "Abrir as Definições do iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open iPhone Settings"
+          }
+        }
+      }
+    },
     "Ainda sem gastos" : {
       "localizations" : {
         "en" : {
@@ -3488,7 +3498,6 @@
       }
     },
     "Ativar notificações" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

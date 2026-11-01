@@ -11,7 +11,7 @@ enum NotificadorDeGarantias {
 
     static func agendarTodas(_ garantias: [Garantia]) async {
         let centro = UNUserNotificationCenter.current()
-        guard await centro.pedirAutorizacao() else { return }
+        guard await centro.autorizadoSemPerguntar() else { return }
 
         let pendentes = await centro.pendingNotificationRequests()
         centro.removePendingNotificationRequests(

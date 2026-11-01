@@ -70,6 +70,44 @@ struct CalculadoraDoDiaTests {
         #expect(dia.hojePodesGastar == eur("150"))
     }
 
+    @Test("A renda paga no dia 1 não põe o mês acima do ritmo")
+    func ritmoSemContasFixas() throws {
+        let resultado = CalculadoraDoDia.calcular(.init(
+            hoje: data(2026, 4, 1),
+            calendario: calendario,
+            rendimentoEsperado: eur("1500"),
+            poupancaPlaneada: eur("150"),
+            recorrentesAtivas: [eur("650")],
+            despesasDoMes: [
+                .init(valor: eur("650"), data: data(2026, 4, 1), ehPagamentoDeRecorrente: true),
+                .init(valor: eur("12.50"), data: data(2026, 4, 1)),
+            ]
+        ))
+
+        let dia = try diaCalculado(resultado)
+        #expect(dia.gastoVariavel == eur("12.50"))
+        #expect(dia.orcamentoVariavel == eur("700"))
+        // 700 × 1/30 = 23,33
+        #expect(dia.idealAteHoje(dia: 1, diasNoMes: 30) == eur("23.33"))
+        #expect(dia.noRitmo(dia: 1, diasNoMes: 30))
+    }
+
+    @Test("Gastar mais do que o ritmo do orçamento variável fica acima do ritmo")
+    func acimaDoRitmo() throws {
+        let resultado = CalculadoraDoDia.calcular(.init(
+            hoje: data(2026, 4, 10),
+            calendario: calendario,
+            rendimentoEsperado: eur("1500"),
+            poupancaPlaneada: eur("150"),
+            recorrentesAtivas: [eur("650")],
+            despesasDoMes: [.init(valor: eur("300"), data: data(2026, 4, 5))]
+        ))
+
+        let dia = try diaCalculado(resultado)
+        // ideal até dia 10: 700 × 10/30 = 233,33
+        #expect(!dia.noRitmo(dia: 10, diasNoMes: 30))
+    }
+
     @Test(
         "Meses de 28, 30 e 31 dias contam bem os dias restantes",
         arguments: [(2, 19), (4, 21), (1, 22)]  // (mês de 2026, dias restantes a partir do dia 10)

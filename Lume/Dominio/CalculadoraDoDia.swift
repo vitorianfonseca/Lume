@@ -53,6 +53,24 @@ nonisolated enum CalculadoraDoDia {
         var disponivelAgora: Decimal = .zero
         /// `disponivelAgora` repartido pelos dias que faltam (hoje incluído).
         var porDia: Decimal = .zero
+
+        // O ritmo mede só o gasto do dia a dia: as contas fixas pagam-se de
+        // uma vez (a renda no dia 1) e punham o mês "acima do ritmo" logo
+        // no início.
+
+        /// Despesas do mês sem as contas fixas.
+        var gastoVariavel: Decimal = .zero
+        /// O rendimento menos a poupança planeada e as contas fixas.
+        var orcamentoVariavel: Decimal = .zero
+
+        /// O gasto variável ideal até hoje: o orçamento variável a ritmo constante.
+        func idealAteHoje(dia: Int, diasNoMes: Int) -> Decimal {
+            (max(orcamentoVariavel, .zero) * Decimal(dia) / Decimal(max(diasNoMes, 1))).arredondadoACentimos()
+        }
+
+        func noRitmo(dia: Int, diasNoMes: Int) -> Bool {
+            gastoVariavel <= idealAteHoje(dia: dia, diasNoMes: diasNoMes)
+        }
     }
 
     enum Resultado: Equatable {
@@ -110,7 +128,9 @@ nonisolated enum CalculadoraDoDia {
             gastoDoMes: gastoDoMes,
             reservado: reservado,
             disponivelAgora: disponivelAgora,
-            porDia: (disponivelAgora / Decimal(diasRestantes)).arredondadoACentimos()
+            porDia: (disponivelAgora / Decimal(diasRestantes)).arredondadoACentimos(),
+            gastoVariavel: gastoAteOntem + gastoHoje,
+            orcamentoVariavel: rendimento - entrada.poupancaPlaneada - totalRecorrentes
         ))
     }
 }

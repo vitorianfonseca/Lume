@@ -4,6 +4,7 @@ import SwiftUI
 import WidgetKit
 import SwiftData
 import UniformTypeIdentifiers
+import UserNotifications
 
 extension UTType {
     static let lumeCopiaDeSeguranca = UTType(exportedAs: "com.vitoriafonseca.lume.copia")
@@ -1054,9 +1055,28 @@ struct RecorrentesView: View {
 
 private struct NotificacoesView: View {
     @Query(sort: \Recorrente.diaDoMes) private var recorrentes: [Recorrente]
+    @Environment(\.openURL) private var openURL
+    /// A app só pergunta aqui (ou nas boas-vindas): ao abrir, nunca.
+    @State private var estado: UNAuthorizationStatus?
 
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Notificações") {
+            switch estado {
+            case .notDetermined:
+                BotaoLume(titulo: String(localized: "Ativar notificações"), simbolo: "bell") {
+                    Task {
+                        _ = await UNUserNotificationCenter.current().pedirAutorizacao()
+                        estado = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+                    }
+                }
+            case .denied:
+                BotaoLume(titulo: String(localized: "Abrir as Definições do iPhone"), simbolo: "gear", estilo: .secundario) {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+            default:
+                EmptyView()
+            }
+
             VStack(alignment: .leading, spacing: 6) {
                 Label {
                     Text("Um lembrete na altura certa.")
@@ -1099,6 +1119,7 @@ private struct NotificacoesView: View {
 
             NotaDeRodape("As autorizações geres nas Definições do iPhone.", simbolo: "gear")
         }
+        .task { estado = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus }
     }
 }
 

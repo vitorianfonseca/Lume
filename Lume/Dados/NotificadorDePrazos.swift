@@ -16,7 +16,7 @@ enum NotificadorDePrazos {
 
     static func agendar(_ prazos: [PrazoMarcado]) async {
         let centro = UNUserNotificationCenter.current()
-        guard await centro.pedirAutorizacao() else { return }
+        guard await centro.autorizadoSemPerguntar() else { return }
         await limpar(prefixo, em: centro)
 
         let calendario = Calendar.current

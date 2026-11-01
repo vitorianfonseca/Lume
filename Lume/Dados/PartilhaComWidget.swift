@@ -105,11 +105,9 @@ extension PartilhaComWidget {
         var acumuladoAteHoje = acumulado
         acumuladoAteHoje[acumuladoAteHoje.count - 1] = (gastoDoMes as NSDecimalNumber).doubleValue
 
-        // Dentro do limite = abaixo do ritmo constante do orçamento.
+        // Dentro do limite = gasto variável abaixo do ritmo constante (a regra do Resumo).
         let diasNoMes = calendario.range(of: .day, in: .month, for: hoje)?.count ?? 30
-        let ritmoIdeal = (rendimento as NSDecimalNumber).doubleValue
-            * Double(diaAtual) / Double(diasNoMes)
-        let dentroDoLimite = (gastoDoMes as NSDecimalNumber).doubleValue <= ritmoIdeal
+        let dentroDoLimite = dia.noRitmo(dia: diaAtual, diasNoMes: diasNoMes)
 
         // Os limites mais apertados primeiro — é o que interessa ver de fora.
         let limites = categorias
