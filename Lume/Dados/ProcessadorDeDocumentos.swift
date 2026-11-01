@@ -91,7 +91,7 @@ nonisolated enum ProcessadorDeDocumentos {
         let nome = titulo.components(separatedBy: CharacterSet(charactersIn: "/\\:?%*|\"<>")).joined(separator: "-")
         let url = FileManager.default.temporaryDirectory.appending(path: "\(nome.isEmpty ? "Documento" : nome).pdf")
         do {
-            try pdf.write(to: url, options: .atomic)
+            try pdf.write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {
             return nil

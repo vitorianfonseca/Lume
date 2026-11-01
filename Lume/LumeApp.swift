@@ -21,6 +21,7 @@ struct LumeApp: App {
         contentor = ContentorDeDados.producao()
         // O widget corre noutro processo: deixa-lhe a fonte da marca.
         PartilhaComWidget.partilharFonte()
+        CofreDeChaves.protegerOsAntigos()
         UNUserNotificationCenter.current().delegate = GestorDeNotificacoes.partilhado
         NotificadorDePagamentos.registarCategorias()
         #if DEBUG

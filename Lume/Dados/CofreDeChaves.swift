@@ -19,6 +19,9 @@ nonisolated enum CofreDeChaves {
             kSecAttrService as String: servico,
             kSecAttrAccount as String: conta,
             kSecValueData as String: dados,
+            // Só neste iPhone e com ele desbloqueado: não passa para outro
+            // aparelho por uma cópia de segurança nem pelo Porta-chaves iCloud.
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
         ]
         SecItemAdd(item as CFDictionary, nil)
     }
@@ -35,6 +38,17 @@ nonisolated enum CofreDeChaves {
         guard SecItemCopyMatching(consulta as CFDictionary, &resultado) == errSecSuccess,
               let dados = resultado as? Data else { return nil }
         return String(data: dados, encoding: .utf8)
+    }
+
+    /// Os segredos guardados antes de ficarem "só neste iPhone" passam a
+    /// sê-lo: voltar a guardar aplica a nova proteção.
+    static func protegerOsAntigos() {
+        let feito = "segredosSoNesteIPhone"
+        guard !UserDefaults.standard.bool(forKey: feito) else { return }
+        defer { UserDefaults.standard.set(true, forKey: feito) }
+        for conta in [contaClaude, contaCodigoDeBloqueio] {
+            if let valor = ler(conta) { guardar(valor, para: conta) }
+        }
     }
 
     static func apagar(_ conta: String) {
