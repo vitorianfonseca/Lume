@@ -4,7 +4,7 @@
 
 A Lume é uma app de finanças pessoais para iPhone. Esta política explica que dados a app trata, onde ficam e o que nunca acontece com eles. A versão curta:
 
-> **A Lume não tem servidores próprios, não tem contas de utilizador, não faz publicidade nem analytics.** Os teus dados ficam no teu iPhone e, se quiseres, no teu iCloud. Ninguém da Lume os vê.
+> **A Lume não tem servidores próprios, não cria contas suas, não faz publicidade nem analytics.** Os teus dados ficam no teu iPhone e, se quiseres, no teu iCloud. Ninguém da Lume os vê.
 
 ## 1. Quem é responsável
 
@@ -20,7 +20,8 @@ Tudo o que introduzes na Lume:
 - orçamentos, objetivos, dívidas, contas fixas e garantias;
 - documentos que digitalizas ou importas (faturas, contratos, talões);
 - as respostas ao questionário do Descobrir (por exemplo idade, situação profissional, agregado, rendimento aproximado);
-- as conversas com a Lumi, a assistente da app.
+- as conversas com a Lumi, a assistente da app;
+- se escolheres "Continuar com a Apple", o identificador que a Apple dá à Lume e, da primeira vez, o teu nome e email (que podes esconder com "Ocultar o meu email").
 
 ## 3. Onde ficam
 
@@ -28,6 +29,7 @@ Tudo o que introduzes na Lume:
 |---|---|---|
 | **No teu iPhone** | Todos os dados da app | Só tu |
 | **No teu iCloud** (se o iCloud estiver ligado) | Uma cópia sincronizada, na base de dados privada da tua conta Apple | Só tu. A Apple guarda-a encriptada; nós não temos acesso |
+| **Keychain do iPhone** | O identificador da sessão com a Apple, a chave da Anthropic e o código de bloqueio | Só tu, neste iPhone |
 | **Ficheiro de cópia de segurança `.lume`** | Uma cópia completa, só quando a exportas | Quem tiver o ficheiro — guarda-o num sítio seguro |
 
 As conversas com a Lumi ficam **só no iPhone**, num ficheiro protegido. As respostas do questionário do Descobrir ficam no iPhone e no teu iCloud, como o resto dos dados.
@@ -50,7 +52,9 @@ Estes pedidos usam a **tua** chave e ficam sujeitos à [política de privacidade
 
 **c) Compras.** As assinaturas do Lume Plus são processadas pela Apple. Nós não recebemos o teu nome, email nem dados de pagamento — só a confirmação de que a assinatura está ativa.
 
-**d) Partilhar.** Quando exportas uma cópia de segurança ou partilhas um documento, és tu que escolhes para onde vai.
+**d) Iniciar sessão com a Apple (opcional).** A Apple confirma quem és e entrega à Lume, no iPhone, um identificador e — só da primeira vez — o nome e o email. A Lume usa o nome no Perfil e guarda o resto no iPhone; não envia nada disto a lado nenhum. Ao abrir, a app pergunta à Apple se a autorização continua válida. Podes terminar a sessão em Perfil → Nome e foto, ou retirar o acesso em Definições do iPhone → [o teu nome] → Iniciar sessão com a Apple.
+
+**e) Partilhar.** Quando exportas uma cópia de segurança ou partilhas um documento, és tu que escolhes para onde vai.
 
 ## 5. O que nunca acontece
 
@@ -92,7 +96,7 @@ Se esta política mudar, a data no topo é atualizada e as mudanças importantes
 
 Lume is a personal finance app for iPhone. The short version:
 
-> **Lume has no servers of its own, no user accounts, no ads and no analytics.** Your data stays on your iPhone and, if you choose, in your iCloud. Nobody at Lume can see it.
+> **Lume has no servers of its own, creates no accounts of its own, and has no ads and no analytics.** Your data stays on your iPhone and, if you choose, in your iCloud. Nobody at Lume can see it.
 
 ## 1. Who is responsible
 
@@ -100,7 +104,7 @@ Lume is developed by **NOME_DO_RESPONSAVEL** ("we"). Contact: **EMAIL_DE_SUPORTE
 
 ## 2. What data the app uses
 
-Everything you enter: transactions, budgets, goals, debts, recurring bills, warranties, documents you scan or import, your answers to the Discover questionnaire (such as age, work situation, household and approximate income) and your conversations with Lumi, the in-app assistant.
+Everything you enter: transactions, budgets, goals, debts, recurring bills, warranties, documents you scan or import, your answers to the Discover questionnaire (such as age, work situation, household and approximate income) your conversations with Lumi, the in-app assistant, and — if you choose "Continue with Apple" — the identifier Apple gives Lume plus, the first time only, your name and email (which you can hide).
 
 ## 3. Where it is stored
 
@@ -120,7 +124,9 @@ Only in these cases, always started by you:
 
 **c) Purchases.** Lume Plus subscriptions are handled by Apple. We never receive your name, email or payment details.
 
-**d) Sharing.** When you export a backup or share a document, you choose where it goes.
+**d) Sign in with Apple (optional).** Apple gives Lume, on your iPhone, an identifier and — the first time only — your name and email. Lume uses the name in your Profile and keeps the rest on the iPhone; it is never sent anywhere. You can sign out in Profile → Name and photo, or revoke access in iPhone Settings → [your name] → Sign in with Apple.
+
+**e) Sharing.** When you export a backup or share a document, you choose where it goes.
 
 ## 5. What never happens
 

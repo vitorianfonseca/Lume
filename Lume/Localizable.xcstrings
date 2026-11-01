@@ -145,6 +145,26 @@
         }
       }
     },
+    "Opcional. Só serve para trazer o teu nome; fica neste iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. It only brings in your name, and stays on this iPhone."
+          }
+        }
+      }
+    },
+    "Os teus dados, o nome e a foto ficam como estão." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data, name and photo stay as they are."
+          }
+        }
+      }
+    },
     "Para recuperar" : {
       "localizations" : {
         "en" : {
@@ -189,6 +209,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Got 1450 in salary”"
+          }
+        }
+      }
+    },
+    "Sessão iniciada com a Apple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in with Apple"
+          }
+        }
+      }
+    },
+    "Terminar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign Out"
+          }
+        }
+      }
+    },
+    "Terminar a sessão com a Apple?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out of Apple?"
+          }
+        }
+      }
+    },
+    "Terminar sessão" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign Out"
           }
         }
       }

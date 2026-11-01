@@ -9,7 +9,7 @@
 [![iOS 27](https://img.shields.io/badge/iOS-27-000000?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-1C7CF4)](https://developer.apple.com/xcode/swiftui/)
 [![SwiftData](https://img.shields.io/badge/Dados-SwiftData%20%2B%20CloudKit-6E56CF)](https://developer.apple.com/xcode/swiftdata/)
-[![Testes](https://img.shields.io/badge/Testes-270%20a%20passar-30A46C)](#testes)
+[![Testes](https://img.shields.io/badge/Testes-273%20a%20passar-30A46C)](#testes)
 [![Servidores](https://img.shields.io/badge/Servidores-nenhum-8E641F)](#privacidade-e-bloqueio)
 [![Línguas](https://img.shields.io/badge/Línguas-pt--PT%20·%20en-C99A3F)](#arquitetura)
 
@@ -31,7 +31,7 @@ Feita com Swift 6, SwiftUI, SwiftData e Foundation Models. **Sem servidores, sem
 <table>
   <tr>
     <td align="center"><b>34 mil</b><br><sub>linhas de Swift</sub></td>
-    <td align="center"><b>270</b><br><sub>testes</sub></td>
+    <td align="center"><b>273</b><br><sub>testes</sub></td>
     <td align="center"><b>64</b><br><sub>regras PT com fonte oficial</sub></td>
     <td align="center"><b>20</b><br><sub>temas, claros e escuros</sub></td>
     <td align="center"><b>2</b><br><sub>línguas completas</sub></td>
@@ -222,6 +222,7 @@ Uma resposta em falta dá "talvez", nunca um sim ou um não inventado (lógica d
 
 | | |
 |---|---|
+| 🍎 **Iniciar sessão com a Apple** | Opcional: só traz o nome. Fica no iPhone, sem conta nem servidor da Lume. |
 | 🔒 **Face ID ou código** | A abrir a app, com um atraso configurável depois de ir para segundo plano. |
 | 🔑 **Keychain, só neste iPhone** | A chave da Anthropic e o código de bloqueio nunca passam para outro aparelho. |
 | 🙈 **Esconder valores** | No widget e no ecrã bloqueado. |
@@ -292,14 +293,14 @@ flowchart TB
 
 ## Testes
 
-**270 testes** com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT.
+**273 testes** com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT.
 
 <details>
 <summary><b>O que cobrem</b></summary>
 
 <br>
 
-O início e o fim do mês; meses de 28, 30 e 31 dias; dias sem gastos; gastos acima do limite; o ritmo sem as contas fixas; recorrentes que não podem contar duas vezes; garantias perto do fim e já expiradas; a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos; o motor de direitos (lógica de três valores); os simuladores de IRS, IRC e crédito; o plano de dívidas; a moeda e a formatação por região; o que é do Lume Plus; a Lumi (perceber o pedido, análise, repartição ao cêntimo, cancelamento e o que muda ao aplicar); as perguntas do mês; o código de bloqueio; a cópia de segurança; o esquema pronto para o iCloud; e a coerência do pacote PT (toda a regra confirmada tem fonte oficial).
+O início e o fim do mês; meses de 28, 30 e 31 dias; dias sem gastos; gastos acima do limite; o ritmo sem as contas fixas; recorrentes que não podem contar duas vezes; garantias perto do fim e já expiradas; a interpretação de frases, a leitura de talões e o mapeamento das respostas dos modelos; o motor de direitos (lógica de três valores); os simuladores de IRS, IRC e crédito; o plano de dívidas; a moeda e a formatação por região; o que é do Lume Plus; a Lumi (perceber o pedido, análise, repartição ao cêntimo, cancelamento e o que muda ao aplicar); as perguntas do mês; o código de bloqueio; o nome que vem da Apple; a cópia de segurança; o esquema pronto para o iCloud; e a coerência do pacote PT (toda a regra confirmada tem fonte oficial).
 
 </details>
 

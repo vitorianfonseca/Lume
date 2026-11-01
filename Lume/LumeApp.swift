@@ -44,7 +44,11 @@ struct LumeApp: App {
                 // Uma assinatura que expira com a app aberta não avisa:
                 // relê-se ao voltar à app.
                 .onChange(of: fase) { _, nova in
-                    if nova == .active { Task { await loja.atualizarComprados() } }
+                    if nova == .active {
+                        Task { await loja.atualizarComprados() }
+                        // A sessão com a Apple pode ter sido retirada nas Definições.
+                        Task { await SessaoApple.partilhada.verificar() }
+                    }
                 }
                 // Sem o Plus, um tema pago volta ao de origem — mas só depois
                 // de se saber mesmo o que a conta comprou.

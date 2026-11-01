@@ -1,17 +1,18 @@
+import AuthenticationServices
 import SwiftUI
 import SwiftData
 import UserNotifications
 
-/// Os primeiros passos do Figma: boas-vindas, entrada opcional e uma
-/// configuração curta em três passos. Sem servidor, a "conta" é o espaço
-/// local + iCloud — os ecrãs de entrada guardam apenas o nome e o email.
+/// Os primeiros passos: boas-vindas e uma configuração curta em três
+/// passos. Não há contas da Lume: "Continuar com a Apple" é opcional e só
+/// traz o nome (`SessaoApple`); o resto fica no iPhone e no iCloud.
 ///
 /// Regras de todos os passos: conteúdo em cima (ou centrado, nos ecrãs de
 /// marca), a ação principal ancorada em baixo com as secundárias em texto
 /// por baixo, e voltar a partir do segundo ecrã.
 struct BoasVindasView: View {
     private enum Passo {
-        case boasVindas, entrar, criarConta, recuperar
+        case boasVindas
         case ritmo, limite, notificacoes, pronto
     }
 
@@ -29,14 +30,11 @@ struct BoasVindasView: View {
     @State private var aAvancar = true
 
     @AppStorage("nomeDePerfil") private var nomeDePerfil = "O teu nome"
-    @AppStorage("emailDeConta") private var emailDeConta = ""
+    @Environment(\.colorScheme) private var esquema
 
     @State private var nome = ""
-    @State private var email = ""
-    @State private var palavraPasse = ""
     @State private var nomeDaConta = "Conta principal"
     @State private var orcamento = Decimal.zero
-    @State private var recuperacaoPedida = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -92,9 +90,6 @@ struct BoasVindasView: View {
     private var conteudo: some View {
         switch passo {
         case .boasVindas: boasVindas
-        case .entrar: entrar
-        case .criarConta: criarConta
-        case .recuperar: recuperar
         case .ritmo: ritmo
         case .limite: limite
         case .notificacoes: notificacoes
@@ -124,9 +119,6 @@ struct BoasVindasView: View {
     private var legendaDoPasso: (String, String) {
         switch passo {
         case .boasVindas: (String(localized: "Boas-vindas à Lume"), String(localized: "Menos contas na cabeça. Mais espaço para viver."))
-        case .entrar: (String(localized: "Entrar"), String(localized: "É bom ter-te de volta"))
-        case .criarConta: (String(localized: "Criar conta"), String(localized: "Cria o teu espaço"))
-        case .recuperar: (String(localized: "Palavra-passe"), String(localized: "Recuperar acesso"))
         case .ritmo: (String(localized: "Passo 1 de 3"), String(localized: "Ao teu ritmo"))
         case .limite: (String(localized: "Passo 2 de 3"), String(localized: "Um limite confortável"))
         case .notificacoes: (String(localized: "Passo 3 de 3"), String(localized: "Só o que importa"))
@@ -179,35 +171,17 @@ struct BoasVindasView: View {
             switch passo {
             case .boasVindas:
                 BotaoLume(titulo: "Começar") { ir(para: .ritmo) }
-                alternativa(String(localized: "Já tenho conta")) { ir(para: .entrar) }
-
-            case .entrar:
-                BotaoLume(titulo: "Entrar") {
-                    emailDeConta = email
-                    ir(para: .ritmo)
+                // Opcional: só traz o nome. Quem não quiser, começa à mesma.
+                SignInWithAppleButton(.continue) { pedido in
+                    pedido.requestedScopes = [.fullName, .email]
+                } onCompletion: { resultado in
+                    if let dado = SessaoApple.partilhada.concluir(resultado) { nome = dado }
+                    if case .success = resultado { ir(para: .ritmo) }
                 }
-                .disabled(email.isEmpty)
-                alternativa(String(localized: "Continuar sem conta")) { ir(para: .ritmo) }
-
-            case .criarConta:
-                BotaoLume(titulo: "Criar conta") {
-                    emailDeConta = email
-                    ir(para: .ritmo)
-                }
-                .disabled(nome.isEmpty || email.isEmpty)
-                alternativa(String(localized: "Prefiro começar sem conta")) { ir(para: .ritmo) }
-
-            case .recuperar:
-                BotaoLume(
-                    titulo: recuperacaoPedida ? String(localized: "Ligação pedida") : String(localized: "Pedir ligação de recuperação"),
-                    simbolo: recuperacaoPedida ? "checkmark" : nil
-                ) {
-                    withAnimation(Tema.Movimento.suave) { recuperacaoPedida = true }
-                }
-                // Depois de pedir, não se pede outra vez por engano.
-                .disabled(email.isEmpty || recuperacaoPedida)
-                .sensoryFeedback(.success, trigger: recuperacaoPedida) { _, novo in novo }
-                alternativa(String(localized: "Voltar a entrar")) { voltar() }
+                .signInWithAppleButtonStyle(esquema == .dark ? .white : .black)
+                .frame(height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
+                .padding(.top, 8)
 
             case .ritmo:
                 BotaoLume(titulo: "Continuar") {
@@ -263,16 +237,6 @@ struct BoasVindasView: View {
     /// O texto de exemplo dos campos, em cinzento legível (≥3,5:1).
     private func exemplo(_ texto: String) -> Text {
         Text(texto).foregroundStyle(Tema.placeholder)
-    }
-
-    private func campoDeEmail() -> some View {
-        campo(String(localized: "Email")) {
-            TextField("Email", text: $email, prompt: exemplo(String(localized: "nome@exemplo.pt")))
-                .keyboardType(.emailAddress)
-                .textContentType(.emailAddress)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-        }
     }
 
     /// Ícone 3D da Lume (os renders "Ilustracao3D-…"), para coisas.
@@ -380,74 +344,6 @@ struct BoasVindasView: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    // MARK: - 02 Entrar · 03 Criar conta · 04 Recuperar
-
-    @ViewBuilder
-    private var entrar: some View {
-        Text("Entra na tua conta para continuar.")
-            .font(Tema.fonte(15))
-            .foregroundStyle(Tema.tintaSuave)
-
-        campoDeEmail()
-        campo(String(localized: "Palavra-passe")) {
-            SecureField("Palavra-passe", text: $palavraPasse, prompt: exemplo(String(localized: "Introduz a tua palavra-passe")))
-                .textContentType(.password)
-        }
-
-        HStack {
-            BotaoLume(titulo: "Criar conta", estilo: .texto) { ir(para: .criarConta) }
-            Spacer()
-            BotaoLume(titulo: "Esqueci-me", estilo: .texto) { ir(para: .recuperar) }
-                .accessibilityLabel("Esqueci-me da palavra-passe")
-        }
-
-        nota(String(localized: "A conta é opcional. Podes criá-la mais tarde."))
-    }
-
-    @ViewBuilder
-    private var criarConta: some View {
-        Text("Só precisamos do essencial.")
-            .font(Tema.fonte(15))
-            .foregroundStyle(Tema.tintaSuave)
-
-        campo(String(localized: "Nome")) {
-            TextField("Nome", text: $nome, prompt: exemplo(String(localized: "Como te podemos chamar?")))
-                .textContentType(.givenName)
-        }
-        campoDeEmail()
-        VStack(alignment: .leading, spacing: 6) {
-            campo(String(localized: "Palavra-passe")) {
-                SecureField("Palavra-passe", text: $palavraPasse, prompt: exemplo(String(localized: "Cria uma palavra-passe")))
-                    .textContentType(.newPassword)
-            }
-            Text("Usa pelo menos 12 caracteres.")
-                .font(Tema.fonte(12))
-                .foregroundStyle(Tema.tintaSuave)
-        }
-
-        nota(String(localized: "Ao criar conta, aceitas os Termos de utilização e a Política de privacidade."))
-    }
-
-    @ViewBuilder
-    private var recuperar: some View {
-        cartaoDeDestaque(
-            ilustracao: .cadeado,
-            titulo: String(localized: "Vamos ajudar-te a voltar a entrar."),
-            texto: String(localized: "Indica o email da tua conta.")
-        )
-
-        campoDeEmail()
-
-        nota(
-            recuperacaoPedida
-                ? String(localized: "Pedido enviado. Verifica a tua caixa de entrada.")
-                : String(localized: "Se a conta existir, recebes as instruções por email."),
-            // Castanho, não verde: a Lume não usa verde para confirmar.
-            cor: recuperacaoPedida ? Tema.castanho : Tema.tintaSuave
-        )
-        .contentTransition(.opacity)
     }
 
     // MARK: - 05 Passo 1 · Ao teu ritmo

@@ -5,6 +5,7 @@ import WidgetKit
 import SwiftData
 import UniformTypeIdentifiers
 import UserNotifications
+import AuthenticationServices
 
 extension UTType {
     static let lumeCopiaDeSeguranca = UTType(exportedAs: "com.vitoriafonseca.lume.copia")
@@ -53,6 +54,7 @@ struct DefinicoesView: View {
     @State private var temChaveClaude = InteligenciaView.temChave
     @State private var monitorDoICloud = MonitorDoICloud.partilhado
     @State private var loja = LojaDaLume.partilhada
+    @State private var sessaoApple = SessaoApple.partilhada
     @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var codigoDaMoeda = ""
     @AppStorage("bloqueioAtivo") private var bloqueioAtivo = false
     @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
@@ -240,7 +242,7 @@ struct DefinicoesView: View {
                                 .foregroundStyle(Tema.tinta)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
-                            Text("Editar nome e foto")
+                            Text(sessaoApple.iniciada ? "Sessão iniciada com a Apple" : "Editar nome e foto")
                                 .font(Tema.fonte(13))
                                 .foregroundStyle(Tema.tintaSuave)
                         } else {
@@ -469,6 +471,9 @@ private struct EditarPerfilView: View {
 
     @State private var nomeEmEdicao: String
     @State private var itemEscolhido: PhotosPickerItem?
+    @State private var sessao = SessaoApple.partilhada
+    @State private var confirmarTerminar = false
+    @Environment(\.colorScheme) private var esquema
 
     init(nomeDePerfil: Binding<String>, fotoDePerfilData: Binding<Data>) {
         self._nomeDePerfil = nomeDePerfil
@@ -551,6 +556,8 @@ private struct EditarPerfilView: View {
                 }
 
                 BotaoLume(titulo: "Guardar", simbolo: "checkmark", acao: guardar)
+
+                contaApple
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, Tema.topoDaFolha)
@@ -567,6 +574,65 @@ private struct EditarPerfilView: View {
             else { return }
             fotoDePerfilData = Self.comprimida(imagem)
         }
+    }
+
+    /// "Iniciar sessão com a Apple": opcional, só traz o nome e o email,
+    /// e fica neste iPhone (`SessaoApple`).
+    @ViewBuilder
+    private var contaApple: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Legenda("Conta")
+            if sessao.iniciada {
+                HStack(spacing: 12) {
+                    Image(systemName: "apple.logo")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(Tema.tinta)
+                        .frame(width: 36, height: 36)
+                        .background(Tema.bege, in: Circle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sessão iniciada com a Apple")
+                            .font(Tema.fonte(15, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                        if let email = sessao.email {
+                            Text(verbatim: email)
+                                .font(Tema.fonte(12))
+                                .foregroundStyle(Tema.tintaSuave)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Button("Terminar") { confirmarTerminar = true }
+                        .font(Tema.fonte(14, .semibold))
+                        .foregroundStyle(Tema.castanho)
+                        .frame(minHeight: 44)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Tema.superficie, in: RoundedRectangle(cornerRadius: Tema.Raio.campo))
+                .confirmationDialog("Terminar a sessão com a Apple?", isPresented: $confirmarTerminar, titleVisibility: .visible) {
+                    Button("Terminar sessão", role: .destructive) { withAnimation(Tema.Movimento.suave) { sessao.terminar() } }
+                } message: {
+                    Text("Os teus dados, o nome e a foto ficam como estão.")
+                }
+            } else {
+                SignInWithAppleButton(.signIn) { pedido in
+                    pedido.requestedScopes = [.fullName, .email]
+                } onCompletion: { resultado in
+                    if let nome = sessao.concluir(resultado), nomeEmEdicao.trimmingCharacters(in: .whitespaces).isEmpty {
+                        nomeEmEdicao = nome
+                        guardar()
+                    }
+                }
+                .signInWithAppleButtonStyle(esquema == .dark ? .white : .black)
+                .frame(height: 50)
+                .clipShape(RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
+                Text("Opcional. Só serve para trazer o teu nome; fica neste iPhone.")
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
+        }
+        .padding(.top, 8)
     }
 
     private func guardar() {

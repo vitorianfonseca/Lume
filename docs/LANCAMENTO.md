@@ -48,7 +48,7 @@ git push -u origin main
 ## 4. A build
 
 - [ ] No Xcode: alvo Lume → Signing & Capabilities → equipa certa e "Automatically manage signing".
-- [ ] Confirma as capacidades no portal: iCloud (CloudKit, contentor `iCloud.com.vitoriafonseca.lume`), Push Notifications, App Groups (`group.com.vitoriafonseca.lume`).
+- [ ] Confirma as capacidades no portal: iCloud (CloudKit, contentor `iCloud.com.vitoriafonseca.lume`), Push Notifications, App Groups (`group.com.vitoriafonseca.lume`) e **Sign in with Apple** (o Xcode ativa-a ao assinar, porque já está no `Lume.entitlements`).
 - [ ] **CloudKit em produção:** em [icloud.developer.apple.com](https://icloud.developer.apple.com) → o contentor → *Deploy Schema Changes* para Production. Sem isto, a sincronização falha nas builds da App Store.
 - [ ] Versão `1.0`, build `1` (sobe a build em cada envio).
 - [ ] Product → Archive → Distribute App → App Store Connect → Upload.

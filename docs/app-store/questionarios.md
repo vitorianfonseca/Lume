@@ -15,6 +15,8 @@ A Apple considera "recolha" enviar dados para fora do aparelho de forma a que tu
 | Informações financeiras → Outras informações financeiras | Sim | Não | Não | Funcionalidade da app |
 | Conteúdo do utilizador → Outro conteúdo do utilizador | Sim | Não | Não | Funcionalidade da app |
 
+**Iniciar sessão com a Apple** não muda esta etiqueta: o nome, o email e o identificador ficam no iPhone e nunca são enviados para ti nem para terceiros, por isso não contam como recolha.
+
 Tudo o resto → **Não recolhido**: contactos, localização, identificadores, dados de utilização, diagnósticos, compras (as compras são da Apple), saúde, pesquisa, navegação, áudio (a voz é reconhecida pela Apple).
 
 **Porquê "não associado":** a Lume não tem contas, nomes nem identificadores; o pedido vai com a chave da própria pessoa, sem nada que a Lume possa ligar a ela.
@@ -66,7 +68,7 @@ Para não teres de responder em cada build, junta ao `Info.plist` (já preparado
 ```
 Thank you for reviewing Lume.
 
-NO ACCOUNT NEEDED. Lume has no login. All data stays on the device and in the user's private iCloud database.
+NO ACCOUNT NEEDED. Lume has no accounts of its own and no server. "Continue with Apple" on the welcome screen (and in Profile → Name and photo) is optional and only fills in the user's name; tapping "Começar" / "Get started" skips it. All data stays on the device and in the user's private iCloud database.
 
 GETTING STARTED. Open the app and follow the short welcome. To see the app with data, set a monthly income when asked (e.g. 1500) and log a few expenses on the Register tab by typing, for example: "coffee 1.20", "lunch 12.50", "uber 8".
 
