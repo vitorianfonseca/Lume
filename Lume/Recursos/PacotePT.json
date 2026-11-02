@@ -47,6 +47,110 @@
   },
   "perguntas": [
     {
+      "id": "situacao",
+      "bloco": "Para começar",
+      "texto": "Qual é a tua situação hoje?",
+      "tipo": "escolha",
+      "opcoes": [
+        {
+          "id": "estudante",
+          "texto": "Estudante"
+        },
+        {
+          "id": "contaDeOutrem",
+          "texto": "Trabalho por conta de outrem"
+        },
+        {
+          "id": "contaPropria",
+          "texto": "Trabalho por conta própria (recibos verdes ou empresa)"
+        },
+        {
+          "id": "desempregado",
+          "texto": "Desempregado/a"
+        },
+        {
+          "id": "outro",
+          "texto": "Outra situação"
+        }
+      ],
+      "ajuda": "Começamos por aqui: o que se aplica a ti depende muito disto."
+    },
+    {
+      "id": "descontos",
+      "bloco": "Para começar",
+      "texto": "Já descontaste alguma vez?",
+      "ajuda": "Descontar é quando parte do que ganhas vai para a Segurança Social e para o IRS — acontece quando trabalhas com contrato ou a recibos verdes. Se ainda não trabalhaste, a resposta é \"Nunca\".",
+      "tipo": "escolha",
+      "mostrarSe": {
+        "em": [
+          "situacao",
+          [
+            "estudante",
+            "desempregado",
+            "outro"
+          ]
+        ]
+      },
+      "permiteNaoSei": true,
+      "opcoes": [
+        {
+          "id": "nunca",
+          "texto": "Nunca, ainda não trabalhei"
+        },
+        {
+          "id": "antes",
+          "texto": "Já descontei, mas agora não"
+        },
+        {
+          "id": "agora",
+          "texto": "Sim, desconto agora (ex.: um part-time)"
+        }
+      ]
+    },
+    {
+      "id": "irs",
+      "bloco": "Para começar",
+      "texto": "E o IRS?",
+      "ajuda": "O IRS é a declaração que se entrega às Finanças uma vez por ano, entre abril e junho. Quem ainda não trabalha costuma entrar no IRS dos pais, como dependente.",
+      "tipo": "escolha",
+      "permiteNaoSei": true,
+      "opcoes": [
+        {
+          "id": "proprio",
+          "texto": "Entrego o meu IRS"
+        },
+        {
+          "id": "dependente",
+          "texto": "Entro no IRS dos meus pais"
+        },
+        {
+          "id": "nenhum",
+          "texto": "Não entrego nem entro no de ninguém"
+        }
+      ]
+    },
+    {
+      "id": "quemPaga",
+      "bloco": "Para começar",
+      "texto": "Quem paga as tuas despesas?",
+      "ajuda": "Casa, luz, comida, telemóvel. Assim a Lume não te fala de contas que não são tuas.",
+      "tipo": "escolha",
+      "opcoes": [
+        {
+          "id": "eu",
+          "texto": "Sou eu"
+        },
+        {
+          "id": "partilhado",
+          "texto": "Parte eu, parte a família"
+        },
+        {
+          "id": "familia",
+          "texto": "Os meus pais ou a família"
+        }
+      ]
+    },
+    {
       "id": "dataDeNascimento",
       "bloco": "Tu",
       "texto": "Quando nasceste?",
@@ -147,34 +251,6 @@
       "texto": "Vives em Portugal de forma permanente?",
       "tipo": "simNao",
       "ajuda": "És residente fiscal em Portugal."
-    },
-    {
-      "id": "situacao",
-      "bloco": "Trabalho",
-      "texto": "Qual é a tua situação hoje?",
-      "tipo": "escolha",
-      "opcoes": [
-        {
-          "id": "estudante",
-          "texto": "Estudante"
-        },
-        {
-          "id": "contaDeOutrem",
-          "texto": "Trabalho por conta de outrem"
-        },
-        {
-          "id": "contaPropria",
-          "texto": "Trabalho por conta própria (recibos verdes ou empresa)"
-        },
-        {
-          "id": "desempregado",
-          "texto": "Desempregado/a"
-        },
-        {
-          "id": "outro",
-          "texto": "Outra situação"
-        }
-      ]
     },
     {
       "id": "primeiroAnoDeAtividade",
@@ -306,7 +382,15 @@
           "id": "mais3000",
           "texto": "Mais de 3 000 €"
         }
-      ]
+      ],
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "descontos",
+            "nunca"
+          ]
+        }
+      }
     },
     {
       "id": "regressouDoEstrangeiro",
@@ -1271,7 +1355,15 @@
       ],
       "revistoEm": "2026-10-25",
       "validaAte": "2026-12-31",
-      "estado": "confirmada"
+      "estado": "confirmada",
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "irs",
+            "nenhum"
+          ]
+        }
+      }
     },
     {
       "id": "irsCorrigir",
@@ -1302,7 +1394,13 @@
       ],
       "revistoEm": "2026-10-25",
       "validaAte": "2026-12-31",
-      "estado": "confirmada"
+      "estado": "confirmada",
+      "mostrarSe": {
+        "igual": [
+          "irs",
+          "proprio"
+        ]
+      }
     },
     {
       "id": "voosAtrasados",
@@ -1364,7 +1462,15 @@
       ],
       "revistoEm": "2026-10-25",
       "validaAte": "2026-12-31",
-      "estado": "confirmada"
+      "estado": "confirmada",
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "quemPaga",
+            "familia"
+          ]
+        }
+      }
     },
     {
       "id": "energia",
@@ -1386,32 +1492,52 @@
       ],
       "revistoEm": "2026-10-25",
       "validaAte": "2026-12-31",
-      "estado": "confirmada"
+      "estado": "confirmada",
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "quemPaga",
+            "familia"
+          ]
+        }
+      }
     },
     {
       "id": "tarifaSocialFatura",
       "titulo": "Tarifa social na fatura da luz",
       "porque": "A tarifa social é automática, mas convém confirmar que aparece.",
       "mostrarSe": {
-        "alguma": [
+        "todas": [
           {
-            "igual": [
-              "situacao",
-              "desempregado"
-            ]
-          },
-          {
-            "todas": [
-              {
-                "verdadeiro": "temDependentes"
-              },
+            "alguma": [
               {
                 "igual": [
-                  "rendimentoMensalEscalao",
-                  "ate870"
+                  "situacao",
+                  "desempregado"
+                ]
+              },
+              {
+                "todas": [
+                  {
+                    "verdadeiro": "temDependentes"
+                  },
+                  {
+                    "igual": [
+                      "rendimentoMensalEscalao",
+                      "ate870"
+                    ]
+                  }
                 ]
               }
             ]
+          },
+          {
+            "nao": {
+              "igual": [
+                "quemPaga",
+                "familia"
+              ]
+            }
           }
         ]
       },
@@ -1545,7 +1671,15 @@
       ],
       "revistoEm": "2026-10-25",
       "validaAte": "2026-12-31",
-      "estado": "confirmada"
+      "estado": "confirmada",
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "irs",
+            "nenhum"
+          ]
+        }
+      }
     },
     {
       "id": "irsAbre",
@@ -1562,7 +1696,13 @@
       ],
       "revistoEm": "2026-10-25",
       "validaAte": "2026-12-31",
-      "estado": "confirmada"
+      "estado": "confirmada",
+      "mostrarSe": {
+        "igual": [
+          "irs",
+          "proprio"
+        ]
+      }
     },
     {
       "id": "irsFecha",
@@ -1579,7 +1719,13 @@
       ],
       "revistoEm": "2026-10-25",
       "validaAte": "2026-12-31",
-      "estado": "confirmada"
+      "estado": "confirmada",
+      "mostrarSe": {
+        "igual": [
+          "irs",
+          "proprio"
+        ]
+      }
     },
     {
       "id": "imiMaio",

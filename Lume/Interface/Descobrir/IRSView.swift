@@ -41,8 +41,12 @@ struct IRSView: View {
             PontoDeExplicacao("link", "Ligar categorias", "Liga categorias ao IRS e a Lume conta as despesas delas nas deduções. Podes mudar em Perfil → Categorias."),
             PontoDeExplicacao("chart.bar", "O teto de cada dedução", "A barra mostra quanto já usaste do teto e quanto falta em despesas."),
         ])) {
-            esteAno.entrada(0)
-            ligarCategorias.entrada(1)
+            // Quem ainda não entrega IRS não vê contas de deduções que não são suas.
+            situacaoNoIRS.entrada(0)
+            if estado.respostas["irs"] != .texto("nenhum") {
+                esteAno.entrada(0)
+                ligarCategorias.entrada(1)
+            }
             prazosDoIRS.entrada(2)
             escolhasQuePoupam.entrada(3)
             if !linhas.isEmpty {
@@ -51,6 +55,29 @@ struct IRSView: View {
         }
         .sensoryFeedback(.success, trigger: ligacoes)
         .onAppear(perform: prepararParaCapturas)
+    }
+
+    // MARK: - Sem IRS próprio
+
+    /// Pelas respostas do Descobrir: dependente no IRS dos pais, ou sem IRS.
+    @ViewBuilder
+    private var situacaoNoIRS: some View {
+        switch estado.respostas["irs"] {
+        case .texto("dependente"):
+            CartaoDeSeccao(titulo: String(localized: "Entras no IRS dos teus pais"), simbolo: "person.2") {
+                Text("As tuas despesas de saúde e educação contam para o IRS deles. Pede sempre fatura com o teu NIF — é dinheiro que volta para casa.")
+                    .font(Tema.fonte(14))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
+        case .texto("nenhum"):
+            CartaoDeSeccao(titulo: String(localized: "Ainda não tens IRS para entregar"), simbolo: "hourglass") {
+                Text("Quando começares a trabalhar, a Lume ajuda-te com a primeira declaração. Até lá, não há nada a fazer aqui.")
+                    .font(Tema.fonte(14))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
+        default:
+            EmptyView()
+        }
     }
 
     // MARK: - Este ano

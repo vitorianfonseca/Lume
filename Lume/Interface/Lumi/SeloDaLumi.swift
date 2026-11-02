@@ -1,11 +1,5 @@
 import SwiftUI
 
-extension Notification.Name {
-    /// Algo correu bem (um registo guardado, um objetivo reforçado): a Lumi
-    /// que estiver à vista dá um pulo de contente.
-    static let lumiCelebra = Notification.Name("lumiCelebra")
-}
-
 /// A Lumi: uma bola branca, como os cartões, com as estrelas da IA em
 /// ouro polido (o mesmo ouro das moedas). As estrelas é que mexem:
 /// cintilam devagar sozinhas, pulsam a pensar e saltam de contentes.

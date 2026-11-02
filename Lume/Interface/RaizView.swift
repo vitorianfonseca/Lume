@@ -4,8 +4,8 @@ import UIKit
 
 /// Navegação: a barra própria de cinco (Movimentos · Planear · Início ·
 /// Descobrir · Perfil), com o Início ao centro — o Resumo e o Registar
-/// juntos, com um seletor em cima — e a Lumi a flutuar por cima, no
-/// canto. Os Documentos vivem no Perfil. Ícones nunca em preto puro.
+/// juntos, com um seletor em cima. A Lumi abre-se a puxar qualquer ecrã
+/// para baixo, além do normal. Os Documentos vivem no Perfil. Ícones nunca em preto puro.
 struct RaizView: View {
     enum Separador: Hashable {
         case resumo, movimentos, registar, planear, descobrir, documentos, perfil, lumi
@@ -282,28 +282,8 @@ struct RaizView: View {
                     .transition(.opacity)
             }
         }
-        // A Lumi, por cima da barra, no canto. Fora da própria conversa e
-        // com o teclado fechado.
-        .overlay(alignment: .bottom) {
-            if separador != .lumi && !tecladoVisivel {
-                LumiFlutuante(
-                    recolhida: presencaDaLumi.recolhida,
-                    aoAbrir: { irPara(.lumi) },
-                    aoAbrirDocumentos: {
-                        digitalizarAgora = false
-                        irPara(.documentos)
-                    },
-                    aoDigitalizar: {
-                        digitalizarAgora = true
-                        irPara(.documentos)
-                    }
-                )
-                .padding(.bottom, BarraDeSeparadores.altura + 14)
-                .ignoresSafeArea(.keyboard)
-                .transition(.scale(scale: 0.5, anchor: .bottom).combined(with: .opacity))
-            }
-        }
         .animation(.spring(duration: 0.35, bounce: 0.3), value: separador == .lumi)
+        .onAppear { presencaDaLumi.aoAbrir = { irPara(.lumi) } }
         .animation(.easeOut(duration: 0.15), value: tecladoVisivel)
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillShowNotification) {
@@ -513,22 +493,22 @@ private struct SeletorDoInicio: View {
 /// reservar espaço para a barra própria. A troca é instantânea, como nas
 /// apps do sistema: animar a chegada do ecrã inteiro só atrasava o conteúdo.
 private struct ConteudoDeSeparador: ViewModifier {
-    /// Na conversa a Lumi não flutua: o compositor fica logo acima da barra.
+    /// Na própria conversa, puxar para baixo não volta a abrir a Lumi.
     var comLumi = true
 
     func body(content: Content) -> some View {
-        content
+        let base = content
             .toolbarVisibility(.hidden, for: .tabBar)
-            // O conteúdo com scroll acaba acima da barra e da Lumi, para o
-            // último valor nunca ficar escondido por trás dela.
-            .safeAreaPadding(.bottom, BarraDeSeparadores.altura + (comLumi ? LumiFlutuante.lado + 8 : 4))
-            .recolheALumi()
+            // O conteúdo com scroll acaba acima da barra, para o último
+            // valor nunca ficar escondido por trás dela.
+            .safeAreaPadding(.bottom, BarraDeSeparadores.altura + 8)
+        if comLumi { base.puxarParaALumi() } else { base }
     }
 }
 
 /// A barra de separadores da Lume, opaca, com a sombra dos cartões, a toda
 /// a largura. Os itens têm a mesma largura; o ativo tem um fundo areia com
-/// o ícone dourado. A Lumi flutua por cima, no canto (`LumiFlutuante`).
+/// o ícone dourado.
 struct BarraDeSeparadores: View {
     /// Altura da cápsula, sem contar a margem inferior.
     static let altura: CGFloat = 62
@@ -617,104 +597,6 @@ struct BarraDeSeparadores: View {
 #Preview {
     RaizView()
         .modelContainer(ContentorDeDados.emMemoria())
-}
-
-/// A Lumi a flutuar por cima da barra, no canto: viva (olha à volta, salta,
-/// acena), arrasta-se para o outro canto e encolhe-se para fora do caminho
-/// enquanto se desliza para baixo. Tocar abre a conversa; manter o dedo
-/// dá os atalhos dos documentos.
-struct LumiFlutuante: View {
-    static let lado: CGFloat = 50
-
-    var recolhida = false
-    let aoAbrir: () -> Void
-    var aoAbrirDocumentos: () -> Void = {}
-    var aoDigitalizar: () -> Void = {}
-
-    @AppStorage("lumiAEsquerda") private var aEsquerda = false
-    @State private var arrasto = CGSize.zero
-    @State private var aArrastar = false
-    @State private var celebrar = 0
-
-    var body: some View {
-        HStack {
-            if !aEsquerda { Spacer(minLength: 0) }
-            bolha
-            if aEsquerda { Spacer(minLength: 0) }
-        }
-        .padding(.horizontal, 22)
-        .animation(.spring(duration: 0.45, bounce: 0.3), value: aEsquerda)
-        .onReceive(NotificationCenter.default.publisher(for: .lumiCelebra)) { _ in celebrar += 1 }
-    }
-
-    /// Inclina-se para o lado para onde é arrastada (até 25°).
-    private var inclinacao: Double {
-        Double(max(-25, min(25, arrasto.width / 6)))
-    }
-
-    private var escondida: Bool { recolhida && !aArrastar }
-
-    /// A Lumi em 3D (a cara de pérola na fita dourada), a flutuar sem
-    /// bola por trás: inclina-se ao ser arrastada, cresce ao levantar e
-    /// pula quando algo corre bem.
-    private var lumi: some View {
-        PersonagemDaLumi(lado: Self.lado + 10, estado: aArrastar ? .atento : .repouso, celebrar: celebrar, comSombra: false)
-            .shadow(color: Tema.sombraDoOuro.opacity(0.25), radius: 6, y: 4)
-            .frame(width: Self.lado, height: Self.lado)
-            .contentShape(Circle())
-            .scaleEffect(aArrastar ? 1.1 : 1)
-            .rotationEffect(.degrees(inclinacao))
-            .animation(.spring(duration: 0.3, bounce: 0.4), value: aArrastar)
-            .animation(.interactiveSpring, value: inclinacao)
-    }
-
-    private var bolha: some View {
-        lumi
-        // Ao deslizar para baixo encolhe para o canto; volta ao parar.
-        .scaleEffect(escondida ? 0.01 : 1, anchor: .bottom)
-        .opacity(escondida ? 0 : 1)
-        .animation(.spring(duration: 0.35, bounce: 0.25), value: recolhida)
-        .offset(arrasto)
-        .onTapGesture(perform: aoAbrir)
-        .gesture(arrastar)
-        .modifier(MenuEAcessibilidadeDaLumi(aoAbrir: aoAbrir, aoAbrirDocumentos: aoAbrirDocumentos, aoDigitalizar: aoDigitalizar))
-    }
-
-    private var arrastar: some Gesture {
-        DragGesture(minimumDistance: 8)
-                .onChanged { valor in
-                    if !aArrastar { aArrastar = true }
-                    arrasto = valor.translation
-                }
-                .onEnded { valor in
-                    // Atirada ou largada para o outro lado: muda de canto.
-                    let fim = valor.predictedEndTranslation.width
-                    if !aEsquerda && fim < -120 { aEsquerda = true }
-                    if aEsquerda && fim > 120 { aEsquerda = false }
-                    withAnimation(.spring(duration: 0.5, bounce: 0.35)) { arrasto = .zero }
-                    aArrastar = false
-                }
-    }
-}
-
-private struct MenuEAcessibilidadeDaLumi: ViewModifier {
-    let aoAbrir: () -> Void
-    let aoAbrirDocumentos: () -> Void
-    let aoDigitalizar: () -> Void
-
-    func body(content: Content) -> some View {
-        content
-        .contextMenu {
-            Button("Falar com a Lumi", systemImage: "bubble.left.and.text.bubble.right", action: aoAbrir)
-            Button("Documentos", systemImage: "doc.text", action: aoAbrirDocumentos)
-            Button("Digitalizar documento", systemImage: "doc.viewfinder", action: aoDigitalizar)
-        }
-        .accessibilityElement()
-        .accessibilityLabel("Lumi, a tua assistente")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Toca para falar com a Lumi. Arrasta para a mudar de canto.")
-        .accessibilityAction { aoAbrir() }
-    }
 }
 
 #Preview("Barra de separadores") {

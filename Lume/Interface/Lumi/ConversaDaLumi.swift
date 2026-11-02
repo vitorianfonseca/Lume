@@ -46,9 +46,10 @@ final class ConversaDaLumi {
     func enviar(_ texto: String, sugestao: Bool = false) async {
         let limpo = texto.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !limpo.isEmpty, let motor, !aPensar else { return }
+        let anteriores = mensagens
         let id = acrescentar(MensagemDaLumi(autor: .pessoa, texto: limpo))
         aPensar = true
-        let resposta = await comPausa { await motor.responder(limpo, soRegras: sugestao) }
+        let resposta = await comPausa { await motor.responder(limpo, soRegras: sugestao, anteriores: anteriores) }
         aPensar = false
         acrescentar(resposta, em: id)
     }
@@ -101,6 +102,14 @@ final class ConversaDaLumi {
         arquivo.apagar(id)
         if atual == id { atual = nil }
         historico.guardar(arquivo)
+    }
+
+    /// "Repor a app": todas as conversas, também as arquivadas.
+    func apagarTudo() {
+        arquivo = ArquivoDeConversas()
+        atual = nil
+        aVerHistorico = false
+        historico.apagar()
     }
 
     /// Apaga a conversa aberta.

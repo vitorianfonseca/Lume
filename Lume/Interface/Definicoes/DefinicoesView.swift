@@ -1862,7 +1862,7 @@ private struct DadosView: View {
         .confirmationDialog("Repor a app?", isPresented: $confirmarReposicao, titleVisibility: .visible) {
             Button("Apagar tudo", role: .destructive, action: reporApp)
         } message: {
-            Text("Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses. Não há volta a dar.")
+            Text("Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, conversas com a Lumi, respostas dos questionários e definições dos meses. Não há volta a dar.")
         }
         .confirmationDialog("Importar esta cópia de segurança?", isPresented: $confirmarImportacao, titleVisibility: .visible) {
             Button("Substituir tudo", role: .destructive, action: importar)
@@ -1941,6 +1941,11 @@ private struct DadosView: View {
         try? contexto.delete(model: EstadoDeVerificacao.self)
         try? contexto.delete(model: Divida.self)
         try? contexto.save()
+        // O que fica fora da base de dados: as conversas com a Lumi e as
+        // respostas do "Dividir à minha medida".
+        ConversaDaLumi.partilhada.apagarTudo()
+        UserDefaults.standard.removeObject(forKey: RespostasDaDivisao.chave)
+        UserDefaults.standard.removeObject(forKey: "descobrirAbriuQuestionario")
         CategoriasIniciais.criarSeVazio(em: contexto)
         apagado = String(localized: "A app foi reposta.")
     }

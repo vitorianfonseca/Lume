@@ -49,10 +49,10 @@ struct QuestionarioDeDivisaoView: View {
             case .casa: String(localized: "Uma casa maior pede mais folga.")
             case .rendimento: String(localized: "Com um rendimento variável, a Lume deixa mais margem.")
             case .fixos: String(localized: "Os compromissos ficam cobertos antes de tudo o resto.")
-            case .vida: String(localized: "Carro, passe e animais pesam no mês de formas diferentes.")
+            case .vida: String(localized: "Um carro a gasolina e um elétrico carregado em casa pesam no mês de formas muito diferentes.")
             case .seguranca: String(localized: "Sem almofada, a Lume dá mais peso ao fundo de emergência.")
             case .objetivo: String(localized: "O teu objetivo decide o peso da poupança.")
-            case .poupanca: String(localized: "A poupança sai primeiro, para não ficar para o fim do mês.")
+            case .poupanca: String(localized: "A poupança sai primeiro, para não ficar para o fim do mês. Escolhe uma opção ou acerta na régua, até 30%.")
             case .prioridades: String(localized: "Protegemos o essencial e apertamos onde disseres.")
             case .estilo: String(localized: "Muda a margem que fica em cada categoria.")
             }
@@ -263,8 +263,9 @@ struct QuestionarioDeDivisaoView: View {
         let linhas: [(String, String)] = [
             (String(localized: "Vives"), respostas.agregado.titulo),
             (String(localized: "Rendimento"), respostas.rendimento.titulo),
-            (String(localized: "Casa"), respostas.habitacao > .zero ? FormatadorDeMoeda.texto(respostas.habitacao) : "—"),
-            (String(localized: "Transporte"), respostas.transporte.titulo),
+            (String(localized: "Contas da casa"), respostas.contasDaCasa.titulo),
+            (String(localized: "Casa"), respostas.habitacao > .zero && respostas.contasDaCasa != .outros ? FormatadorDeMoeda.texto(respostas.habitacao) : "—"),
+            (String(localized: "Transporte"), tituloDoTransporte),
             (String(localized: "Objetivo"), respostas.objetivo.titulo),
             (String(localized: "Poupar"), respostas.percentagemDePoupanca.map { "\($0)%" } ?? String(localized: "O que sobrar")),
             (String(localized: "Estilo"), respostas.estilo.titulo),
@@ -287,6 +288,12 @@ struct QuestionarioDeDivisaoView: View {
         }
         .padding(.horizontal, 16)
         .cartao()
+    }
+
+    private var temCarro: Bool { respostas.transporte == .carro || respostas.transporte == .ambos }
+
+    private var tituloDoTransporte: String {
+        temCarro ? "\(respostas.transporte.titulo) · \(respostas.carro.titulo.lowercased())" : respostas.transporte.titulo
     }
 
     @ViewBuilder
@@ -312,9 +319,27 @@ struct QuestionarioDeDivisaoView: View {
 
         case .fixos:
             VStack(alignment: .leading, spacing: 14) {
+                Text("Quem paga as contas da casa? Renda, luz, água, internet.")
+                    .font(Tema.fonte(13, .medium))
+                    .foregroundStyle(Tema.tintaSuave)
+                VStack(spacing: 8) {
+                    ForEach(RespostasDaDivisao.QuemPaga.allCases, id: \.self) { opcao in
+                        escolha(opcao.titulo, selecionada: respostas.contasDaCasa == opcao) {
+                            respostas.contasDaCasa = opcao
+                        }
+                    }
+                }
+                Text("E o que pagas tu todos os meses?")
+                    .font(Tema.fonte(13, .medium))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .padding(.top, 6)
                 VStack(spacing: 0) {
-                    campoDeValor(String(localized: "Renda ou prestação da casa"), valor: $respostas.habitacao)
-                    Divider().overlay(Tema.separador)
+                    if respostas.contasDaCasa != .outros {
+                        campoDeValor(respostas.contasDaCasa == .partilhado
+                                     ? String(localized: "A tua parte da renda ou prestação")
+                                     : String(localized: "Renda ou prestação da casa"), valor: $respostas.habitacao)
+                        Divider().overlay(Tema.separador)
+                    }
                     campoDeValor(String(localized: "Créditos e outras dívidas"), valor: $respostas.dividas)
                     Divider().overlay(Tema.separador)
                     campoDeValor(String(localized: "Seguros (casa, carro, saúde)"), valor: $respostas.seguros)
@@ -356,6 +381,31 @@ struct QuestionarioDeDivisaoView: View {
                     escolha(opcao.titulo, selecionada: respostas.transporte == opcao) {
                         withAnimation(Tema.Movimento.rapido) { respostas.transporte = opcao }
                     }
+                }
+                if temCarro {
+                    Text("Que carro?")
+                        .font(Tema.fonte(13, .medium))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .padding(.top, 10)
+                    ForEach(RespostasDaDivisao.Carro.allCases, id: \.self) { opcao in
+                        escolha(opcao.titulo, selecionada: respostas.carro == opcao) {
+                            respostas.carro = opcao
+                        }
+                    }
+                }
+                if respostas.transporte != .nenhum {
+                    VStack(alignment: .leading, spacing: 6) {
+                        campoDeValor(String(localized: "Quanto gastas por mês a deslocar-te?"), valor: $respostas.gastoComTransporte)
+                        Text(respostas.carro == .eletricoEmCasa && respostas.transporte == .carro
+                             ? String(localized: "Combustível, carregamentos, passe, portagens. Se carregas em casa e não pagas mais nada, deixa 0.")
+                             : String(localized: "Combustível, carregamentos, passe, portagens. Deixa 0 se não sabes."))
+                            .font(Tema.fonte(12))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .padding(.bottom, 10)
+                    }
+                    .padding(.horizontal, 16)
+                    .cartao()
+                    .padding(.top, 8)
                 }
                 Toggle(isOn: $respostas.animais) {
                     Text("Tenho animais de estimação")
@@ -407,11 +457,12 @@ struct QuestionarioDeDivisaoView: View {
 
         case .poupanca:
             VStack(spacing: 8) {
+                reguaDaPoupanca
                 ForEach([5, 10, 15, 20, 30], id: \.self) { pct in
                     escolha("\(pct)%",
                             detalhe: FormatadorDeMoeda.texto(AjusteDaDivisao.inteiro(total * Decimal(pct) / 100)),
                             selecionada: respostas.percentagemDePoupanca == pct) {
-                        escolherEAvancar { respostas.percentagemDePoupanca = pct }
+                        respostas.percentagemDePoupanca = pct
                     }
                 }
                 escolha(String(localized: "O que sobrar"), detalhe: String(localized: "No fim do mês"), selecionada: respostas.percentagemDePoupanca == nil) {
@@ -496,6 +547,47 @@ struct QuestionarioDeDivisaoView: View {
     }
 
     // MARK: - Peças
+
+    /// A régua: de 1% a 30%, de 1 em 1, com o valor em euros ao lado.
+    private var reguaDaPoupanca: some View {
+        let atual = respostas.percentagemDePoupanca ?? 0
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(atual > 0 ? "\(atual)%" : String(localized: "O que sobrar"))
+                    .font(Tema.fonte(28, .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Tema.tinta)
+                    .contentTransition(.numericText())
+                Spacer()
+                if atual > 0 {
+                    Text("\(FormatadorDeMoeda.texto(AjusteDaDivisao.inteiro(total * Decimal(atual) / 100))) por mês")
+                        .font(Tema.fonte(14, .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(Tema.tintaSuave)
+                }
+            }
+            Slider(
+                value: Binding(
+                    get: { Double(atual) },
+                    set: { respostas.percentagemDePoupanca = Int($0.rounded()) == 0 ? nil : Int($0.rounded()) }
+                ),
+                in: 0...Double(RespostasDaDivisao.poupancaMaxima),
+                step: 1
+            ) {
+                Text("Percentagem a poupar")
+            } minimumValueLabel: {
+                Text("0%").font(Tema.fonte(12)).foregroundStyle(Tema.tintaSuave)
+            } maximumValueLabel: {
+                Text("30%").font(Tema.fonte(12)).foregroundStyle(Tema.tintaSuave)
+            }
+            .tint(Tema.dourado)
+            .sensoryFeedback(.selection, trigger: atual)
+        }
+        .padding(16)
+        .cartao()
+        .padding(.bottom, 6)
+        .animation(Tema.Movimento.rapido, value: atual)
+    }
 
     /// Uma opção a toda a largura, empilhada com as outras.
     private func escolha(_ titulo: String, detalhe: String? = nil, selecionada: Bool, acao: @escaping () -> Void) -> some View {

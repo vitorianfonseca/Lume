@@ -13,6 +13,10 @@ struct AjudaView: View {
 
     static let perguntas: [Pergunta] = [
         Pergunta(
+            pergunta: String(localized: "Como abro a Lumi?"),
+            resposta: String(localized: "Em qualquer ecrã, puxa para baixo a partir do topo, mais do que o normal. Sentes um toque quando começas e outro quando podes largar. Com o VoiceOver, usa a ação \"Falar com a Lumi\".")
+        ),
+        Pergunta(
             pergunta: String(localized: "Onde ficam os meus dados?"),
             resposta: String(localized: "No teu iPhone e no teu iCloud privado. A Lume não tem servidores: ninguém além de ti vê os teus movimentos.")
         ),

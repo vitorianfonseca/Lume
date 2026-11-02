@@ -7,6 +7,10 @@ struct DescobrirView: View {
     @State private var caminho = NavigationPath()
     /// O valor do destaque sobe de 0 na primeira vez que o ecrã aparece.
     @State private var valorMostrado: Decimal = 0
+    /// Sem respostas, o Descobrir começa pelo questionário: sem saber se a
+    /// pessoa trabalha ou entrega IRS, não há nada certo para lhe mostrar.
+    @State private var aResponder = false
+    @AppStorage("descobrirAbriuQuestionario") private var jaAbriuQuestionario = false
 
     private let colunas = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
@@ -57,6 +61,12 @@ struct DescobrirView: View {
         .onAppear {
             atenderPedido()
             mostrarValor()
+            abrirQuestionarioNaPrimeiraVez()
+        }
+        .fullScreenCover(isPresented: $aResponder) {
+            if let pacote = estado.pacote {
+                QuestionarioView(pacote: pacote)
+            }
         }
         .onChange(of: estado.temaPedido) { atenderPedido() }
         .onChange(of: estado.resultado.valorEstimadoMaximo) { mostrarValor() }
@@ -81,6 +91,13 @@ struct DescobrirView: View {
         guard let tema = estado.temaPedido else { return }
         caminho = NavigationPath([tema])
         estado.temaPedido = nil
+    }
+
+    private func abrirQuestionarioNaPrimeiraVez() {
+        guard !jaAbriuQuestionario, estado.pacote != nil, estado.progressoDoQuestionario == 0,
+              estado.temaPedido == nil, caminho.isEmpty else { return }
+        jaAbriuQuestionario = true
+        aResponder = true
     }
 
     private func abrir(_ tema: TemaDoDescobrir) {
@@ -185,7 +202,8 @@ struct DescobrirView: View {
                 simbolo: "arrow.right",
                 fundoPersonalizado: Tema.superficie
             ) {
-                abrir(.apoios)
+                // Com perguntas por responder, o botão leva às perguntas.
+                if valor > 0 { abrir(.apoios) } else { aResponder = true }
             }
         }
         .padding(22)

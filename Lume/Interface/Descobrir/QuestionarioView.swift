@@ -142,7 +142,9 @@ struct QuestionarioView: View {
                         .accessibilityHint(String(localized: "As respostas já dadas ficam guardadas"))
                 }
             }
-            .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
+            // Ecrã inteiro, sem margem à volta: o botão fica à distância do
+            // topo também do lado.
+            .padding(.horizontal, Tema.topoDaFolha)
             if let pergunta {
                 let blocos = Questionario.blocos(pacote, respostas)
                 let bloco = blocos.first { $0.bloco == pergunta.bloco }

@@ -33,6 +33,7 @@ struct OrcamentoView: View {
     @State private var mostrarEditarLimites = false
     @State private var mostrarDivisao = false
     @State private var mostrarNovoObjetivo = false
+    @State private var mostrarSimulador = false
     @State private var metaEmDetalhe: Meta?
     @State private var metaAReforcar: Meta?
     @State private var mostrarMesesAnteriores = false
@@ -84,6 +85,9 @@ struct OrcamentoView: View {
         }
         .sheet(isPresented: $mostrarEditarLimites) {
             EditarLimitesView(categorias: categorias)
+        }
+        .sheet(isPresented: $mostrarSimulador) {
+            SimuladorDePoupancaView()
         }
         .sheet(isPresented: $mostrarNovoObjetivo) {
             FormularioDeObjetivo(meta: nil)
@@ -535,8 +539,14 @@ struct OrcamentoView: View {
         }
         .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: metas.count)
 
-        BotaoLume(titulo: "Criar objetivo", simbolo: "plus") {
-            mostrarNovoObjetivo = true
+        VStack(spacing: 10) {
+            BotaoLume(titulo: "Criar objetivo", simbolo: "plus") {
+                mostrarNovoObjetivo = true
+            }
+            // "Para ter 20 000 € aos 30, quanto ponho de parte por mês?"
+            BotaoLume(titulo: "Quanto preciso de poupar?", simbolo: "function", estilo: .secundario) {
+                mostrarSimulador = true
+            }
         }
         .padding(.top, 4)
         .entrada(min(metas.count + 1, 4))

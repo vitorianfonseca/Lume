@@ -44,16 +44,16 @@ final class MotorDaLumi {
 
     /// `soRegras`: as sugestões que a própria Lumi escreveu percebem-se pelas
     /// regras, na hora — sem esperar por um modelo.
-    func responder(_ texto: String, soRegras: Bool = false) async -> MensagemDaLumi {
+    func responder(_ texto: String, soRegras: Bool = false, anteriores: [MensagemDaLumi] = []) async -> MensagemDaLumi {
         let nomes = recorrentes().filter { $0.ativa }.map(\.nome)
         let intencao = soRegras
             ? ClassificadorPorRegras.classificar(texto, subscricoes: nomes, hoje: hoje())
             : ((try? await classificador.classificar(texto, subscricoes: nomes, hoje: hoje()))
                 ?? ClassificadorPorRegras.classificar(texto, subscricoes: nomes, hoje: hoje()))
-        return await responder(a: intencao)
+        return await responder(a: intencao, anteriores: anteriores)
     }
 
-    func responder(a intencao: IntencaoDaLumi) async -> MensagemDaLumi {
+    func responder(a intencao: IntencaoDaLumi, anteriores: [MensagemDaLumi] = []) async -> MensagemDaLumi {
         switch intencao {
         case .poupar, .subscricoes, .cancelar, .repartir, .organizarMes:
             guard temPlus() else { return convitePlus() }
@@ -73,7 +73,7 @@ final class MotorDaLumi {
                 cartoes: [.abrirQuestionario]
             )
         case .documentos(let pedido): return documentos(pedido)
-        case .perguntaLivre(let pergunta): return await perguntaLivre(pergunta)
+        case .perguntaLivre(let pergunta): return await perguntaLivre(pergunta, anteriores: anteriores)
         case .ola:
             return lumi(
                 String(localized: "Olá! Sou a Lumi. Posso ver onde gastas mais, onde podes poupar, que subscrições rever e repartir o dinheiro que entra a meio do mês."),
@@ -214,7 +214,16 @@ final class MotorDaLumi {
         let sinais = Array(AnaliseDaLumi.poupancas(fotografia()).prefix(5))
         let seguintes = [String(localized: "Que subscrições não valem a pena?"), String(localized: "Onde gasto mais?")]
         guard !sinais.isEmpty else {
-            return lumi(String(localized: "Não encontrei onde cortar este mês: está tudo dentro do previsto. Bom trabalho."), sugestoes: seguintes)
+            // Sem movimentos não há nada para analisar — dizê-lo, em vez de dar os parabéns.
+            let f = fotografia()
+            let semMovimentos = AnaliseDaLumi.despesas(f, ano: calendario.component(.year, from: f.hoje), mes: calendario.component(.month, from: f.hoje)).isEmpty
+            if semMovimentos {
+                return lumi(
+                    String(localized: "Ainda não tenho gastos teus deste mês para analisar. Regista o que gastas uns dias e eu mostro onde podes cortar. Se quiseres, diz-me quanto recebes e eu faço as contas contigo."),
+                    sugestoes: [String(localized: "Organiza o meu mês")]
+                )
+            }
+            return lumi(String(localized: "Não encontrei onde cortar este mês: os limites estão a ser cumpridos e não vejo subscrições a mais."), sugestoes: seguintes)
         }
         // Os sinais podem sobrepor-se (uma categoria acima do limite e as
         // compras pequenas dentro dela), por isso não se somam: diz-se o maior.
@@ -376,13 +385,62 @@ final class MotorDaLumi {
 
     // MARK: - Perguntas livres
 
-    private func perguntaLivre(_ pergunta: String) async -> MensagemDaLumi {
-        if let redator, let resposta = try? await redator.responder(pergunta: pergunta, factos: AnaliseDaLumi.factos(fotografia())) {
+    private func perguntaLivre(_ pergunta: String, anteriores: [MensagemDaLumi] = []) async -> MensagemDaLumi {
+        let factos = perfil() + "\n" + AnaliseDaLumi.factos(fotografia())
+        if let redator, let resposta = try? await redator.responder(
+            pergunta: PedidoDeResposta.pergunta(pergunta, anteriores: anteriores), factos: factos
+        ) {
             return lumi(resposta, sugestoes: [String(localized: "Onde gasto mais?"), String(localized: "Onde posso poupar?")])
         }
         var resposta = gastos(.esteMes)
         resposta.texto = String(localized: "Para perguntas livres preciso do Apple Intelligence ou da chave do Claude. Entretanto, fica o resumo do mês:") + " " + resposta.texto
         return resposta
+    }
+
+    /// Quem é a pessoa, pelas respostas dos questionários e pelo mês:
+    /// sem isto, "como estudante com 700 €" não tem contexto nenhum.
+    func perfil() -> String {
+        var linhas: [String] = ["Perfil:"]
+        let agora = hoje()
+        let ano = calendario.component(.year, from: agora)
+        let mes = calendario.component(.month, from: agora)
+        let definicoes = (try? contexto.fetch(FetchDescriptor<DefinicoesDoMes>())) ?? []
+        if let doMes = definicoes.first(where: { $0.ano == ano && $0.mes == mes }), doMes.rendimentoEsperado > .zero {
+            let rendimento = doMes.rendimentoEsperado
+            linhas.append("- Rendimento esperado este mês: \(AnaliseDaLumi.euros(rendimento)) €.")
+        } else {
+            linhas.append("- Ainda não indicou o rendimento deste mês.")
+        }
+
+        let descobrir = PerfilFinanceiro.atual(em: contexto).respostas.comDerivados(hoje: agora, calendario: calendario)
+        func texto(_ campo: String) -> String? {
+            if case .texto(let valor) = descobrir[campo] { return valor }
+            return nil
+        }
+        if case .numero(let idade) = descobrir["idade"] { linhas.append("- Idade: \(idade) anos.") }
+        let situacoes = ["estudante": "estudante", "contaDeOutrem": "trabalha por conta de outrem",
+                         "contaPropria": "trabalha por conta própria", "desempregado": "desempregado/a", "outro": "outra situação"]
+        if let situacao = texto("situacao").flatMap({ situacoes[$0] }) { linhas.append("- Situação: \(situacao).") }
+        let descontos = ["nunca": "nunca trabalhou nem descontou", "antes": "já descontou, agora não", "agora": "desconta agora"]
+        if let d = texto("descontos").flatMap({ descontos[$0] }) { linhas.append("- Descontos: \(d).") }
+        let irs = ["proprio": "entrega o próprio IRS", "dependente": "é dependente no IRS dos pais", "nenhum": "não entrega IRS"]
+        if let i = texto("irs").flatMap({ irs[$0] }) { linhas.append("- IRS: \(i).") }
+        let quem = ["eu": "paga as próprias despesas", "partilhado": "paga parte das despesas, a família o resto", "familia": "os pais ou a família pagam as despesas"]
+        if let q = texto("quemPaga").flatMap({ quem[$0] }) { linhas.append("- Despesas: \(q).") }
+        let casas = ["pais": "vive em casa dos pais ou da família", "arrendada": "vive numa casa arrendada",
+                     "propria": "vive em casa própria já paga", "creditoHabitacao": "vive em casa própria com crédito"]
+        if let c = texto("habitacao").flatMap({ casas[$0] }) { linhas.append("- Casa: \(c).") }
+
+        if let divisao = RespostasDaDivisao.guardadas(), divisao.perfilRespondidoEm != nil {
+            linhas.append("- Vive: \(divisao.agregado.tituloNoPedido.lowercased()); \(divisao.contasDaCasa.tituloNoPedido).")
+            var transporte = "- Transporte: \(divisao.transporte.tituloNoPedido)"
+            if divisao.transporte == .carro || divisao.transporte == .ambos { transporte += ", carro \(divisao.carro.tituloNoPedido)" }
+            if divisao.gastoComTransporte > .zero { transporte += ", cerca de \(AnaliseDaLumi.euros(divisao.gastoComTransporte)) €/mês" }
+            linhas.append(transporte + ".")
+            linhas.append("- Objetivo principal: \(divisao.objetivo.tituloNoPedido.lowercased()).")
+            linhas.append(divisao.percentagemDePoupanca.map { "- Quer poupar \($0)% do que recebe." } ?? "- Quer poupar o que sobrar.")
+        }
+        return linhas.count > 1 ? linhas.joined(separator: "\n") : "Perfil: a pessoa ainda não respondeu aos questionários."
     }
 
     // MARK: - Dados

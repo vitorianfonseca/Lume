@@ -155,7 +155,55 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
         }
     }
 
+    /// O carro, quando há: um elétrico carregado em casa quase não gasta
+    /// em Transportes (o custo passa para a luz).
+    enum Carro: String, Codable, CaseIterable, Sendable {
+        case combustao, hibrido, eletricoEmCasa, eletricoFora
+
+        var titulo: String {
+            switch self {
+            case .combustao: String(localized: "Gasolina ou gasóleo")
+            case .hibrido: String(localized: "Híbrido")
+            case .eletricoEmCasa: String(localized: "Elétrico, carrego em casa")
+            case .eletricoFora: String(localized: "Elétrico, carrego fora")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
+            switch self {
+            case .combustao: "a gasolina ou gasóleo"
+            case .hibrido: "híbrido"
+            case .eletricoEmCasa: "elétrico, carregado em casa (o custo vai para a conta da luz, quase nada em Transportes)"
+            case .eletricoFora: "elétrico, carregado em postos públicos"
+            }
+        }
+    }
+
+    /// Quem paga as contas da casa (renda, luz, água, internet).
+    enum QuemPaga: String, Codable, CaseIterable, Sendable {
+        case eu, partilhado, outros
+
+        var titulo: String {
+            switch self {
+            case .eu: String(localized: "Sou eu")
+            case .partilhado: String(localized: "Divido com alguém")
+            case .outros: String(localized: "Os meus pais ou outra pessoa")
+            }
+        }
+
+        /// Em português, para o pedido ao modelo (não se traduz).
+        var tituloNoPedido: String {
+            switch self {
+            case .eu: "paga as contas da casa sozinho/a"
+            case .partilhado: "divide as contas da casa com alguém"
+            case .outros: "não paga as contas da casa (são os pais ou outra pessoa)"
+            }
+        }
+    }
+
     var agregado: Agregado = .sozinho
+    var contasDaCasa: QuemPaga = .eu
     /// Renda ou prestação da casa, por mês.
     var habitacao: Decimal = .zero
     /// Créditos e outras dívidas, por mês.
@@ -173,6 +221,9 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
 
     // O perfil alargado (respondido uma vez, revisto quando muda).
     var transporte: Transporte = .nenhum
+    var carro: Carro = .combustao
+    /// Combustível, carregamentos, passe, portagens, por mês (0 = não disse).
+    var gastoComTransporte: Decimal = .zero
     var animais = false
     /// Seguros (casa, carro, saúde…), por mês.
     var seguros: Decimal = .zero
@@ -196,12 +247,15 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
         dividas = try c.decodeIfPresent(Decimal.self, forKey: .dividas) ?? .zero
         objetivo = try c.decodeIfPresent(Objetivo.self, forKey: .objetivo) ?? .emergencia
         metaEscolhida = try c.decodeIfPresent(String.self, forKey: .metaEscolhida)
-        percentagemDePoupanca = try c.decodeIfPresent(Int.self, forKey: .percentagemDePoupanca)
+        percentagemDePoupanca = try c.decodeIfPresent(Int.self, forKey: .percentagemDePoupanca).map { min($0, Self.poupancaMaxima) }
         prioridades = try c.decodeIfPresent([String: Prioridade].self, forKey: .prioridades) ?? [:]
         estilo = try c.decodeIfPresent(Estilo.self, forKey: .estilo) ?? .equilibrado
         rendimento = try c.decodeIfPresent(Rendimento.self, forKey: .rendimento) ?? .fixo
         nota = try c.decodeIfPresent(String.self, forKey: .nota) ?? ""
         transporte = try c.decodeIfPresent(Transporte.self, forKey: .transporte) ?? .nenhum
+        carro = try c.decodeIfPresent(Carro.self, forKey: .carro) ?? .combustao
+        gastoComTransporte = try c.decodeIfPresent(Decimal.self, forKey: .gastoComTransporte) ?? .zero
+        contasDaCasa = try c.decodeIfPresent(QuemPaga.self, forKey: .contasDaCasa) ?? .eu
         animais = try c.decodeIfPresent(Bool.self, forKey: .animais) ?? false
         seguros = try c.decodeIfPresent(Decimal.self, forKey: .seguros) ?? .zero
         mesesDeEmergencia = try c.decodeIfPresent(Int.self, forKey: .mesesDeEmergencia) ?? 0
@@ -217,6 +271,8 @@ nonisolated struct RespostasDaDivisao: Codable, Equatable, Sendable {
     }
 
     static let chave = "respostasDaDivisao"
+    /// A régua da poupança vai até aqui: mais do que 30% raramente aguenta o mês.
+    static let poupancaMaxima = 30
 
     static func guardadas() -> RespostasDaDivisao? {
         guard let dados = UserDefaults.standard.data(forKey: chave) else { return nil }
@@ -308,6 +364,10 @@ nonisolated enum PedidoDeDivisao {
         - A poupança segue a percentagem pedida; se for "o que sobrar", guarda o que \
         fica depois de cobrir o mês com realismo. Se o objetivo tem prazo, tenta \
         respeitá-lo e diz se não for possível.
+        - Se a pessoa não paga as contas da casa, a categoria da casa fica só com o \
+        que ela própria paga (pode ser quase nada). Se diz quanto gasta em \
+        deslocações, usa esse valor nos transportes; um carro elétrico carregado \
+        em casa gasta muito pouco em transportes.
         - O estilo muda a margem: rigoroso = limites justos; com folga = limites largos.
         - A soma das categorias e da poupança nunca passa do total recebido.
         - Valores em euros inteiros, só dígitos.
@@ -318,10 +378,14 @@ nonisolated enum PedidoDeDivisao {
     static func descricao(_ r: RespostasDaDivisao, _ c: ContextoDaDivisao) -> String {
         var linhas = ["Total recebido para dividir: \(euros(c.total)) €."]
         linhas.append("Vive: \(r.agregado.tituloNoPedido.lowercased()). Rendimento: \(r.rendimento.tituloNoPedido.lowercased()).")
-        if r.habitacao > .zero { linhas.append("Renda ou prestação da casa: \(euros(r.habitacao)) € por mês.") }
+        linhas.append("Contas da casa: \(r.contasDaCasa.tituloNoPedido).")
+        if r.habitacao > .zero, r.contasDaCasa != .outros { linhas.append("Renda ou prestação da casa: \(euros(r.habitacao)) € por mês.") }
         if r.dividas > .zero { linhas.append("Créditos e dívidas: \(euros(r.dividas)) € por mês.") }
         if r.seguros > .zero { linhas.append("Seguros: \(euros(r.seguros)) € por mês.") }
-        linhas.append("Transporte: \(r.transporte.tituloNoPedido)." + (r.animais ? " Tem animais de estimação." : ""))
+        var transporte = "Transporte: \(r.transporte.tituloNoPedido)"
+        if r.transporte == .carro || r.transporte == .ambos { transporte += "; carro \(r.carro.tituloNoPedido)" }
+        if r.gastoComTransporte > .zero { transporte += "; gasta cerca de \(euros(r.gastoComTransporte)) € por mês em deslocações" }
+        linhas.append(transporte + "." + (r.animais ? " Tem animais de estimação." : ""))
         linhas.append(r.mesesDeEmergencia > 0
             ? "Fundo de emergência: dá para cerca de \(r.mesesDeEmergencia) meses."
             : "Ainda não tem fundo de emergência.")
@@ -644,7 +708,17 @@ nonisolated struct DivisaoPorRegras: ConselheiroDeDivisao {
             }
             var base = max(categoria.mediaGasta, categoria.limiteAtual ?? .zero)
             if categoria.nome.localizedCaseInsensitiveContains("casa") || categoria.nome.localizedCaseInsensitiveContains("habita") {
-                base = max(base, respostas.habitacao + respostas.dividas)
+                // Quem não paga a casa só leva para lá as dívidas e as contas fixas dela.
+                let casa = respostas.contasDaCasa == .outros ? .zero : respostas.habitacao
+                base = max(base, casa + respostas.dividas)
+            }
+            if categoria.nome.localizedCaseInsensitiveContains("transporte") {
+                // O que a pessoa diz que gasta vale mais do que a média de poucos meses.
+                if respostas.gastoComTransporte > .zero {
+                    base = respostas.gastoComTransporte
+                } else if respostas.transporte == .carro, respostas.carro == .eletricoEmCasa {
+                    base = min(base, categoria.fixos)
+                }
             }
             let doMes = PerguntasDoMes.fatorDoLimite(categoria.nome, respostas.respostasDoMes)
             let valor = max(base * fator * margem * doMes, categoria.fixos)

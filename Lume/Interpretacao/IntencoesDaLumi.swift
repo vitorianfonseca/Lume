@@ -85,7 +85,12 @@ nonisolated struct ClassificadorPorRegras: ClassificadorDaLumi {
         }
 
         if tem(["subscri", "assinatura"]) { return .subscricoes }
-        if tem(["poup", "save", "saving", "economiz", "cortar", "cut back"]) { return .poupar }
+        if tem(["poup", "save", "saving", "economiz", "cortar", "cut back"]) {
+            // "Com 700 €, quanto consigo poupar?" é uma pergunta com números e
+            // um cenário, não o atalho "Onde posso poupar?".
+            let cenario = valor != nil || tem(["quanto", "how much", "se eu", "if i", "estudante", "student", "por mes", "per month", "consigo", "conseguia"])
+            return cenario ? .perguntaLivre(texto) : .poupar
+        }
 
         if tem(["gast", "spend", "spent", "despes"]) {
             if tem(["mes passado", "ultimo mes", "last month"]) { return .gastos(.mesPassado) }
@@ -149,7 +154,8 @@ nonisolated enum PedidoDeIntencao {
             Intenções:
             - gastos: onde/quanto gasta, por categoria ou no total, num mês. periodo: esteMes, mesPassado \
             ou mes (com mes em AAAA-MM).
-            - poupar: onde pode poupar ou cortar.
+            - poupar: só o pedido curto "onde posso poupar/cortar" nos gastos que já tem, sem valores \
+            nem cenários.
             - subscricoes: que subscrições valem ou não a pena.
             - cancelar: quer cancelar uma subscrição; subscricao = o nome, escolhido desta lista se \
             houver: \(subscricoes.joined(separator: ", ")).
@@ -158,7 +164,9 @@ nonisolated enum PedidoDeIntencao {
             - organizarMes: organizar/dividir o dinheiro do mês todo, o orçamento.
             - documentos: encontrar um documento guardado (fatura, recibo, contrato, apólice, extrato, \
             declaração de IRS, garantia…).
-            - perguntaLivre: outra pergunta sobre o dinheiro dela (uma loja, um valor, uma comparação).
+            - perguntaLivre: qualquer outra pergunta sobre o dinheiro dela — uma loja, um valor, uma \
+            comparação, um cenário ou uma conta ("com 700 € quanto consigo poupar?", "se eu \
+            comprar um carro…", "quanto devo pôr de parte?"), conselhos e seguimentos da conversa.
             - ola: cumprimento ou agradecimento.
             - foraDoAmbito: nada a ver com o dinheiro da pessoa.
             Campos que não se aplicam vêm vazios.
@@ -263,20 +271,23 @@ nonisolated enum PedidoAoClaude {
         }
     }
 
-    static func json(chave: String, modelo: String, esquema: [String: Any], sistema: String, texto: String, maxTokens: Int = 512) async throws -> String {
+    static func json(chave: String, modelo: String, esquema: [String: Any], sistema: String, texto: String, maxTokens: Int = 512, esforco: String = "low", espera: TimeInterval = 30) async throws -> String {
         let corpo: [String: Any] = [
             "model": modelo,
             "max_tokens": maxTokens,
-            "output_config": ["effort": "low", "format": ["type": "json_schema", "schema": esquema]],
+            "output_config": ["effort": esforco, "format": ["type": "json_schema", "schema": esquema]],
+            // Se o Claude recusar por precaução, a API tenta outro modelo sozinha.
+            "fallbacks": "default",
             "system": sistema,
             "messages": [["role": "user", "content": texto]],
         ]
         var pedido = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         pedido.httpMethod = "POST"
-        pedido.timeoutInterval = 30
+        pedido.timeoutInterval = espera
         pedido.setValue("application/json", forHTTPHeaderField: "content-type")
         pedido.setValue(chave, forHTTPHeaderField: "x-api-key")
         pedido.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+        pedido.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
         pedido.httpBody = try JSONSerialization.data(withJSONObject: corpo)
 
         let (dados, resposta) = try await URLSession.shared.data(for: pedido)
