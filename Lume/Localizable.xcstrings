@@ -64,6 +64,16 @@
         }
       }
     },
+    "Bom dia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good morning"
+          }
+        }
+      }
+    },
     "“café 1,20”" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -135,6 +145,46 @@
         }
       }
     },
+    "Hoje podes gastar %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can spend %@ today"
+          }
+        }
+      }
+    },
+    "Hoje, o ideal é não gastar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best not to spend today"
+          }
+        }
+      }
+    },
+    "Na véspera de cada conta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day before each bill."
+          }
+        }
+      }
+    },
+    "O mês já passou do previsto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This month is already over plan."
+          }
+        }
+      }
+    },
     "O ritmo começa no 1.º gasto." : {
       "localizations" : {
         "en" : {
@@ -161,6 +211,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your data, name and photo stay as they are."
+          }
+        }
+      }
+    },
+    "Para o mês acabar dentro do previsto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To end the month on plan."
           }
         }
       }
@@ -199,6 +259,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "Quanto podes gastar hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can spend today"
+          }
+        }
+      }
+    },
+    "Quanto podes gastar, todas as manhãs. E um aviso na véspera de cada conta fixa ativa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can spend, every morning. And a reminder the day before each active bill."
           }
         }
       }
@@ -259,6 +339,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terms"
+          }
+        }
+      }
+    },
+    "Todas as manhãs, às 8h." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every morning at 8 a.m."
           }
         }
       }
@@ -1244,6 +1334,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%@"
+          }
+        }
+      }
+    },
+    "Vê quanto podes gastar hoje." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how much you can spend today."
           }
         }
       }

@@ -12,6 +12,8 @@ struct HojeView: View {
     @Query private var definicoes: [DefinicoesDoMes]
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
     @AppStorage("esconderValoresNoWidget") private var esconderValoresNoWidget = false
+    @AppStorage(NotificadorDoDia.chaveDaPreferencia) private var avisoDiario = true
+    @Environment(\.scenePhase) private var fase
 
     /// Injetados pela RaizView: navegação entre separadores.
     var aoVerTudo: () -> Void = {}
@@ -71,6 +73,9 @@ struct HojeView: View {
         // Para refletir de imediato quem muda "Esconder valores" no Perfil
         // e volta ao Resumo, sem esperar por um movimento novo.
         .onChange(of: esconderValoresNoWidget) { publicarParaOWidget() }
+        .onChange(of: avisoDiario) { publicarParaOWidget() }
+        // Ao voltar à app (um dia novo, ou depois de autorizar as notificações).
+        .onChange(of: fase) { if fase == .active { publicarParaOWidget() } }
         .sheet(item: $transacaoEmEdicao) { transacao in
             CartaoDeConfirmacaoView(
                 proposta: PropostaDeTransacao(de: transacao),
@@ -123,8 +128,12 @@ struct HojeView: View {
     }
 
     /// O widget do ecrã inicial mostra os mesmos números — publicados aqui.
+    /// O aviso das 8h também: reagenda-se sempre que o número muda.
     private func publicarParaOWidget() {
-        guard case .calculado(let dia) = resultado else { return }
+        let calculado: CalculadoraDoDia.Dia? = if case .calculado(let dia) = resultado { dia } else { nil }
+        let esconder = esconderValoresNoWidget
+        Task { await NotificadorDoDia.agendar(calculado, esconderValores: esconder) }
+        guard let dia = calculado else { return }
         PartilhaComWidget.publicar(PartilhaComWidget.retrato(
             dia: dia,
             transacoes: transacoes,

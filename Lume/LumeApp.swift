@@ -24,15 +24,18 @@ struct LumeApp: App {
         CofreDeChaves.protegerOsAntigos()
         UNUserNotificationCenter.current().delegate = GestorDeNotificacoes.partilhado
         NotificadorDePagamentos.registarCategorias()
-        #if DEBUG
-        // No simulador em desenvolvimento, semeia dados de exemplo na primeira
-        // execução para a app não abrir vazia. Nunca corre em Release.
+        #if DEBUG && targetEnvironment(simulator)
+        // Só no simulador: semeia dados de exemplo na primeira execução para
+        // a app não abrir vazia. Num iPhone a sério (mesmo em Debug, pelo
+        // Xcode) a app abre sempre limpa.
         DadosDeExemplo.semearSeVazio(em: contentor.mainContext)
         // Arrancar com "-dadosDeTeste" troca tudo por dados de teste frescos.
         if CommandLine.arguments.contains("-dadosDeTeste") {
             DadosDeExemplo.recarregar(em: contentor.mainContext)
         }
         #endif
+        // Uma instalação nova começa só com as categorias base.
+        CategoriasIniciais.criarSeVazio(em: contentor.mainContext)
     }
 
     var body: some Scene {

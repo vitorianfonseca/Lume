@@ -453,9 +453,9 @@ struct BoasVindasView: View {
         )
 
         VStack(alignment: .leading, spacing: 0) {
-            linhaDeNotificacao(String(localized: "Limites de orçamento"), String(localized: "Sabe quando uma categoria precisa de atenção."))
+            linhaDeNotificacao(String(localized: "Quanto podes gastar hoje"), String(localized: "Todas as manhãs, às 8h."))
             Divider().overlay(Tema.separador)
-            linhaDeNotificacao(String(localized: "Resumo semanal"), String(localized: "Vê os teus gastos e o que ainda tens disponível."))
+            linhaDeNotificacao(String(localized: "Contas fixas"), String(localized: "Na véspera de cada conta."))
         }
         .padding(.horizontal, 18)
         .cartao()

@@ -57,6 +57,7 @@ struct DefinicoesView: View {
     @State private var sessaoApple = SessaoApple.partilhada
     @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var codigoDaMoeda = ""
     @AppStorage("bloqueioAtivo") private var bloqueioAtivo = false
+    @AppStorage(NotificadorDoDia.chaveDaPreferencia) private var avisoDiario = true
     @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
 
     static let nomePorOmissao = "O teu nome"
@@ -142,7 +143,7 @@ struct DefinicoesView: View {
                             MoedaView()
                         }
                         separadorDeLinha
-                        linhaDeNavegacao("Notificações", icone: "IconePerfil-notificacoes", valor: recorrentes.contains(where: \.ativa) ? String(localized: "Ativas") : String(localized: "Desligadas")) {
+                        linhaDeNavegacao("Notificações", icone: "IconePerfil-notificacoes", valor: avisoDiario || recorrentes.contains(where: \.ativa) ? String(localized: "Ativas") : String(localized: "Desligadas")) {
                             NotificacoesView()
                         }
                         separadorDeLinha
@@ -1124,6 +1125,7 @@ private struct NotificacoesView: View {
     @Environment(\.openURL) private var openURL
     /// A app só pergunta aqui (ou nas boas-vindas): ao abrir, nunca.
     @State private var estado: UNAuthorizationStatus?
+    @AppStorage(NotificadorDoDia.chaveDaPreferencia) private var avisoDiario = true
 
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Notificações") {
@@ -1153,13 +1155,33 @@ private struct NotificacoesView: View {
                         .font(Tema.fonte(13))
                         .textoDourado()
                 }
-                Text("Um aviso na véspera de cada conta fixa ativa.")
+                Text("Quanto podes gastar, todas as manhãs. E um aviso na véspera de cada conta fixa ativa.")
                     .font(Tema.fonte(12))
                     .foregroundStyle(Tema.tintaSuave)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .cartao(Tema.bege)
+
+            VStack(spacing: 0) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Quanto podes gastar hoje")
+                            .font(Tema.fonte(15))
+                            .foregroundStyle(Tema.tinta)
+                        Text("Todas as manhãs, às 8h.")
+                            .font(Tema.fonte(12))
+                            .foregroundStyle(Tema.tintaSuave)
+                    }
+                    Spacer()
+                    Toggle("Quanto podes gastar hoje", isOn: $avisoDiario)
+                        .labelsHidden()
+                        .tint(Tema.dourado)
+                }
+                .padding(.vertical, 12)
+            }
+            .padding(.horizontal, 16)
+            .cartao()
 
             VStack(spacing: 0) {
                 ForEach(recorrentes.filter(\.ativa)) { recorrente in
@@ -1783,6 +1805,7 @@ private struct DadosView: View {
                 NotaDeRodape("Um ficheiro .lume com todos os teus dados. Importar substitui os atuais.", simbolo: "doc")
             }
 
+            #if DEBUG && targetEnvironment(simulator)
             // Para experimentar a app cheia: três meses de movimentos,
             // categorias com limites, contas, contas fixas e objetivos.
             VStack(alignment: .leading, spacing: 8) {
@@ -1796,6 +1819,7 @@ private struct DadosView: View {
                     .foregroundStyle(dadosDeTesteCarregados ? AnyShapeStyle(Tema.castanho) : AnyShapeStyle(Tema.tintaSuave))
                     .contentTransition(.opacity)
             }
+            #endif
 
             VStack(spacing: 10) {
                 BotaoLume(titulo: "Apagar todos os movimentos", simbolo: "trash", estilo: .destrutivo) {
@@ -1917,6 +1941,7 @@ private struct DadosView: View {
         try? contexto.delete(model: EstadoDeVerificacao.self)
         try? contexto.delete(model: Divida.self)
         try? contexto.save()
+        CategoriasIniciais.criarSeVazio(em: contexto)
         apagado = String(localized: "A app foi reposta.")
     }
 }
