@@ -100,7 +100,7 @@ struct DefinicoesView: View {
                     grupo("Assinatura") {
                         // O Plus abre sempre em folha, como em toda a app.
                         linhaDeAcao("Lume Plus", valor: loja.temPlus ? String(localized: "Ativo") : String(localized: "Conhecer"), acao: { verPlus = true }) {
-                            IconeDourado(simbolo: "sparkles", lado: 28)
+                            iconeEmOuro("IconePerfil-plus")
                         }
                     }
                     .entrada(1)
@@ -126,7 +126,7 @@ struct DefinicoesView: View {
                             RecorrentesView()
                         }
                         separadorDeLinha
-                        linhaDeNavegacao("Garantias", simbolo: "shield.lefthalf.filled", valor: garantias.isEmpty ? String(localized: "Nenhuma") : garantias.count == 1 ? String(localized: "1 guardada") : String(localized: "\(garantias.count) guardadas")) {
+                        linhaDeNavegacao("Garantias", icone: "IconeGarantias", valor: garantias.isEmpty ? String(localized: "Nenhuma") : garantias.count == 1 ? String(localized: "1 guardada") : String(localized: "\(garantias.count) guardadas")) {
                             GarantiasView()
                         }
                         separadorDeLinha
@@ -156,18 +156,18 @@ struct DefinicoesView: View {
                             DadosView()
                         }
                         separadorDeLinha
-                        linhaDeNavegacao("Botão de Ação", simbolo: "button.programmable", valor: "") {
+                        linhaDeNavegacao("Botão de Ação", icone: "IconePerfil-botaoDeAcao", valor: "") {
                             BotaoDeAcaoView()
                         }
                         separadorDeLinha
-                        linhaDeNavegacao("Registo automático", simbolo: "wallet.pass.fill", valor: recebeuPagamentoApplePay ? String(localized: "Ativo") : String(localized: "Por configurar")) {
+                        linhaDeNavegacao("Registo automático", icone: "IconePerfil-registoAutomatico", valor: recebeuPagamentoApplePay ? String(localized: "Ativo") : String(localized: "Por configurar")) {
                             RegistoAutomaticoView()
                         }
                     }
                     .entrada(3)
 
                     grupo("Privacidade") {
-                        linhaDeNavegacao("Bloqueio", simbolo: "faceid", valor: bloqueioAtivo ? String(localized: "Ativo") : String(localized: "Desativado")) {
+                        linhaDeNavegacao("Bloqueio", icone: "IconePerfil-bloqueio", valor: bloqueioAtivo ? String(localized: "Ativo") : String(localized: "Desativado")) {
                             PrivacidadeView()
                         }
                     }
@@ -176,7 +176,7 @@ struct DefinicoesView: View {
                     // A ajuda era uma ligação de 13 pt no rodapé, fácil de
                     // falhar; agora é uma linha como as outras.
                     grupo("Apoio") {
-                        linhaDeNavegacao("Ajuda e apoio", simbolo: "questionmark.circle", valor: "") {
+                        linhaDeNavegacao("Ajuda e apoio", icone: "IconePerfil-ajuda", valor: "") {
                             AjudaView()
                         }
                     }
@@ -215,7 +215,7 @@ struct DefinicoesView: View {
     /// O banco de documentos vive aqui, no Perfil, junto ao resto do teu dinheiro.
     private var linhaDosDocumentos: some View {
         let valor = documentos.isEmpty ? String(localized: "Nenhum") : documentos.count == 1 ? String(localized: "1 guardado") : String(localized: "\(documentos.count) guardados")
-        return linhaDeNavegacao("Documentos", simbolo: "doc.text.magnifyingglass", valor: valor) {
+        return linhaDeNavegacao("Documentos", icone: "IconeDocumentos", valor: valor) {
             DocumentosView(naPilha: true)
         }
     }
@@ -365,29 +365,17 @@ struct DefinicoesView: View {
         valor: String,
         @ViewBuilder destino: @escaping () -> some View
     ) -> some View {
-        linha(titulo, valor: valor, destino: destino) {
-            // O ícone em ouro polido (render 3D), discreto: 28 pt.
-            Image(icone)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: 28, height: 28)
-                .shadow(color: Tema.sombraDoOuro.opacity(0.15), radius: 1.5, y: 1)
-        }
+        linha(titulo, valor: valor, destino: destino) { iconeEmOuro(icone) }
     }
 
-    /// Para linhas sem render próprio ainda (ex. Privacidade): o mesmo
-    /// mosaico dourado vazio com o símbolo do sistema em relevo, como nas
-    /// categorias e nos objetivos.
-    private func linhaDeNavegacao(
-        _ titulo: LocalizedStringKey,
-        simbolo: String,
-        valor: String,
-        @ViewBuilder destino: @escaping () -> some View
-    ) -> some View {
-        linha(titulo, valor: valor, destino: destino) {
-            IconeDourado(simbolo: simbolo, lado: 28)
-        }
+    /// O ícone em ouro polido (render 3D), discreto: 28 pt.
+    private func iconeEmOuro(_ nome: String) -> some View {
+        Image(nome)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 28, height: 28)
+            .shadow(color: Tema.sombraDoOuro.opacity(0.15), radius: 1.5, y: 1)
     }
 
     private func linha(
