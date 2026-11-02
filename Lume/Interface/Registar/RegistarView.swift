@@ -1325,7 +1325,7 @@ struct CamaraDoTalao: UIViewControllerRepresentable {
 }
 
 /// Layout de fluxo para os chips de exemplo: encosta à esquerda e quebra linha.
-private struct FilaDeChips: Layout {
+struct FilaDeChips: Layout {
     var espaco: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

@@ -255,6 +255,16 @@
         }
       }
     },
+    "Dia a dia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day to day"
+          }
+        }
+      }
+    },
     "Divido com alguém" : {
       "localizations" : {
         "en" : {
@@ -371,6 +381,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hybrid"
+          }
+        }
+      }
+    },
+    "Ideal até hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideal so far"
           }
         }
       }

@@ -290,6 +290,7 @@ struct HojeView: View {
                 : noRitmo
                     ? String(localized: "\(distancia) abaixo do ideal até hoje")
                     : String(localized: "\(distancia) acima do ideal até hoje")
+            VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     // Sem verde (no escuro ela não gosta): tinta no ritmo,
@@ -316,13 +317,38 @@ struct HojeView: View {
                     .offset(y: -10)
                     .accessibilityHidden(true)
             }
+            // Etiquetas brancas com os números por trás do ritmo, como os
+            // exemplos do Registar: o título deixa de ficar sozinho.
+            FilaDeChips {
+                etiqueta(String(localized: "Ideal até hoje"), FormatadorDeMoeda.texto(ideal))
+                if !semGastos {
+                    etiqueta(String(localized: "Dia a dia"), FormatadorDeMoeda.texto(dia.gastoVariavel))
+                }
+            }
+            }
             .padding(.horizontal, 20)
             .padding(.vertical, 20)
             .cartaoCafe()
             .padding(.top, 8)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(titulo). \(linha)")
+            .accessibilityLabel("\(titulo). \(linha). \(String(localized: "Ideal até hoje")) \(FormatadorDeMoeda.texto(ideal)).")
         }
+    }
+
+    /// Uma etiqueta branca do cartão do ritmo: "Ideal até hoje 96,67 €".
+    private func etiqueta(_ rotulo: String, _ valor: String) -> some View {
+        HStack(spacing: 5) {
+            Text(rotulo)
+                .foregroundStyle(Tema.tintaSuave)
+            Text(valor)
+                .foregroundStyle(Tema.tinta)
+                .monospacedDigit()
+        }
+        .font(Tema.fonte(13, .medium))
+        .lineLimit(1)
+        .padding(.horizontal, 12)
+        .frame(height: 32)
+        .background(Tema.superficie, in: Capsule())
     }
 
     /// A conta à vista: disponível e gasto lado a lado e, por baixo, o que
