@@ -154,7 +154,7 @@ enum DadosDeExemplo {
         // MARK: Metas e definições do mês
 
         let metas = [
-            Meta(nome: "Fundo de emergência", valorAlvo: eur("3000"), valorPoupado: eur("850"), simbolo: "shield.fill"),
+            Meta(nome: "Fundo de emergência", valorAlvo: eur("3000"), valorPoupado: eur("850"), simbolo: "banknote.fill"),
             Meta(nome: "Viagem aos Açores", valorAlvo: eur("900"), valorPoupado: eur("240"), simbolo: "airplane"),
         ]
 

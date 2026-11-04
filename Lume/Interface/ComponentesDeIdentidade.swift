@@ -116,6 +116,9 @@ struct IconeDourado: View {
         "checkmark.shield.fill": "IconeGarantias",
         "doc.text.magnifyingglass": "IconeDocumentos",
         "folder.fill": "IconeDocumentos",
+        // A etiqueta é o símbolo de uma categoria nova.
+        "tag": "IconeCategoria-etiqueta",
+        "tag.fill": "IconeCategoria-etiqueta",
         "ellipsis": "IconeCategoria-outras",
         "ellipsis.circle.fill": "IconeCategoria-outras",
     ]

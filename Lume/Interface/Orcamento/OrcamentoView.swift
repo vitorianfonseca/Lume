@@ -137,11 +137,15 @@ struct OrcamentoView: View {
         return definicoes.first { $0.ano == ano && $0.mes == mes }
     }
 
-    /// "-segmento dividas" abre as Dívidas e "-dividasDeTeste" cria três
+    /// "-segmento dividas" (ou "objetivos") abre esse separador e "-dividasDeTeste" cria três
     /// exemplos — só para capturas.
     private func prepararParaCapturas() {
         #if DEBUG
-        if UserDefaults.standard.string(forKey: "segmento") == "dividas" { segmento = .dividas }
+        switch UserDefaults.standard.string(forKey: "segmento") {
+        case "dividas": segmento = .dividas
+        case "objetivos": segmento = .objetivos
+        default: break
+        }
         guard CommandLine.arguments.contains("-dividasDeTeste"),
               (try? contexto.fetchCount(FetchDescriptor<Divida>())) == 0 else { return }
         contexto.insert(Divida(nome: "Cartão do banco", tipo: .cartao, saldo: 1_200, taxaAnual: Decimal(string: "0.18")!, prestacao: 60, diaDoMes: 8))
