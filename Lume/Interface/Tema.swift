@@ -64,6 +64,14 @@ nonisolated enum Tema {
     /// ao lado (`margemDoEcra` − 4), para o botão seguir a curva do canto.
     static let topoDaFolha: CGFloat = 20
 
+    /// O ritmo vertical dos separadores: entre secções, do título da secção
+    /// ao conteúdo, e o fundo do ecrã (folga por cima da barra de vidro).
+    enum Espaco {
+        static let entreSeccoes: CGFloat = 24
+        static let tituloAoConteudo: CGFloat = 12
+        static let fundoDoEcra: CGFloat = 32
+    }
+
     /// Cantos medidos nos frames: cartões 24 · botões e campos 16 · chips 13.
     enum Raio {
         static let cartao: CGFloat = 24

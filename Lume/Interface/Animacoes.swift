@@ -36,11 +36,25 @@ extension AnyTransition {
 
 /// Os ecrãs aparecem já no sítio, sem cascata: ela não gostou de ver o
 /// conteúdo a entrar aos bocados ao abrir uma página pela primeira vez.
-/// O modificador fica (é usado em todo o lado) mas não anima nada.
+/// Ao rolar, o bloco que desce para trás da barra de vidro afasta-se um
+/// pouco (encolhe e desvanece), para dar profundidade.
 private struct Entrada: ViewModifier {
     let ordem: Int
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
-    func body(content: Content) -> some View { content }
+    func body(content: Content) -> some View {
+        let reduzir = reduzirMovimento
+        // Só nos últimos 160 pt do ecrã: um cartão alto que ainda está quase
+        // todo à vista não desbota.
+        return content.visualEffect { vista, geometria in
+            let quadro = geometria.frame(in: .scrollView(axis: .vertical))
+            let altura = geometria.bounds(of: .scrollView(axis: .vertical))?.height ?? .infinity
+            let t = reduzir ? 0 : min(max((quadro.minY - (altura - 160)) / 160, 0), 1)
+            return vista
+                .scaleEffect(1 - 0.05 * t, anchor: .top)
+                .opacity(1 - 0.4 * t)
+        }
+    }
 }
 
 extension View {

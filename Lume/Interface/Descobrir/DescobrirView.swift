@@ -20,7 +20,7 @@ struct DescobrirView: View {
     var body: some View {
         NavigationStack(path: $caminho) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: Tema.Espaco.entreSeccoes) {
                     CabecalhoDeEcra(legenda: "O mundo à volta do teu dinheiro", titulo: "Descobrir") {
                         BotaoDeExplicacao(titulo: "Descobrir", pontos: [
                             PontoDeExplicacao("checklist", "Umas perguntas rápidas", "Respondes ao questionário e a Lume mostra a que podes ter direito."),

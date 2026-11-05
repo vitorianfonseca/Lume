@@ -41,24 +41,26 @@ struct OrcamentoView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                CabecalhoDeEcra(
-                    legenda: Date.now.formatted(.dateTime.month(.wide).year().locale(FormatadorDeMoeda.localidade)),
-                    titulo: "Planear"
-                ) {
-                    BotaoDeExplicacao(titulo: "Planear", pontos: [
-                        PontoDeExplicacao("chart.pie", "Dividir o rendimento", "Reparte o que recebes pelas categorias e pela poupança. A Lume pode propor a divisão."),
-                        PontoDeExplicacao("sparkle.magnifyingglass", "Vale a pena comprar?", "Vê o peso de uma compra no teu mês antes de a fazeres."),
-                        PontoDeExplicacao("chart.bar", "O traço na barra", "Marca o dia do mês em que estás. Barra à frente do traço: estás a gastar mais depressa do que o mês passa."),
-                        PontoDeExplicacao("hand.tap", "Toca numa categoria", "Abre os movimentos do mês dessa categoria."),
-                    ])
-                }
+            VStack(alignment: .leading, spacing: Tema.Espaco.entreSeccoes) {
+                VStack(alignment: .leading, spacing: 12) {
+                    CabecalhoDeEcra(
+                        legenda: Date.now.formatted(.dateTime.month(.wide).year().locale(FormatadorDeMoeda.localidade)),
+                        titulo: "Planear"
+                    ) {
+                        BotaoDeExplicacao(titulo: "Planear", pontos: [
+                            PontoDeExplicacao("chart.pie", "Dividir o rendimento", "Reparte o que recebes pelas categorias e pela poupança. A Lume pode propor a divisão."),
+                            PontoDeExplicacao("sparkle.magnifyingglass", "Vale a pena comprar?", "Vê o peso de uma compra no teu mês antes de a fazeres."),
+                            PontoDeExplicacao("chart.bar", "O traço na barra", "Marca o dia do mês em que estás. Barra à frente do traço: estás a gastar mais depressa do que o mês passa."),
+                            PontoDeExplicacao("hand.tap", "Toca numa categoria", "Abre os movimentos do mês dessa categoria."),
+                        ])
+                    }
 
-                SeletorSegmentado(
-                    opcoes: Segmento.allCases,
-                    escolhida: $segmento,
-                    titulo: \.rawValue
-                )
+                    SeletorSegmentado(
+                        opcoes: Segmento.allCases,
+                        escolhida: $segmento,
+                        titulo: \.rawValue
+                    )
+                }
 
                 // O conteúdo desliza ao trocar de segmento (transição curta);
                 // com "Reduzir movimento", só desvanece.
@@ -76,7 +78,7 @@ struct OrcamentoView: View {
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 4)
-            .padding(.bottom, 16)
+            .padding(.bottom, Tema.Espaco.fundoDoEcra)
         }
         .background(Tema.fundo)
         .onAppear(perform: prepararParaCapturas)
@@ -210,7 +212,8 @@ struct OrcamentoView: View {
                     // O "Editar" vive junto dos limites que edita, com alvo de toque a sério.
                     HStack(alignment: .center) {
                         Text("Limites por categoria")
-                            .font(Tema.fonte(17, .semibold))
+                            .font(Tema.fonte(22, .bold))
+                            .tracking(-0.3)
                             .foregroundStyle(Tema.tinta)
                             .accessibilityAddTraits(.isHeader)
                         Spacer()

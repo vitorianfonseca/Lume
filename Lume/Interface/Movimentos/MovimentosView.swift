@@ -158,26 +158,26 @@ struct MovimentosView: View {
                             .listRowInsets(EdgeInsets(top: 0, leading: Tema.margemDoEcra, bottom: 0, trailing: Tema.margemDoEcra))
                     }
                 } header: {
-                    // Divisor entre dias + "Hoje, 1 outubro" com o saldo
-                    // real do dia em cinzento neutro.
-                    VStack(alignment: .leading, spacing: 12) {
-                        if indice > 0 {
-                            Divider().overlay(Tema.separador)
-                        }
-                        HStack {
-                            Text(titulo(para: grupo.dia))
-                                .font(Tema.fonte(17, .semibold))
-                                .foregroundStyle(Tema.tinta)
-                                .textCase(nil)
-                            Spacer()
-                            Text(saldoDoDia(grupo.transacoes))
-                                .font(Tema.fonte(13, .medium))
-                                .monospacedDigit()
-                                .foregroundStyle(Tema.tintaSuave)
-                                .accessibilityLabel("Saldo do dia: \(saldoDoDia(grupo.transacoes))")
-                        }
+                    // "Hoje, 1 outubro" com o saldo do dia, numa cápsula de
+                    // vidro que fica presa no topo ao rolar — sem fundo, o
+                    // cabeçalho preso sobrepunha-se às linhas.
+                    HStack {
+                        Text(titulo(para: grupo.dia))
+                            .font(Tema.fonte(15, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                            .textCase(nil)
+                        Spacer()
+                        Text(saldoDoDia(grupo.transacoes))
+                            .font(Tema.fonte(13, .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(Tema.tintaSuave)
+                            .accessibilityLabel("Saldo do dia: \(saldoDoDia(grupo.transacoes))")
                     }
-                    .listRowInsets(EdgeInsets(top: 6, leading: Tema.margemDoEcra, bottom: 0, trailing: Tema.margemDoEcra))
+                    .padding(.horizontal, 16)
+                    .frame(height: 38)
+                    .glassEffect(.regular, in: Capsule())
+                    .padding(.top, indice > 0 ? 14 : 4)
+                    .listRowInsets(EdgeInsets(top: 0, leading: Tema.margemDoEcra - 8, bottom: 6, trailing: Tema.margemDoEcra - 8))
                 }
             }
 

@@ -45,7 +45,7 @@ struct HojeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Tema.Espaco.entreSeccoes) {
                 cabecalho
                     .entrada(0)
                 cartaoDoMes
@@ -63,7 +63,7 @@ struct HojeView: View {
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 4)
-            .padding(.bottom, 16)
+            .padding(.bottom, Tema.Espaco.fundoDoEcra)
         }
         .background(Tema.fundo)
         .animation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento), value: resultado)
@@ -150,7 +150,7 @@ struct HojeView: View {
     @ViewBuilder
     private var paraTi: some View {
         if !descobrir.paraTi.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Tema.Espaco.tituloAoConteudo) {
                 TituloDeSeccao(titulo: "Para ti")
                 VStack(spacing: 0) {
                     ForEach(Array(descobrir.paraTi.enumerated()), id: \.element.id) { indice, aviso in

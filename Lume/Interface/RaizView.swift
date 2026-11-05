@@ -502,13 +502,16 @@ private struct ConteudoDeSeparador: ViewModifier {
             // O conteúdo com scroll acaba acima da barra, para o último
             // valor nunca ficar escondido por trás dela.
             .safeAreaPadding(.bottom, BarraDeSeparadores.altura + 8)
+            // O que sobe para trás da hora e da bateria desfoca-se, como
+            // nas apps da Apple, em vez de se sobrepor.
+            .scrollEdgeEffectStyle(.soft, for: .top)
         if comLumi { base.puxarParaALumi() } else { base }
     }
 }
 
-/// A barra de separadores da Lume, opaca, com a sombra dos cartões, a toda
-/// a largura. Os itens têm a mesma largura; o ativo tem um fundo areia com
-/// o ícone dourado.
+/// A barra de separadores da Lume, em vidro (Liquid Glass): o conteúdo
+/// passa por baixo, desfocado. Os itens têm a mesma largura; o ativo tem
+/// um comprimido areia com o ícone dourado.
 struct BarraDeSeparadores: View {
     /// Altura da cápsula, sem contar a margem inferior.
     static let altura: CGFloat = 62
@@ -537,16 +540,16 @@ struct BarraDeSeparadores: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(itens, id: \.separador) { item in
-                botao(item)
+        GlassEffectContainer {
+            HStack(spacing: 0) {
+                ForEach(itens, id: \.separador) { item in
+                    botao(item)
+                }
             }
+            .padding(5)
+            .frame(height: Self.altura)
+            .glassEffect(.regular.interactive(), in: Capsule())
         }
-        .padding(5)
-        .frame(height: Self.altura)
-        // Fundo sólido (sem vidro): o conteúdo não se vê por baixo. Mesmo
-        // contorno e sombra dos cartões, para parecer uma peça da app.
-        .cartao(raio: Self.altura / 2)
         .padding(.horizontal, 16)
         .animation(.snappy(duration: 0.25), value: ativo)
     }
@@ -580,7 +583,7 @@ struct BarraDeSeparadores: View {
                 // O "+" dourado já se destaca sozinha: sem fundo areia.
                 if selecionado && !eInicio {
                     Capsule()
-                        .fill(Tema.areia)
+                        .fill(Tema.areia.opacity(0.85))
                         .padding(.vertical, 3)
                         .padding(.horizontal, 2)
                         .matchedGeometryEffect(id: "indicador", in: espacoDoIndicador)

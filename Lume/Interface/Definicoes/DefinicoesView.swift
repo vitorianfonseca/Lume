@@ -88,7 +88,7 @@ struct DefinicoesView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: Tema.Espaco.entreSeccoes) {
                     // Em folha, o × segue a regra das folhas da app: à
                     // esquerda, concêntrico com o canto (`Tema.topoDaFolha`).
                     CabecalhoDeEcra(legenda: "Perfil", titulo: "O teu espaço", aoVoltar: aoFechar, simboloDeVoltar: "xmark")

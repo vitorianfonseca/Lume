@@ -34,10 +34,13 @@ struct CabecalhoDeEcra<Acessorio: View>: View {
                 .padding(.horizontal, Tema.topoDaFolha - Tema.margemDoEcra)
             }
             HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 4) {
                     Legenda(legenda)
+                    // Separadores com o título grande do iPhone (34);
+                    // folhas e ecrãs secundários um degrau abaixo.
                     Text(titulo.traduzido)
-                        .font(Tema.fonte(27, .semibold))
+                        .font(Tema.fonte(aoVoltar == nil ? 34 : 28, .bold))
+                        .tracking(-0.4)
                         .foregroundStyle(Tema.tinta)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -79,7 +82,7 @@ struct Legenda: View {
 }
 
 /// Botão circular de 40 pt (alvo de 44 pt) para voltar, fechar ou ações
-/// de cabeçalho — o mesmo tamanho em toda a app.
+/// de cabeçalho — o mesmo tamanho em toda a app, em vidro que reage ao toque.
 struct BotaoRedondo: View {
     static let tamanho: CGFloat = 40
 
@@ -94,13 +97,13 @@ struct BotaoRedondo: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Tema.tinta)
                 .frame(width: Self.tamanho, height: Self.tamanho)
-                .background(Tema.bege, in: Circle())
+                .glassEffect(.regular.interactive(), in: Circle())
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
                 .padding(-2)
                 .opacity(ativo ? 1 : 0.4)
         }
-        .buttonStyle(EscalaAoTocar())
+        .buttonStyle(.plain)
         .accessibilityLabel(rotulo.traduzido)
     }
 }
@@ -134,8 +137,8 @@ struct BarraDeEdicao: View {
 }
 
 /// O seletor segmentado da Lume — o único em toda a app (Registar,
-/// Movimentos, Planear, Temas): um contentor cinza-pedra com a opção
-/// escolhida num "comprimido" branco que desliza.
+/// Movimentos, Planear, Temas): uma calha de vidro com a opção escolhida
+/// num "comprimido" branco que desliza.
 struct SeletorSegmentado<Opcao: Hashable>: View {
     let opcoes: [Opcao]
     @Binding var escolhida: Opcao
@@ -167,9 +170,9 @@ struct SeletorSegmentado<Opcao: Hashable>: View {
                     .frame(height: altura - 6)
                     .background {
                         if selecionada {
-                            RoundedRectangle(cornerRadius: Tema.Raio.chip - 3)
+                            Capsule()
                                 .fill(Tema.superficie)
-                                .shadow(color: .black.opacity(0.08), radius: 3, y: 1)
+                                .shadow(color: .black.opacity(0.10), radius: 4, y: 1.5)
                                 .matchedGeometryEffect(id: "escolhida", in: espaco)
                         }
                     }
@@ -180,7 +183,7 @@ struct SeletorSegmentado<Opcao: Hashable>: View {
             }
         }
         .padding(3)
-        .background(Tema.bege, in: RoundedRectangle(cornerRadius: Tema.Raio.chip))
+        .glassEffect(.regular, in: Capsule())
         .sensoryFeedback(.selection, trigger: escolhida)
     }
 }
@@ -250,9 +253,12 @@ struct TituloDeSeccao: View {
 
     var body: some View {
         HStack {
+            // Um degrau claro entre o título do ecrã (34) e o texto (15–17).
             Text(titulo.traduzido)
-                .font(Tema.fonte(17, .semibold))
+                .font(Tema.fonte(22, .bold))
+                .tracking(-0.3)
                 .foregroundStyle(Tema.tinta)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             if let acao, let aoTocar {
                 // Texto discreto, mas com o alvo de toque inteiro (44 pt).
