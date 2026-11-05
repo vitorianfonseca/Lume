@@ -19808,6 +19808,76 @@
           }
         }
       }
+    },
+    "PASSASTE O DE HOJE" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVER TODAY'S AMOUNT"
+          }
+        }
+      }
+    },
+    "PODES GASTAR HOJE" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOU CAN SPEND TODAY"
+          }
+        }
+      }
+    },
+    "+%@ que não gastaste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ you didn't spend"
+          }
+        }
+      }
+    },
+    "Passaste o de hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over today's amount"
+          }
+        }
+      }
+    },
+    "Podes gastar hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can spend today"
+          }
+        }
+      }
+    },
+    "Hoje passaste %@ do previsto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today you're %@ over the plan."
+          }
+        }
+      }
+    },
+    "Hoje podes gastar %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can spend %@ today."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

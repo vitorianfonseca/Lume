@@ -209,13 +209,18 @@ struct HojeView: View {
 
     @Environment(\.colorScheme) private var esquema
 
-    /// O herói: o disponível repartido pelos dias que faltam, com uma barra
+    /// O herói: o que podes gastar hoje (com o que sobrou dos dias
+    /// anteriores), com uma barra
     /// larga da percentagem usada — era um anel pequeno, mas deixava sempre
     /// um vazio de um dos lados; a barra ocupa o espaço que sobra em vez de
     /// o deixar em branco.
     private func numeroDoDia(_ dia: CalculadoraDoDia.Dia) -> some View {
-        let dias = dia.diasRestantes == 1 ? String(localized: "último dia do mês") : String(localized: "faltam \(dia.diasRestantes) dias")
-        let legenda = dia.porDia < .zero ? String(localized: "ACIMA DO ORÇAMENTO DO MÊS") : String(localized: "PODES GASTAR POR DIA")
+        let dias = dia.sobraDeDiasAnteriores > .zero
+            ? String(localized: "+\(FormatadorDeMoeda.texto(dia.sobraDeDiasAnteriores)) que não gastaste")
+            : dia.diasRestantes == 1 ? String(localized: "último dia do mês") : String(localized: "faltam \(dia.diasRestantes) dias")
+        let legenda = dia.disponivelAgora < .zero ? String(localized: "ACIMA DO ORÇAMENTO DO MÊS")
+            : dia.porDia < .zero ? String(localized: "PASSASTE O DE HOJE")
+            : String(localized: "PODES GASTAR HOJE")
         let fracao = fracaoDoRendimento(dia)
         return HStack(alignment: .center, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {

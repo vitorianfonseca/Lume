@@ -33,6 +33,8 @@ nonisolated enum PartilhaComWidget {
         /// Hoje.
         var gastoDeHoje: Decimal
         var disponivelHoje: Decimal
+        /// O número de amanhã se nada mais for gasto; nil no último dia.
+        var amanha: Decimal?
         /// Ritmo: gasto acumulado por dia do mês, para o gráfico.
         var acumulado: [Double]
         var dentroDoLimite: Bool
@@ -146,6 +148,7 @@ extension PartilhaComWidget {
             gastoDeHoje: gastoDeHoje,
             // O número do dia do Resumo — o gasto de hoje já está descontado.
             disponivelHoje: dia.porDia,
+            amanha: dia.diasRestantes > 1 ? dia.podesGastar(diasDepois: 1) : nil,
             acumulado: acumuladoAteHoje,
             dentroDoLimite: dentroDoLimite,
             limites: Array(limites),

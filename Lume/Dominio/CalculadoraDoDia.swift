@@ -51,8 +51,13 @@ nonisolated enum CalculadoraDoDia {
         var reservado: Decimal = .zero
         /// O que sobra depois de tudo o que já se gastou e do reservado.
         var disponivelAgora: Decimal = .zero
-        /// `disponivelAgora` repartido pelos dias que faltam (hoje incluído).
+        /// O número do dia: quanto ainda podes gastar hoje, já com o que
+        /// gastaste hoje descontado. Ver `podesGastar(diasDepois:)`.
         var porDia: Decimal = .zero
+        /// O orçamento variável repartido por todos os dias do mês.
+        var quotaDiaria: Decimal = .zero
+        /// O dia do mês de hoje (1…31).
+        var diaDoMes: Int = 1
 
         // O ritmo mede só o gasto do dia a dia: as contas fixas pagam-se de
         // uma vez (a renda no dia 1) e punham o mês "acima do ritmo" logo
@@ -70,6 +75,27 @@ nonisolated enum CalculadoraDoDia {
 
         func noRitmo(dia: Int, diasNoMes: Int) -> Bool {
             gastoVariavel <= idealAteHoje(dia: dia, diasNoMes: diasNoMes)
+        }
+
+        /// Quanto se pode gastar daqui a `k` dias (0 = hoje), se nada mais
+        /// for gasto até lá. O que não se gasta passa para o dia seguinte:
+        /// com 6 € por dia e nada gasto hoje, amanhã são 12 €. Quem passa
+        /// do dia não fica a zero dias seguidos: nesse caso vale o que sobra
+        /// do mês repartido pelos dias que faltam, o maior dos dois. Nenhum
+        /// deles deixa gastar mais do que o que resta do mês.
+        func podesGastar(diasDepois k: Int = 0) -> Decimal {
+            let faltam = diasRestantes - k
+            guard faltam > 0 else { return .zero }
+            let acumulado = quotaDiaria * Decimal(diaDoMes + k) - gastoVariavel
+            let repartido = k == 0
+                ? (orcamentoVariavel - (gastoVariavel - gastoHoje)) / Decimal(faltam) - gastoHoje
+                : (orcamentoVariavel - gastoVariavel) / Decimal(faltam)
+            return max(acumulado, repartido).arredondadoACentimos()
+        }
+
+        /// A parte do número de hoje que vem de dias em que se gastou menos.
+        var sobraDeDiasAnteriores: Decimal {
+            max(porDia + gastoHoje - quotaDiaria, .zero).arredondadoACentimos()
         }
     }
 
@@ -107,8 +133,6 @@ nonisolated enum CalculadoraDoDia {
         let diaAtual = calendario.component(.day, from: entrada.hoje)
         let diasRestantes = diasNoMes - diaAtual + 1
 
-        let porDia = (disponivelDoMes / Decimal(diasRestantes)).arredondadoACentimos()
-
         // A conta visível: tudo o que saiu este mês, mais o que está
         // reservado (poupança e contas fixas que ainda não foram pagas).
         let doMes = entrada.despesasDoMes.filter {
@@ -120,18 +144,23 @@ nonisolated enum CalculadoraDoDia {
         let reservado = entrada.poupancaPlaneada + fixasPorPagar
         let disponivelAgora = rendimento - gastoDoMes - reservado
 
-        return .calculado(Dia(
+        let orcamentoVariavel = rendimento - entrada.poupancaPlaneada - totalRecorrentes
+        var dia = Dia(
             disponivelDoMes: disponivelDoMes,
-            hojePodesGastar: porDia - gastoHoje,
+            hojePodesGastar: .zero,
             gastoHoje: gastoHoje,
             diasRestantes: diasRestantes,
             gastoDoMes: gastoDoMes,
             reservado: reservado,
             disponivelAgora: disponivelAgora,
-            porDia: (disponivelAgora / Decimal(diasRestantes)).arredondadoACentimos(),
+            quotaDiaria: max(orcamentoVariavel, .zero) / Decimal(diasNoMes),
+            diaDoMes: diaAtual,
             gastoVariavel: gastoAteOntem + gastoHoje,
-            orcamentoVariavel: rendimento - entrada.poupancaPlaneada - totalRecorrentes
-        ))
+            orcamentoVariavel: orcamentoVariavel
+        )
+        dia.porDia = dia.podesGastar()
+        dia.hojePodesGastar = dia.porDia
+        return .calculado(dia)
     }
 }
 

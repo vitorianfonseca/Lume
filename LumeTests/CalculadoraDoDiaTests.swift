@@ -70,6 +70,43 @@ struct CalculadoraDoDiaTests {
         #expect(dia.hojePodesGastar == eur("150"))
     }
 
+    @Test("O que não se gasta hoje passa para amanhã")
+    func sobraPassaParaAmanha() throws {
+        // Abril: 30 dias, 180 € para o dia a dia, 6 € por dia.
+        let ontem = try diaCalculado(CalculadoraDoDia.calcular(.init(
+            hoje: data(2026, 4, 1), calendario: calendario, rendimentoEsperado: eur("180")
+        )))
+        #expect(ontem.porDia == eur("6"))
+        #expect(ontem.podesGastar(diasDepois: 1) == eur("12"))
+
+        let hoje = try diaCalculado(CalculadoraDoDia.calcular(.init(
+            hoje: data(2026, 4, 2), calendario: calendario, rendimentoEsperado: eur("180")
+        )))
+        #expect(hoje.porDia == eur("12"))
+        #expect(hoje.sobraDeDiasAnteriores == eur("6"))
+    }
+
+    @Test("Passar do dia não deixa os dias seguintes a zero")
+    func excessoReparteSe() throws {
+        // 6 € por dia; no dia 1 gastaram-se 64 €, 58 € a mais.
+        let dia = try diaCalculado(CalculadoraDoDia.calcular(.init(
+            hoje: data(2026, 4, 2), calendario: calendario, rendimentoEsperado: eur("180"),
+            despesasDoMes: [.init(valor: eur("64"), data: data(2026, 4, 1))]
+        )))
+        // Sobram 116 € para 29 dias: 4 € por dia, em vez de dez dias a zero.
+        #expect(dia.porDia == eur("4"))
+        #expect(dia.sobraDeDiasAnteriores == .zero)
+    }
+
+    @Test("Gastar hoje tira do número de hoje")
+    func gastoDeHojeDesconta() throws {
+        let dia = try diaCalculado(CalculadoraDoDia.calcular(.init(
+            hoje: data(2026, 4, 2), calendario: calendario, rendimentoEsperado: eur("180"),
+            despesasDoMes: [.init(valor: eur("5"), data: data(2026, 4, 2))]
+        )))
+        #expect(dia.porDia == eur("7"))
+    }
+
     @Test("A renda paga no dia 1 não põe o mês acima do ritmo")
     func ritmoSemContasFixas() throws {
         let resultado = CalculadoraDoDia.calcular(.init(
@@ -123,18 +160,20 @@ struct CalculadoraDoDiaTests {
         #expect(dia.diasRestantes == diasRestantesEsperados)
     }
 
-    @Test("Num dia sem gastos, o valor de hoje é a fatia diária inteira")
+    @Test("No ritmo e sem gastos hoje, o valor de hoje é a fatia diária inteira")
     func diaSemGastos() throws {
+        // 10 € por dia; 200 € gastos até ontem, exatamente o previsto.
         let resultado = CalculadoraDoDia.calcular(.init(
             hoje: data(2026, 4, 21),
             calendario: calendario,
-            rendimentoEsperado: eur("300")
+            rendimentoEsperado: eur("300"),
+            despesasDoMes: [.init(valor: eur("200"), data: data(2026, 4, 5))]
         ))
 
         let dia = try diaCalculado(resultado)
         #expect(dia.gastoHoje == .zero)
         #expect(dia.diasRestantes == 10)
-        #expect(dia.hojePodesGastar == eur("30.00"))
+        #expect(dia.hojePodesGastar == eur("10.00"))
     }
 
     @Test("Gastar acima do limite dá um valor negativo, sem rebentar")
@@ -144,12 +183,13 @@ struct CalculadoraDoDiaTests {
             calendario: calendario,
             rendimentoEsperado: eur("300"),
             despesasDoMes: [
-                .init(valor: eur("36.20"), data: data(2026, 4, 21))
+                .init(valor: eur("200"), data: data(2026, 4, 5)),
+                .init(valor: eur("36.20"), data: data(2026, 4, 21)),
             ]
         ))
 
         let dia = try diaCalculado(resultado)
-        #expect(dia.hojePodesGastar == eur("-6.20"))
+        #expect(dia.hojePodesGastar == eur("-26.20"))
     }
 
     @Test("Sem rendimento definido, o resultado é explícito e não inventa números")
@@ -205,6 +245,7 @@ struct CalculadoraDoDiaTests {
         #expect(dia.reservado == eur("140"))
         #expect(dia.disponivelAgora == eur("547.50"))
         #expect(dia.gastoDoMes + dia.reservado + dia.disponivelAgora == eur("1450"))
-        #expect(dia.porDia == eur("34.22"))
+        // 22 € por dia × 15 dias, menos os 112,50 € do dia a dia.
+        #expect(dia.porDia == eur("217.50"))
     }
 }

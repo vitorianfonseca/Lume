@@ -3,7 +3,8 @@ import UserNotifications
 
 /// Todas as manhãs, às 8h: "Hoje podes gastar 23,40 €". O número é o do
 /// Resumo. Como a app não corre de madrugada, agenda já os próximos 7 dias,
-/// cada um com o valor que terá se nada mais for gasto — e volta a agendar
+/// cada um com o valor que terá se nada mais for gasto (o que sobra de um
+/// dia passa para o seguinte) — e volta a agendar
 /// sempre que o número do Resumo muda. Para lá do fim do mês não se sabe o
 /// número, e a notificação diz só para abrir a app.
 @MainActor
@@ -21,10 +22,9 @@ enum NotificadorDoDia {
     }
 
     /// As manhãs dos próximos dias e o número de cada uma, se nada mais for
-    /// gasto: o disponível do mês repartido pelos dias que faltarem.
+    /// gasto: `CalculadoraDoDia.Dia.podesGastar(diasDepois:)`.
     nonisolated static func planear(
-        disponivelAgora: Decimal,
-        diasRestantes: Int,
+        _ numero: CalculadoraDoDia.Dia,
         hoje: Date,
         calendario: Calendar = .current
     ) -> [Aviso] {
@@ -35,9 +35,8 @@ enum NotificadorDoDia {
                   disparo > hoje
             else { return nil }
             let mesmoMes = calendario.isDate(dia, equalTo: hoje, toGranularity: .month)
-            let faltam = diasRestantes - avanco
-            guard mesmoMes, faltam > 0 else { return Aviso(disparo: disparo, valor: nil) }
-            return Aviso(disparo: disparo, valor: (disponivelAgora / Decimal(faltam)).arredondadoACentimos())
+            guard mesmoMes, numero.diasRestantes - avanco > 0 else { return Aviso(disparo: disparo, valor: nil) }
+            return Aviso(disparo: disparo, valor: numero.podesGastar(diasDepois: avanco))
         }
     }
 
@@ -50,7 +49,7 @@ enum NotificadorDoDia {
         let ligado = UserDefaults.standard.object(forKey: chaveDaPreferencia) as? Bool ?? true
         guard ligado, let dia, await centro.autorizadoSemPerguntar() else { return }
 
-        let avisos = planear(disponivelAgora: dia.disponivelAgora, diasRestantes: dia.diasRestantes, hoje: hoje)
+        let avisos = planear(dia, hoje: hoje)
         for (indice, aviso) in avisos.enumerated() {
             let conteudo = UNMutableNotificationContent()
             (conteudo.title, conteudo.body) = textos(aviso.valor, esconderValores: esconderValores)

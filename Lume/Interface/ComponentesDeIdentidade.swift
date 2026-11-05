@@ -75,6 +75,8 @@ struct IconeDourado: View {
     /// Falso: o mosaico com o símbolo em marfim, mesmo havendo render
     /// (a casa do Início é o mosaico, não a casa 3D das categorias).
     var comRender = true
+    /// O tamanho do símbolo em relação ao mosaico.
+    var escalaDoSimbolo: CGFloat = 0.38
 
     /// Os símbolos que têm render próprio em Assets.
     static let renders: [String: String] = [
@@ -139,7 +141,7 @@ struct IconeDourado: View {
                     // O símbolo em marfim, com um contorno dourado e uma
                     // sombra curta por baixo, para parecer em relevo.
                     Image(systemName: simbolo)
-                        .font(.system(size: lado * 0.38, weight: .bold))
+                        .font(.system(size: lado * escalaDoSimbolo, weight: .bold))
                         .foregroundStyle(LinearGradient(
                             colors: [Color(hex: "FFFBF2"), Color(hex: "EBDDC4")],
                             startPoint: .top, endPoint: .bottom

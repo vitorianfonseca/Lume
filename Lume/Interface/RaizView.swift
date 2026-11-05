@@ -562,7 +562,7 @@ struct BarraDeSeparadores: View {
                 if eInicio {
                     // O mosaico dourado com o "+" em branco, como os
                     // ícones. Maior que os outros: é o centro da app.
-                    IconeDourado(simbolo: "plus", lado: 44, comRender: false)
+                    IconeDourado(simbolo: "plus", lado: 44, comRender: false, escalaDoSimbolo: 0.56)
                         .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
                 } else {
                     // O ativo com o dourado do texto; os outros em cinzento.

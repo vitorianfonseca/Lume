@@ -54,6 +54,8 @@ private struct Resumo: Codable {
     var rendimento: Decimal
     var gastoDeHoje: Decimal
     var disponivelHoje: Decimal
+    /// O número de amanhã se nada mais for gasto (o que sobra passa).
+    var amanha: Decimal?
     var acumulado: [Double]
     var dentroDoLimite: Bool
     var limites: [Limite]
@@ -325,12 +327,20 @@ private struct FornecedorDoMes: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<EntradaDoMes>) -> Void) {
-        // Renova à meia-noite: o "por dia" e os dias restantes mudam de dia.
+        // À meia-noite o número de hoje passa a ser o de amanhã (com o que
+        // sobrou), mesmo sem a app abrir; depois renova outra vez.
         let meiaNoite = Calendar.current.startOfDay(for: .now).addingTimeInterval(86_400)
-        completion(Timeline(
-            entries: [EntradaDoMes(date: .now, resumo: Resumo.doGrupo())],
-            policy: .after(meiaNoite)
-        ))
+        let resumo = Resumo.doGrupo()
+        var entradas = [EntradaDoMes(date: .now, resumo: resumo)]
+        if var seguinte = resumo, let amanha = seguinte.amanha {
+            seguinte.porDia = amanha
+            seguinte.disponivelHoje = amanha
+            seguinte.gastoDeHoje = .zero
+            seguinte.diasRestantes -= 1
+            seguinte.amanha = nil
+            entradas.append(EntradaDoMes(date: meiaNoite, resumo: seguinte))
+        }
+        completion(Timeline(entries: entradas, policy: .after(meiaNoite.addingTimeInterval(60))))
     }
 }
 
@@ -349,7 +359,7 @@ private struct VistaDoMes: View {
                 case .accessoryInline: Text(
                     resumo.valoresEscondidos
                         ? String(localized: "Lume · valores escondidos")
-                        : String(localized: "\(euros(resumo.porDia))/dia · \(euros(resumo.disponivelDoMes))")
+                        : String(localized: "\(euros(resumo.porDia)) hoje · \(euros(resumo.disponivelDoMes))")
                 )
                 default: pequeno(resumo)
                 }
@@ -388,7 +398,7 @@ private struct VistaDoMes: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 4) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("POR DIA")
+                    Text("HOJE")
                         .font(Fonte.lume(9, .semibold))
                         .foregroundStyle(CoresDoWidget.castanho)
                     estado(resumo)
@@ -446,7 +456,7 @@ private struct VistaDoMes: View {
     private func medio(_ resumo: Resumo) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("POR DIA")
+                Text("HOJE")
                     .font(Fonte.lume(9, .semibold))
                     .foregroundStyle(CoresDoWidget.castanho)
                 Text(euros(resumo.porDia, escondido: resumo.valoresEscondidos))
@@ -501,7 +511,7 @@ private struct VistaDoMes: View {
             Link(destination: Ligacao.resumo) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("POR DIA")
+                        Text("HOJE")
                             .font(Fonte.lume(9, .semibold))
                             .foregroundStyle(CoresDoWidget.castanho)
                         Text(euros(resumo.porDia, escondido: resumo.valoresEscondidos))
@@ -609,7 +619,7 @@ private struct VistaDoMes: View {
 
     private func retangular(_ resumo: Resumo) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("POR DIA")
+            Text("HOJE")
                 .font(.system(size: 10, weight: .semibold))
             Text(euros(resumo.porDia, escondido: resumo.valoresEscondidos))
                 .font(.system(size: 18, weight: .medium))

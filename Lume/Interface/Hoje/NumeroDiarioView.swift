@@ -25,7 +25,9 @@ struct NumeroDiarioView: View {
     private func numero(para dia: CalculadoraDoDia.Dia) -> some View {
         let partes = partesDoValor(dia.porDia)
         return VStack(alignment: .leading, spacing: 6) {
-            Text(dia.porDia < .zero ? String(localized: "Acima do orçamento do mês") : String(localized: "Podes gastar por dia"))
+            Text(dia.disponivelAgora < .zero ? String(localized: "Acima do orçamento do mês")
+                 : dia.porDia < .zero ? String(localized: "Passaste o de hoje")
+                 : String(localized: "Podes gastar hoje"))
                 .font(Tema.fonte(15))
                 .foregroundStyle(Tema.tintaSuave)
 
@@ -88,8 +90,8 @@ struct NumeroDiarioView: View {
 
     private func fraseCompleta(para dia: CalculadoraDoDia.Dia) -> String {
         let inicio = dia.porDia < .zero
-            ? String(localized: "Estás \(FormatadorDeMoeda.falado(-dia.porDia)) por dia acima do orçamento do mês.")
-            : String(localized: "Podes gastar \(FormatadorDeMoeda.falado(dia.porDia)) por dia.")
+            ? String(localized: "Hoje passaste \(FormatadorDeMoeda.falado(-dia.porDia)) do previsto.")
+            : String(localized: "Hoje podes gastar \(FormatadorDeMoeda.falado(dia.porDia)).")
         return String(localized: "\(inicio) \(fraseDosDias(dia.diasRestantes)) e tens \(FormatadorDeMoeda.falado(dia.disponivelAgora)) disponíveis este mês.")
     }
 }

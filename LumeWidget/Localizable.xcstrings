@@ -350,6 +350,26 @@
           }
         }
       }
+    },
+    "HOJE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY"
+          }
+        }
+      }
+    },
+    "%@ hoje · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ today · %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
