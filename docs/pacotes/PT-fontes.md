@@ -32,10 +32,11 @@ Cada entrada do JSON traz as suas fontes. Notas do que foi decidido ao ler:
 - **Tarifas sociais** — automáticas para quem recebe abono ou subsídio de desemprego; a via só por rendimento não se calcula.
 - **Garantia pública** — contratos até 31/12/2026; sem prorrogação oficial encontrada a 25/10/2026.
 - **Regressar (IEFP)** — valores de 2025 na ficha; o pacote mostra 7 × IAS 2026 = 3 759,91 €.
+- **Trabalhador-estudante** (6/11/2026) — Código do Trabalho, art. 89.º a 96.º, lido na PGDL. Só com contrato (o "sem contrato, não declarado" fica de fora). A dispensa para aulas do art. 90.º, n.º 3, só existe a partir de 20 horas semanais; as faltas para provas (art. 91.º) são o dia da prova e o anterior, até 4 dias por disciplina.
 
 ## Fora do pacote (sem fonte oficial suficiente)
 
 - Limite em euros da bolsa do ensino superior 2026/27 (só a regra de 23 × IAS, em texto não oficial).
 - Tarifa social da água (depende de cada município; comunicado de 2017).
 - Mudar de seguro de vida a meio do crédito sem subir o spread (página do BdP inacessível).
-- Dedução por incapacidade ≥ 60% e trabalhador-estudante (não pesquisados).
+- Dedução por incapacidade ≥ 60% (não pesquisada).

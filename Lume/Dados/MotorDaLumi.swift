@@ -419,8 +419,19 @@ final class MotorDaLumi {
         }
         if case .numero(let idade) = descobrir["idade"] { linhas.append("- Idade: \(idade) anos.") }
         let situacoes = ["estudante": "estudante", "contaDeOutrem": "trabalha por conta de outrem",
-                         "contaPropria": "trabalha por conta própria", "desempregado": "desempregado/a", "outro": "outra situação"]
-        if let situacao = texto("situacao").flatMap({ situacoes[$0] }) { linhas.append("- Situação: \(situacao).") }
+                         "contaPropria": "trabalha por conta própria", "desempregado": "desempregado/a",
+                         "reformado": "reformado/a", "outro": "outra situação"]
+        var escolhidas: [String] = []
+        switch descobrir["situacao"] {
+        case .texto(let id): escolhidas = [id]
+        case .opcoes(let ids): escolhidas = ids
+        default: break
+        }
+        let situacao = escolhidas.compactMap { situacoes[$0] }.joined(separator: " e ")
+        if !situacao.isEmpty { linhas.append("- Situação: \(situacao).") }
+        let contratos = ["semTermo": "contrato sem termo", "aTermo": "contrato a prazo", "temporario": "trabalho temporário",
+                         "estagio": "estágio", "semContrato": "sem contrato, não declarado"]
+        if let c = texto("tipoDeContrato").flatMap({ contratos[$0] }) { linhas.append("- Trabalho: \(c).") }
         let descontos = ["nunca": "nunca trabalhou nem descontou", "antes": "já descontou, agora não", "agora": "desconta agora"]
         if let d = texto("descontos").flatMap({ descontos[$0] }) { linhas.append("- Descontos: \(d).") }
         let irs = ["proprio": "entrega o próprio IRS", "dependente": "é dependente no IRS dos pais", "nenhum": "não entrega IRS"]

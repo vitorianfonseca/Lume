@@ -276,6 +276,16 @@
         }
       }
     },
+    "%@ · Já registado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Already logged"
+          }
+        }
+      }
+    },
     "%@ · sem prazo" : {
       "localizations" : {
         "en" : {
@@ -872,6 +882,16 @@
         }
       }
     },
+    "%lld já estavam na Lume e ficaram desmarcados." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld were already in Lume and have been unticked."
+          }
+        }
+      }
+    },
     "%lld meses" : {
       "localizations" : {
         "en" : {
@@ -898,6 +918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld transactions"
+          }
+        }
+      }
+    },
+    "%lld movimentos no ficheiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld transactions in the file"
           }
         }
       }
@@ -1266,6 +1296,16 @@
         }
       }
     },
+    "1 já estava na Lume e ficou desmarcado." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 was already in Lume and has been unticked."
+          }
+        }
+      }
+    },
     "1 mês" : {
       "localizations" : {
         "en" : {
@@ -1292,6 +1332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 transaction"
+          }
+        }
+      }
+    },
+    "1 movimento no ficheiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 transaction in the file"
           }
         }
       }
@@ -1875,6 +1925,16 @@
         }
       }
     },
+    "A Lume pode registar sozinha. Configura em 2 minutos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume can log it for you. Set up in 2 minutes."
+          }
+        }
+      }
+    },
     "A Lume procura o preço em lojas e o que dizem os compradores." : {
       "localizations" : {
         "en" : {
@@ -2198,6 +2258,16 @@
         }
       }
     },
+    "Abre a app Atalhos, toca em **Automação** e depois em **+**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Shortcuts app, tap **Automation** and then **+**."
+          }
+        }
+      }
+    },
     "Abre a dívida para editar" : {
       "localizations" : {
         "en" : {
@@ -2330,7 +2400,6 @@
       }
     },
     "Abrir a app Atalhos" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2849,6 +2918,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adjust"
+          }
+        }
+      }
+    },
+    "Alerta do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank alert"
+          }
+        }
+      }
+    },
+    "Alertas do banco" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank alerts"
           }
         }
       }
@@ -5030,6 +5120,16 @@
         }
       }
     },
+    "Configura uma vez e os pagamentos com Apple Pay entram sozinhos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set it up once and Apple Pay payments come in on their own."
+          }
+        }
+      }
+    },
     "Configurar mais tarde" : {
       "localizations" : {
         "en" : {
@@ -6242,6 +6342,7 @@
       }
     },
     "Desliga \"Perguntar antes de executar\"." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7219,6 +7320,16 @@
         }
       }
     },
+    "Em **Remetente**, escolhe o do banco. Em **A mensagem contém**, escreve **EUR**. Escolhe **Executar imediatamente**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under **Sender**, pick your bank. Under **Message Contains**, type **EUR**. Choose **Run Immediately**."
+          }
+        }
+      }
+    },
     "Em %@ gastaste %@." : {
       "localizations" : {
         "en" : {
@@ -7496,6 +7607,16 @@
         }
       }
     },
+    "Escolhe **Transação**, marca os teus cartões e escolhe **Executar imediatamente**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose **Transaction**, select your cards and choose **Run Immediately**."
+          }
+        }
+      }
+    },
     "Escolhe a conta onde recebes da atividade para a Lume calcular quanto pôr de lado." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7513,6 +7634,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose the account where you get paid for your work. Lume looks at what came in this year and works out how much to set aside each month for taxes and Social Security."
+          }
+        }
+      }
+    },
+    "Escolhe aqui o ficheiro. Revês tudo antes de importar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the file here. You review everything before importing."
           }
         }
       }
@@ -7564,6 +7695,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose from library"
+          }
+        }
+      }
+    },
+    "Escolher ficheiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose file"
           }
         }
       }
@@ -8279,6 +8420,16 @@
         }
       }
     },
+    "Exporta-os em CSV (às vezes chama-se \"Excel\" ou \"Exportar\")." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export them as CSV (sometimes called \"Excel\" or \"Export\")."
+          }
+        }
+      }
+    },
     "Exportar cópia de segurança" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -8751,6 +8902,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stays available to spend."
+          }
+        }
+      }
+    },
+    "Fica guardado logo, com a data de agora" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved straight away, with the current date"
           }
         }
       }
@@ -9549,6 +9710,17 @@
         }
       }
     },
+    "Habituais" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regulars"
+          }
+        }
+      }
+    },
     "Híbrido" : {
       "localizations" : {
         "en" : {
@@ -9794,6 +9966,26 @@
         }
       }
     },
+    "Importar %lld movimentos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import %lld transactions"
+          }
+        }
+      }
+    },
+    "Importar 1 movimento" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import 1 transaction"
+          }
+        }
+      }
+    },
     "Importar cópia de segurança" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9831,6 +10023,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import this backup?"
+          }
+        }
+      }
+    },
+    "Importar extrato" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import statement"
+          }
+        }
+      }
+    },
+    "Importar extrato do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import bank statement"
           }
         }
       }
@@ -10178,6 +10391,7 @@
       }
     },
     "Junta a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10246,6 +10460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leisure"
+          }
+        }
+      }
+    },
+    "Lê um SMS ou email do banco e regista o movimento na Lume. Mensagens que não sejam movimentos são ignoradas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads a bank SMS or email and logs the transaction in Lume. Messages that aren't transactions are ignored."
           }
         }
       }
@@ -11087,6 +11311,16 @@
         }
       }
     },
+    "Movimento do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank transaction"
+          }
+        }
+      }
+    },
     "Movimentos" : {
       "localizations" : {
         "en" : {
@@ -11287,6 +11521,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the Shortcuts app, create a Personal Automation of type \"Transaction\" and choose your cards."
+          }
+        }
+      }
+    },
+    "Na app do teu banco, liga os alertas de movimentos por **SMS** ou por **email**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your bank's app, turn on transaction alerts by **SMS** or **email**."
+          }
+        }
+      }
+    },
+    "Na app ou no site do teu banco, abre os movimentos da conta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your bank's app or website, open the account's transactions."
           }
         }
       }
@@ -11775,6 +12029,16 @@
         }
       }
     },
+    "Não reconheci este ficheiro. Tem de ser o CSV dos movimentos, com data, descrição e valor." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I didn't recognise this file. It needs to be the transactions CSV, with date, description and amount."
+          }
+        }
+      }
+    },
     "Não se aplica" : {
       "localizations" : {
         "en" : {
@@ -11904,6 +12168,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mist"
+          }
+        }
+      }
+    },
+    "No campo **Texto do alerta**, escolhe a **Entrada do atalho**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the **Alert text** field, choose **Shortcut Input**."
           }
         }
       }
@@ -12082,11 +12356,32 @@
       }
     },
     "Nos Atalhos, cria uma automação \"Transação\" com os teus cartões." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In Shortcuts, create a \"Transaction\" automation with your cards."
+          }
+        }
+      }
+    },
+    "Nos Atalhos, toca em **Automação**, em **+** e escolhe **Mensagem** (ou **Email**)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Shortcuts, tap **Automation**, then **+**, and choose **Message** (or **Email**)."
+          }
+        }
+      }
+    },
+    "Nos campos **Comerciante**, **Valor** e **Cartão** da ação, escolhe a **Entrada do atalho** correspondente." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the action's **Merchant**, **Amount** and **Card** fields, pick the matching **Shortcut Input**."
           }
         }
       }
@@ -12239,6 +12534,16 @@
         }
       }
     },
+    "O Apple Pay só vê o que pagas com ele. O cartão físico, as compras online e o MB Way entram pelos alertas do banco, em baixo, ou pelo extrato." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay only sees what you pay with it. The physical card, online purchases and MB Way come in through bank alerts, below, or the statement."
+          }
+        }
+      }
+    },
     "O botão só aparece quando escolhes um tema diferente do atual." : {
       "localizations" : {
         "en" : {
@@ -12329,6 +12634,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The wrap-up appears after the first entry added in %@."
+          }
+        }
+      }
+    },
+    "O ficheiro não tem movimentos que eu consiga ler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file has no transactions I can read."
           }
         }
       }
@@ -13448,6 +13763,16 @@
         }
       }
     },
+    "Os pagamentos com Apple Pay entram sozinhos, já com categoria." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay payments come in on their own, already categorised."
+          }
+        }
+      }
+    },
     "Os pagamentos já registados ficam. Se só a pausaste, desliga-a em vez de a eliminar." : {
       "localizations" : {
         "en" : {
@@ -13699,6 +14024,16 @@
         }
       }
     },
+    "Paga uma coisa com Apple Pay. A Lume avisa quando ficar ativo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay for something with Apple Pay. Lume will let you know when it's on."
+          }
+        }
+      }
+    },
     "Pagamento fracionado" : {
       "localizations" : {
         "en" : {
@@ -13730,11 +14065,22 @@
       }
     },
     "Pagas com Apple Pay, a Lume regista sozinha." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pay with Apple Pay and Lume adds it on its own."
+          }
+        }
+      }
+    },
+    "Pagas com Apple Pay?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you pay with Apple Pay?"
           }
         }
       }
@@ -13856,6 +14202,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "So you never miss the deadline to claim a warranty."
+          }
+        }
+      }
+    },
+    "Para o cartão físico, as compras online e o MB Way. Os códigos e os avisos que não são movimentos ficam de fora." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the physical card, online purchases and MB Way. Codes and notices that aren't transactions are left out."
           }
         }
       }
@@ -15306,6 +15662,16 @@
         }
       }
     },
+    "Procura **Lume** e escolhe a ação **Registar pagamento**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for **Lume** and choose the **Add payment** action."
+          }
+        }
+      }
+    },
     "Procura em lojas" : {
       "localizations" : {
         "en" : {
@@ -16166,6 +16532,16 @@
         }
       }
     },
+    "Regista sem escrever" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log without typing"
+          }
+        }
+      }
+    },
     "Regista sem rede. Tudo fica no teu iPhone e no teu iCloud — a Lume não tem servidores." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -16238,6 +16614,26 @@
         }
       }
     },
+    "Registar %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Registar alerta do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log bank alert"
+          }
+        }
+      }
+    },
     "Registar despesa" : {
       "localizations" : {
         "en" : {
@@ -16305,6 +16701,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic entry"
+          }
+        }
+      }
+    },
+    "Registo automático ativo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic entry is on"
           }
         }
       }
@@ -17708,7 +18114,19 @@
         }
       }
     },
+    "Só os pagamentos com Apple Pay entram sozinhos. O MB Way, o Multibanco, as transferências e o cartão físico vêm no extrato do banco." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Apple Pay payments come in on their own. MB Way, ATM payments, transfers and the physical card come in the bank statement."
+          }
+        }
+      }
+    },
     "Só pagamentos Apple Pay. Compras online, débitos diretos e o cartão físico registas à mão." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18417,6 +18835,16 @@
         }
       }
     },
+    "Texto do alerta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert text"
+          }
+        }
+      }
+    },
     "Texto lido (%lld linhas)" : {
       "localizations" : {
         "en" : {
@@ -18505,6 +18933,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TITLE"
+          }
+        }
+      }
+    },
+    "Toca em **Seguinte** e em **Criar novo atalho**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **Next** and then **Create New Shortcut**."
+          }
+        }
+      }
+    },
+    "Toca em **Seguinte**, em **Criar novo atalho** e junta a ação **Registar alerta do banco** da Lume." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **Next**, then **Create New Shortcut**, and add Lume's **Log bank alert** action."
           }
         }
       }
@@ -19247,6 +19695,16 @@
         }
       }
     },
+    "Uns minutos, uma vez só. Depois cada pagamento com Apple Pay fica registado sem escreveres nada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few minutes, just once. Then every Apple Pay payment is logged without you typing anything."
+          }
+        }
+      }
+    },
     "Usa pelo menos 12 caracteres." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -19908,456 +20366,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Worten"
-          }
-        }
-      }
-    },
-    "Abre a app Atalhos, toca em **Automação** e depois em **+**." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the Shortcuts app, tap **Automation** and then **+**."
-          }
-        }
-      }
-    },
-    "Escolhe **Transação**, marca os teus cartões e escolhe **Executar imediatamente**." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose **Transaction**, select your cards and choose **Run Immediately**."
-          }
-        }
-      }
-    },
-    "Toca em **Seguinte** e em **Criar novo atalho**." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap **Next** and then **Create New Shortcut**."
-          }
-        }
-      }
-    },
-    "Procura **Lume** e escolhe a ação **Registar pagamento**." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search for **Lume** and choose the **Add payment** action."
-          }
-        }
-      }
-    },
-    "Nos campos **Comerciante**, **Valor** e **Cartão** da ação, escolhe a **Entrada do atalho** correspondente." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In the action's **Merchant**, **Amount** and **Card** fields, pick the matching **Shortcut Input**."
-          }
-        }
-      }
-    },
-    "Paga uma coisa com Apple Pay. A Lume avisa quando ficar ativo." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pay for something with Apple Pay. Lume will let you know when it's on."
-          }
-        }
-      }
-    },
-    "Só os pagamentos com Apple Pay entram sozinhos. O MB Way, o Multibanco, as transferências e o cartão físico vêm no extrato do banco." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only Apple Pay payments come in on their own. MB Way, ATM payments, transfers and the physical card come in the bank statement."
-          }
-        }
-      }
-    },
-    "Importar extrato do banco" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import bank statement"
-          }
-        }
-      }
-    },
-    "Os pagamentos com Apple Pay entram sozinhos, já com categoria." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Pay payments come in on their own, already categorised."
-          }
-        }
-      }
-    },
-    "Uns minutos, uma vez só. Depois cada pagamento com Apple Pay fica registado sem escreveres nada." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A few minutes, just once. Then every Apple Pay payment is logged without you typing anything."
-          }
-        }
-      }
-    },
-    "Importar extrato" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import statement"
-          }
-        }
-      }
-    },
-    "Escolher ficheiro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose file"
-          }
-        }
-      }
-    },
-    "Importar 1 movimento" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import 1 transaction"
-          }
-        }
-      }
-    },
-    "Importar %lld movimentos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import %lld transactions"
-          }
-        }
-      }
-    },
-    "Na app ou no site do teu banco, abre os movimentos da conta." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In your bank's app or website, open the account's transactions."
-          }
-        }
-      }
-    },
-    "Exporta-os em CSV (às vezes chama-se \"Excel\" ou \"Exportar\")." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export them as CSV (sometimes called \"Excel\" or \"Export\")."
-          }
-        }
-      }
-    },
-    "Escolhe aqui o ficheiro. Revês tudo antes de importar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick the file here. You review everything before importing."
-          }
-        }
-      }
-    },
-    "1 movimento no ficheiro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 transaction in the file"
-          }
-        }
-      }
-    },
-    "%lld movimentos no ficheiro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld transactions in the file"
-          }
-        }
-      }
-    },
-    "1 já estava na Lume e ficou desmarcado." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 was already in Lume and has been unticked."
-          }
-        }
-      }
-    },
-    "%lld já estavam na Lume e ficaram desmarcados." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld were already in Lume and have been unticked."
-          }
-        }
-      }
-    },
-    "%@ · Já registado" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Already logged"
-          }
-        }
-      }
-    },
-    "O ficheiro não tem movimentos que eu consiga ler." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file has no transactions I can read."
-          }
-        }
-      }
-    },
-    "Não reconheci este ficheiro. Tem de ser o CSV dos movimentos, com data, descrição e valor." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I didn't recognise this file. It needs to be the transactions CSV, with date, description and amount."
-          }
-        }
-      }
-    },
-    "Movimento do banco" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bank transaction"
-          }
-        }
-      }
-    },
-    "Registo automático ativo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic entry is on"
-          }
-        }
-      }
-    },
-    "Regista sem escrever" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log without typing"
-          }
-        }
-      }
-    },
-    "Configura uma vez e os pagamentos com Apple Pay entram sozinhos." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set it up once and Apple Pay payments come in on their own."
-          }
-        }
-      }
-    },
-    "Pagas com Apple Pay?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do you pay with Apple Pay?"
-          }
-        }
-      }
-    },
-    "A Lume pode registar sozinha. Configura em 2 minutos." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lume can log it for you. Set up in 2 minutes."
-          }
-        }
-      }
-    },
-    "Habituais" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regulars"
-          }
-        }
-      }
-    },
-    "Registar %@, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log %1$@, %2$@"
-          }
-        }
-      }
-    },
-    "Fica guardado logo, com a data de agora" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved straight away, with the current date"
-          }
-        }
-      }
-    },
-    "Alerta do banco" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bank alert"
-          }
-        }
-      }
-    },
-    "Registar alerta do banco" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log bank alert"
-          }
-        }
-      }
-    },
-    "Lê um SMS ou email do banco e regista o movimento na Lume. Mensagens que não sejam movimentos são ignoradas." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reads a bank SMS or email and logs the transaction in Lume. Messages that aren't transactions are ignored."
-          }
-        }
-      }
-    },
-    "Texto do alerta" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alert text"
-          }
-        }
-      }
-    },
-    "O Apple Pay só vê o que pagas com ele. O cartão físico, as compras online e o MB Way entram pelos alertas do banco, em baixo, ou pelo extrato." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Pay only sees what you pay with it. The physical card, online purchases and MB Way come in through bank alerts, below, or the statement."
-          }
-        }
-      }
-    },
-    "Na app do teu banco, liga os alertas de movimentos por **SMS** ou por **email**." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In your bank's app, turn on transaction alerts by **SMS** or **email**."
-          }
-        }
-      }
-    },
-    "Nos Atalhos, toca em **Automação**, em **+** e escolhe **Mensagem** (ou **Email**)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Shortcuts, tap **Automation**, then **+**, and choose **Message** (or **Email**)."
-          }
-        }
-      }
-    },
-    "Em **Remetente**, escolhe o do banco. Em **A mensagem contém**, escreve **EUR**. Escolhe **Executar imediatamente**." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Under **Sender**, pick your bank. Under **Message Contains**, type **EUR**. Choose **Run Immediately**."
-          }
-        }
-      }
-    },
-    "Toca em **Seguinte**, em **Criar novo atalho** e junta a ação **Registar alerta do banco** da Lume." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap **Next**, then **Create New Shortcut**, and add Lume's **Log bank alert** action."
-          }
-        }
-      }
-    },
-    "No campo **Texto do alerta**, escolhe a **Entrada do atalho**." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In the **Alert text** field, choose **Shortcut Input**."
-          }
-        }
-      }
-    },
-    "Alertas do banco" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bank alerts"
-          }
-        }
-      }
-    },
-    "Para o cartão físico, as compras online e o MB Way. Os códigos e os avisos que não são movimentos ficam de fora." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For the physical card, online purchases and MB Way. Codes and notices that aren't transactions are left out."
           }
         }
       }

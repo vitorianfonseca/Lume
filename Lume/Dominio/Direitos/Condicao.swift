@@ -97,13 +97,19 @@ nonisolated indirect enum Condicao: Decodable, Hashable, Sendable {
             condicoes.reduce(.nao) { $0 || $1.avaliar(respostas) }
         case .nao(let condicao):
             !condicao.avaliar(respostas)
+        // Numa pergunta de várias opções ("estudante" e "a trabalhar"),
+        // `igual` é "escolheu esta" e `em` é "escolheu alguma destas".
         case .igual(let campo, let valor):
-            Self.texto(respostas[campo]).map { $0 == valor ? .sim : .nao } ?? .desconhecido
+            if case .opcoes(let lista) = respostas[campo] { lista.contains(valor) ? .sim : .nao }
+            else { Self.texto(respostas[campo]).map { $0 == valor ? .sim : .nao } ?? .desconhecido }
         case .em(let campo, let valores):
-            Self.texto(respostas[campo]).map { valores.contains($0) ? .sim : .nao } ?? .desconhecido
+            if case .opcoes(let lista) = respostas[campo] { lista.contains(where: valores.contains) ? .sim : .nao }
+            else { Self.texto(respostas[campo]).map { valores.contains($0) ? .sim : .nao } ?? .desconhecido }
         case .contem(let campo, let valor):
             switch respostas[campo] {
             case .opcoes(let lista): lista.contains(valor) ? .sim : .nao
+            // Respondida antes de a pergunta passar a aceitar várias.
+            case .texto(let texto): texto == valor ? .sim : .nao
             default: .desconhecido
             }
         case .menorQue(let campo, let limite):

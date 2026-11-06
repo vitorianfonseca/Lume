@@ -12,6 +12,9 @@ struct PacotePTTests {
         "portaldasfinancas.gov.pt", "seg-social.pt", "gov.pt", "portaldahabitacao.pt",
         "bportugal.pt", "igcp.pt", "dre.pt", "diariodarepublica.pt", "iefp.pt",
         "erse.pt", "anacom.pt", "anacom-consumidor.pt", "consumidor.gov.pt", "europa.eu",
+        // Procuradoria-Geral Regional de Lisboa (Ministério Público): os
+        // códigos consolidados, legíveis sem JavaScript.
+        "pgdlisboa.pt",
     ]
 
     private var pacote: PacoteDePais {

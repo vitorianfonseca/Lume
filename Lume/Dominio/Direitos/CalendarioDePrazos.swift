@@ -23,8 +23,10 @@ nonisolated enum CalendarioDePrazos {
         let completas = respostas.comDerivados(hoje: hoje, calendario: calendario)
 
         let marcados: [PrazoMarcado] = pacote.visiveis(pacote.prazos).compactMap { prazo in
-            // Um prazo de outro ramo esconde-se; se não sabemos, mostra-se.
-            if let condicao = prazo.mostrarSe, condicao.avaliar(completas) == .nao { return nil }
+            // Só os prazos que sabemos que são teus: um prazo de outro ramo
+            // (ou de uma pergunta ainda sem resposta) é ruído — ela via o
+            // e-Fatura e o IMI sem nada terem a ver com ela.
+            if let condicao = prazo.mostrarSe, condicao.avaliar(completas) != .sim { return nil }
             let anos = prazo.ano.map { [$0] } ?? [anoAtual, anoAtual + 1]
             guard let data = anos
                 .compactMap({ dataDoPrazo(prazo, ano: $0, calendario: calendario) })

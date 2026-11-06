@@ -53,8 +53,13 @@ struct CalendarioDePrazosTests {
         #expect(!ids.contains("independentes"))
         #expect(!ids.contains("escondido"))
 
+        // Sem resposta, também não: só os prazos que sabemos que são teus.
         let semResposta = CalendarioDePrazos.proximos(try pacote(), respostas: Respostas(), hoje: A.data(2026, 10, 25), calendario: A.calendario).map(\.prazo.id)
-        #expect(semResposta.contains("independentes"))
+        #expect(!semResposta.contains("independentes"))
+
+        let comResposta = Respostas(valores: ["trabalhaPorContaPropria": .booleano(true)])
+        let ids2 = CalendarioDePrazos.proximos(try pacote(), respostas: comResposta, hoje: A.data(2026, 10, 25), calendario: A.calendario).map(\.prazo.id)
+        #expect(ids2.contains("independentes"))
     }
 
     @Test("A idade conta nas condições dos prazos (calculada da data de nascimento)")
@@ -74,7 +79,7 @@ struct CalendarioDePrazosTests {
     @Test("Ordenados por data")
     func ordenados() throws {
         let prazos = CalendarioDePrazos.proximos(try pacote(), respostas: Respostas(), hoje: A.data(2026, 10, 25), calendario: A.calendario)
-        #expect(prazos.map(\.prazo.id) == ["soEmDoisMilEVinteESeis", "ppr", "foraDePrazo", "independentes", "efatura"])
+        #expect(prazos.map(\.prazo.id) == ["soEmDoisMilEVinteESeis", "ppr", "foraDePrazo", "efatura"])
     }
 
     @Test("Um prazo de um só ano não volta no ano seguinte")

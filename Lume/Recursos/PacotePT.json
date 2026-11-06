@@ -50,7 +50,7 @@
       "id": "situacao",
       "bloco": "Para começar",
       "texto": "Qual é a tua situação hoje?",
-      "tipo": "escolha",
+      "tipo": "multipla",
       "opcoes": [
         {
           "id": "estudante",
@@ -69,11 +69,51 @@
           "texto": "Desempregado/a"
         },
         {
+          "id": "reformado",
+          "texto": "Reformado/a"
+        },
+        {
           "id": "outro",
           "texto": "Outra situação"
         }
       ],
-      "ajuda": "Começamos por aqui: o que se aplica a ti depende muito disto."
+      "ajuda": "Podes escolher mais do que uma — por exemplo, estudante e a trabalhar em part-time."
+    },
+    {
+      "id": "tipoDeContrato",
+      "bloco": "Para começar",
+      "texto": "Que tipo de contrato tens?",
+      "ajuda": "Conta para o subsídio de desemprego, para o IRS e para os apoios. Se trabalhas sem contrato nem recibos, escolhe a última.",
+      "tipo": "escolha",
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "contaDeOutrem"
+        ]
+      },
+      "permiteNaoSei": true,
+      "opcoes": [
+        {
+          "id": "semTermo",
+          "texto": "Sem termo (efetivo)"
+        },
+        {
+          "id": "aTermo",
+          "texto": "A prazo (a termo)"
+        },
+        {
+          "id": "temporario",
+          "texto": "Trabalho temporário, por uma agência"
+        },
+        {
+          "id": "estagio",
+          "texto": "Estágio"
+        },
+        {
+          "id": "semContrato",
+          "texto": "Sem contrato, não declarado"
+        }
+      ]
     },
     {
       "id": "descontos",
@@ -82,13 +122,39 @@
       "ajuda": "Descontar é quando parte do que ganhas vai para a Segurança Social e para o IRS — acontece quando trabalhas com contrato ou a recibos verdes. Se ainda não trabalhaste, a resposta é \"Nunca\".",
       "tipo": "escolha",
       "mostrarSe": {
-        "em": [
-          "situacao",
-          [
-            "estudante",
-            "desempregado",
-            "outro"
-          ]
+        "alguma": [
+          {
+            "todas": [
+              {
+                "em": [
+                  "situacao",
+                  [
+                    "estudante",
+                    "desempregado",
+                    "reformado",
+                    "outro"
+                  ]
+                ]
+              },
+              {
+                "nao": {
+                  "em": [
+                    "situacao",
+                    [
+                      "contaDeOutrem",
+                      "contaPropria"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "igual": [
+              "tipoDeContrato",
+              "semContrato"
+            ]
+          }
         ]
       },
       "permiteNaoSei": true,
@@ -384,12 +450,25 @@
         }
       ],
       "mostrarSe": {
-        "nao": {
-          "igual": [
-            "descontos",
-            "nunca"
-          ]
-        }
+        "alguma": [
+          {
+            "em": [
+              "situacao",
+              [
+                "contaDeOutrem",
+                "contaPropria"
+              ]
+            ]
+          },
+          {
+            "nao": {
+              "igual": [
+                "descontos",
+                "nunca"
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -1271,6 +1350,50 @@
       "estado": "confirmada"
     },
     {
+      "id": "trabalhadorEstudante",
+      "tema": "trabalho",
+      "titulo": "Estatuto de trabalhador-estudante",
+      "resumo": "Estudas e trabalhas com contrato: o horário ajusta-se às aulas e podes faltar no dia de cada exame e no anterior, sem perder nada. Se não der para ajustar e trabalhas 20 horas por semana ou mais, tens dispensa para as aulas (3 a 6 horas por semana).",
+      "condicao": {
+        "todas": [
+          {
+            "igual": [
+              "situacao",
+              "estudante"
+            ]
+          },
+          {
+            "igual": [
+              "situacao",
+              "contaDeOutrem"
+            ]
+          },
+          {
+            "nao": {
+              "igual": [
+                "tipoDeContrato",
+                "semContrato"
+              ]
+            }
+          }
+        ]
+      },
+      "passos": [
+        "Entrega a quem te emprega o comprovativo de matrícula e o horário das aulas.",
+        "Na escola ou faculdade, entrega o comprovativo de que trabalhas.",
+        "Para manter o estatuto no ano seguinte, tens de ter aproveitamento escolar."
+      ],
+      "fontes": [
+        {
+          "titulo": "Código do Trabalho, art. 89.º a 96.º — Trabalhador-estudante",
+          "url": "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=1047&tabela=leis"
+        }
+      ],
+      "revistoEm": "2026-11-06",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
       "id": "servicosMinimos",
       "tema": "contratos",
       "titulo": "Conta de serviços mínimos bancários",
@@ -1673,12 +1796,10 @@
       "validaAte": "2026-12-31",
       "estado": "confirmada",
       "mostrarSe": {
-        "nao": {
-          "igual": [
-            "irs",
-            "nenhum"
-          ]
-        }
+        "igual": [
+          "irs",
+          "proprio"
+        ]
       }
     },
     {

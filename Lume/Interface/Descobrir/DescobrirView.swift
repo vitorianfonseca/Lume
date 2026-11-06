@@ -62,6 +62,10 @@ struct DescobrirView: View {
             atenderPedido()
             mostrarValor()
             abrirQuestionarioNaPrimeiraVez()
+            #if DEBUG
+            // Capturas de ecrã: `-pergunta situacao` abre o questionário nela.
+            if CommandLine.arguments.contains("-pergunta") { aResponder = true }
+            #endif
         }
         .fullScreenCover(isPresented: $aResponder) {
             if let pacote = estado.pacote {

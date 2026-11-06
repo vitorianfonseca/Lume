@@ -75,6 +75,27 @@ struct QuestionarioView: View {
         } else {
             atual = Questionario.seguinte(pacote, respostas)?.id
         }
+        #if DEBUG
+        // Capturas de ecrã: `-pergunta <id>` mostra essa pergunta, e
+        // `-respostas situacao=estudante,contaDeOutrem;irs=dependente`
+        // finge as respostas anteriores (sem as guardar).
+        let argumentos = CommandLine.arguments
+        if let i = argumentos.firstIndex(of: "-respostas"), i + 1 < argumentos.count {
+            for par in argumentos[i + 1].split(separator: ";") {
+                let partes = par.split(separator: "=", maxSplits: 1).map(String.init)
+                guard partes.count == 2, let pergunta = pacote.perguntas.first(where: { $0.id == partes[0] }) else { continue }
+                let valores = partes[1].split(separator: ",").map(String.init)
+                respostas[partes[0]] = switch pergunta.tipo {
+                case .multipla: .opcoes(valores)
+                case .simNao: .booleano(partes[1] == "sim")
+                default: .texto(partes[1])
+                }
+            }
+        }
+        if let i = argumentos.firstIndex(of: "-pergunta"), i + 1 < argumentos.count {
+            atual = argumentos[i + 1]
+        }
+        #endif
     }
 
     private func responder(_ pergunta: Pergunta, _ valor: ValorDeResposta) {
@@ -354,6 +375,8 @@ private struct EcraDePergunta: View {
         case .numero(let valor): numero = valor.formatted(.number.locale(FormatadorDeMoeda.localidade).grouping(.never))
         case .data(let valor): data = valor
         case .opcoes(let ids): escolhidas = Set(ids)
+        // A "situação" era de escolha única: a resposta antiga vem marcada.
+        case .texto(let id) where pergunta.tipo == .multipla: escolhidas = [id]
         default: break
         }
         if pergunta.tipo == .numero { focado = true }
