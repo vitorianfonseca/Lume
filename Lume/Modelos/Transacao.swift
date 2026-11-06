@@ -18,6 +18,8 @@ nonisolated enum OrigemTransacao: String, Codable, CaseIterable {
     case applePay
     /// Importada de um extrato do banco (CSV).
     case extrato
+    /// De um SMS ou email do banco, pela automação dos Atalhos.
+    case alerta
 }
 
 @Model

@@ -20241,6 +20241,126 @@
           }
         }
       }
+    },
+    "Alerta do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank alert"
+          }
+        }
+      }
+    },
+    "Registar alerta do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log bank alert"
+          }
+        }
+      }
+    },
+    "Lê um SMS ou email do banco e regista o movimento na Lume. Mensagens que não sejam movimentos são ignoradas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads a bank SMS or email and logs the transaction in Lume. Messages that aren't transactions are ignored."
+          }
+        }
+      }
+    },
+    "Texto do alerta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alert text"
+          }
+        }
+      }
+    },
+    "O Apple Pay só vê o que pagas com ele. O cartão físico, as compras online e o MB Way entram pelos alertas do banco, em baixo, ou pelo extrato." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay only sees what you pay with it. The physical card, online purchases and MB Way come in through bank alerts, below, or the statement."
+          }
+        }
+      }
+    },
+    "Na app do teu banco, liga os alertas de movimentos por **SMS** ou por **email**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your bank's app, turn on transaction alerts by **SMS** or **email**."
+          }
+        }
+      }
+    },
+    "Nos Atalhos, toca em **Automação**, em **+** e escolhe **Mensagem** (ou **Email**)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Shortcuts, tap **Automation**, then **+**, and choose **Message** (or **Email**)."
+          }
+        }
+      }
+    },
+    "Em **Remetente**, escolhe o do banco. Em **A mensagem contém**, escreve **EUR**. Escolhe **Executar imediatamente**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under **Sender**, pick your bank. Under **Message Contains**, type **EUR**. Choose **Run Immediately**."
+          }
+        }
+      }
+    },
+    "Toca em **Seguinte**, em **Criar novo atalho** e junta a ação **Registar alerta do banco** da Lume." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap **Next**, then **Create New Shortcut**, and add Lume's **Log bank alert** action."
+          }
+        }
+      }
+    },
+    "No campo **Texto do alerta**, escolhe a **Entrada do atalho**." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the **Alert text** field, choose **Shortcut Input**."
+          }
+        }
+      }
+    },
+    "Alertas do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank alerts"
+          }
+        }
+      }
+    },
+    "Para o cartão físico, as compras online e o MB Way. Os códigos e os avisos que não são movimentos ficam de fora." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the physical card, online purchases and MB Way. Codes and notices that aren't transactions are left out."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

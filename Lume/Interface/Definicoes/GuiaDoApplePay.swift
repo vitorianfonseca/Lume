@@ -27,7 +27,7 @@ struct GuiaDoApplePay: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(Self.passos.enumerated()), id: \.offset) { indice, texto in
                     if indice > 0 { Divider().overlay(Tema.separador).padding(.leading, 40) }
-                    passo(indice + 1, texto)
+                    PassoDoGuia(numero: indice + 1, texto: texto)
                 }
             }
             .padding(.horizontal, 16)
@@ -38,7 +38,7 @@ struct GuiaDoApplePay: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                NotaDeRodape("Só os pagamentos com Apple Pay entram sozinhos. O MB Way, o Multibanco, as transferências e o cartão físico vêm no extrato do banco.")
+                NotaDeRodape("O Apple Pay só vê o que pagas com ele. O cartão físico, as compras online e o MB Way entram pelos alertas do banco, em baixo, ou pelo extrato.")
                 if let aoImportarExtrato {
                     BotaoLume(titulo: String(localized: "Importar extrato do banco"), simbolo: "square.and.arrow.down", estilo: .secundario, acao: aoImportarExtrato)
                 }
@@ -71,8 +71,58 @@ struct GuiaDoApplePay: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cartaoCafe()
     }
+}
 
-    private func passo(_ numero: Int, _ texto: LocalizedStringKey) -> some View {
+/// O segundo caminho: os alertas que o banco manda por SMS ou email a cada
+/// movimento. Apanham o que o Apple Pay não vê, desde que o banco os envie.
+struct GuiaDosAlertas: View {
+    @Environment(\.openURL) private var abrirURL
+    @AppStorage(RegistarAlertaIntent.chaveDoPrimeiro) private var ativo = false
+
+    private static let passos: [LocalizedStringKey] = [
+        "Na app do teu banco, liga os alertas de movimentos por **SMS** ou por **email**.",
+        "Nos Atalhos, toca em **Automação**, em **+** e escolhe **Mensagem** (ou **Email**).",
+        "Em **Remetente**, escolhe o do banco. Em **A mensagem contém**, escreve **EUR**. Escolhe **Executar imediatamente**.",
+        "Toca em **Seguinte**, em **Criar novo atalho** e junta a ação **Registar alerta do banco** da Lume.",
+        "No campo **Texto do alerta**, escolhe a **Entrada do atalho**.",
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                TituloDeSeccao(titulo: "Alertas do banco")
+                Spacer()
+                Text(ativo ? String(localized: "Ativo") : String(localized: "Por configurar"))
+                    .font(Tema.fonte(13, .medium))
+                    .foregroundStyle(ativo ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
+            }
+            Text("Para o cartão físico, as compras online e o MB Way. Os códigos e os avisos que não são movimentos ficam de fora.")
+                .font(Tema.fonte(13))
+                .foregroundStyle(Tema.tintaSuave)
+                .fixedSize(horizontal: false, vertical: true)
+
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(Self.passos.enumerated()), id: \.offset) { indice, texto in
+                    if indice > 0 { Divider().overlay(Tema.separador).padding(.leading, 40) }
+                    PassoDoGuia(numero: indice + 1, texto: texto)
+                }
+            }
+            .padding(.horizontal, 16)
+            .cartao()
+
+            BotaoLume(titulo: String(localized: "Abrir a app Atalhos"), simbolo: "arrow.up.right.square", estilo: .secundario) {
+                if let endereco = URL(string: "shortcuts://") { abrirURL(endereco) }
+            }
+        }
+    }
+}
+
+/// Um passo numerado dos guias de configuração.
+private struct PassoDoGuia: View {
+    let numero: Int
+    let texto: LocalizedStringKey
+
+    var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text("\(numero)")
                 .font(Tema.fonte(13, .bold))
@@ -100,6 +150,7 @@ struct GuiaDoApplePayFolha: View {
             VStack(alignment: .leading, spacing: Tema.Espaco.entreSeccoes) {
                 CabecalhoDeEcra(legenda: "Apple Pay", titulo: "Registo automático", aoVoltar: { dismiss() }, simboloDeVoltar: "xmark")
                 GuiaDoApplePay { importarExtrato = true }
+                GuiaDosAlertas()
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, Tema.topoDaFolha)

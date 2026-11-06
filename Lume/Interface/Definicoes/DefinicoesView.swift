@@ -59,6 +59,7 @@ struct DefinicoesView: View {
     @AppStorage("bloqueioAtivo") private var bloqueioAtivo = false
     @AppStorage(NotificadorDoDia.chaveDaPreferencia) private var avisoDiario = true
     @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
+    @AppStorage(RegistarAlertaIntent.chaveDoPrimeiro) private var recebeuAlertaDoBanco = false
 
     static let nomePorOmissao = "O teu nome"
 
@@ -160,7 +161,7 @@ struct DefinicoesView: View {
                             BotaoDeAcaoView()
                         }
                         separadorDeLinha
-                        linhaDeNavegacao("Registo automático", icone: "IconePerfil-registoAutomatico", valor: recebeuPagamentoApplePay ? String(localized: "Ativo") : String(localized: "Por configurar")) {
+                        linhaDeNavegacao("Registo automático", icone: "IconePerfil-registoAutomatico", valor: recebeuPagamentoApplePay || recebeuAlertaDoBanco ? String(localized: "Ativo") : String(localized: "Por configurar")) {
                             RegistoAutomaticoView()
                         }
                     }
@@ -1258,6 +1259,7 @@ private struct RegistoAutomaticoView: View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Registo automático") {
             GuiaDoApplePay { importarExtrato = true }
                 .sheet(isPresented: $importarExtrato) { ImportarExtratoView() }
+            GuiaDosAlertas()
 
             if !cartoes.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {

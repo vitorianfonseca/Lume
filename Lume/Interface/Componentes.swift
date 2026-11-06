@@ -608,6 +608,7 @@ extension OrigemTransacao {
         case .talao: String(localized: "Talão")
         case .applePay: "Apple Pay"
         case .extrato: String(localized: "Extrato")
+        case .alerta: String(localized: "Alerta do banco")
         }
     }
 }

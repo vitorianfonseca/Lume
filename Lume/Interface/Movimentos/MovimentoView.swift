@@ -155,6 +155,7 @@ struct MovimentoView: View {
         case .manual: "hand.tap"
         case .applePay: "wallet.pass.fill"
         case .extrato: "doc.text"
+        case .alerta: "bell"
         }
     }
 

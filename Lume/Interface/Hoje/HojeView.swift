@@ -15,6 +15,7 @@ struct HojeView: View {
     @AppStorage(NotificadorDoDia.chaveDaPreferencia) private var avisoDiario = true
     @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
     @AppStorage("dispensouGuiaDoApplePay") private var dispensouGuiaDoApplePay = false
+    @AppStorage(RegistarAlertaIntent.chaveDoPrimeiro) private var recebeuAlertaDoBanco = false
     @State private var abrirGuiaDoApplePay = false
     @Environment(\.scenePhase) private var fase
 
@@ -464,7 +465,7 @@ struct HojeView: View {
     /// é o que mais poupa trabalho, por isso merece um lugar no Resumo.
     @ViewBuilder
     private var registoSemEscrever: some View {
-        if temRegisto, !recebeuPagamentoApplePay, !dispensouGuiaDoApplePay {
+        if temRegisto, !recebeuPagamentoApplePay, !recebeuAlertaDoBanco, !dispensouGuiaDoApplePay {
             Button { abrirGuiaDoApplePay = true } label: {
                 HStack(spacing: 14) {
                     Image("Ilustracao3D-carteira")
