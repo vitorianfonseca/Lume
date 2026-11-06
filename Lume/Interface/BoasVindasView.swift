@@ -51,48 +51,38 @@ struct BoasVindasView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // No fim, o voltar fica no topo (o conteúdo está centrado).
-            if passo == .pronto {
-                HStack {
-                    BotaoRedondo(simbolo: "chevron.left", rotulo: "Voltar", acao: voltar)
-                    Spacer()
-                }
+            // O topo não se mexe entre passos: só o título troca, em
+            // esbatido, e as barras de progresso enchem-se. Assim a
+            // mudança de passo lê-se como uma página, não como um ecrã
+            // inteiro a voar.
+            barraDoTopo
                 .padding(.horizontal, Tema.margemDoEcra)
                 .padding(.top, 4)
-            }
 
-            GeometryReader { geometria in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        if passo != .boasVindas && passo != .pronto {
-                            cabecalho
-                        }
-                        conteudo
-                    }
+            if indiceDoPasso != nil {
+                tituloDoPasso
                     .padding(.horizontal, Tema.margemDoEcra)
-                    .padding(.top, 4)
-                    .padding(.bottom, 24)
-                    // Os ecrãs de marca ficam centrados na vertical;
-                    // os formulários começam em cima, junto ao cabeçalho.
-                    .frame(
-                        maxWidth: .infinity,
-                        minHeight: geometria.size.height,
-                        alignment: ecraDeMarca ? .center : .top
-                    )
-                    .id(passo)
-                    .transition(.asymmetric(
-                        insertion: .move(edge: aAvancar ? .trailing : .leading).combined(with: .opacity),
-                        removal: .opacity
-                    ))
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollDismissesKeyboard(.interactively)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
+                    .transition(Self.emSequencia())
             }
 
-            rodape
-                .padding(.horizontal, Tema.margemDoEcra)
-                .padding(.top, 8)
-                .padding(.bottom, 8)
+            ZStack {
+                pagina
+                    .id(passo)
+                    .transition(transicaoDaPagina)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+
+            ZStack {
+                rodape
+                    .id(passo)
+                    .transition(Self.emSequencia())
+            }
+            .padding(.horizontal, Tema.margemDoEcra)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
         }
         .background(Tema.fundo)
         #if DEBUG
@@ -102,6 +92,18 @@ struct BoasVindasView: View {
             if let i = argumentos.firstIndex(of: "-passoDeBoasVindas"), argumentos.indices.contains(i + 1),
                let destino = Passo(rawValue: argumentos[i + 1]) {
                 passo = destino
+            }
+            // Gravações: `-demoDeBoasVindas` avança sozinho, para ver as
+            // mudanças de passo sem tocar.
+            if argumentos.contains("-demoDeBoasVindas") {
+                Task {
+                    for destino in [Passo.ritmo, .mes, .contasFixas, .notificacoes, .pronto] {
+                        try? await Task.sleep(for: .seconds(1.5))
+                        ir(para: destino)
+                    }
+                    try? await Task.sleep(for: .seconds(1.5))
+                    voltar()
+                }
             }
         }
         #endif
@@ -125,7 +127,8 @@ struct BoasVindasView: View {
 
     private func ir(para destino: Passo) {
         aAvancar = true
-        withAnimation(.snappy(duration: 0.3)) {
+        esconderTeclado()
+        withAnimation(Self.mudancaDePasso) {
             historico.append(passo)
             passo = destino
         }
@@ -133,7 +136,8 @@ struct BoasVindasView: View {
 
     private func voltar() {
         aAvancar = false
-        withAnimation(.snappy(duration: 0.3)) {
+        esconderTeclado()
+        withAnimation(Self.mudancaDePasso) {
             passo = historico.popLast() ?? .boasVindas
         }
     }
@@ -157,9 +161,57 @@ struct BoasVindasView: View {
         return nomeDePerfil == "O teu nome" ? String(localized: "estás em casa") : nomeDePerfil
     }
 
-    private var cabecalho: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            CabecalhoDeEcra(legenda: legendaDoPasso.0, titulo: legendaDoPasso.1, aoVoltar: voltar) {
+    /// Curta e sem ressalto. A página que sai e a que entra nunca se
+    /// sobrepõem: a antiga apaga-se depressa e só depois a nova entra,
+    /// num deslize pequeno — dois textos a cruzar-se lêem-se como lixo.
+    private static let mudancaDePasso = Animation.smooth(duration: 0.3)
+
+    /// A troca em sequência, para a página, o título e o rodapé.
+    private static func emSequencia(_ entrada: AnyTransition = .opacity) -> AnyTransition {
+        .asymmetric(
+            insertion: entrada.animation(.smooth(duration: 0.3).delay(0.12)),
+            removal: .opacity.animation(.easeOut(duration: 0.12))
+        )
+    }
+
+    private var transicaoDaPagina: AnyTransition {
+        Self.emSequencia(.offset(x: aAvancar ? 24 : -24).combined(with: .opacity))
+    }
+
+    /// Cada passo numa página própria, com o seu scroll (volta sempre ao
+    /// topo ao mudar de passo).
+    private var pagina: some View {
+        GeometryReader { geometria in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    conteudo
+                }
+                .padding(.horizontal, Tema.margemDoEcra)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
+                // Os ecrãs de marca ficam centrados na vertical;
+                // os formulários começam em cima, junto ao cabeçalho.
+                .frame(
+                    maxWidth: .infinity,
+                    minHeight: geometria.size.height,
+                    alignment: ecraDeMarca ? .center : .top
+                )
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+        }
+    }
+
+    /// Voltar à esquerda (a partir do segundo ecrã) e "Saltar" à direita
+    /// nos passos de configuração.
+    private var barraDoTopo: some View {
+        HStack {
+            if passo != .boasVindas {
+                BotaoRedondo(simbolo: "chevron.left", rotulo: "Voltar", acao: voltar)
+                    .transition(.opacity)
+            }
+            Spacer()
+            if indiceDoPasso != nil {
                 // Para quem prefere descobrir sozinho: entra já, com o que
                 // tiver escrito até aqui.
                 Button("Saltar") { concluir() }
@@ -167,7 +219,28 @@ struct BoasVindasView: View {
                     .foregroundStyle(Tema.tintaSuave)
                     .frame(minHeight: 44)
                     .accessibilityHint(Text("Entra na app sem acabar a configuração"))
+                    .transition(.opacity)
             }
+        }
+        .frame(minHeight: 44)
+    }
+
+    private var tituloDoPasso: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ZStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Legenda(legendaDoPasso.0)
+                    Text(legendaDoPasso.1)
+                        .font(Tema.fonte(28, .bold))
+                        .tracking(-0.4)
+                        .foregroundStyle(Tema.tinta)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .id(passo)
+                .transition(Self.emSequencia())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
             if let indice = indiceDoPasso {
                 // As barrinhas de progresso dos passos.
                 HStack(spacing: 6) {
@@ -185,6 +258,10 @@ struct BoasVindasView: View {
                 .accessibilityHidden(true)
             }
         }
+    }
+
+    private func esconderTeclado() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     private var indiceDoPasso: Int? {
