@@ -5,22 +5,6 @@ import SwiftUI
 // deduções) — nada de mosaicos bege com um símbolo solto.
 
 extension TemaDoDescobrir {
-    /// O símbolo do ícone dourado. Casa, trabalho e poupar têm render próprio.
-    var simboloDourado: String {
-        switch self {
-        case .apoios: "hand.raised.fill"
-        case .recupera: "arrow.uturn.backward"
-        case .irs: "doc.text.fill"
-        case .trabalho: "briefcase.fill"
-        case .casa: "house.fill"
-        case .poupar: "banknote.fill"
-        case .momentos: "sparkles"
-        case .contratos: "signature"
-        case .protecao: "shield.fill"
-        case .explica: "text.viewfinder"
-        }
-    }
-
     /// A frase por baixo do título, na grelha de temas.
     var subtitulo: String {
         switch self {
@@ -38,34 +22,20 @@ extension TemaDoDescobrir {
     }
 }
 
-/// O ícone dourado de um tema.
+/// O ícone de um tema: um render próprio por tema (`IconeDescobrir-<tema>`),
+/// no mesmo estilo dos ícones das categorias e do Perfil.
 struct IconeDeTema: View {
     let tema: TemaDoDescobrir
     var lado: CGFloat = 44
 
-    /// Casa, trabalho e poupar têm render próprio do Descobrir, no mesmo
-    /// mosaico dourado com símbolo marfim dos outros temas.
-    private var render: String? {
-        switch tema {
-        case .casa: "IconeDescobrir-casa"
-        case .trabalho: "IconeDescobrir-trabalho"
-        case .poupar: "IconeDescobrir-poupar"
-        default: nil
-        }
-    }
-
     var body: some View {
-        if let render {
-            Image(render)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: lado, height: lado)
-                .shadow(color: Tema.sombraDoOuro.opacity(0.15), radius: 2, y: 1)
-                .accessibilityHidden(true)
-        } else {
-            IconeDourado(simbolo: tema.simboloDourado, lado: lado)
-        }
+        Image("IconeDescobrir-\(tema.rawValue)")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: lado, height: lado)
+            .shadow(color: Tema.sombraDoOuro.opacity(0.15), radius: 2, y: 1)
+            .accessibilityHidden(true)
     }
 }
 
