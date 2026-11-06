@@ -26,6 +26,14 @@ struct MovimentosView: View {
     /// Conta as eliminações e as edições guardadas, para a vibração.
     @State private var eliminados = 0
     @State private var guardados = 0
+    @State private var importarExtrato = false
+    /// "Mudar categoria" na notificação de um pagamento: o movimento a
+    /// abrir para editar, posto pela RaizView.
+    @Binding var movimentoPedido: UUID?
+
+    init(movimentoPedido: Binding<UUID?> = .constant(nil)) {
+        _movimentoPedido = movimentoPedido
+    }
     @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
 
     /// Sem filtro nem pesquisa: só então o resumo do mês faz sentido.
@@ -92,8 +100,13 @@ struct MovimentosView: View {
         // hairlines, cabeçalhos de dia discretos, swipe para apagar.
         List {
             Section {
-                CabecalhoDeEcra(legenda: legendaDoMes, titulo: "Movimentos")
-                    .padding(.top, 4)
+                CabecalhoDeEcra(legenda: legendaDoMes, titulo: "Movimentos") {
+                    BotaoRedondo(simbolo: "square.and.arrow.down", rotulo: String(localized: "Importar extrato do banco")) {
+                        importarExtrato = true
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .padding(.top, 4)
                 campoDePesquisa
                 filtros
                 if let categoriaFiltrada {
@@ -209,6 +222,23 @@ struct MovimentosView: View {
         .animation(Tema.Movimento.ou(Tema.Movimento.rapido, reduzir: reduzirMovimento), value: categoriaFiltrada)
         .sensoryFeedback(.impact(weight: .medium), trigger: eliminados)
         .sensoryFeedback(.success, trigger: guardados)
+        .sheet(isPresented: $importarExtrato) {
+            ImportarExtratoView()
+        }
+        .task(id: movimentoPedido) {
+            guard let id = movimentoPedido else { return }
+            // Acabado de chegar pelo Atalho, pode demorar um instante a
+            // aparecer na lista. Só no fim se limpa o pedido: limpá-lo
+            // antes recomeçava (e cancelava) esta tarefa.
+            for _ in 0..<6 {
+                if let transacao = transacoes.first(where: { $0.id == id }) {
+                    transacaoEmEdicao = transacao
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            movimentoPedido = nil
+        }
         .sheet(item: $transacaoAberta) { transacao in
             MovimentoView(
                 transacao: transacao,

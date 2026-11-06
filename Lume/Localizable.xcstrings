@@ -24,96 +24,6 @@
         }
       }
     },
-    "%@ aos %lld anos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ by age %lld"
-          }
-        }
-      }
-    },
-    "%@ e %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ and %@"
-          }
-        }
-      }
-    },
-    "%@ em %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ in %@"
-          }
-        }
-      }
-    },
-    "A poupança sai primeiro, para não ficar para o fim do mês. Escolhe uma opção ou acerta na régua, até 30%." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Savings come out first, so they aren't left for the end of the month. Pick an option or fine-tune on the slider, up to 30%."
-          }
-        }
-      }
-    },
-    "A tua parte da renda ou prestação" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your share of the rent or mortgage"
-          }
-        }
-      }
-    },
-    "Ainda não tenho gastos teus deste mês para analisar. Regista o que gastas uns dias e eu mostro onde podes cortar. Se quiseres, diz-me quanto recebes e eu faço as contas contigo." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I don't have any of your spending this month to look at yet. Log what you spend for a few days and I'll show you where to cut back. If you like, tell me how much you get and I'll do the math with you."
-          }
-        }
-      }
-    },
-    "Ainda não tens IRS para entregar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You don't have a tax return to file yet"
-          }
-        }
-      }
-    },
-    "Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, conversas com a Lumi, respostas dos questionários e definições dos meses. Não há volta a dar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletes transactions, bills, categories, accounts, goals, debts, chats with Lumi, questionnaire answers and monthly settings. This can't be undone."
-          }
-        }
-      }
-    },
-    "As tuas despesas de saúde e educação contam para o IRS deles. Pede sempre fatura com o teu NIF — é dinheiro que volta para casa." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your health and education expenses count toward their tax return. Always ask for an invoice with your tax number — it's money that comes back home."
-          }
-        }
-      }
-    },
     "“café 1,20”" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -121,236 +31,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“coffee 1.20”"
-          }
-        }
-      }
-    },
-    "Cerca de 2% ao ano" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About 2% a year"
-          }
-        }
-      }
-    },
-    "Cerca de 5% ao ano, com risco: pode valer menos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About 5% a year, with risk: it can be worth less"
-          }
-        }
-      }
-    },
-    "Com uma idade" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By an age"
-          }
-        }
-      }
-    },
-    "Combustível, carregamentos, passe, portagens. Deixa 0 se não sabes." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuel, charging, transit pass, tolls. Leave 0 if you're not sure."
-          }
-        }
-      }
-    },
-    "Combustível, carregamentos, passe, portagens. Se carregas em casa e não pagas mais nada, deixa 0." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuel, charging, transit pass, tolls. If you charge at home and pay nothing else, leave 0."
-          }
-        }
-      }
-    },
-    "Como abro a Lumi?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How do I open Lumi?"
-          }
-        }
-      }
-    },
-    "Conta à ordem ou mealheiro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current account or piggy bank"
-          }
-        }
-      }
-    },
-    "Contas da casa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Household bills"
-          }
-        }
-      }
-    },
-    "Criar objetivo com este plano" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create a goal with this plan"
-          }
-        }
-      }
-    },
-    "Daqui a %lld anos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %lld years"
-          }
-        }
-      }
-    },
-    "Daqui a 1 ano" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In 1 year"
-          }
-        }
-      }
-    },
-    "Daqui a uns anos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In a few years"
-          }
-        }
-      }
-    },
-    "Depósito a prazo ou Certificados" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Term deposit or savings certificates"
-          }
-        }
-      }
-    },
-    "Dia a dia" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day to day"
-          }
-        }
-      }
-    },
-    "Divido com alguém" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I split them with someone"
-          }
-        }
-      }
-    },
-    "Do teu bolso: %@ · Juros: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From your pocket: %@ · Interest: %@"
-          }
-        }
-      }
-    },
-    "E o que pagas tu todos os meses?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "And what do you pay every month?"
-          }
-        }
-      }
-    },
-    "Elétrico, carrego em casa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Electric, I charge at home"
-          }
-        }
-      }
-    },
-    "Elétrico, carrego fora" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Electric, I charge elsewhere"
-          }
-        }
-      }
-    },
-    "Em qualquer ecrã, puxa para baixo a partir do topo, mais do que o normal. Sentes um toque quando começas e outro quando podes largar. Com o VoiceOver, usa a ação \"Falar com a Lumi\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On any screen, pull down from the top, further than usual. You'll feel a tap when you start and another when you can let go. With VoiceOver, use the \"Talk to Lumi\" action."
-          }
-        }
-      }
-    },
-    "Entras no IRS dos teus pais" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You're on your parents' tax return"
-          }
-        }
-      }
-    },
-    "Escreve quanto queres ter e quando." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter how much you want and when."
-          }
-        }
-      }
-    },
-    "Gasolina ou gasóleo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Petrol or diesel"
           }
         }
       }
@@ -375,282 +55,12 @@
         }
       }
     },
-    "Híbrido" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hybrid"
-          }
-        }
-      }
-    },
-    "Ideal até hoje" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ideal so far"
-          }
-        }
-      }
-    },
-    "Investido a longo prazo" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invested for the long term"
-          }
-        }
-      }
-    },
-    "Já tenho" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I already have"
-          }
-        }
-      }
-    },
-    "Já tens o suficiente. Não precisas de pôr mais nada de parte." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You already have enough. No need to set anything else aside."
-          }
-        }
-      }
-    },
-    "Larga para falar com a Lumi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let go to talk to Lumi"
-          }
-        }
-      }
-    },
-    "Não encontrei onde cortar este mês: os limites estão a ser cumpridos e não vejo subscrições a mais." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I couldn't find anything to cut this month: you're within your limits and I don't see any extra subscriptions."
-          }
-        }
-      }
-    },
-    "Onde fica o dinheiro" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where the money sits"
-          }
-        }
-      }
-    },
-    "Os meus pais ou outra pessoa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My parents or someone else"
-          }
-        }
-      }
-    },
-    "Para escolher pela idade, diz a tua data de nascimento no questionário do Descobrir." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To choose by age, add your date of birth in the Discover questionnaire."
-          }
-        }
-      }
-    },
-    "Percentagem a poupar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Percentage to save"
-          }
-        }
-      }
-    },
-    "por mês, durante %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a month, for %@"
-          }
-        }
-      }
-    },
-    "Precisas de pôr de parte" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You need to set aside"
-          }
-        }
-      }
-    },
-    "Puxa para falar com a Lumi" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pull to talk to Lumi"
-          }
-        }
-      }
-    },
-    "Quando" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When"
-          }
-        }
-      }
-    },
-    "Quando começares a trabalhar, a Lume ajuda-te com a primeira declaração. Até lá, não há nada a fazer aqui." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When you start working, Lume will help with your first return. Until then, there's nothing to do here."
-          }
-        }
-      }
-    },
-    "Quando tiver %lld anos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When I'm %lld"
-          }
-        }
-      }
-    },
-    "Quanto gastas por mês a deslocar-te?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How much do you spend a month getting around?"
-          }
-        }
-      }
-    },
-    "Quanto preciso de poupar?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How much do I need to save?"
-          }
-        }
-      }
-    },
-    "Que carro?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What kind of car?"
-          }
-        }
-      }
-    },
-    "Quem paga as contas da casa? Renda, luz, água, internet." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Who pays the household bills? Rent, electricity, water, internet."
-          }
-        }
-      }
-    },
-    "Quero ter" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I want to have"
-          }
-        }
-      }
-    },
     "“Recebi 1450 de salário”" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Got 1450 in salary”"
-          }
-        }
-      }
-    },
-    "São %lld%% do que recebes por mês." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That's %lld%% of what you get each month."
-          }
-        }
-      }
-    },
-    "São %lld%% do que recebes por mês: é muito. Experimenta mais tempo ou um valor mais baixo." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That's %lld%% of what you get each month: it's a lot. Try a longer time or a lower amount."
-          }
-        }
-      }
-    },
-    "Sem juros" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No interest"
-          }
-        }
-      }
-    },
-    "Simulador" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulator"
-          }
-        }
-      }
-    },
-    "Sou eu" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Me"
           }
         }
       }
@@ -978,6 +388,16 @@
         }
       }
     },
+    "%@ aos %lld anos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ by age %lld"
+          }
+        }
+      }
+    },
     "%@ de %@" : {
       "localizations" : {
         "en" : {
@@ -998,6 +418,16 @@
         }
       }
     },
+    "%@ e %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and %@"
+          }
+        }
+      }
+    },
     "%@ é onde mais cresces: +%@." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1005,6 +435,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ is where you’re growing most: +%@."
+          }
+        }
+      }
+    },
+    "%@ em %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in %@"
           }
         }
       }
@@ -1221,6 +661,7 @@
       }
     },
     "%@. %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1237,6 +678,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@. %@ %@"
+          }
+        }
+      }
+    },
+    "%@. %@. %@ %@." : {
+      "localizations" : {
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@. %3$@ %4$@."
           }
         }
       }
@@ -1651,22 +1102,12 @@
         }
       }
     },
-    "Um carro a gasolina e um elétrico carregado em casa pesam no mês de formas muito diferentes." : {
+    "+%@ que não gastaste" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A petrol car and an electric one charged at home weigh on your month very differently."
-          }
-        }
-      }
-    },
-    "Uma simulação simples: os juros não são garantidos e não contam com impostos nem com a inflação." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A simple simulation: interest isn't guaranteed and it doesn't account for taxes or inflation."
+            "value" : "+%@ you didn't spend"
           }
         }
       }
@@ -1720,6 +1161,9 @@
           }
         }
       }
+    },
+    "0%" : {
+
     },
     "0% do recebido" : {
       "localizations" : {
@@ -1978,6 +1422,9 @@
           }
         }
       }
+    },
+    "30%" : {
+
     },
     "A abrir" : {
       "extractionState" : "stale",
@@ -2569,11 +2016,22 @@
       }
     },
     "A poupança sai primeiro, para não ficar para o fim do mês." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Savings come out first, so they’re not left for the end of the month."
+          }
+        }
+      }
+    },
+    "A poupança sai primeiro, para não ficar para o fim do mês. Escolhe uma opção ou acerta na régua, até 30%." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Savings come out first, so they aren't left for the end of the month. Pick an option or fine-tune on the slider, up to 30%."
           }
         }
       }
@@ -2684,6 +2142,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Made for you"
+          }
+        }
+      }
+    },
+    "A tua parte da renda ou prestação" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your share of the rent or mortgage"
           }
         }
       }
@@ -3223,6 +2691,16 @@
         }
       }
     },
+    "Ainda não tenho gastos teus deste mês para analisar. Regista o que gastas uns dias e eu mostro onde podes cortar. Se quiseres, diz-me quanto recebes e eu faço as contas contigo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don't have any of your spending this month to look at yet. Log what you spend for a few days and I'll show you where to cut back. If you like, tell me how much you get and I'll do the math with you."
+          }
+        }
+      }
+    },
     "Ainda não tens contas fixas" : {
       "localizations" : {
         "en" : {
@@ -3260,6 +2738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You don’t have any documents saved yet. Scan invoices, contracts and policies in the document vault and I’ll find them when you need them."
+          }
+        }
+      }
+    },
+    "Ainda não tens IRS para entregar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have a tax return to file yet"
           }
         }
       }
@@ -3500,7 +2988,18 @@
         }
       }
     },
+    "Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, conversas com a Lumi, respostas dos questionários e definições dos meses. Não há volta a dar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes transactions, bills, categories, accounts, goals, debts, chats with Lumi, questionnaire answers and monthly settings. This can't be undone."
+          }
+        }
+      }
+    },
     "Apaga movimentos, contas fixas, categorias, contas, objetivos, dívidas, respostas do Descobrir e definições dos meses. Não há volta a dar." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3863,6 +3362,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your answers never leave your iPhone."
+          }
+        }
+      }
+    },
+    "As tuas despesas de saúde e educação contam para o IRS deles. Pede sempre fatura com o teu NIF — é dinheiro que volta para casa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your health and education expenses count toward their tax return. Always ask for an invoice with your tax number — it's money that comes back home."
           }
         }
       }
@@ -4602,6 +4111,7 @@
       }
     },
     "Carro, passe e animais pesam no mês de formas diferentes." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4760,6 +4270,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Categories with limits"
+          }
+        }
+      }
+    },
+    "Cerca de 2% ao ano" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About 2% a year"
+          }
+        }
+      }
+    },
+    "Cerca de 5% ao ano, com risco: pode valer menos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About 5% a year, with risk: it can be worth less"
           }
         }
       }
@@ -5121,6 +4651,36 @@
         }
       }
     },
+    "Com uma idade" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By an age"
+          }
+        }
+      }
+    },
+    "Combustível, carregamentos, passe, portagens. Deixa 0 se não sabes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuel, charging, transit pass, tolls. Leave 0 if you're not sure."
+          }
+        }
+      }
+    },
+    "Combustível, carregamentos, passe, portagens. Se carregas em casa e não pagas mais nada, deixa 0." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuel, charging, transit pass, tolls. If you charge at home and pay nothing else, leave 0."
+          }
+        }
+      }
+    },
     "Começa com o que já sabes." : {
       "localizations" : {
         "en" : {
@@ -5199,6 +4759,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Merchant"
+          }
+        }
+      }
+    },
+    "Como abro a Lumi?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How do I open Lumi?"
           }
         }
       }
@@ -5601,6 +5171,16 @@
         }
       }
     },
+    "Conta à ordem ou mealheiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current account or piggy bank"
+          }
+        }
+      }
+    },
     "conta como %@" : {
       "localizations" : {
         "en" : {
@@ -5720,6 +5300,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accounts"
+          }
+        }
+      }
+    },
+    "Contas da casa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Household bills"
           }
         }
       }
@@ -6119,6 +5709,17 @@
         }
       }
     },
+    "Criar objetivo com este plano" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a goal with this plan"
+          }
+        }
+      }
+    },
     "Criar um fundo de emergência" : {
       "localizations" : {
         "en" : {
@@ -6180,6 +5781,16 @@
         }
       }
     },
+    "Daqui a %lld anos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %lld years"
+          }
+        }
+      }
+    },
     "Daqui a %lld dias" : {
       "localizations" : {
         "en" : {
@@ -6190,12 +5801,32 @@
         }
       }
     },
+    "Daqui a 1 ano" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 1 year"
+          }
+        }
+      }
+    },
     "Daqui a uma semana: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In a week: %@"
+          }
+        }
+      }
+    },
+    "Daqui a uns anos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a few years"
           }
         }
       }
@@ -6451,6 +6082,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "After this expense"
+          }
+        }
+      }
+    },
+    "Depósito a prazo ou Certificados" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Term deposit or savings certificates"
           }
         }
       }
@@ -6740,6 +6381,16 @@
         }
       }
     },
+    "Dia a dia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day to day"
+          }
+        }
+      }
+    },
     "DIA DO MÊS" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6997,6 +6648,16 @@
         }
       }
     },
+    "Divido com alguém" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I split them with someone"
+          }
+        }
+      }
+    },
     "Divisão do recebido" : {
       "localizations" : {
         "en" : {
@@ -7064,6 +6725,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "of questionnaire answered"
+          }
+        }
+      }
+    },
+    "Do teu bolso: %@ · Juros: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your pocket: %@ · Interest: %@"
           }
         }
       }
@@ -7215,6 +6886,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It’s my new amount"
+          }
+        }
+      }
+    },
+    "E o que pagas tu todos os meses?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And what do you pay every month?"
           }
         }
       }
@@ -7382,6 +7063,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Education"
+          }
+        }
+      }
+    },
+    "Elétrico, carrego em casa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric, I charge at home"
+          }
+        }
+      }
+    },
+    "Elétrico, carrego fora" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric, I charge elsewhere"
           }
         }
       }
@@ -7598,6 +7299,16 @@
         }
       }
     },
+    "Em qualquer ecrã, puxa para baixo a partir do topo, mais do que o normal. Sentes um toque quando começas e outro quando podes largar. Com o VoiceOver, usa a ação \"Falar com a Lumi\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On any screen, pull down from the top, further than usual. You'll feel a tap when you start and another when you can let go. With VoiceOver, use the \"Talk to Lumi\" action."
+          }
+        }
+      }
+    },
     "Em simples" : {
       "localizations" : {
         "en" : {
@@ -7720,6 +7431,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ came in. Here’s how I’d split it, on top of what you’d already planned. Nothing changes until you tap Apply."
+          }
+        }
+      }
+    },
+    "Entras no IRS dos teus pais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're on your parents' tax return"
           }
         }
       }
@@ -7917,6 +7638,16 @@
         }
       }
     },
+    "Escreve quanto queres ter e quando." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter how much you want and when."
+          }
+        }
+      }
+    },
     "Escreve, fala ou fotografa um talão." : {
       "localizations" : {
         "en" : {
@@ -8093,6 +7824,7 @@
       }
     },
     "Estás %@ por dia acima do orçamento do mês." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -9399,6 +9131,16 @@
         }
       }
     },
+    "Gasolina ou gasóleo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petrol or diesel"
+          }
+        }
+      }
+    },
     "Gastaste %@ · ideal até hoje %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9807,6 +9549,16 @@
         }
       }
     },
+    "Híbrido" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hybrid"
+          }
+        }
+      }
+    },
     "Histórico" : {
       "localizations" : {
         "en" : {
@@ -9849,12 +9601,32 @@
         }
       }
     },
+    "Hoje passaste %@ do previsto." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today you're %@ over the plan."
+          }
+        }
+      }
+    },
     "Hoje podes gastar %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can spend %@ today"
+          }
+        }
+      }
+    },
+    "Hoje podes gastar %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can spend %@ today."
           }
         }
       }
@@ -9946,6 +9718,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ideal so far"
+          }
+        }
+      }
+    },
+    "Ideal até hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideal so far"
           }
         }
       }
@@ -10167,6 +9949,16 @@
         }
       }
     },
+    "Investido a longo prazo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invested for the long term"
+          }
+        }
+      }
+    },
     "iPhone 15 Pro e seguintes. Sem Botão de Ação, diz \"Ei Siri, registar por voz no Lume\"." : {
       "localizations" : {
         "en" : {
@@ -10311,6 +10103,16 @@
         }
       }
     },
+    "Já tenho" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I already have"
+          }
+        }
+      }
+    },
     "Já tenho conta" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10329,6 +10131,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Already saved"
+          }
+        }
+      }
+    },
+    "Já tens o suficiente. Não precisas de pôr mais nada de parte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have enough. No need to set anything else aside."
           }
         }
       }
@@ -10402,6 +10214,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save for a goal"
+          }
+        }
+      }
+    },
+    "Larga para falar com a Lumi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let go to talk to Lumi"
           }
         }
       }
@@ -10839,6 +10661,7 @@
       }
     },
     "Lumi, a tua assistente" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11782,11 +11605,22 @@
       }
     },
     "Não encontrei onde cortar este mês: está tudo dentro do previsto. Bom trabalho." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "I didn’t find anything to cut this month: everything is on track. Nice work."
+          }
+        }
+      }
+    },
+    "Não encontrei onde cortar este mês: os limites estão a ser cumpridos e não vejo subscrições a mais." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I couldn't find anything to cut this month: you're within your limits and I don't see any extra subscriptions."
           }
         }
       }
@@ -13251,6 +13085,17 @@
         }
       }
     },
+    "Onde fica o dinheiro" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the money sits"
+          }
+        }
+      }
+    },
     "Onde ficam os meus dados?" : {
       "localizations" : {
         "en" : {
@@ -13559,6 +13404,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My documents"
+          }
+        }
+      }
+    },
+    "Os meus pais ou outra pessoa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My parents or someone else"
           }
         }
       }
@@ -13985,6 +13840,16 @@
         }
       }
     },
+    "Para escolher pela idade, diz a tua data de nascimento no questionário do Descobrir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To choose by age, add your date of birth in the Discover questionnaire."
+          }
+        }
+      }
+    },
     "Para nunca perderes o prazo de acionar uma garantia." : {
       "localizations" : {
         "en" : {
@@ -14208,6 +14073,26 @@
         }
       }
     },
+    "Passaste o de hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over today's amount"
+          }
+        }
+      }
+    },
+    "PASSASTE O DE HOJE" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OVER TODAY'S AMOUNT"
+          }
+        }
+      }
+    },
     "Passava o limite de %@ em %@." : {
       "localizations" : {
         "en" : {
@@ -14378,6 +14263,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Got it: %@, %@"
+          }
+        }
+      }
+    },
+    "Percentagem a poupar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percentage to save"
           }
         }
       }
@@ -14665,6 +14560,7 @@
       }
     },
     "Podes gastar %@ por dia." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14674,7 +14570,28 @@
         }
       }
     },
+    "Podes gastar hoje" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can spend today"
+          }
+        }
+      }
+    },
+    "PODES GASTAR HOJE" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOU CAN SPEND TODAY"
+          }
+        }
+      }
+    },
     "Podes gastar por dia" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14685,6 +14602,7 @@
       }
     },
     "PODES GASTAR POR DIA" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -14949,6 +14867,16 @@
         }
       }
     },
+    "por mês, durante %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a month, for %@"
+          }
+        }
+      }
+    },
     "Pôr o resto na poupança" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -15118,6 +15046,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Needs internet. Only the question leaves your iPhone."
+          }
+        }
+      }
+    },
+    "Precisas de pôr de parte" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need to set aside"
           }
         }
       }
@@ -15498,6 +15437,16 @@
         }
       }
     },
+    "Puxa para falar com a Lumi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull to talk to Lumi"
+          }
+        }
+      }
+    },
     "Qual objetivo?" : {
       "localizations" : {
         "en" : {
@@ -15514,6 +15463,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Which one do you want to cancel?"
+          }
+        }
+      }
+    },
+    "Quando" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When"
+          }
+        }
+      }
+    },
+    "Quando começares a trabalhar, a Lume ajuda-te com a primeira declaração. Até lá, não há nada a fazer aqui." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you start working, Lume will help with your first return. Until then, there's nothing to do here."
           }
         }
       }
@@ -15550,6 +15520,16 @@
         }
       }
     },
+    "Quando tiver %lld anos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When I'm %lld"
+          }
+        }
+      }
+    },
     "Quanto dinheiro entrou? Escreve, por exemplo, «recebi 10 €»." : {
       "localizations" : {
         "en" : {
@@ -15566,6 +15546,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How much you expect to receive this month."
+          }
+        }
+      }
+    },
+    "Quanto gastas por mês a deslocar-te?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much do you spend a month getting around?"
           }
         }
       }
@@ -15617,6 +15607,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What you can spend, every morning. And a reminder the day before each active bill."
+          }
+        }
+      }
+    },
+    "Quanto preciso de poupar?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much do I need to save?"
           }
         }
       }
@@ -15703,6 +15704,16 @@
         }
       }
     },
+    "Que carro?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of car?"
+          }
+        }
+      }
+    },
     "Que subscrições não valem a pena?" : {
       "localizations" : {
         "en" : {
@@ -15713,12 +15724,32 @@
         }
       }
     },
+    "Quem paga as contas da casa? Renda, luz, água, internet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who pays the household bills? Rent, electricity, water, internet."
+          }
+        }
+      }
+    },
     "Quero cancelar" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "I want to cancel"
+          }
+        }
+      }
+    },
+    "Quero ter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I want to have"
           }
         }
       }
@@ -16922,6 +16953,26 @@
         }
       }
     },
+    "São %lld%% do que recebes por mês: é muito. Experimenta mais tempo ou um valor mais baixo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's %lld%% of what you get each month: it's a lot. Try a longer time or a lower amount."
+          }
+        }
+      }
+    },
+    "São %lld%% do que recebes por mês." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's %lld%% of what you get each month."
+          }
+        }
+      }
+    },
     "São mais %@ do que no mês anterior." : {
       "localizations" : {
         "en" : {
@@ -17267,6 +17318,16 @@
         }
       }
     },
+    "Sem juros" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No interest"
+          }
+        }
+      }
+    },
     "Sem limites" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17515,6 +17576,17 @@
         }
       }
     },
+    "Simulador" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simulator"
+          }
+        }
+      }
+    },
     "Simuladores de trabalho e casa" : {
       "localizations" : {
         "en" : {
@@ -17757,6 +17829,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sony WH-1000XM6"
+          }
+        }
+      }
+    },
+    "Sou eu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me"
           }
         }
       }
@@ -18570,6 +18652,7 @@
       }
     },
     "Toca para falar com a Lumi. Arrasta para a mudar de canto." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -18878,6 +18961,16 @@
         }
       }
     },
+    "Um carro a gasolina e um elétrico carregado em casa pesam no mês de formas muito diferentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A petrol car and an electric one charged at home weigh on your month very differently."
+          }
+        }
+      }
+    },
     "Um extra pontual não deve subir os limites de todos os meses." : {
       "localizations" : {
         "en" : {
@@ -19078,6 +19171,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Income or a transfer brings the balance back."
+          }
+        }
+      }
+    },
+    "Uma simulação simples: os juros não são garantidos e não contam com impostos nem com a inflação." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A simple simulation: interest isn't guaranteed and it doesn't account for taxes or inflation."
           }
         }
       }
@@ -19809,72 +19912,332 @@
         }
       }
     },
-    "PASSASTE O DE HOJE" : {
+    "Abre a app Atalhos, toca em **Automação** e depois em **+**." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OVER TODAY'S AMOUNT"
+            "value" : "Open the Shortcuts app, tap **Automation** and then **+**."
           }
         }
       }
     },
-    "PODES GASTAR HOJE" : {
+    "Escolhe **Transação**, marca os teus cartões e escolhe **Executar imediatamente**." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "YOU CAN SPEND TODAY"
+            "value" : "Choose **Transaction**, select your cards and choose **Run Immediately**."
           }
         }
       }
     },
-    "+%@ que não gastaste" : {
+    "Toca em **Seguinte** e em **Criar novo atalho**." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+%@ you didn't spend"
+            "value" : "Tap **Next** and then **Create New Shortcut**."
           }
         }
       }
     },
-    "Passaste o de hoje" : {
+    "Procura **Lume** e escolhe a ação **Registar pagamento**." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over today's amount"
+            "value" : "Search for **Lume** and choose the **Add payment** action."
           }
         }
       }
     },
-    "Podes gastar hoje" : {
+    "Nos campos **Comerciante**, **Valor** e **Cartão** da ação, escolhe a **Entrada do atalho** correspondente." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can spend today"
+            "value" : "In the action's **Merchant**, **Amount** and **Card** fields, pick the matching **Shortcut Input**."
           }
         }
       }
     },
-    "Hoje passaste %@ do previsto." : {
+    "Paga uma coisa com Apple Pay. A Lume avisa quando ficar ativo." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today you're %@ over the plan."
+            "value" : "Pay for something with Apple Pay. Lume will let you know when it's on."
           }
         }
       }
     },
-    "Hoje podes gastar %@." : {
+    "Só os pagamentos com Apple Pay entram sozinhos. O MB Way, o Multibanco, as transferências e o cartão físico vêm no extrato do banco." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can spend %@ today."
+            "value" : "Only Apple Pay payments come in on their own. MB Way, ATM payments, transfers and the physical card come in the bank statement."
+          }
+        }
+      }
+    },
+    "Importar extrato do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import bank statement"
+          }
+        }
+      }
+    },
+    "Os pagamentos com Apple Pay entram sozinhos, já com categoria." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay payments come in on their own, already categorised."
+          }
+        }
+      }
+    },
+    "Uns minutos, uma vez só. Depois cada pagamento com Apple Pay fica registado sem escreveres nada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few minutes, just once. Then every Apple Pay payment is logged without you typing anything."
+          }
+        }
+      }
+    },
+    "Importar extrato" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import statement"
+          }
+        }
+      }
+    },
+    "Escolher ficheiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose file"
+          }
+        }
+      }
+    },
+    "Importar 1 movimento" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import 1 transaction"
+          }
+        }
+      }
+    },
+    "Importar %lld movimentos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import %lld transactions"
+          }
+        }
+      }
+    },
+    "Na app ou no site do teu banco, abre os movimentos da conta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In your bank's app or website, open the account's transactions."
+          }
+        }
+      }
+    },
+    "Exporta-os em CSV (às vezes chama-se \"Excel\" ou \"Exportar\")." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export them as CSV (sometimes called \"Excel\" or \"Export\")."
+          }
+        }
+      }
+    },
+    "Escolhe aqui o ficheiro. Revês tudo antes de importar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the file here. You review everything before importing."
+          }
+        }
+      }
+    },
+    "1 movimento no ficheiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 transaction in the file"
+          }
+        }
+      }
+    },
+    "%lld movimentos no ficheiro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld transactions in the file"
+          }
+        }
+      }
+    },
+    "1 já estava na Lume e ficou desmarcado." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 was already in Lume and has been unticked."
+          }
+        }
+      }
+    },
+    "%lld já estavam na Lume e ficaram desmarcados." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld were already in Lume and have been unticked."
+          }
+        }
+      }
+    },
+    "%@ · Já registado" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Already logged"
+          }
+        }
+      }
+    },
+    "O ficheiro não tem movimentos que eu consiga ler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file has no transactions I can read."
+          }
+        }
+      }
+    },
+    "Não reconheci este ficheiro. Tem de ser o CSV dos movimentos, com data, descrição e valor." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I didn't recognise this file. It needs to be the transactions CSV, with date, description and amount."
+          }
+        }
+      }
+    },
+    "Movimento do banco" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank transaction"
+          }
+        }
+      }
+    },
+    "Registo automático ativo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic entry is on"
+          }
+        }
+      }
+    },
+    "Regista sem escrever" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log without typing"
+          }
+        }
+      }
+    },
+    "Configura uma vez e os pagamentos com Apple Pay entram sozinhos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set it up once and Apple Pay payments come in on their own."
+          }
+        }
+      }
+    },
+    "Pagas com Apple Pay?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you pay with Apple Pay?"
+          }
+        }
+      }
+    },
+    "A Lume pode registar sozinha. Configura em 2 minutos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume can log it for you. Set up in 2 minutes."
+          }
+        }
+      }
+    },
+    "Habituais" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regulars"
+          }
+        }
+      }
+    },
+    "Registar %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Fica guardado logo, com a data de agora" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved straight away, with the current date"
           }
         }
       }

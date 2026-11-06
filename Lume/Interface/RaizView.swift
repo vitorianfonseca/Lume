@@ -26,6 +26,10 @@ struct RaizView: View {
     @State private var tecladoVisivel = false
     @State private var abrirRendimento = false
     @State private var abrirPlus = false
+    @State private var movimentoPedido: UUID?
+    @State private var registadoPeloWidget: Transacao?
+    @State private var abrirImportacao = false
+    @State private var abrirGuiaDoApplePay = false
     /// Ao mudar a moeda no Perfil, os ecrãs voltam a desenhar-se com ela.
     @AppStorage(Moeda.chave, store: UserDefaults(suiteName: Moeda.grupo)) private var codigoDaMoeda = ""
     @State private var estadoDoDescobrir = EstadoDoDescobrir()
@@ -214,11 +218,11 @@ struct RaizView: View {
                 .modifier(ConteudoDoInicio(ativo: .resumo, aoMudar: { irPara($0) }))
             }
             Tab(value: .movimentos) {
-                MovimentosView()
+                MovimentosView(movimentoPedido: $movimentoPedido)
                     .modifier(ConteudoDeSeparador())
             }
             Tab(value: .registar) {
-                RegistarView(modo: $modoDeRegisto, pedidoDeEscuta: pedidoDeEscuta, ativo: separador == .registar)
+                RegistarView(modo: $modoDeRegisto, pedidoDeEscuta: pedidoDeEscuta, ativo: separador == .registar, registadoDeFora: $registadoPeloWidget)
                     .modifier(ConteudoDoInicio(ativo: .registar, aoMudar: { irPara($0) }))
             }
             Tab(value: .planear) {
@@ -270,6 +274,8 @@ struct RaizView: View {
             }
         }
         .sheet(isPresented: $abrirPlus) { AssinaturaView() }
+        .sheet(isPresented: $abrirImportacao) { ImportarExtratoView() }
+        .sheet(isPresented: $abrirGuiaDoApplePay) { GuiaDoApplePayFolha() }
         .overlay(alignment: .bottom) {
             // Com o teclado aberto a barra sai de cena, como a nativa, em
             // vez de subir e ficar colada por cima do teclado.
@@ -392,7 +398,8 @@ struct RaizView: View {
     }
 
     /// As ligações do widget e do Centro de Controlo: lume://registar/voz,
-    /// lume://movimentos, lume://planear, lume://descobrir, lume://plus, lume://lumi, lume://resumo.
+    /// lume://movimentos, lume://planear, lume://descobrir, lume://plus, lume://lumi, lume://resumo,
+    /// lume://importar (extrato do banco), lume://applepay (guia do registo automático).
     private func abrir(_ url: URL) {
         guard url.scheme == "lume" else { return }
         let destino = url.host() ?? ""
@@ -409,7 +416,20 @@ struct RaizView: View {
                 // "Já a ouvir": chegar por aqui em voz começa a gravar sozinho.
                 if detalhe == "voz" { pedidoDeEscuta += 1 }
                 irPara(.registar)
+            // lume://habitual?chave=…: uma compra habitual tocada no widget.
+            case "habitual":
+                let chave = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                    .queryItems?.first { $0.name == "chave" }?.value
+                if let chave, let transacao = RegistoDeHabituais.registar(chave: chave, em: contexto) {
+                    registadoPeloWidget = transacao
+                }
+                modoDeRegisto = .texto
+                irPara(.registar)
             case "movimentos": irPara(.movimentos)
+            // lume://movimento/<id>: "Mudar categoria" numa notificação.
+            case "movimento":
+                movimentoPedido = detalhe.flatMap(UUID.init(uuidString:))
+                irPara(.movimentos)
             case "planear": irPara(.planear)
             case "descobrir":
                 estadoDoDescobrir.temaPedido = detalhe.flatMap(TemaDoDescobrir.init(rawValue:))
@@ -417,6 +437,10 @@ struct RaizView: View {
             case "perfil":
                 irPara(.perfil)
             case "plus": abrirPlus = true
+            case "importar":
+                irPara(.movimentos)
+                abrirImportacao = true
+            case "applepay": abrirGuiaDoApplePay = true
             case "lumi": irPara(.lumi)
             case "documentos":
                 digitalizarAgora = detalhe == "digitalizar"

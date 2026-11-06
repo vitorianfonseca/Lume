@@ -733,6 +733,136 @@ struct WidgetDosLimites: Widget {
     }
 }
 
+// MARK: - Widget "Habituais"
+
+/// Espelho de `ComprasHabituais.Habitual` (só o que o widget usa).
+private struct Habitual: Codable {
+    var chave: String
+    var titulo: String
+    var valor: Decimal
+
+    var ligacao: URL {
+        var componentes = URLComponents()
+        componentes.scheme = "lume"
+        componentes.host = "habitual"
+        componentes.queryItems = [URLQueryItem(name: "chave", value: chave)]
+        return componentes.url ?? Ligacao.texto
+    }
+
+    static func doGrupo() -> [Habitual] {
+        guard let dados = UserDefaults(suiteName: "group.com.vitoriafonseca.lume")?.data(forKey: "comprasHabituais")
+        else { return [] }
+        return (try? JSONDecoder().decode([Habitual].self, from: dados)) ?? []
+    }
+
+    static let exemplo = [
+        Habitual(chave: "a", titulo: String(localized: "Café"), valor: 0.8),
+        Habitual(chave: "b", titulo: String(localized: "Pão"), valor: 1.2),
+        Habitual(chave: "c", titulo: "Passe Navegante", valor: 40),
+        Habitual(chave: "d", titulo: String(localized: "Almoço"), valor: 8.5),
+    ]
+}
+
+private struct EntradaDosHabituais: TimelineEntry {
+    let date: Date
+    let habituais: [Habitual]
+    var escondido = false
+}
+
+private struct FornecedorDosHabituais: TimelineProvider {
+    func placeholder(in context: Context) -> EntradaDosHabituais {
+        EntradaDosHabituais(date: .now, habituais: Habitual.exemplo)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (EntradaDosHabituais) -> Void) {
+        let habituais = Habitual.doGrupo()
+        completion(EntradaDosHabituais(date: .now, habituais: habituais.isEmpty ? Habitual.exemplo : habituais))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<EntradaDosHabituais>) -> Void) {
+        // A app recarrega o widget quando as habituais mudam.
+        let entrada = EntradaDosHabituais(
+            date: .now,
+            habituais: Habitual.doGrupo(),
+            escondido: Resumo.doGrupo()?.valoresEscondidos ?? false
+        )
+        completion(Timeline(entries: [entrada], policy: .never))
+    }
+}
+
+private struct VistaDosHabituais: View {
+    @Environment(\.widgetFamily) private var familia
+    let entrada: EntradaDosHabituais
+
+    private var quantas: Int { familia == .systemSmall ? 2 : 4 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("REGISTAR COM UM TOQUE")
+                .font(Fonte.lume(9, .semibold))
+                .foregroundStyle(CoresDoWidget.castanho)
+            if entrada.habituais.isEmpty {
+                Text("O que compras sempre igual aparece aqui.")
+                    .font(Fonte.lume(12))
+                    .foregroundStyle(Paleta.suave)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            } else {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: familia == .systemSmall ? 1 : 2),
+                    spacing: 6
+                ) {
+                    ForEach(entrada.habituais.prefix(quantas), id: \.chave) { habitual in
+                        botao(habitual)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .widgetURL(Ligacao.texto)
+        .containerBackground(Paleta.fundo, for: .widget)
+    }
+
+    private func botao(_ habitual: Habitual) -> some View {
+        Link(destination: habitual.ligacao) {
+            HStack(spacing: 6) {
+                Image(systemName: "plus")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(CoresDoWidget.dourado)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(habitual.titulo)
+                        .font(Fonte.lume(12, .semibold))
+                        .foregroundStyle(Paleta.tinta)
+                        .lineLimit(1)
+                    Text(verbatim: euros(habitual.valor, escondido: entrada.escondido))
+                        .font(Fonte.lume(11))
+                        .monospacedDigit()
+                        .foregroundStyle(Paleta.suave)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(CoresDoWidget.cartao, in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+}
+
+struct WidgetDosHabituais: Widget {
+    let kind = "LumeHabituais"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: FornecedorDosHabituais()) { entrada in
+            VistaDosHabituais(entrada: entrada)
+        }
+        .configurationDisplayName("Habituais")
+        .description("O que compras sempre igual, registado com um toque.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
 // MARK: - Controlo (Centro de Controlo, Botão de Ação e ecrã bloqueado)
 
 @available(iOS 18.0, *)
@@ -780,6 +910,12 @@ struct ControloDeRegisto: ControlWidget {
     WidgetDoMes()
 } timeline: {
     EntradaDoMes(date: .now, resumo: .exemplo)
+}
+
+#Preview("Habituais", as: .systemMedium) {
+    WidgetDosHabituais()
+} timeline: {
+    EntradaDosHabituais(date: .now, habituais: Habitual.exemplo)
 }
 
 #Preview("Limites", as: .systemMedium) {

@@ -56,6 +56,9 @@ struct RegistarView: View {
     /// travada à mão quando não é este o ecrã à vista, senão corria para
     /// sempre em fundo (ela sentiu a app mais lenta por causa disto).
     var ativo = true
+    /// Uma compra habitual registada pelo widget: mostra-se a confirmação
+    /// com "Desfazer", como se o toque tivesse sido aqui.
+    var registadoDeFora: Binding<Transacao?> = .constant(nil)
 
     @State private var viewModel = HojeViewModel()
     @State private var gravador = GravadorDeVoz()
@@ -81,6 +84,10 @@ struct RegistarView: View {
     @AppStorage("boasVindasDoRegistoFechadas") private var boasVindasFechadas = false
     /// O que acabou de ficar guardado, para a confirmação no fundo do ecrã.
     @State private var guardadoAgora: Guardado?
+    /// O movimento que um toque numa compra habitual acabou de criar —
+    /// o cartão de confirmação deixa desfazê-lo.
+    @State private var registadoComUmToque: Transacao?
+    @State private var habituaisRegistados = 0
     /// O texto do exemplo que se vai escrevendo e apagando no campo vazio.
     @State private var textoDoExemploAnimado = ""
     @FocusState private var campoFocado: Bool
@@ -149,7 +156,9 @@ struct RegistarView: View {
         .sensoryFeedback(.selection, trigger: toquesNosExemplos)
         .overlay(alignment: .bottom) {
             if mostrarGuardado, let guardadoAgora {
-                ConfirmacaoDeGuardado(guardado: guardadoAgora)
+                ConfirmacaoDeGuardado(guardado: guardadoAgora, aoDesfazer: registadoComUmToque.map { transacao in
+                    { desfazer(transacao) }
+                })
                     .padding(.horizontal, Tema.margemDoEcra)
                     .padding(.bottom, 10)
                     .transition(
@@ -157,7 +166,7 @@ struct RegistarView: View {
                             ? .opacity
                             : .move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.96, anchor: .bottom))
                     )
-                    .accessibilityHidden(true)
+                    .accessibilityHidden(registadoComUmToque == nil)
             }
         }
         // Pré-visualização ao vivo: espera 250 ms depois da última tecla (ou
@@ -182,18 +191,23 @@ struct RegistarView: View {
             contaDoRepetido = nil
         }
         .onChange(of: viewModel.gravacoes) {
-            SomDoSistema.sucesso.tocar()
-            AccessibilityNotification.Announcement(viewModel.resumoDaGravacao).post()
-            // O primeiro registo feito: as boas-vindas já cumpriram.
-            boasVindasFechadas = true
-            withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { mostrarGuardado = true }
-            let gravacao = viewModel.gravacoes
-            Task {
-                try? await Task.sleep(for: .seconds(2.6))
-                // Só esconde se entretanto não se guardou outro.
-                guard gravacao == viewModel.gravacoes else { return }
-                withAnimation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento)) { mostrarGuardado = false }
-            }
+            registadoComUmToque = nil
+            mostrarConfirmacao(anuncio: viewModel.resumoDaGravacao, duracao: 2.6)
+        }
+        .task(id: registadoDeFora.wrappedValue?.id) {
+            guard let transacao = registadoDeFora.wrappedValue else { return }
+            registadoDeFora.wrappedValue = nil
+            registadoComUmToque = transacao
+            guardadoAgora = Guardado(de: transacao)
+            habituaisRegistados += 1
+        }
+        .onChange(of: habituaisRegistados) {
+            // Com um toque não há revisão antes: a confirmação fica mais
+            // tempo, com "Desfazer".
+            mostrarConfirmacao(anuncio: String(localized: "Guardado"), duracao: 4)
+        }
+        .task(id: transacoes.count) {
+            RegistoDeHabituais.publicar(habituais)
         }
         // Chegar ao Registar não abre o teclado: ela quer ver o ecrã
         // primeiro e tocar no campo quando quiser escrever.
@@ -555,6 +569,7 @@ struct RegistarView: View {
         .padding(14)
         .cartaoCafe()
 
+        comprasHabituais
         ultimosRegistos
     }
 
@@ -1147,6 +1162,80 @@ struct RegistarView: View {
         }
     }
 
+    private func mostrarConfirmacao(anuncio: String, duracao: Double) {
+        SomDoSistema.sucesso.tocar()
+        AccessibilityNotification.Announcement(anuncio).post()
+        // O primeiro registo feito: as boas-vindas já cumpriram.
+        boasVindasFechadas = true
+        withAnimation(Tema.Movimento.ou(Tema.Movimento.mola, reduzir: reduzirMovimento)) { mostrarGuardado = true }
+        let marca = (viewModel.gravacoes, habituaisRegistados)
+        Task {
+            try? await Task.sleep(for: .seconds(duracao))
+            // Só esconde se entretanto não se guardou outro.
+            guard marca == (viewModel.gravacoes, habituaisRegistados) else { return }
+            withAnimation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento)) { mostrarGuardado = false }
+        }
+    }
+
+    // MARK: Compras habituais
+
+    private var habituais: [ComprasHabituais.Habitual] {
+        RegistoDeHabituais.calcular(transacoes)
+    }
+
+    /// O que se compra sempre igual, a um toque: regista logo, sem rever.
+    @ViewBuilder
+    private var comprasHabituais: some View {
+        let lista = habituais
+        if !lista.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                TituloDeSeccao(titulo: "Habituais")
+                FilaDeChips {
+                    ForEach(lista, id: \.chave) { habitual in
+                        Button { registarHabitual(habitual) } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(Tema.ouro)
+                                Text(habitual.titulo)
+                                    .font(Tema.fonte(14, .medium))
+                                    .foregroundStyle(Tema.tinta)
+                                    .lineLimit(1)
+                                Text(FormatadorDeMoeda.texto(habitual.valor))
+                                    .font(Tema.fonte(14))
+                                    .monospacedDigit()
+                                    .foregroundStyle(Tema.tintaSuave)
+                            }
+                            .padding(.horizontal, 14)
+                            .frame(height: 40)
+                            .background(Tema.superficie, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Tema.separador, lineWidth: 1))
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(EscalaAoTocar())
+                        .accessibilityLabel("Registar \(habitual.titulo), \(FormatadorDeMoeda.texto(habitual.valor))")
+                        .accessibilityHint("Fica guardado logo, com a data de agora")
+                    }
+                }
+            }
+        }
+    }
+
+    private func registarHabitual(_ habitual: ComprasHabituais.Habitual) {
+        campoFocado = false
+        let transacao = RegistoDeHabituais.registar(habitual, em: contexto)
+        registadoComUmToque = transacao
+        guardadoAgora = Guardado(de: transacao)
+        habituaisRegistados += 1
+    }
+
+    private func desfazer(_ transacao: Transacao) {
+        contexto.delete(transacao)
+        try? contexto.save()
+        registadoComUmToque = nil
+        withAnimation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento)) { mostrarGuardado = false }
+    }
+
     private func repetir(_ transacao: Transacao) {
         campoFocado = false
         contaDoRepetido = transacao.conta
@@ -1243,6 +1332,8 @@ private struct Guardado: Equatable {
 /// cápsula pequena em verde que passava despercebida.
 private struct ConfirmacaoDeGuardado: View {
     let guardado: Guardado
+    /// Só nos registos com um toque, que não passam por revisão.
+    var aoDesfazer: (() -> Void)?
     @State private var visto = false
 
     var body: some View {
@@ -1269,6 +1360,19 @@ private struct ConfirmacaoDeGuardado: View {
                 .foregroundStyle(Tema.tinta)
                 .lineLimit(1)
                 .fixedSize()
+            if let aoDesfazer {
+                Button(action: aoDesfazer) {
+                    Text("Desfazer")
+                        .font(Tema.fonte(13, .semibold))
+                        .foregroundStyle(Tema.ouro)
+                        .padding(.horizontal, 12)
+                        .frame(height: 32)
+                        .background(Tema.areia, in: Capsule())
+                        .frame(minHeight: 44)
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(EscalaAoTocar())
+            }
         }
         // Círculo de 36 (raio 18) num cartão de raio 24: 6 pt seria
         // concêntrico mas apertado; 12 deixa respirar sem desalinhar.

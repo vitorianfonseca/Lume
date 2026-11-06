@@ -1249,47 +1249,15 @@ private struct BotaoDeAcaoView: View {
 }
 
 private struct RegistoAutomaticoView: View {
-    @Environment(\.openURL) private var abrirURL
     @Environment(\.modelContext) private var contexto
     @Query private var cartoes: [CartaoDaCarteira]
     @Query(sort: \Conta.nome) private var contas: [Conta]
-    @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
+    @State private var importarExtrato = false
 
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Registo automático") {
-            VStack(alignment: .leading, spacing: 6) {
-                Label {
-                    Text(recebeuPagamentoApplePay ? String(localized: "Ativo") : String(localized: "Ainda por configurar"))
-                        .font(Tema.fonte(15, .semibold))
-                        .foregroundStyle(Tema.tinta)
-                } icon: {
-                    Image(systemName: "wallet.pass.fill")
-                        .font(Tema.fonte(13))
-                        .textoDourado()
-                }
-                Text("Pagas com Apple Pay, a Lume regista sozinha.")
-                    .font(Tema.fonte(12))
-                    .foregroundStyle(Tema.tintaSuave)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .cartao(Tema.bege)
-
-            VStack(alignment: .leading, spacing: 14) {
-                passo(numero: 1, texto: "Nos Atalhos, cria uma automação \"Transação\" com os teus cartões.")
-                passo(numero: 2, texto: "Desliga \"Perguntar antes de executar\".")
-                passo(numero: 3, texto: "Junta a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão.")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .cartao()
-
-            BotaoLume(titulo: "Abrir a app Atalhos", simbolo: "arrow.up.right.square") {
-                if let endereco = URL(string: "shortcuts://") {
-                    abrirURL(endereco)
-                }
-            }
+            GuiaDoApplePay { importarExtrato = true }
+                .sheet(isPresented: $importarExtrato) { ImportarExtratoView() }
 
             if !cartoes.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
@@ -1304,22 +1272,7 @@ private struct RegistoAutomaticoView: View {
                     }
                 }
             }
-
-            NotaDeRodape("Só pagamentos Apple Pay. Compras online, débitos diretos e o cartão físico registas à mão.")
         }
-    }
-
-    private func passo(numero: Int, texto: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("\(numero)")
-                .font(Tema.fonte(13, .semibold))
-                .foregroundStyle(Tema.ouro)
-                .frame(width: 18)
-            Text(texto)
-                .font(Tema.fonte(14))
-                .foregroundStyle(Tema.tinta)
-        }
-        .padding(.vertical, 10)
     }
 
     private func linhaDoCartao(_ cartao: CartaoDaCarteira) -> some View {

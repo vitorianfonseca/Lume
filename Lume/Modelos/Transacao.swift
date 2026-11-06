@@ -16,6 +16,8 @@ nonisolated enum OrigemTransacao: String, Codable, CaseIterable {
     case talao
     /// Via automação "Transação" dos Atalhos, a pagar com Apple Pay.
     case applePay
+    /// Importada de um extrato do banco (CSV).
+    case extrato
 }
 
 @Model

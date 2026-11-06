@@ -154,6 +154,7 @@ struct MovimentoView: View {
         case .texto: "text.alignleft"
         case .manual: "hand.tap"
         case .applePay: "wallet.pass.fill"
+        case .extrato: "doc.text"
         }
     }
 

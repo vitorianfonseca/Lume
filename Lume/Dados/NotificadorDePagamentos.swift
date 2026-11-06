@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 import UserNotifications
 
 /// As notificações do registo automático via Apple Pay: confirma o que
@@ -8,8 +9,8 @@ import UserNotifications
 @MainActor
 enum NotificadorDePagamentos {
     static let categoriaDePagamento = "pagamento-applePay"
-    private static let acaoDeAnular = "anular-pagamento"
-    private static let acaoDeMudarCategoria = "mudar-categoria"
+    static let acaoDeAnular = "anular-pagamento"
+    static let acaoDeMudarCategoria = "mudar-categoria"
 
     /// Chamado uma vez no arranque da app — regista as ações que aparecem
     /// ao premir continuamente a notificação.
@@ -33,16 +34,19 @@ enum NotificadorDePagamentos {
         UNUserNotificationCenter.current().setNotificationCategories([categoria])
     }
 
-    static func avisarRegistado(_ transacao: Transacao) async {
+    /// `primeiro`: o primeiro pagamento que entra sozinho — a notificação
+    /// diz que a configuração dos Atalhos ficou bem feita.
+    static func avisarRegistado(_ transacao: Transacao, primeiro: Bool = false) async {
         guard await UNUserNotificationCenter.current().pedirAutorizacao() else { return }
         let conteudo = UNMutableNotificationContent()
-        conteudo.title = String(localized: "Registado")
+        conteudo.title = primeiro ? String(localized: "Registo automático ativo") : String(localized: "Registado")
         let categoria = transacao.categoria.map { " · \($0.nome.traduzido)" } ?? ""
         let sinal = transacao.tipo == .receita ? "+" : "−"
         conteudo.body = "\(transacao.loja ?? transacao.descricao) \(sinal)\(FormatadorDeMoeda.texto(transacao.valor))\(categoria)"
         conteudo.sound = .default
         conteudo.categoryIdentifier = categoriaDePagamento
         conteudo.userInfo = [
+            "id": transacao.id.uuidString,
             "loja": transacao.loja ?? transacao.descricao,
             "valor": NSDecimalNumber(decimal: transacao.valor).stringValue,
         ]
@@ -75,8 +79,8 @@ enum NotificadorDePagamentos {
 }
 
 /// Trata os toques nas ações da notificação — "Anular" apaga o movimento
-/// que acabou de ser criado; "Mudar categoria" só abre a app nos Movimentos,
-/// que é onde se edita (sem extensão própria, não há escolha dentro da notificação).
+/// que acabou de ser criado; "Mudar categoria" (ou tocar na notificação)
+/// abre a app com esse movimento já em edição.
 @MainActor
 final class GestorDeNotificacoes: NSObject, UNUserNotificationCenterDelegate {
     static let partilhado = GestorDeNotificacoes()
@@ -92,10 +96,20 @@ final class GestorDeNotificacoes: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        guard response.notification.request.content.categoryIdentifier == NotificadorDePagamentos.categoriaDePagamento,
-              response.actionIdentifier == "anular-pagamento",
-              let loja = response.notification.request.content.userInfo["loja"] as? String,
-              let valorTexto = response.notification.request.content.userInfo["valor"] as? String,
+        let info = response.notification.request.content.userInfo
+        guard response.notification.request.content.categoryIdentifier == NotificadorDePagamentos.categoriaDePagamento else { return }
+        let id = (info["id"] as? String).flatMap(UUID.init(uuidString:))
+
+        if [NotificadorDePagamentos.acaoDeMudarCategoria, UNNotificationDefaultActionIdentifier].contains(response.actionIdentifier) {
+            if let id, let ligacao = URL(string: "lume://movimento/\(id.uuidString)") {
+                await UIApplication.shared.open(ligacao)
+            }
+            return
+        }
+
+        guard response.actionIdentifier == NotificadorDePagamentos.acaoDeAnular,
+              let loja = info["loja"] as? String,
+              let valorTexto = info["valor"] as? String,
               let valor = Decimal(string: valorTexto, locale: Locale(identifier: "en_US_POSIX"))
         else { return }
 
@@ -105,10 +119,11 @@ final class GestorDeNotificacoes: NSObject, UNUserNotificationCenterDelegate {
             sortBy: [SortDescriptor(\.data, order: .reverse)]
         )) else { return }
 
-        // A mais recente com a mesma loja e valor, vinda do Apple Pay.
-        guard let alvo = transacoes.first(where: {
-            $0.origem == .applePay && $0.loja == loja && $0.valor == valor
-        }) else { return }
+        // Pelo identificador; as notificações antigas não o têm, e aí vale
+        // a mais recente com a mesma loja e valor, vinda do Apple Pay.
+        guard let alvo = transacoes.first(where: { $0.id == id })
+            ?? transacoes.first(where: { $0.origem == .applePay && $0.loja == loja && $0.valor == valor })
+        else { return }
         contexto.delete(alvo)
         try? contexto.save()
     }

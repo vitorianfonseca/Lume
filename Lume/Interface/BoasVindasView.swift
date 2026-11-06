@@ -35,6 +35,7 @@ struct BoasVindasView: View {
     @State private var nome = ""
     @State private var nomeDaConta = "Conta principal"
     @State private var orcamento = Decimal.zero
+    @State private var abrirGuiaDoApplePay = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -536,6 +537,33 @@ struct BoasVindasView: View {
         .cartaoCafe()
         .accessibilityElement(children: .combine)
         .entrada(3)
+
+        // O que mais poupa trabalho: oferecido já, mas sem obrigar.
+        Button { abrirGuiaDoApplePay = true } label: {
+            HStack(spacing: 14) {
+                icone3D(.carteira, lado: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Pagas com Apple Pay?")
+                        .font(Tema.fonte(15, .semibold))
+                        .foregroundStyle(Tema.tinta)
+                    Text("A Lume pode registar sozinha. Configura em 2 minutos.")
+                        .font(Tema.fonte(12))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .accessibilityHidden(true)
+            }
+            .padding(16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(EscalaAoTocar())
+        .cartao()
+        .entrada(4)
+        .sheet(isPresented: $abrirGuiaDoApplePay) { GuiaDoApplePayFolha() }
     }
 
     private func linhaDeResumo(_ titulo: String, _ valor: String) -> some View {

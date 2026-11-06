@@ -13,6 +13,9 @@ struct HojeView: View {
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
     @AppStorage("esconderValoresNoWidget") private var esconderValoresNoWidget = false
     @AppStorage(NotificadorDoDia.chaveDaPreferencia) private var avisoDiario = true
+    @AppStorage("recebeuPagamentoApplePay") private var recebeuPagamentoApplePay = false
+    @AppStorage("dispensouGuiaDoApplePay") private var dispensouGuiaDoApplePay = false
+    @State private var abrirGuiaDoApplePay = false
     @Environment(\.scenePhase) private var fase
 
     /// Injetados pela RaizView: navegação entre separadores.
@@ -55,6 +58,8 @@ struct HojeView: View {
                 paraTi
                     .entrada(3)
                 primeirosPassos
+                    .entrada(4)
+                registoSemEscrever
                     .entrada(4)
                 limites
                     .entrada(5)
@@ -452,6 +457,57 @@ struct HojeView: View {
                 .padding(.vertical, 4)
                 .cartao(raio: 20)
             }
+        }
+    }
+
+    /// Depois do primeiro registo, enquanto o Apple Pay não estiver ligado:
+    /// é o que mais poupa trabalho, por isso merece um lugar no Resumo.
+    @ViewBuilder
+    private var registoSemEscrever: some View {
+        if temRegisto, !recebeuPagamentoApplePay, !dispensouGuiaDoApplePay {
+            Button { abrirGuiaDoApplePay = true } label: {
+                HStack(spacing: 14) {
+                    Image("Ilustracao3D-carteira")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 52, height: 52)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Regista sem escrever")
+                            .font(Tema.fonte(16, .semibold))
+                            .foregroundStyle(Tema.tinta)
+                        Text("Configura uma vez e os pagamentos com Apple Pay entram sozinhos.")
+                            .font(Tema.fonte(13))
+                            .foregroundStyle(Tema.tintaSuave)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 28)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(EscalaAoTocar())
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    withAnimation(Tema.Movimento.ou(Tema.Movimento.suave, reduzir: reduzirMovimento)) {
+                        dispensouGuiaDoApplePay = true
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Tema.tintaSuave)
+                        .frame(width: 28, height: 28)
+                        .background(Tema.superficie.opacity(0.6), in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(EscalaAoTocar())
+                .accessibilityLabel("Agora não")
+            }
+            .cartaoCafe()
+            .sheet(isPresented: $abrirGuiaDoApplePay) { GuiaDoApplePayFolha() }
+            .transition(.cartao)
         }
     }
 

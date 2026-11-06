@@ -87,12 +87,13 @@ struct RegistarPagamentoIntent: AppIntent {
         recorrenteLigada?.ultimoPagamentoEm = agora
         contexto.insert(transacao)
         try? contexto.save()
+        let primeiro = !UserDefaults.standard.bool(forKey: "recebeuPagamentoApplePay")
         UserDefaults.standard.set(true, forKey: "recebeuPagamentoApplePay")
         if let recorrenteLigada, let subida {
             await NotificadorDeRecorrentes.avisarSubida(recorrenteLigada, subida: subida)
         }
 
-        await NotificadorDePagamentos.avisarRegistado(transacao)
+        await NotificadorDePagamentos.avisarRegistado(transacao, primeiro: primeiro)
         return .result()
     }
 
