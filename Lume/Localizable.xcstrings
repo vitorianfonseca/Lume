@@ -20369,6 +20369,286 @@
           }
         }
       }
+    },
+    "Saltar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "Entra na app sem acabar a configuração" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the app without finishing setup"
+          }
+        }
+      }
+    },
+    "Saltar e explorar a app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip and explore the app"
+          }
+        }
+      }
+    },
+    "Saltar este passo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip this step"
+          }
+        }
+      }
+    },
+    "Passo 1 de 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step 1 of 4"
+          }
+        }
+      }
+    },
+    "Passo 2 de 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step 2 of 4"
+          }
+        }
+      }
+    },
+    "Passo 3 de 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step 3 of 4"
+          }
+        }
+      }
+    },
+    "Passo 4 de 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step 4 of 4"
+          }
+        }
+      }
+    },
+    "Quanto tens nesta conta hoje?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much is in this account today?"
+          }
+        }
+      }
+    },
+    "Quanto recebes por mês?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much do you get each month?"
+          }
+        }
+      }
+    },
+    "Salário, pensão, bolsa… o que entra, já líquido. Ajustas quando quiseres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salary, pension, grant… what comes in, after tax. Change it whenever you like."
+          }
+        }
+      }
+    },
+    "Rendimento mensal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly income"
+          }
+        }
+      }
+    },
+    "Quanto queres pôr de parte?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much do you want to set aside?"
+          }
+        }
+      }
+    },
+    "Para poupar. Pode ficar a zero." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For savings. It can stay at zero."
+          }
+        }
+      }
+    },
+    "Ficam %@ para as despesas do mês." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That leaves %@ for the month's spending."
+          }
+        }
+      }
+    },
+    "Marca as que pagas todos os meses. A Lume reserva-as logo, para o número de cada dia bater certo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tick the ones you pay every month. Lume sets them aside right away, so each day's number adds up."
+          }
+        }
+      }
+    },
+    "%@ por mês em contas fixas. Ficam %@ para o dia a dia." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a month in fixed bills. That leaves %2$@ for day-to-day."
+          }
+        }
+      }
+    },
+    "%@ por mês em contas fixas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a month in fixed bills."
+          }
+        }
+      }
+    },
+    "Outras acrescentas no Perfil → Contas fixas. A Lume também as sugere quando as vê a repetir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add others in Profile → Fixed bills. Lume also suggests them when it sees them repeat."
+          }
+        }
+      }
+    },
+    "A que apoios tens direito?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What support are you entitled to?"
+          }
+        }
+      }
+    },
+    "Umas perguntas rápidas e a Lume mostra-te abonos, descontos e prazos teus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few quick questions and Lume shows you your benefits, discounts and deadlines."
+          }
+        }
+      }
+    },
+    "Eletricidade e gás" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electricity and gas"
+          }
+        }
+      }
+    },
+    "Água" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water"
+          }
+        }
+      }
+    },
+    "Internet e telemóvel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet and phone"
+          }
+        }
+      }
+    },
+    "Passe de transportes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transport pass"
+          }
+        }
+      }
+    },
+    "Ginásio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gym"
+          }
+        }
+      }
+    },
+    "Streaming e música" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streaming and music"
+          }
+        }
+      }
+    },
+    "Dia do mês" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day of the month"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

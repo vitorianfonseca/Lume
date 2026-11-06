@@ -3,23 +3,28 @@ import SwiftUI
 import SwiftData
 import UserNotifications
 
-/// Os primeiros passos: boas-vindas e uma configuração curta em três
-/// passos. Não há contas da Lume: "Continuar com a Apple" é opcional e só
-/// traz o nome (`SessaoApple`); o resto fica no iPhone e no iCloud.
+/// Os primeiros passos: boas-vindas e uma configuração em quatro passos —
+/// a conta e o saldo, o que entra por mês, as contas fixas e os avisos —
+/// para o número de cada dia bater certo logo no primeiro dia. Tudo se pode
+/// saltar: um passo de cada vez ("Saltar este passo") ou tudo de uma vez
+/// ("Saltar", no canto). Não há contas da Lume: "Continuar com a Apple" é
+/// opcional e só traz o nome (`SessaoApple`); o resto fica no iPhone e no
+/// iCloud.
 ///
 /// Regras de todos os passos: conteúdo em cima (ou centrado, nos ecrãs de
 /// marca), a ação principal ancorada em baixo com as secundárias em texto
 /// por baixo, e voltar a partir do segundo ecrã.
 struct BoasVindasView: View {
-    private enum Passo {
+    private enum Passo: String {
         case boasVindas
-        case ritmo, limite, notificacoes, pronto
+        case ritmo, mes, contasFixas, notificacoes, pronto
     }
 
     @Environment(\.modelContext) private var contexto
     @Query private var contas: [Conta]
     @Query(sort: \Categoria.ordem) private var categorias: [Categoria]
     @Query private var definicoes: [DefinicoesDoMes]
+    @Query private var recorrentes: [Recorrente]
 
     let aoComecar: () -> Void
 
@@ -34,8 +39,15 @@ struct BoasVindasView: View {
 
     @State private var nome = ""
     @State private var nomeDaConta = "Conta principal"
-    @State private var orcamento = Decimal.zero
+    @State private var saldo = Decimal.zero
+    /// A conta criada no primeiro passo, para voltar atrás e corrigir sem
+    /// criar outra.
+    @State private var contaCriada: Conta?
+    @State private var rendimento = Decimal.zero
+    @State private var poupanca = Decimal.zero
+    @State private var contasFixas = ContaFixaSugerida.comuns
     @State private var abrirGuiaDoApplePay = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(spacing: 0) {
@@ -83,6 +95,16 @@ struct BoasVindasView: View {
                 .padding(.bottom, 8)
         }
         .background(Tema.fundo)
+        #if DEBUG
+        // Capturas de ecrã: `-passoDeBoasVindas contasFixas` abre nesse passo.
+        .onAppear {
+            let argumentos = CommandLine.arguments
+            if let i = argumentos.firstIndex(of: "-passoDeBoasVindas"), argumentos.indices.contains(i + 1),
+               let destino = Passo(rawValue: argumentos[i + 1]) {
+                passo = destino
+            }
+        }
+        #endif
     }
 
     private var ecraDeMarca: Bool { passo == .boasVindas || passo == .pronto }
@@ -92,7 +114,8 @@ struct BoasVindasView: View {
         switch passo {
         case .boasVindas: boasVindas
         case .ritmo: ritmo
-        case .limite: limite
+        case .mes: mes
+        case .contasFixas: contasFixasSugeridas
         case .notificacoes: notificacoes
         case .pronto: pronto
         }
@@ -120,9 +143,10 @@ struct BoasVindasView: View {
     private var legendaDoPasso: (String, String) {
         switch passo {
         case .boasVindas: (String(localized: "Boas-vindas à Lume"), String(localized: "Menos contas na cabeça. Mais espaço para viver."))
-        case .ritmo: (String(localized: "Passo 1 de 3"), String(localized: "Ao teu ritmo"))
-        case .limite: (String(localized: "Passo 2 de 3"), String(localized: "Um limite confortável"))
-        case .notificacoes: (String(localized: "Passo 3 de 3"), String(localized: "Só o que importa"))
+        case .ritmo: (String(localized: "Passo 1 de 4"), String(localized: "Ao teu ritmo"))
+        case .mes: (String(localized: "Passo 2 de 4"), String(localized: "O teu mês"))
+        case .contasFixas: (String(localized: "Passo 3 de 4"), String(localized: "Contas fixas"))
+        case .notificacoes: (String(localized: "Passo 4 de 4"), String(localized: "Só o que importa"))
         case .pronto: (String(localized: "O teu espaço está pronto"), String(localized: "Tudo pronto, \(nomeParaSaudacao)"))
         }
     }
@@ -135,11 +159,19 @@ struct BoasVindasView: View {
 
     private var cabecalho: some View {
         VStack(alignment: .leading, spacing: 14) {
-            CabecalhoDeEcra(legenda: legendaDoPasso.0, titulo: legendaDoPasso.1, aoVoltar: voltar)
+            CabecalhoDeEcra(legenda: legendaDoPasso.0, titulo: legendaDoPasso.1, aoVoltar: voltar) {
+                // Para quem prefere descobrir sozinho: entra já, com o que
+                // tiver escrito até aqui.
+                Button("Saltar") { concluir() }
+                    .font(Tema.fonte(15, .medium))
+                    .foregroundStyle(Tema.tintaSuave)
+                    .frame(minHeight: 44)
+                    .accessibilityHint(Text("Entra na app sem acabar a configuração"))
+            }
             if let indice = indiceDoPasso {
-                // As três barrinhas de progresso dos passos.
+                // As barrinhas de progresso dos passos.
                 HStack(spacing: 6) {
-                    ForEach(0..<3, id: \.self) { posicao in
+                    ForEach(0..<4, id: \.self) { posicao in
                         Capsule()
                             .fill(Tema.separador)
                             .overlay(alignment: .leading) {
@@ -158,8 +190,9 @@ struct BoasVindasView: View {
     private var indiceDoPasso: Int? {
         switch passo {
         case .ritmo: 0
-        case .limite: 1
-        case .notificacoes: 2
+        case .mes: 1
+        case .contasFixas: 2
+        case .notificacoes: 3
         default: nil
         }
     }
@@ -183,20 +216,28 @@ struct BoasVindasView: View {
                 .frame(height: 52)
                 .clipShape(RoundedRectangle(cornerRadius: Tema.Raio.campo, style: .continuous))
                 .padding(.top, 8)
+                alternativa(String(localized: "Saltar e explorar a app")) { concluir() }
 
             case .ritmo:
                 BotaoLume(titulo: "Continuar") {
                     aplicarRitmo()
-                    ir(para: .limite)
+                    ir(para: .mes)
                 }
                 alternativa(String(localized: "Configurar mais tarde")) { concluir() }
 
-            case .limite:
+            case .mes:
                 BotaoLume(titulo: "Guardar e continuar") {
-                    aplicarLimite()
+                    aplicarMes()
+                    ir(para: .contasFixas)
+                }
+                alternativa(String(localized: "Saltar este passo")) { ir(para: .contasFixas) }
+
+            case .contasFixas:
+                BotaoLume(titulo: contasFixasEscolhidas.isEmpty ? "Continuar" : "Guardar e continuar") {
+                    aplicarContasFixas()
                     ir(para: .notificacoes)
                 }
-                alternativa(String(localized: "Saltar por agora")) { ir(para: .notificacoes) }
+                alternativa(String(localized: "Saltar este passo")) { ir(para: .notificacoes) }
 
             case .notificacoes:
                 BotaoLume(titulo: "Ativar notificações") {
@@ -374,6 +415,11 @@ struct BoasVindasView: View {
         campo(String(localized: "Nome da primeira conta")) {
             TextField("Nome da conta", text: $nomeDaConta, prompt: exemplo(String(localized: "Conta principal")))
         }
+        campo(String(localized: "Quanto tens nesta conta hoje?")) {
+            TextField("Saldo atual", value: $saldo, format: .euros, prompt: exemplo(FormatadorDeMoeda.texto(0)))
+                .keyboardType(.decimalPad)
+                .monospacedDigit()
+        }
 
         cartaoDeDestaque(
             ilustracao: .cartoes,
@@ -386,30 +432,39 @@ struct BoasVindasView: View {
         let limpo = nome.trimmingCharacters(in: .whitespaces)
         if !limpo.isEmpty { nomeDePerfil = limpo }
         let nomeConta = nomeDaConta.trimmingCharacters(in: .whitespaces)
-        if contas.isEmpty, !nomeConta.isEmpty {
-            let conta = Conta(nome: nomeConta, tipo: .aOrdem, saldoInicial: .zero)
+        guard !nomeConta.isEmpty else { return }
+        if let contaCriada {
+            contaCriada.nome = nomeConta
+            contaCriada.saldoInicial = saldo
+        } else if contas.isEmpty {
+            // Quem já tem contas (vindas do iCloud) não ganha uma repetida.
+            let conta = Conta(nome: nomeConta, tipo: .aOrdem, saldoInicial: saldo)
             conta.principal = true
             contexto.insert(conta)
-            try? contexto.save()
+            contaCriada = conta
         }
+        try? contexto.save()
     }
 
-    // MARK: - 06 Passo 2 · Um limite confortável
+    // MARK: - 06 Passo 2 · O teu mês
 
+    /// O que entra e o que se põe de parte: é daqui que sai o número de
+    /// cada dia (`CalculadoraDoDia`), depois de tiradas as contas fixas.
     @ViewBuilder
-    private var limite: some View {
+    private var mes: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Quanto queres gastar por mês?")
+            Text("Quanto recebes por mês?")
                 .font(Tema.fonte(17, .semibold))
                 .foregroundStyle(Tema.tinta)
-            Text("Para as tuas despesas. Ajustas quando quiseres.")
+            Text("Salário, pensão, bolsa… o que entra, já líquido. Ajustas quando quiseres.")
                 .font(Tema.fonte(13))
                 .foregroundStyle(Tema.tintaSuave)
+                .fixedSize(horizontal: false, vertical: true)
         }
 
         VStack(alignment: .leading, spacing: 8) {
-            Legenda("Orçamento mensal")
-            TextField("Orçamento mensal", value: $orcamento, format: .euros, prompt: exemplo(FormatadorDeMoeda.texto(1450)))
+            Legenda("Rendimento mensal")
+            TextField("Rendimento mensal", value: $rendimento, format: .euros, prompt: exemplo(FormatadorDeMoeda.texto(1450)))
                 .keyboardType(.decimalPad)
                 .font(Tema.fonte(34, .semibold))
                 .monospacedDigit()
@@ -420,6 +475,25 @@ struct BoasVindasView: View {
         .padding(16)
         .cartaoCafe()
 
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Quanto queres pôr de parte?")
+                    .font(Tema.fonte(15, .semibold))
+                    .foregroundStyle(Tema.tinta)
+                Text("Para poupar. Pode ficar a zero.")
+                    .font(Tema.fonte(12))
+                    .foregroundStyle(Tema.tintaSuave)
+            }
+            Spacer(minLength: 8)
+            CampoDeEuros(valor: $poupanca)
+        }
+        .padding(16)
+        .cartao()
+
+        if rendimento > .zero {
+            nota(String(localized: "Ficam \(FormatadorDeMoeda.texto(max(rendimento - poupanca, .zero))) para as despesas do mês."))
+        }
+
         if !categorias.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Legenda("Começamos com")
@@ -428,22 +502,74 @@ struct BoasVindasView: View {
         }
     }
 
-    private func aplicarLimite() {
-        guard orcamento > .zero else { return }
+    private func aplicarMes() {
+        guard rendimento > .zero || poupanca > .zero else { return }
         let calendario = Calendar.current
         let ano = calendario.component(.year, from: .now)
         let mes = calendario.component(.month, from: .now)
-        if let atual = definicoes.first(where: { $0.ano == ano && $0.mes == mes }) {
-            atual.rendimentoEsperado = orcamento
-        } else {
+        let atual = definicoes.first(where: { $0.ano == ano && $0.mes == mes }) ?? {
             let novas = DefinicoesDoMes(ano: ano, mes: mes)
-            novas.rendimentoEsperado = orcamento
             contexto.insert(novas)
+            return novas
+        }()
+        if rendimento > .zero { atual.rendimentoEsperado = rendimento }
+        atual.poupancaPlaneada = poupanca
+        try? contexto.save()
+    }
+
+    // MARK: - 06b Passo 3 · Contas fixas
+
+    /// As contas de todos os meses mais comuns, para marcar em vez de
+    /// escrever. Cada uma escolhida pede só o valor e o dia.
+    @ViewBuilder
+    private var contasFixasSugeridas: some View {
+        Text("Marca as que pagas todos os meses. A Lume reserva-as logo, para o número de cada dia bater certo.")
+            .font(Tema.fonte(15))
+            .foregroundStyle(Tema.tintaSuave)
+            .fixedSize(horizontal: false, vertical: true)
+
+        VStack(spacing: 0) {
+            ForEach($contasFixas) { $conta in
+                if conta.id != contasFixas.first?.id {
+                    Divider().overlay(Tema.separador)
+                }
+                LinhaDeContaFixa(conta: $conta)
+            }
+        }
+        .padding(.horizontal, 16)
+        .cartao()
+
+        if !contasFixasEscolhidas.isEmpty {
+            let total = contasFixasEscolhidas.reduce(Decimal.zero) { $0 + $1.valor }
+            let livre = rendimento - poupanca - total
+            nota(rendimento > .zero
+                 ? String(localized: "\(FormatadorDeMoeda.texto(total)) por mês em contas fixas. Ficam \(FormatadorDeMoeda.texto(max(livre, .zero))) para o dia a dia.")
+                 : String(localized: "\(FormatadorDeMoeda.texto(total)) por mês em contas fixas."))
+        }
+
+        nota(String(localized: "Outras acrescentas no Perfil → Contas fixas. A Lume também as sugere quando as vê a repetir."))
+    }
+
+    private var contasFixasEscolhidas: [ContaFixaSugerida] {
+        contasFixas.filter { $0.escolhida && $0.valor > .zero }
+    }
+
+    private func aplicarContasFixas() {
+        let existentes = Set(recorrentes.map { ImportadorDeExtratos.normalizar($0.nome) })
+        for conta in contasFixasEscolhidas {
+            guard !existentes.contains(ImportadorDeExtratos.normalizar(conta.nome)) else { continue }
+            contexto.insert(Recorrente(
+                nome: conta.nome,
+                valor: conta.valor,
+                diaDoMes: conta.dia,
+                categoria: categorias.first { $0.nome == conta.categoria },
+                eSubscricao: conta.eSubscricao
+            ))
         }
         try? contexto.save()
     }
 
-    // MARK: - 07 Passo 3 · Notificações
+    // MARK: - 07 Passo 4 · Notificações
 
     @ViewBuilder
     private var notificacoes: some View {
@@ -511,9 +637,16 @@ struct BoasVindasView: View {
         VStack(spacing: 0) {
             linhaDeResumo(String(localized: "Moeda"), "\(Moeda.nome(Moeda.atual)) · \(Moeda.atual)")
             Divider().overlay(Tema.separador)
-            linhaDeResumo(String(localized: "Conta"), contas.first(where: \.principal)?.nome ?? nomeDaConta)
+            linhaDeResumo(String(localized: "Conta"), contas.first(where: \.principal).map { "\($0.nome) · \(FormatadorDeMoeda.texto($0.saldoAtual))" } ?? nomeDaConta)
             Divider().overlay(Tema.separador)
-            linhaDeResumo(String(localized: "Orçamento mensal"), orcamento > .zero ? FormatadorDeMoeda.texto(orcamento) : String(localized: "Por definir"))
+            linhaDeResumo(String(localized: "Rendimento mensal"), rendimento > .zero ? FormatadorDeMoeda.texto(rendimento) : String(localized: "Por definir"))
+            Divider().overlay(Tema.separador)
+            linhaDeResumo(
+                String(localized: "Contas fixas"),
+                contasFixasEscolhidas.isEmpty
+                    ? String(localized: "Nenhuma")
+                    : "\(contasFixasEscolhidas.count) · \(FormatadorDeMoeda.texto(contasFixasEscolhidas.reduce(Decimal.zero) { $0 + $1.valor }))"
+            )
         }
         .padding(.horizontal, 18)
         .cartao()
@@ -538,15 +671,32 @@ struct BoasVindasView: View {
         .accessibilityElement(children: .combine)
         .entrada(3)
 
-        // O que mais poupa trabalho: oferecido já, mas sem obrigar.
-        Button { abrirGuiaDoApplePay = true } label: {
+        // O que mais poupa trabalho e o que mais rende: oferecidos já, mas
+        // sem obrigar.
+        VStack(spacing: 0) {
+            linhaDeExtra(.carteira, String(localized: "Pagas com Apple Pay?"), String(localized: "A Lume pode registar sozinha. Configura em 2 minutos.")) {
+                abrirGuiaDoApplePay = true
+            }
+            Divider().overlay(Tema.separador).padding(.leading, 74)
+            linhaDeExtra(.lupa, String(localized: "A que apoios tens direito?"), String(localized: "Umas perguntas rápidas e a Lume mostra-te abonos, descontos e prazos teus.")) {
+                concluir()
+                if let destino = URL(string: "lume://descobrir") { openURL(destino) }
+            }
+        }
+        .cartao()
+        .entrada(4)
+        .sheet(isPresented: $abrirGuiaDoApplePay) { GuiaDoApplePayFolha() }
+    }
+
+    private func linhaDeExtra(_ ilustracao: Ilustracao.Tipo, _ titulo: String, _ texto: String, acao: @escaping () -> Void) -> some View {
+        Button(action: acao) {
             HStack(spacing: 14) {
-                icone3D(.carteira, lado: 44)
+                icone3D(ilustracao, lado: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Pagas com Apple Pay?")
+                    Text(titulo)
                         .font(Tema.fonte(15, .semibold))
                         .foregroundStyle(Tema.tinta)
-                    Text("A Lume pode registar sozinha. Configura em 2 minutos.")
+                    Text(texto)
                         .font(Tema.fonte(12))
                         .foregroundStyle(Tema.tintaSuave)
                         .fixedSize(horizontal: false, vertical: true)
@@ -561,9 +711,6 @@ struct BoasVindasView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(EscalaAoTocar())
-        .cartao()
-        .entrada(4)
-        .sheet(isPresented: $abrirGuiaDoApplePay) { GuiaDoApplePayFolha() }
     }
 
     private func linhaDeResumo(_ titulo: String, _ valor: String) -> some View {
@@ -581,9 +728,86 @@ struct BoasVindasView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Entra na app com o que estiver preenchido, venha de onde vier
+    /// (fim, "Saltar" ou "Configurar mais tarde").
     private func concluir() {
         aplicarRitmo()
         aoComecar()
+    }
+}
+
+/// Uma conta fixa comum, por marcar, no passo "Contas fixas".
+struct ContaFixaSugerida: Identifiable {
+    let id: String
+    let nome: String
+    let simbolo: String
+    /// O nome da categoria inicial onde fica arrumada.
+    let categoria: String
+    var eSubscricao = false
+    var dia: Int
+    var escolhida = false
+    var valor = Decimal.zero
+
+    static let comuns: [ContaFixaSugerida] = [
+        .init(id: "renda", nome: String(localized: "Renda ou prestação da casa"), simbolo: "house", categoria: "Casa", dia: 1),
+        .init(id: "luz", nome: String(localized: "Eletricidade e gás"), simbolo: "bolt", categoria: "Casa", dia: 10),
+        .init(id: "agua", nome: String(localized: "Água"), simbolo: "drop", categoria: "Casa", dia: 15),
+        .init(id: "net", nome: String(localized: "Internet e telemóvel"), simbolo: "wifi", categoria: "Casa", dia: 5),
+        .init(id: "passe", nome: String(localized: "Passe de transportes"), simbolo: "tram", categoria: "Transportes", dia: 1),
+        .init(id: "ginasio", nome: String(localized: "Ginásio"), simbolo: "figure.run", categoria: "Saúde", eSubscricao: true, dia: 1),
+        .init(id: "streaming", nome: String(localized: "Streaming e música"), simbolo: "play.rectangle", categoria: "Subscrições", eSubscricao: true, dia: 15),
+    ]
+}
+
+/// Uma linha do passo "Contas fixas": toca para marcar; marcada, pede o
+/// valor e o dia em que sai.
+private struct LinhaDeContaFixa: View {
+    @Binding var conta: ContaFixaSugerida
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                withAnimation(.snappy(duration: 0.25)) { conta.escolhida.toggle() }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: conta.simbolo)
+                        .font(.system(size: 16, weight: .medium))
+                        .textoDourado()
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
+                    Text(conta.nome)
+                        .font(Tema.fonte(15))
+                        .foregroundStyle(Tema.tinta)
+                    Spacer(minLength: 8)
+                    Image(systemName: conta.escolhida ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 20))
+                        .foregroundStyle(conta.escolhida ? Tema.ouro : AnyShapeStyle(Tema.separador))
+                        .contentTransition(.symbolEffect(.replace))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 50)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(conta.escolhida ? .isSelected : [])
+
+            if conta.escolhida {
+                HStack(spacing: 10) {
+                    CampoDeEuros(valor: $conta.valor)
+                    Spacer(minLength: 8)
+                    Picker("Dia do mês", selection: $conta.dia) {
+                        ForEach(1...31, id: \.self) { dia in
+                            Text("Dia \(dia)").tag(dia)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(Tema.tinta)
+                }
+                .padding(.leading, 40)
+                .padding(.bottom, 12)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
     }
 }
 
