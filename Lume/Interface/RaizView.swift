@@ -519,8 +519,6 @@ struct BarraDeSeparadores: View {
     let ativo: RaizView.Separador
     let aoEscolher: (RaizView.Separador) -> Void
 
-    @Namespace private var espacoDoIndicador
-
     private struct Item {
         let separador: RaizView.Separador
         let titulo: String
@@ -561,41 +559,28 @@ struct BarraDeSeparadores: View {
             aoEscolher(item.separador)
         } label: {
             // Só o ícone, sem o nome por baixo — ela quis a barra mais limpa.
-            // O escolhido sobe um pouco e cresce, com uma mola, e um ponto
-            // dourado desliza por baixo dele — igual para todos, "+" incluído.
-            VStack(spacing: 4) {
-                Group {
-                    if eInicio {
-                        // O "+" em ouro, como os outros ícones realistas.
-                        // Maior que os outros: é o centro da app.
-                        Image("IconeMais")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 32, height: 32)
-                            .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
-                            .accessibilityHidden(true)
-                    } else {
-                        // O ativo com o dourado do texto; os outros em cinzento.
-                        Image(systemName: selecionado && item.separador == .perfil ? "person.fill" : item.simbolo)
-                            .font(.system(size: 20, weight: selecionado ? .semibold : .medium))
-                            .foregroundStyle(selecionado ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
-                            .contentTransition(.symbolEffect(.replace))
-                    }
+            // O escolhido sobe um pouco e cresce, com uma mola — igual para
+            // todos, "+" incluído.
+            Group {
+                if eInicio {
+                    // O "+" em ouro, como os outros ícones realistas.
+                    // Maior que os outros: é o centro da app.
+                    Image("IconeMais")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
+                        .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
+                        .accessibilityHidden(true)
+                } else {
+                    // O ativo com o dourado do texto; os outros em cinzento.
+                    Image(systemName: selecionado && item.separador == .perfil ? "person.fill" : item.simbolo)
+                        .font(.system(size: 20, weight: selecionado ? .semibold : .medium))
+                        .foregroundStyle(selecionado ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
+                        .contentTransition(.symbolEffect(.replace))
                 }
-                .scaleEffect(selecionado ? 1.12 : 1)
-                .offset(y: selecionado ? -1 : 2)
-
-                ZStack {
-                    if selecionado {
-                        Circle()
-                            .fill(Tema.ouro)
-                            .frame(width: 5, height: 5)
-                            .shadow(color: Tema.sombraDoOuro.opacity(0.5), radius: 2)
-                            .matchedGeometryEffect(id: "indicador", in: espacoDoIndicador)
-                    }
-                }
-                .frame(height: 5)
             }
+            .scaleEffect(selecionado ? 1.12 : 1)
+            .offset(y: selecionado ? -1 : 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.spring(response: 0.35, dampingFraction: 0.6), value: selecionado)
             .contentShape(Capsule())
