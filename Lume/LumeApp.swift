@@ -33,6 +33,11 @@ struct LumeApp: App {
         if CommandLine.arguments.contains("-dadosDeTeste") {
             DadosDeExemplo.recarregar(em: contentor.mainContext)
         }
+        // "-reverBoasVindas": volta a mostrar as boas-vindas, e deixa-as
+        // fechar no fim (o "-viuBoasVindas NO" prende-as abertas).
+        if CommandLine.arguments.contains("-reverBoasVindas") {
+            UserDefaults.standard.set(false, forKey: "viuBoasVindas")
+        }
         #endif
         // Uma instalação nova começa só com as categorias base.
         CategoriasIniciais.criarSeVazio(em: contentor.mainContext)

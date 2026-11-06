@@ -9,6 +9,8 @@ struct GarantiasView: View {
     @State private var pesquisa = ""
     @State private var novaGarantia = false
     @State private var garantiaEmDetalhe: Garantia?
+    /// O detalhe de uma garantia cresce a partir da sua linha.
+    @Namespace private var espacoDoZoom
     /// A garantia a eliminar pelo menu de contexto, à espera de confirmação.
     @State private var garantiaAEliminar: Garantia?
     @State private var eliminadas = 0
@@ -120,6 +122,7 @@ struct GarantiasView: View {
         }
         .sheet(item: $garantiaEmDetalhe) { garantia in
             DetalheDaGarantiaView(garantia: garantia)
+                .zoom(de: garantia.id, em: espacoDoZoom)
         }
     }
 
@@ -188,6 +191,7 @@ struct GarantiasView: View {
                         linha(garantia)
                     }
                     .buttonStyle(EscalaAoTocar())
+                    .origemDoZoom(garantia.id, em: espacoDoZoom)
                     .contextMenu {
                         Button("Eliminar garantia", systemImage: "trash", role: .destructive) {
                             garantiaAEliminar = garantia

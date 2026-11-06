@@ -38,6 +38,8 @@ struct OrcamentoView: View {
     @State private var metaAReforcar: Meta?
     @State private var mostrarMesesAnteriores = false
     @State private var categoriaEmDetalhe: Categoria?
+    /// Os detalhes de objetivos e limites crescem a partir do seu cartão.
+    @Namespace private var espacoDoZoom
 
     var body: some View {
         ScrollView {
@@ -96,6 +98,7 @@ struct OrcamentoView: View {
         }
         .sheet(item: $metaEmDetalhe) { meta in
             DetalheDoObjetivo(meta: meta, poupancaPorObjetivo: poupancaPorObjetivo)
+                .zoom(de: meta.id, em: espacoDoZoom)
         }
         .sheet(item: $metaAReforcar) { meta in
             ReforcoDeObjetivo(meta: meta)
@@ -105,6 +108,7 @@ struct OrcamentoView: View {
         }
         .sheet(item: $categoriaEmDetalhe) { categoria in
             DetalheDoLimiteView(categoria: categoria, transacoes: transacoes)
+                .zoom(de: categoria.id, em: espacoDoZoom)
         }
         .sheet(isPresented: $mostrarSegundaOpiniao) {
             if let dia {
@@ -231,6 +235,7 @@ struct OrcamentoView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .origemDoZoom(categoria.id, em: espacoDoZoom)
                             .accessibilityHint("Abre os movimentos desta categoria")
                             if categoria.persistentModelID != comOrcamento.last?.persistentModelID {
                                 Divider().overlay(Tema.separador)
@@ -540,6 +545,7 @@ struct OrcamentoView: View {
                 aoAbrir: { metaEmDetalhe = meta },
                 aoReforcar: { metaAReforcar = meta }
             )
+            .origemDoZoom(meta.id, em: espacoDoZoom)
             // Um objetivo novo cresce para o lugar; um eliminado encolhe.
             .transition(.cartao)
             .entrada(indice + 1)

@@ -58,6 +58,22 @@ private struct Entrada: ViewModifier {
 }
 
 extension View {
+    /// A origem de um zoom: a folha aberta com `zoom(de:em:)` nasce daqui e
+    /// volta para aqui ao fechar (a transição de zoom do sistema, como nas
+    /// Fotos — com "Reduzir movimento" o sistema troca-a por um esbatido).
+    func origemDoZoom(_ id: some Hashable, em espaco: Namespace.ID) -> some View {
+        matchedTransitionSource(id: id, in: espaco) { origem in
+            origem
+                .background(Tema.superficie)
+                .clipShape(RoundedRectangle(cornerRadius: Tema.Raio.cartao, style: .continuous))
+        }
+    }
+
+    /// Uma folha ou ecrã que cresce a partir da sua `origemDoZoom`.
+    func zoom(de id: some Hashable, em espaco: Namespace.ID) -> some View {
+        navigationTransition(.zoom(sourceID: id, in: espaco))
+    }
+
     /// A ordem do bloco no ecrã (`ordem` 0, 1, 2…). Já não anima.
     func entrada(_ ordem: Int = 0) -> some View {
         modifier(Entrada(ordem: ordem))
@@ -71,5 +87,65 @@ extension View {
 
     func numeroAnimado(_ valor: Decimal) -> some View {
         numeroAnimado(NSDecimalNumber(decimal: valor).doubleValue)
+    }
+}
+
+// MARK: - Revelações (boas-vindas e momentos de marca)
+
+/// Uma página que chega de dentro do desfoque: aparece, foca e assenta
+/// alguns pontos ao lado. É a `blurReplace` do sistema com o deslize que
+/// diz para que lado se andou.
+struct Revelacao: Transition {
+    /// Para onde está a página quando ainda não chegou (ou já saiu).
+    var deslocamento: CGFloat = 0
+    var desfoque: CGFloat = 10
+    /// Abaixo de 1 vem de trás; acima de 1 dissolve-se na direção de quem vê.
+    var escala: CGFloat = 0.985
+
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .opacity(phase.isIdentity ? 1 : 0)
+            .blur(radius: phase.isIdentity ? 0 : desfoque)
+            .scaleEffect(phase.isIdentity ? 1 : escala)
+            .offset(x: phase.isIdentity ? 0 : deslocamento)
+    }
+}
+
+/// Desenha um texto letra a letra a sair do desfoque, numa onda curta da
+/// esquerda para a direita (o `TextRenderer` da WWDC24). Com `progresso` 1
+/// é texto normal; a 0 está invisível.
+struct RevelacaoDeTexto: TextRenderer, Animatable {
+    var progresso: Double
+    /// Quanto da animação é atraso entre a primeira e a última letra.
+    var onda: Double = 0.55
+
+    var animatableData: Double {
+        get { progresso }
+        set { progresso = newValue }
+    }
+
+    func draw(layout: Text.Layout, in contexto: inout GraphicsContext) {
+        let fatias = layout.flatMap { linha in linha.flatMap { $0 } }
+        let total = Double(max(fatias.count - 1, 1))
+        for (indice, fatia) in fatias.enumerated() {
+            let inicio = onda * Double(indice) / total
+            let local = min(max((progresso - inicio) / (1 - onda), 0), 1)
+            // Uma curva que abranda no fim: as letras assentam, não param.
+            let t = 1 - pow(1 - local, 3)
+            var copia = contexto
+            copia.opacity = t
+            if t < 1 { copia.addFilter(.blur(radius: (1 - t) * 6)) }
+            copia.translateBy(x: 0, y: (1 - t) * 10)
+            copia.draw(fatia)
+        }
+    }
+}
+
+/// A transição de um título que entra com a `RevelacaoDeTexto`.
+struct TextoQueSurge: Transition {
+    static var properties: TransitionProperties { TransitionProperties(hasMotion: true) }
+
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content.textRenderer(RevelacaoDeTexto(progresso: phase.isIdentity ? 1 : 0))
     }
 }

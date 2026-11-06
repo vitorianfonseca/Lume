@@ -48,6 +48,11 @@ struct BoasVindasView: View {
     @State private var contasFixas = ContaFixaSugerida.comuns
     @State private var abrirGuiaDoApplePay = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduzirMovimento
+    /// A entrada da marca (logo, frase e promessas), uma vez ao abrir.
+    @State private var marcaVisivel = false
+    /// O mesmo no ecrã final: o título escreve-se e o logo assenta.
+    @State private var prontoVisivel = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -64,7 +69,7 @@ struct BoasVindasView: View {
                     .padding(.horizontal, Tema.margemDoEcra)
                     .padding(.top, 8)
                     .padding(.bottom, 16)
-                    .transition(Self.emSequencia())
+                    .transition(emSequencia())
             }
 
             ZStack {
@@ -78,7 +83,7 @@ struct BoasVindasView: View {
             ZStack {
                 rodape
                     .id(passo)
-                    .transition(Self.emSequencia())
+                    .transition(emSequencia())
             }
             .padding(.horizontal, Tema.margemDoEcra)
             .padding(.top, 8)
@@ -101,8 +106,8 @@ struct BoasVindasView: View {
                         try? await Task.sleep(for: .seconds(1.5))
                         ir(para: destino)
                     }
-                    try? await Task.sleep(for: .seconds(1.5))
-                    voltar()
+                    try? await Task.sleep(for: .seconds(2))
+                    concluir()
                 }
             }
         }
@@ -161,21 +166,38 @@ struct BoasVindasView: View {
         return nomeDePerfil == "O teu nome" ? String(localized: "estás em casa") : nomeDePerfil
     }
 
-    /// Curta e sem ressalto. A página que sai e a que entra nunca se
-    /// sobrepõem: a antiga apaga-se depressa e só depois a nova entra,
-    /// num deslize pequeno — dois textos a cruzar-se lêem-se como lixo.
-    private static let mudancaDePasso = Animation.smooth(duration: 0.3)
+    /// Sem ressalto. A página que sai e a que entra nunca se sobrepõem: a
+    /// antiga recua para o desfoque depressa e só depois a nova sai dele,
+    /// com um deslize pequeno para o lado para onde se andou, e o título
+    /// escreve-se letra a letra. Dois textos a cruzar-se lêem-se como lixo.
+    private static let mudancaDePasso = Animation.smooth(duration: 0.45)
+    private static let saida = Animation.easeIn(duration: 0.14)
+    private static let chegada = Animation.smooth(duration: 0.45).delay(0.1)
 
-    /// A troca em sequência, para a página, o título e o rodapé.
-    private static func emSequencia(_ entrada: AnyTransition = .opacity) -> AnyTransition {
-        .asymmetric(
-            insertion: entrada.animation(.smooth(duration: 0.3).delay(0.12)),
-            removal: .opacity.animation(.easeOut(duration: 0.12))
+    /// A troca em sequência, para o rodapé e a barra do título. Com
+    /// "Reduzir movimento", só esbatidos.
+    private func emSequencia() -> AnyTransition {
+        guard !reduzirMovimento else { return .opacity }
+        return .asymmetric(
+            insertion: AnyTransition(Revelacao(desfoque: 6)).animation(Self.chegada),
+            removal: AnyTransition(Revelacao(desfoque: 6)).animation(Self.saida)
         )
     }
 
     private var transicaoDaPagina: AnyTransition {
-        Self.emSequencia(.offset(x: aAvancar ? 24 : -24).combined(with: .opacity))
+        guard !reduzirMovimento else { return .opacity }
+        return .asymmetric(
+            insertion: AnyTransition(Revelacao(deslocamento: aAvancar ? 28 : -28)).animation(Self.chegada),
+            removal: AnyTransition(Revelacao(deslocamento: aAvancar ? -12 : 12, desfoque: 6)).animation(Self.saida)
+        )
+    }
+
+    private var transicaoDoTitulo: AnyTransition {
+        guard !reduzirMovimento else { return .opacity }
+        return .asymmetric(
+            insertion: AnyTransition(TextoQueSurge()).animation(.smooth(duration: 0.7).delay(0.08)),
+            removal: AnyTransition(Revelacao(desfoque: 6)).animation(Self.saida)
+        )
     }
 
     /// Cada passo numa página própria, com o seu scroll (volta sempre ao
@@ -237,7 +259,7 @@ struct BoasVindasView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .id(passo)
-                .transition(Self.emSequencia())
+                .transition(transicaoDoTitulo)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -419,9 +441,14 @@ struct BoasVindasView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 132, height: 132)
-                .shadow(color: Tema.dourado.opacity(0.3), radius: 22, y: 10)
+                .shadow(color: Tema.dourado.opacity(marcaVisivel ? 0.3 : 0), radius: 22, y: 10)
                 .padding(.bottom, 12)
                 .accessibilityHidden(true)
+                // O logo sai do desfoque e assenta com um ressalto leve.
+                .scaleEffect(marcaVisivel ? 1 : 0.82)
+                .blur(radius: marcaVisivel ? 0 : 14)
+                .opacity(marcaVisivel ? 1 : 0)
+                .animation(.spring(duration: 0.9, bounce: 0.22), value: marcaVisivel)
                 .entrada(0)
 
             Group {
@@ -434,11 +461,21 @@ struct BoasVindasView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
             }
+            // A frase escreve-se letra a letra, logo a seguir ao logo.
+            .textRenderer(RevelacaoDeTexto(progresso: marcaVisivel ? 1 : 0))
+            .animation(.smooth(duration: 1.1).delay(0.25), value: marcaVisivel)
             .entrada(1)
         }
         .frame(maxWidth: .infinity)
+        .task {
+            guard !marcaVisivel else { return }
+            if reduzirMovimento { marcaVisivel = true; return }
+            // Espera que a folha acabe de subir, para se ver a entrada.
+            try? await Task.sleep(for: .seconds(0.35))
+            marcaVisivel = true
+        }
 
-        // As três promessas entram uma a uma, depois do título.
+        // As três promessas chegam juntas, quando a frase acaba.
         VStack(alignment: .leading, spacing: 16) {
             vantagem(.balao, String(localized: "Escreve como falas"), String(localized: "Ou fala, ou fotografa um talão."))
                 .entrada(2)
@@ -448,6 +485,10 @@ struct BoasVindasView: View {
                 .entrada(4)
         }
         .padding(.top, 16)
+        .opacity(marcaVisivel ? 1 : 0)
+        .blur(radius: marcaVisivel ? 0 : 8)
+        .offset(y: marcaVisivel ? 0 : 12)
+        .animation(.smooth(duration: 0.7).delay(0.75), value: marcaVisivel)
     }
 
     private func vantagem(_ ilustracao: Ilustracao.Tipo, _ titulo: String, _ texto: String) -> some View {
@@ -694,6 +735,10 @@ struct BoasVindasView: View {
                 .shadow(color: Tema.dourado.opacity(0.3), radius: 22, y: 10)
                 .padding(.bottom, 8)
                 .accessibilityHidden(true)
+                // Assenta com um ressalto, como um selo.
+                .scaleEffect(prontoVisivel ? 1 : 0.7)
+                .rotationEffect(.degrees(prontoVisivel ? 0 : -12))
+                .animation(.spring(duration: 0.8, bounce: 0.35), value: prontoVisivel)
                 .entrada(0)
 
             Legenda(legendaDoPasso.0)
@@ -703,6 +748,8 @@ struct BoasVindasView: View {
                 .foregroundStyle(Tema.tinta)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
+                .textRenderer(RevelacaoDeTexto(progresso: prontoVisivel ? 1 : 0))
+                .animation(.smooth(duration: 0.9).delay(0.2), value: prontoVisivel)
 
             Text("O primeiro passo já está dado.")
                 .font(Tema.fonte(15))
@@ -710,6 +757,8 @@ struct BoasVindasView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+        .onAppear { mostrarPronto() }
+        .sensoryFeedback(.success, trigger: prontoVisivel) { _, novo in novo }
 
         VStack(spacing: 0) {
             linhaDeResumo(String(localized: "Moeda"), "\(Moeda.nome(Moeda.atual)) · \(Moeda.atual)")
@@ -763,6 +812,15 @@ struct BoasVindasView: View {
         .cartao()
         .entrada(4)
         .sheet(isPresented: $abrirGuiaDoApplePay) { GuiaDoApplePayFolha() }
+    }
+
+    private func mostrarPronto() {
+        if reduzirMovimento { prontoVisivel = true; return }
+        prontoVisivel = false
+        Task {
+            try? await Task.sleep(for: .seconds(0.12))
+            prontoVisivel = true
+        }
     }
 
     private func linhaDeExtra(_ ilustracao: Ilustracao.Tipo, _ titulo: String, _ texto: String, acao: @escaping () -> Void) -> some View {

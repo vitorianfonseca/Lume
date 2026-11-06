@@ -312,8 +312,17 @@ struct RaizView: View {
         .task(id: assinaturaDasGarantias) {
             await NotificadorDeGarantias.agendarTodas(garantias)
         }
-        .fullScreenCover(isPresented: mostrarBoasVindas) {
-            BoasVindasView { viuBoasVindas = true }
+        // As boas-vindas por cima de tudo desde o primeiro fotograma (numa
+        // folha, via-se o Resumo antes de ela subir). No fim dissolvem-se
+        // na direção de quem vê e a app assenta por baixo.
+        .scaleEffect(viuBoasVindas || reduzirMovimento ? 1 : 0.94)
+        .overlay {
+            if !viuBoasVindas {
+                BoasVindasView {
+                    withAnimation(.smooth(duration: 0.6)) { viuBoasVindas = true }
+                }
+                .transition(reduzirMovimento ? .opacity : AnyTransition(Revelacao(desfoque: 18, escala: 1.06)))
+            }
         }
         .onOpenURL { abrir($0) }
         #if DEBUG
@@ -476,13 +485,6 @@ struct RaizView: View {
         if ![.lumi, .perfil, .documentos].contains(novo) { ultimoDaBarra = novo }
         if [.resumo, .registar].contains(novo) { ultimoDoInicio = novo }
         separador = novo
-    }
-
-    private var mostrarBoasVindas: Binding<Bool> {
-        Binding(
-            get: { !viuBoasVindas },
-            set: { if !$0 { viuBoasVindas = true } }
-        )
     }
 }
 

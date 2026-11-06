@@ -20,6 +20,8 @@ struct MovimentosView: View {
     /// Filtro por categoria, aberto pelo ícone à direita dos chips.
     @State private var categoriaFiltrada: String?
     @State private var transacaoAberta: Transacao?
+    /// O detalhe de um movimento cresce a partir da sua linha.
+    @Namespace private var espacoDoZoom
     @State private var transacaoEmEdicao: Transacao?
     /// O movimento à espera de confirmação para ser eliminado.
     @State private var transacaoAEliminar: Transacao?
@@ -143,6 +145,7 @@ struct MovimentosView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(EscalaAoTocar())
+                        .origemDoZoom(transacao.id, em: espacoDoZoom)
                         .accessibilityHint("Abre o detalhe")
                             // Deslizar para editar ou eliminar; o toque
                             // longo dá as mesmas ações.
@@ -248,6 +251,7 @@ struct MovimentosView: View {
                 },
                 aoFechar: { transacaoAberta = nil }
             )
+            .zoom(de: transacao.id, em: espacoDoZoom)
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
