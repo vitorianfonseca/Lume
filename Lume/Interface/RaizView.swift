@@ -548,7 +548,7 @@ struct BarraDeSeparadores: View {
             }
             .padding(5)
             .frame(height: Self.altura)
-            .glassEffect(.regular.interactive(), in: Capsule())
+            .glassEffect(.regular, in: Capsule())
         }
         .padding(.horizontal, 16)
         .animation(.snappy(duration: 0.25), value: ativo)
@@ -561,34 +561,43 @@ struct BarraDeSeparadores: View {
             aoEscolher(item.separador)
         } label: {
             // Só o ícone, sem o nome por baixo — ela quis a barra mais limpa.
-            Group {
-                if eInicio {
-                    // O mosaico dourado com o "+" em branco, como os
-                    // ícones. Maior que os outros: é o centro da app.
-                    IconeDourado(simbolo: "plus", lado: 44, comRender: false, escalaDoSimbolo: 0.56)
-                        .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
-                } else {
-                    // O ativo com o dourado do texto; os outros em cinzento.
-                    // Ao escolher, o ícone dá um pequeno salto.
-                    Image(systemName: selecionado && item.separador == .perfil ? "person.fill" : item.simbolo)
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(selecionado ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
-                        .symbolEffect(.bounce.down, options: .speed(1.6), value: selecionado)
+            // O escolhido sobe um pouco e cresce, com uma mola, e um ponto
+            // dourado desliza por baixo dele — igual para todos, "+" incluído.
+            VStack(spacing: 4) {
+                Group {
+                    if eInicio {
+                        // O "+" em ouro, como os outros ícones realistas.
+                        // Maior que os outros: é o centro da app.
+                        Image("IconeMais")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 32, height: 32)
+                            .shadow(color: Tema.sombraDoOuro.opacity(0.3), radius: 3, y: 1.5)
+                            .accessibilityHidden(true)
+                    } else {
+                        // O ativo com o dourado do texto; os outros em cinzento.
+                        Image(systemName: selecionado && item.separador == .perfil ? "person.fill" : item.simbolo)
+                            .font(.system(size: 20, weight: selecionado ? .semibold : .medium))
+                            .foregroundStyle(selecionado ? Tema.ouro : AnyShapeStyle(Tema.tintaSuave))
+                            .contentTransition(.symbolEffect(.replace))
+                    }
                 }
+                .scaleEffect(selecionado ? 1.12 : 1)
+                .offset(y: selecionado ? -1 : 2)
+
+                ZStack {
+                    if selecionado {
+                        Circle()
+                            .fill(Tema.ouro)
+                            .frame(width: 5, height: 5)
+                            .shadow(color: Tema.sombraDoOuro.opacity(0.5), radius: 2)
+                            .matchedGeometryEffect(id: "indicador", in: espacoDoIndicador)
+                    }
+                }
+                .frame(height: 5)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background {
-                // O indicador areia desliza entre os separadores.
-                // Com margem por dentro, para nunca encostar ao rebordo da barra.
-                // O "+" dourado já se destaca sozinha: sem fundo areia.
-                if selecionado && !eInicio {
-                    Capsule()
-                        .fill(Tema.areia.opacity(0.85))
-                        .padding(.vertical, 3)
-                        .padding(.horizontal, 2)
-                        .matchedGeometryEffect(id: "indicador", in: espacoDoIndicador)
-                }
-            }
+            .animation(.spring(response: 0.35, dampingFraction: 0.6), value: selecionado)
             .contentShape(Capsule())
         }
         .buttonStyle(EscalaAoTocar())

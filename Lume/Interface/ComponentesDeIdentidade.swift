@@ -123,6 +123,13 @@ struct IconeDourado: View {
         "tag.fill": "IconeCategoria-etiqueta",
         "ellipsis": "IconeCategoria-outras",
         "ellipsis.circle.fill": "IconeCategoria-outras",
+        // O que o Lume Plus traz (`LumePlus.Funcionalidade.simbolo`).
+        "text.viewfinder": "IconeDescobrir-explica",
+        "bubble.left.and.text.bubble.right": "IconePerfil-inteligencia",
+        "sparkles": "IconePerfil-inteligencia",
+        "slider.horizontal.3": "IconeDescobrir-trabalho",
+        "chart.line.downtrend.xyaxis": "IconeDescobrir-poupar",
+        "paintpalette": "IconePerfil-tema",
     ]
 
     var body: some View {
