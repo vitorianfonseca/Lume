@@ -1,4 +1,5 @@
 import Foundation
+import RegexBuilder
 
 /// Alternativa determinística ao modelo de linguagem: regex e heurísticas.
 /// Garante que o registo por texto funciona sempre — no simulador,
@@ -36,17 +37,54 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
 
     // MARK: - Valor
 
+    /// Lê o valor da frase. Por ordem: "80 cêntimos", o número colado ao
+    /// "€" ou a "euros" (para "2 cafés 3,20€" dar 3,20) e, sem símbolo, o
+    /// primeiro número que não seja um dia ("dia 3"). Aceita milhares à
+    /// portuguesa ("1.200", "1.234,56") e "3€50".
     private static func extrairValor(de texto: String) -> Decimal? {
         // "80 cêntimos" antes do caso geral, senão o 80 seria lido como euros.
         if let centimos = texto.firstMatch(of: /(\d+)\s*c[êe]nt/),
            let inteiro = Int(centimos.1) {
             return Decimal(inteiro) / 100
         }
-        if let numero = texto.firstMatch(of: /(\d+(?:[.,]\d{1,2})?)/) {
-            let normalizado = numero.1.replacingOccurrences(of: ",", with: ".")
-            return Decimal(string: normalizado, locale: Locale(identifier: "en_US_POSIX"))
+        // "3€50" — euros e cêntimos à volta do símbolo.
+        if let partido = texto.firstMatch(of: /(\d+)€(\d{2})(?!\d)/),
+           let euros = Decimal(string: String(partido.1)),
+           let centimos = Decimal(string: String(partido.2)) {
+            return euros + centimos / 100
+        }
+        let numero = /\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?/
+        let comSimbolo = Regex {
+            Capture { numero }
+            ZeroOrMore(.whitespace)
+            ChoiceOf { "€"; "eur" }
+        }
+        if let junto = texto.firstMatch(of: comSimbolo) {
+            return decimal(de: String(junto.1))
+        }
+        if let antes = texto.firstMatch(of: Regex { "€"; ZeroOrMore(.whitespace); Capture { numero } }) {
+            return decimal(de: String(antes.1))
+        }
+        for candidato in texto.matches(of: numero) {
+            let anterior = texto[..<candidato.range.lowerBound].split(separator: " ").last
+            if anterior == "dia" || anterior == "day" { continue }
+            return decimal(de: String(candidato.0))
         }
         return nil
+    }
+
+    /// "1.234,56" → 1234.56; "12.50" → 12.5; "1.200" e "1,200" → 1200. Um
+    /// separador só é de milhares quando é seguido de exatamente três dígitos
+    /// (nenhum valor em euros tem três casas decimais).
+    private static func decimal(de numero: String) -> Decimal? {
+        var limpo = numero
+        if limpo.firstMatch(of: /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/) != nil {
+            limpo = limpo.replacingOccurrences(of: ".", with: "")
+        } else if limpo.firstMatch(of: /^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/) != nil {
+            limpo = limpo.replacingOccurrences(of: ",", with: "")
+        }
+        limpo = limpo.replacingOccurrences(of: ",", with: ".")
+        return Decimal(string: limpo, locale: Locale(identifier: "en_US_POSIX"))
     }
 
     // MARK: - Heurísticas de texto
@@ -74,7 +112,7 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
             .map(String.init)
             .filter { palavra in
                 let limpa = palavra.lowercased().trimmingCharacters(in: .punctuationCharacters)
-                let ehNumero = limpa.firstMatch(of: /^\d+(?:[.,]\d+)?€?$/) != nil
+                let ehNumero = limpa.firstMatch(of: /^€?\d[\d.,]*€?\d*$/) != nil
                 return !ehNumero && !palavrasIgnoradas.contains(limpa) && !limpa.isEmpty
             }
 

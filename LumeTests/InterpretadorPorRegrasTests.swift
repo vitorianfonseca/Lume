@@ -117,6 +117,40 @@ struct InterpretadorPorRegrasTests {
         #expect(InterpretadorPorRegras.sugerirCategoria(para: "coisa 12", entre: categorias) == nil)
     }
 
+    // MARK: - Valores
+
+    @Test(
+        "Lê o valor como se escreve: milhares, vírgula, '3€50' e o número junto ao €",
+        arguments: [
+            ("recebi 1.200 de salário", "1200"),
+            ("renda 1.234,56", "1234.56"),
+            ("got paid 1,200", "1200"),
+            ("salary 2,450.75", "2450.75"),
+            ("café 1,20", "1.20"),
+            ("spent 12.50 on lunch", "12.50"),
+            ("bica 3€50", "3.50"),
+            ("2 cafés 3,20€", "3.20"),
+            ("3 bilhetes cinema 21 euros", "21"),
+            ("gasolina €45", "45"),
+            ("gasolina 50€ 12 litros", "50"),
+            ("dia 3 jantar 25", "25"),
+        ]
+    )
+    func valores(frase: String, esperado: String) async throws {
+        let proposta = try await interpretador.interpretar(frase, categorias: categorias, hoje: hoje)
+
+        #expect(proposta.valor == eur(esperado))
+    }
+
+    @Test("Os números do valor não ficam na descrição")
+    func descricaoSemValor() async throws {
+        let milhares = try await interpretador.interpretar("renda 1.234,56", categorias: categorias, hoje: hoje)
+        let partido = try await interpretador.interpretar("bica 3€50", categorias: categorias, hoje: hoje)
+
+        #expect(milhares.descricao == "Renda")
+        #expect(partido.descricao == "Bica")
+    }
+
     // MARK: - Em inglês
 
     @Test("'spent 12.50 on lunch yesterday' — inglês: data, descrição e categoria")
