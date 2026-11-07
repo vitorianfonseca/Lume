@@ -22,17 +22,48 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
             ("anteontem", "anteontem"), ("day before yesterday", "anteontem"),
             ("ontem", "ontem"), ("yesterday", "ontem"),
         ]
-        let palavraDeData = palavrasDeData.first { minusculas.contains($0.0) }?.1 ?? "hoje"
+        let diaDaSemana = Self.extrairDiaDaSemana(de: minusculas)
+        let palavraDeData = palavrasDeData.first { minusculas.contains($0.0) }?.1
+            ?? diaDaSemana
+            ?? Self.extrairDiaDoMes(de: minusculas)
+            ?? "hoje"
         let data = ResolutorDeDatas.resolver(palavraDeData, emRelacaoA: hoje)
+
+        // "dia 3" sai da descrição; o número já não é o valor.
+        let semDiaDoMes = texto.replacing(/(?i)\b(?:dia|day)\s+\d{1,2}\b/, with: "")
 
         return PropostaDeTransacao(
             valor: valor,
             tipo: tipo,
-            descricao: Self.extrairDescricao(de: texto, tipo: tipo),
+            descricao: Self.extrairDescricao(de: semDiaDoMes, tipo: tipo, semAPalavra: diaDaSemana),
             loja: Self.extrairLoja(de: minusculas),
             nomeDaCategoria: Self.extrairCategoria(de: minusculas, entre: categorias),
             data: data
         )
+    }
+
+    // MARK: - Data
+
+    /// "jantar sexta 20", "no sábado", "last friday". Os nomes curtos
+    /// ("segunda", "quinta") não contam quando fazem parte de outra coisa:
+    /// "segunda mão", "quinta do lago".
+    private static func extrairDiaDaSemana(de texto: String) -> String? {
+        let palavras = texto
+            .split(whereSeparator: { !$0.isLetter && $0 != "-" })
+            .map(String.init)
+        for (indice, palavra) in palavras.enumerated() where ResolutorDeDatas.diaDaSemana(palavra) != nil {
+            let seguinte = indice + 1 < palavras.count ? palavras[indice + 1] : ""
+            if !palavra.contains("-"), Self.palavrasQueAnulamODia.contains(seguinte) { continue }
+            return palavra
+        }
+        return nil
+    }
+
+    private static let palavrasQueAnulamODia: Set<String> = ["mão", "mao", "do", "da", "dos", "das"]
+
+    /// "dia 3" → "dia 3", para o resolutor escolher o dia 3 mais recente.
+    private static func extrairDiaDoMes(de texto: String) -> String? {
+        texto.firstMatch(of: /\b(?:dia|day)\s+(\d{1,2})\b/).map { "dia \($0.1)" }
     }
 
     // MARK: - Valor
@@ -103,17 +134,19 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
         "um", "uma", "por", "com", "e", "para",
         // Inglês
         "spent", "paid", "bought", "got", "received", "my", "on", "at", "for", "the", "an",
-        "in", "of", "with", "and", "to", "today", "yesterday", "day", "before",
+        "in", "of", "with", "and", "to", "today", "yesterday", "day", "before", "last",
     ]
 
-    private static func extrairDescricao(de texto: String, tipo: TipoTransacao) -> String {
+    /// `semAPalavra` é o dia da semana lido como data ("sexta"), que sai da
+    /// descrição — só esse, para "roupa em segunda mão" ficar inteira.
+    private static func extrairDescricao(de texto: String, tipo: TipoTransacao, semAPalavra dataLida: String? = nil) -> String {
         let palavras = texto
             .split(separator: " ")
             .map(String.init)
             .filter { palavra in
                 let limpa = palavra.lowercased().trimmingCharacters(in: .punctuationCharacters)
                 let ehNumero = limpa.firstMatch(of: /^€?\d[\d.,]*€?\d*$/) != nil
-                return !ehNumero && !palavrasIgnoradas.contains(limpa) && !limpa.isEmpty
+                return !ehNumero && !palavrasIgnoradas.contains(limpa) && limpa != dataLida && !limpa.isEmpty
             }
 
         guard !palavras.isEmpty else {

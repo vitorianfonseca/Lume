@@ -151,6 +151,62 @@ struct InterpretadorPorRegrasTests {
         #expect(partido.descricao == "Bica")
     }
 
+    // MARK: - Dias da semana e do mês
+
+    // 21 de abril de 2026 é uma terça-feira.
+
+    @Test(
+        "O resolutor percebe dias da semana: o mais recente até hoje",
+        arguments: [
+            ("sexta", 17), ("na sexta", 17), ("sexta-feira", 17), ("sábado", 18), ("domingo", 19),
+            ("segunda", 20), ("terça", 21), ("quarta", 15), ("friday", 17), ("last monday", 20),
+        ]
+    )
+    func resolutorDeDiasDaSemana(texto: String, dia: Int) {
+        let resolvida = ResolutorDeDatas.resolver(texto, emRelacaoA: hoje, calendario: calendario)
+
+        #expect(calendario.dateComponents([.month, .day], from: resolvida) == DateComponents(month: 4, day: dia))
+    }
+
+    @Test("'dia N' é o dia N mais recente: deste mês, ou do anterior se ainda não chegou")
+    func resolutorDeDiaDoMes() {
+        let passado = ResolutorDeDatas.resolver("dia 3", emRelacaoA: hoje, calendario: calendario)
+        let futuro = ResolutorDeDatas.resolver("dia 28", emRelacaoA: hoje, calendario: calendario)
+        let impossivel = ResolutorDeDatas.resolver("dia 31", emRelacaoA: hoje, calendario: calendario)
+
+        #expect(calendario.dateComponents([.month, .day], from: passado) == DateComponents(month: 4, day: 3))
+        #expect(calendario.dateComponents([.month, .day], from: futuro) == DateComponents(month: 3, day: 28))
+        #expect(calendario.dateComponents([.month, .day], from: impossivel) == DateComponents(month: 3, day: 31))
+    }
+
+    @Test("'jantar sexta 20' — dia da semana na frase, fora da descrição")
+    func jantarDeSexta() async throws {
+        let proposta = try await interpretador.interpretar("jantar na sexta 20", categorias: categorias, hoje: hoje)
+
+        #expect(proposta.valor == 20)
+        #expect(proposta.descricao == "Jantar")
+        #expect(calendario.dateComponents([.month, .day], from: proposta.data) == DateComponents(month: 4, day: 17))
+    }
+
+    @Test("'dia 3 jantar 25' — o dia não é o valor nem fica na descrição")
+    func jantarDoDia3() async throws {
+        let proposta = try await interpretador.interpretar("dia 3 jantar 25", categorias: categorias, hoje: hoje)
+
+        #expect(proposta.valor == 25)
+        #expect(proposta.descricao == "Jantar")
+        #expect(calendario.dateComponents([.month, .day], from: proposta.data) == DateComponents(month: 4, day: 3))
+    }
+
+    @Test("'segunda mão' e 'quinta do lago' não são datas")
+    func diasQueNaoSaoDatas() async throws {
+        let roupa = try await interpretador.interpretar("casaco em segunda mão 15", categorias: categorias, hoje: hoje)
+        let quinta = try await interpretador.interpretar("almoço quinta do lago 30", categorias: categorias, hoje: hoje)
+
+        #expect(calendario.isDate(roupa.data, inSameDayAs: hoje))
+        #expect(roupa.descricao == "Casaco segunda mão")
+        #expect(calendario.isDate(quinta.data, inSameDayAs: hoje))
+    }
+
     // MARK: - Em inglês
 
     @Test("'spent 12.50 on lunch yesterday' — inglês: data, descrição e categoria")

@@ -49,7 +49,7 @@ nonisolated struct InterpretadorClaude: InterpretadorDeDespesas {
                             "descricao": ["type": "string", "description": "Descrição curta, 1 a 3 palavras em \(LinguaDaApp.nomeNoPedido)."],
                             "loja": ["type": "string", "description": "Nome do estabelecimento, ou texto vazio se não for mencionado."],
                             "categoria": ["type": "string", "description": "Exatamente um nome da lista das instruções, ou texto vazio se nenhum servir."],
-                            "dataRelativa": ["type": "string", "description": "'hoje', 'ontem', 'anteontem', ou a data mencionada como AAAA-MM-DD. Nunca calcules datas."],
+                            "dataRelativa": ["type": "string", "description": "'hoje', 'ontem', 'anteontem', o dia da semana como foi escrito ('sexta'), 'dia N' se só disser o dia do mês, ou a data mencionada como AAAA-MM-DD. Nunca calcules datas."],
                         ],
                         "required": ["valor", "tipo", "descricao", "loja", "categoria", "dataRelativa"],
                         "additionalProperties": false,

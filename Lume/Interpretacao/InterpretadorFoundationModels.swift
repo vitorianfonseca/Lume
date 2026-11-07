@@ -20,7 +20,7 @@ nonisolated struct DespesaInterpretada {
     @Guide(description: "Escolhe exatamente um nome da lista de categorias das instruções; omite se nenhum servir.")
     var categoria: String?
 
-    @Guide(description: "'hoje', 'ontem', 'anteontem', ou a data mencionada como AAAA-MM-DD. Nunca calcules datas.")
+    @Guide(description: "'hoje', 'ontem', 'anteontem', o dia da semana como foi escrito ('sexta'), 'dia N' se só disser o dia do mês, ou a data mencionada como AAAA-MM-DD. Nunca calcules datas.")
     var dataRelativa: String
 }
 
