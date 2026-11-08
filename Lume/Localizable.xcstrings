@@ -10490,6 +10490,17 @@
         }
       }
     },
+    "jantar sexta 20" : {
+      "comment" : "Exemplo tocável com um dia da semana: tem de ser percebido pelo InterpretadorPorRegras",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dinner friday 20"
+          }
+        }
+      }
+    },
     "Junta a ação \"Registar pagamento\" da Lume, com Comerciante, Valor e Cartão." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -19618,6 +19629,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uber 8.40"
+          }
+        }
+      }
+    },
+    "Uber 8,40 ontem" : {
+      "comment" : "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uber 8.40 yesterday"
           }
         }
       }

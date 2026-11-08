@@ -92,15 +92,9 @@ struct RegistarView: View {
     @State private var textoDoExemploAnimado = ""
     @FocusState private var campoFocado: Bool
 
-    /// Exemplos tocáveis do modo texto — incluem uma receita, para se ver
-    /// que também se regista dinheiro a entrar. Na língua da app: o
-    /// interpretador por regras percebe português e inglês.
-    private let exemplos = [
-        String(localized: "café 1,20", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
-        String(localized: "jantar 25 ontem", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
-        String(localized: "Uber 8,40", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
-        String(localized: "Recebi 1450 de salário", comment: "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras"),
-    ]
+    /// Exemplos tocáveis do modo texto — incluem um dia da semana e uma
+    /// receita, para se ver que a data e o dinheiro a entrar também se leem.
+    private let exemplos = ExemplosDeRegisto.textos()
 
     var body: some View {
         ScrollView {
