@@ -1,0 +1,45 @@
+import Foundation
+import Testing
+@testable import Lume
+
+@Suite("Formatador de moeda: inteiros, sinal e leitura")
+struct FormatadorDeMoedaTests {
+    private let pt = Locale(identifier: "pt_PT")
+
+    @Test("Inteiros agrupados a cada três dígitos, sem decimais")
+    func inteirosAgrupados() {
+        #expect(FormatadorDeMoeda.textoInteiroAgrupado(441) == "441")
+        #expect(FormatadorDeMoeda.textoInteiroAgrupado(2100) == "2\u{00A0}100")
+        #expect(FormatadorDeMoeda.textoInteiroAgrupado(1234567) == "1\u{00A0}234\u{00A0}567")
+        #expect(FormatadorDeMoeda.textoInteiroAgrupado(Decimal(string: "1999.99")!) == "1\u{00A0}999")
+    }
+
+    @Test("Negativos também agrupados, com o sinal de menos tipográfico")
+    func inteirosNegativos() {
+        #expect(FormatadorDeMoeda.textoInteiroAgrupado(-44) == "\u{2212}44")
+        #expect(FormatadorDeMoeda.textoInteiroAgrupado(-2100) == "\u{2212}2\u{00A0}100")
+        #expect(FormatadorDeMoeda.textoInteiroAgrupado(-123456) == "\u{2212}123\u{00A0}456")
+    }
+
+    @Test("Valores grandes em pt-PT: espaço nos milhares abaixo de 10 000")
+    func milharesEmPortugal() {
+        #expect(FormatadorDeMoeda.texto(1000, codigo: "EUR", localidade: pt) == "1\u{00A0}000,00\u{00A0}€")
+        #expect(FormatadorDeMoeda.texto(12.5, codigo: "EUR", localidade: pt) == "12,50\u{00A0}€")
+    }
+
+    @Test("Ler negativos e campos vazios")
+    func lerNegativosEVazios() throws {
+        let estrategia = FormatoDeEuros.Estrategia(localidade: pt)
+        #expect(try estrategia.parse("-12,50 €") == Decimal(string: "-12.5"))
+        #expect(try estrategia.parse("\u{2212}3") == -3)
+        #expect(try estrategia.parse("") == .zero)
+        #expect(try estrategia.parse("€") == .zero)
+    }
+
+    @Test("Ler milhares à portuguesa com vários separadores")
+    func lerMilhares() throws {
+        let estrategia = FormatoDeEuros.Estrategia(localidade: pt)
+        #expect(try estrategia.parse("1.234.567") == 1234567)
+        #expect(try estrategia.parse("1.234,56") == Decimal(string: "1234.56"))
+    }
+}

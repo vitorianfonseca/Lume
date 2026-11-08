@@ -89,10 +89,13 @@ nonisolated enum FormatadorDeMoeda {
     }
 
     /// Inteiros com milhares agrupados e sem decimais: "2 100".
+    /// Negativos também: "−2 100" (o sinal fica fora dos grupos).
     static func textoInteiroAgrupado(_ valor: Decimal) -> String {
-        let digitos = Array(textoEmEurosInteiros(valor))
-        guard digitos.count > 3, digitos.first != "-" else { return comMenos(String(digitos)) }
-        var resultado = ""
+        let negativo = valor < .zero
+        let digitos = Array(textoEmEurosInteiros(negativo ? -valor : valor))
+        let sinal = negativo && digitos != ["0"] ? "\u{2212}" : ""
+        guard digitos.count > 3 else { return sinal + String(digitos) }
+        var resultado = sinal
         for (indice, digito) in digitos.enumerated() {
             if indice > 0, (digitos.count - indice) % 3 == 0 {
                 resultado.append("\u{00A0}")
