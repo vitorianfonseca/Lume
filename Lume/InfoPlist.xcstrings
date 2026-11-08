@@ -23,16 +23,30 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume"
+          }
+        },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Lume"
           }
         }
       }
     },
     "Cópia de segurança da Lume" : {
-
+      "comment" : "Tipo de ficheiro .lume, visto na app Ficheiros",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lume backup"
+          }
+        }
+      }
     },
     "NSCameraUsageDescription" : {
       "comment" : "Info.plist",
