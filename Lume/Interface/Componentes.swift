@@ -245,6 +245,36 @@ struct CampoDeEuros: View {
     }
 }
 
+/// Campo de euros que deixa escrever à vontade. O `TextField(value:format:)`
+/// reformata o texto a cada tecla e pode engolir os dígitos seguintes ("700"
+/// ficava "7"); aqui o texto é um rascunho, convertido em valor a cada tecla,
+/// e só se formata quando o campo perde o foco. `nil` é vazio.
+struct CampoDeEurosEscrito: View {
+    let titulo: String
+    @Binding var valor: Decimal?
+    var prompt: Text
+
+    @State private var texto = ""
+    @FocusState private var focado: Bool
+
+    var body: some View {
+        TextField(titulo, text: $texto, prompt: prompt)
+            .keyboardType(.decimalPad)
+            .focused($focado)
+            .onAppear {
+                texto = valor.map { FormatadorDeMoeda.textoSimples($0) } ?? ""
+            }
+            .onChange(of: texto) { _, novo in
+                valor = novo.isEmpty ? nil : (try? FormatoDeEuros.Estrategia().parse(novo))
+            }
+            .onChange(of: focado) { _, agora in
+                if !agora {
+                    texto = valor.map { FormatadorDeMoeda.texto($0) } ?? ""
+                }
+            }
+    }
+}
+
 /// Título de secção como no frame: grande e negro, com uma ação dourada à direita.
 struct TituloDeSeccao: View {
     let titulo: String

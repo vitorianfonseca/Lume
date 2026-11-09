@@ -52,8 +52,11 @@ final class EstadoDoDescobrir {
             (verificacao.mostrarSe?.avaliar(completas) ?? .sim) != .nao
         }
         let porVer = verificacoes.filter { !fechadas.contains($0.id) }
+        // No "Para ti" só entra o que sabemos que é da pessoa: uma verificação
+        // com condição por responder (desconhecida) fica de fora, como os prazos.
+        let porVerParaTi = porVer.filter { ($0.mostrarSe?.avaliar(completas) ?? .sim) == .sim }
         let vistos = Set(perfil.direitosVistos)
         let novidades = resultado.temDireito.filter { !vistos.contains($0.id) }
-        paraTi = ParaTi.escolher(prazos: prazos, verificacoesPorVer: porVer, novidades: novidades)
+        paraTi = ParaTi.escolher(prazos: prazos, verificacoesPorVer: porVerParaTi, novidades: novidades)
     }
 }

@@ -10481,6 +10481,7 @@
     },
     "jantar 25 ontem" : {
       "comment" : "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -19624,6 +19625,7 @@
     },
     "Uber 8,40" : {
       "comment" : "Exemplo tocável: tem de ser percebido pelo InterpretadorPorRegras",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

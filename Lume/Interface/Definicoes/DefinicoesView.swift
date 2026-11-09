@@ -730,17 +730,14 @@ private struct RendimentoView: View {
                 Legenda("Quanto vais receber")
                 // Zero conta como vazio: mostra-se o marcador "0,00 €" em
                 // cinzento, não um valor de zero.
-                TextField(
-                    value: Binding<Decimal?>(
+                CampoDeEurosEscrito(
+                    titulo: "Rendimento do mês",
+                    valor: Binding<Decimal?>(
                         get: { selecionadas.rendimentoEsperado > .zero ? selecionadas.rendimentoEsperado : nil },
                         set: { selecionadas.rendimentoEsperado = $0 ?? .zero }
                     ),
-                    format: .euros,
                     prompt: Text(verbatim: FormatadorDeMoeda.texto(0)).foregroundStyle(Tema.placeholder)
-                ) {
-                    Text("Rendimento do mês")
-                }
-                    .keyboardType(.decimalPad)
+                )
                     .font(Tema.fonte(31, .medium))
                     .monospacedDigit()
                     .foregroundStyle(Tema.tinta)

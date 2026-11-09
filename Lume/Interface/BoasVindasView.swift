@@ -582,8 +582,14 @@ struct BoasVindasView: View {
 
         VStack(alignment: .leading, spacing: 8) {
             Legenda("Rendimento mensal")
-            TextField("Rendimento mensal", value: $rendimento, format: .euros, prompt: exemplo(FormatadorDeMoeda.texto(1450)))
-                .keyboardType(.decimalPad)
+            CampoDeEurosEscrito(
+                titulo: "Rendimento mensal",
+                valor: Binding<Decimal?>(
+                    get: { rendimento > .zero ? rendimento : nil },
+                    set: { rendimento = $0 ?? .zero }
+                ),
+                prompt: exemplo(FormatadorDeMoeda.texto(1450))
+            )
                 .font(Tema.fonte(34, .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Tema.tinta)
