@@ -36,6 +36,19 @@ struct FormatadorDeMoedaTests {
         #expect(try estrategia.parse("€") == .zero)
     }
 
+    @Test("Campo de valor: milhares agrupados com ou sem cêntimos, e lidos de volta")
+    func campoDeValorAgrupado() throws {
+        #expect(FormatadorDeMoeda.textoSimples(1500) == "1\u{00A0}500")
+        #expect(FormatadorDeMoeda.textoSimples(Decimal(string: "1500.5")!) == "1\u{00A0}500,50")
+        #expect(FormatadorDeMoeda.textoSimples(441) == "441")
+        #expect(FormatadorDeMoeda.textoSimples(-2100) == "\u{2212}2\u{00A0}100")
+
+        let estrategia = FormatoDeEuros.Estrategia(localidade: pt)
+        #expect(try estrategia.parse(FormatadorDeMoeda.textoSimples(1500)) == 1500)
+        #expect(try estrategia.parse(FormatadorDeMoeda.textoSimples(-2100)) == -2100)
+        #expect(try estrategia.parse(FormatadorDeMoeda.textoSimples(Decimal(string: "1500.5")!)) == Decimal(string: "1500.5"))
+    }
+
     @Test("Ler milhares à portuguesa com vários separadores")
     func lerMilhares() throws {
         let estrategia = FormatoDeEuros.Estrategia(localidade: pt)

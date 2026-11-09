@@ -105,10 +105,12 @@ nonisolated enum FormatadorDeMoeda {
         return resultado
     }
 
-    /// Sem símbolo: inteiro quando não há cêntimos ("441"), senão "142,80".
+    /// Sem símbolo: inteiro quando não há cêntimos ("441", "2 100"), senão "142,80".
+    /// Os milhares agrupam-se nos dois casos, para o campo de valor não mudar de
+    /// aspeto quando se escrevem cêntimos ("1 500" e "1 500,50", não "1500" e "1 500,50").
     static func textoSimples(_ valor: Decimal) -> String {
         let inteiro = Decimal((valor as NSDecimalNumber).intValue)
-        guard valor != inteiro else { return textoEmEurosInteiros(valor) }
+        guard valor != inteiro else { return textoInteiroAgrupado(valor) }
         return comMenos(agrupado(valor.formatted(.number.precision(.fractionLength(2)).locale(localidade))))
     }
 }
