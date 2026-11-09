@@ -1886,6 +1886,15 @@ private struct DadosView: View {
         ConversaDaLumi.partilhada.apagarTudo()
         UserDefaults.standard.removeObject(forKey: RespostasDaDivisao.chave)
         UserDefaults.standard.removeObject(forKey: "descobrirAbriuQuestionario")
+        // Uma app reposta é uma instalação nova: volta a mostrar as boas-vindas
+        // (o ecrã de marca e os passos de configuração) e pede o nome outra vez.
+        UserDefaults.standard.removeObject(forKey: "nomeDePerfil")
+        UserDefaults.standard.removeObject(forKey: "fotoDePerfil")
+        UserDefaults.standard.set(false, forKey: "viuBoasVindas")
+        // As dicas que só aparecem uma vez voltam a aparecer.
+        UserDefaults.standard.removeObject(forKey: "recebeuPagamentoApplePay")
+        UserDefaults.standard.removeObject(forKey: "dispensouGuiaDoApplePay")
+        UserDefaults.standard.removeObject(forKey: RegistarAlertaIntent.chaveDoPrimeiro)
         CategoriasIniciais.criarSeVazio(em: contexto)
         apagado = String(localized: "A app foi reposta.")
     }
