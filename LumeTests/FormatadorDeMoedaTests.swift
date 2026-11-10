@@ -55,4 +55,30 @@ struct FormatadorDeMoedaTests {
         #expect(try estrategia.parse("1.234.567") == 1234567)
         #expect(try estrategia.parse("1.234,56") == Decimal(string: "1234.56"))
     }
+
+    @Test("Para o VoiceOver: euros e cêntimos por extenso em pt-PT")
+    func faladoEmEuros() {
+        #expect(FormatadorDeMoeda.falado(Decimal(string: "15.70")!, codigo: "EUR", localidade: pt) == "quinze euros e setenta cêntimos")
+        #expect(FormatadorDeMoeda.falado(44, codigo: "EUR", localidade: pt) == "quarenta e quatro euros")
+        #expect(FormatadorDeMoeda.falado(1000, codigo: "EUR", localidade: pt) == "mil euros")
+    }
+
+    @Test("Singular em um euro e um cêntimo")
+    func faladoSingular() {
+        #expect(FormatadorDeMoeda.falado(1, codigo: "EUR", localidade: pt) == "um euro")
+        #expect(FormatadorDeMoeda.falado(Decimal(string: "1.01")!, codigo: "EUR", localidade: pt) == "um euro e um cêntimo")
+        #expect(FormatadorDeMoeda.falado(Decimal(string: "0.01")!, codigo: "EUR", localidade: pt) == "zero euros e um cêntimo")
+    }
+
+    @Test("Negativos lidos com \"menos\" e sem sinal")
+    func faladoNegativo() {
+        #expect(FormatadorDeMoeda.falado(Decimal(string: "-44.05")!, codigo: "EUR", localidade: pt) == "menos quarenta e quatro euros e cinco cêntimos")
+    }
+
+    @Test("Fora do euro ou do português, lê o texto formatado")
+    func faladoFallback() {
+        let inglês = Locale(identifier: "en_US")
+        #expect(FormatadorDeMoeda.falado(12.5, codigo: "USD", localidade: pt) == FormatadorDeMoeda.texto(12.5, codigo: "USD", localidade: pt))
+        #expect(FormatadorDeMoeda.falado(12.5, codigo: "EUR", localidade: inglês) == FormatadorDeMoeda.texto(12.5, codigo: "EUR", localidade: inglês))
+    }
 }

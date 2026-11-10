@@ -40,8 +40,10 @@ nonisolated enum FormatadorDeMoeda {
 
     /// Para o VoiceOver: "quinze euros e setenta cêntimos". Fora do euro em
     /// português, o VoiceOver já lê bem o texto formatado.
-    static func falado(_ valor: Decimal) -> String {
-        guard Moeda.atual == "EUR", localidade.language.languageCode == .portuguese else { return texto(valor) }
+    static func falado(_ valor: Decimal, codigo: String = Moeda.atual, localidade: Locale = localidade) -> String {
+        guard codigo == "EUR", localidade.language.languageCode == .portuguese else {
+            return texto(valor, codigo: codigo, localidade: localidade)
+        }
         let absoluto = valor < .zero ? -valor : valor
         let euros = (absoluto as NSDecimalNumber).intValue
         let centimos = (((absoluto - Decimal(euros)) * 100) as NSDecimalNumber).intValue
