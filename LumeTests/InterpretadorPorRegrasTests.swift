@@ -100,6 +100,44 @@ struct InterpretadorPorRegrasTests {
         #expect(calendario.isDate(impossivel, inSameDayAs: hoje))
     }
 
+    @Test("Sem ano, 'DD/MM' é a data mais próxima de hoje: em janeiro, '30/12' é do ano passado")
+    func resolutorDeDatasSemAno() {
+        let janeiro = calendario.date(from: DateComponents(year: 2026, month: 1, day: 5, hour: 12))!
+        let dezembro = ResolutorDeDatas.resolver("30/12", emRelacaoA: janeiro, calendario: calendario)
+        #expect(calendario.dateComponents([.year, .month, .day], from: dezembro) == DateComponents(year: 2025, month: 12, day: 30))
+
+        // Com o ano escrito, vale o que está escrito.
+        let comAno = ResolutorDeDatas.resolver("30/12/2026", emRelacaoA: janeiro, calendario: calendario)
+        #expect(calendario.component(.year, from: comAno) == 2026)
+
+        // Uma data do mês que vem continua a ser deste ano.
+        let maio = ResolutorDeDatas.resolver("2/5", emRelacaoA: hoje, calendario: calendario)
+        #expect(calendario.dateComponents([.year, .month, .day], from: maio) == DateComponents(year: 2026, month: 5, day: 2))
+    }
+
+    @Test(
+        "A data escrita na frase ('3/4') dá o dia, não o valor, e sai da descrição",
+        arguments: ["jantar 3/4 25", "3/4 jantar 25", "jantar 25€ a 3/4", "jantar 25 em 03/04/2026"]
+    )
+    func dataEscritaNaFrase(frase: String) async throws {
+        let proposta = try await interpretador.interpretar(frase, categorias: categorias, hoje: hoje)
+
+        #expect(proposta.valor == eur("25"))
+        #expect(proposta.descricao == "Jantar")
+        #expect(calendario.dateComponents([.year, .month, .day], from: proposta.data) == DateComponents(year: 2026, month: 4, day: 3))
+    }
+
+    @Test("'1/2 kg de queijo 4,50' e '15/40' não são datas")
+    func fracoesNaoSaoDatas() async throws {
+        let queijo = try await interpretador.interpretar("1/2 kg de queijo 4,50", categorias: categorias, hoje: hoje)
+        let impossivel = try await interpretador.interpretar("rifa 15/40 2€", categorias: categorias, hoje: hoje)
+
+        #expect(queijo.valor == eur("4.50"))
+        #expect(calendario.isDate(queijo.data, inSameDayAs: hoje))
+        #expect(impossivel.valor == eur("2"))
+        #expect(calendario.isDate(impossivel.data, inSameDayAs: hoje))
+    }
+
     @Test("Talão: a loja chega para sugerir a categoria")
     func sugestaoPelaLoja() {
         #expect(InterpretadorPorRegras.sugerirCategoria(para: "PINGO DOCE", entre: categorias) == "Supermercado")

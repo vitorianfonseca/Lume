@@ -45,14 +45,17 @@ nonisolated enum ResolutorDeDatas {
 
         // "DD/MM" ou "DD/MM/AAAA", como se escreve em Portugal
         if let correspondencia = limpo.firstMatch(of: /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/) {
-            let ano = correspondencia.3.flatMap { Int($0) }
-                ?? calendario.component(.year, from: hoje)
-            return data(
-                ano: ano,
-                mes: Int(correspondencia.2),
-                dia: Int(correspondencia.1),
-                calendario: calendario
-            ) ?? hoje
+            let mes = Int(correspondencia.2), dia = Int(correspondencia.1)
+            if let ano = correspondencia.3.flatMap({ Int($0) }) {
+                return data(ano: ano, mes: mes, dia: dia, calendario: calendario) ?? hoje
+            }
+            // Sem ano, vale o mais próximo de hoje: "30/12" dito em janeiro
+            // é do ano passado, não de dezembro que vem.
+            let esteAno = calendario.component(.year, from: hoje)
+            return [esteAno - 1, esteAno, esteAno + 1]
+                .compactMap { data(ano: $0, mes: mes, dia: dia, calendario: calendario) }
+                .min { abs($0.timeIntervalSince(hoje)) < abs($1.timeIntervalSince(hoje)) }
+                ?? hoje
         }
 
         return hoje

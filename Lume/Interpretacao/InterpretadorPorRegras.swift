@@ -6,7 +6,11 @@ import RegexBuilder
 /// sem Apple Intelligence, ou se o modelo falhar.
 nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
 
-    func interpretar(_ texto: String, categorias: [String], hoje: Date) async throws -> PropostaDeTransacao {
+    func interpretar(_ frase: String, categorias: [String], hoje: Date) async throws -> PropostaDeTransacao {
+        // "jantar 12/11 25": a data escrita sai da frase antes de tudo o
+        // resto, para o 12 não ser lido como valor nem ficar na descrição.
+        let dataEscrita = Self.extrairDataEscrita(de: frase)
+        let texto = dataEscrita?.restoDaFrase ?? frase
         let minusculas = texto.lowercased()
 
         guard let valor = Self.extrairValor(de: minusculas) else {
@@ -23,7 +27,8 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
             ("ontem", "ontem"), ("yesterday", "ontem"),
         ]
         let diaDaSemana = Self.extrairDiaDaSemana(de: minusculas)
-        let palavraDeData = palavrasDeData.first { minusculas.contains($0.0) }?.1
+        let palavraDeData = dataEscrita?.data
+            ?? palavrasDeData.first { minusculas.contains($0.0) }?.1
             ?? diaDaSemana
             ?? Self.extrairDiaDoMes(de: minusculas)
             ?? "hoje"
@@ -43,6 +48,25 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
     }
 
     // MARK: - Data
+
+    /// "12/11" ou "12/11/2025", como se escreve em Portugal. Devolve a data
+    /// tal como foi escrita (para o resolutor) e a frase sem ela. Uma fração
+    /// de uma medida ("1/2 kg de queijo") não é uma data.
+    private static func extrairDataEscrita(de frase: String) -> (data: String, restoDaFrase: String)? {
+        let padrao = /(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?![\d\/])(?!\s*(?i:kg|kilos?|quilos?|g|l|litros?|doses?|horas?|h)\b)/
+        for correspondencia in frase.matches(of: padrao) {
+            // Colada a outro número ("12,3/4", "2025/3/4") não é uma data.
+            if correspondencia.range.lowerBound > frase.startIndex,
+               let anterior = frase[..<correspondencia.range.lowerBound].last,
+               anterior.isNumber || ".,/".contains(anterior) { continue }
+            guard let dia = Int(correspondencia.1), (1...31).contains(dia),
+                  let mes = Int(correspondencia.2), (1...12).contains(mes) else { continue }
+            var resto = frase
+            resto.replaceSubrange(correspondencia.range, with: " ")
+            return (String(correspondencia.0), resto)
+        }
+        return nil
+    }
 
     /// "jantar sexta 20", "no sábado", "last friday". Os nomes curtos
     /// ("segunda", "quinta") não contam quando fazem parte de outra coisa:
@@ -70,7 +94,7 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
 
     /// Lê o valor da frase. Por ordem: "80 cêntimos", o número colado ao
     /// "€" ou a "euros" (para "2 cafés 3,20€" dar 3,20) e, sem símbolo, o
-    /// primeiro número que não seja um dia ("dia 3"). Aceita milhares à
+    /// primeiro número que não seja um dia ("dia 3") nem uma fração. Aceita milhares à
     /// portuguesa ("1.200", "1.234,56") e "3€50".
     private static func extrairValor(de texto: String) -> Decimal? {
         // "80 cêntimos" antes do caso geral, senão o 80 seria lido como euros.
@@ -99,6 +123,9 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
         for candidato in texto.matches(of: numero) {
             let anterior = texto[..<candidato.range.lowerBound].split(separator: " ").last
             if anterior == "dia" || anterior == "day" { continue }
+            // "1/2 kg de queijo 4,50": uma fração não é o valor.
+            if texto[candidato.range.upperBound...].first == "/"
+                || texto[..<candidato.range.lowerBound].last == "/" { continue }
             return decimal(de: String(candidato.0))
         }
         return nil
