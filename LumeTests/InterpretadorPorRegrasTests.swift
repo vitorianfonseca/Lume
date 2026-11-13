@@ -150,6 +150,23 @@ struct InterpretadorPorRegrasTests {
         #expect(InterpretadorPorRegras.sugerirCategoria(para: "zara casaco 49", entre: categorias) == nil)
     }
 
+    @Test("A palavra-chave tem de começar a palavra: 'prenda' não é 'renda', 'torrent' não é 'rent'")
+    func palavrasChaveNoInicioDaPalavra() async throws {
+        let todas = categorias + ["Roupa"]
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "prenda para a mãe 30", entre: todas) == nil)
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "torrent box 15", entre: todas) == nil)
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "address book 9", entre: todas) == nil)
+        // Plurais e derivados continuam a contar.
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "2 livros 31", entre: todas) == "Lazer")
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "pequeno-almoço 6", entre: todas) == "Restauração")
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "hipermercado 54", entre: todas) == "Supermercado")
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "WWW.CONTINENTE.PT", entre: todas) == "Supermercado")
+
+        // O mesmo para as lojas: "próprio" não é a Prio.
+        let proposta = try await interpretador.interpretar("seguro próprio 40", categorias: todas, hoje: hoje)
+        #expect(proposta.loja == nil)
+    }
+
     @Test("Sem pistas, não inventa categoria")
     func semSugestao() {
         #expect(InterpretadorPorRegras.sugerirCategoria(para: "coisa 12", entre: categorias) == nil)

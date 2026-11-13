@@ -193,8 +193,23 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
     private static func extrairLoja(de texto: String) -> String? {
         // "uber eats" está antes de "uber" para o nome mais específico ganhar.
         lojasConhecidas.sorted { $0.key.count > $1.key.count }
-            .first { texto.contains($0.key) }?
+            .first { comecaPalavra($0.key, em: texto) }?
             .value
+    }
+
+    /// A palavra-chave conta quando começa uma palavra do texto: "livro"
+    /// apanha "livros", mas "renda" não apanha "prenda" nem "prio" apanha
+    /// "próprio".
+    private static func comecaPalavra(_ chave: String, em texto: String) -> Bool {
+        var procura = texto.startIndex..<texto.endIndex
+        while let encontrada = texto.range(of: chave, range: procura) {
+            if encontrada.lowerBound == texto.startIndex
+                || !texto[texto.index(before: encontrada.lowerBound)].isLetter {
+                return true
+            }
+            procura = texto.index(after: encontrada.lowerBound)..<texto.endIndex
+        }
+        return false
     }
 
     /// Palavras-chave → nome canónico de categoria. Só é devolvido um nome
@@ -202,10 +217,10 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
     private static let palavrasPorCategoria: [(palavras: [String], categoria: String)] = [
         (["almoço", "almoco", "jantar", "café", "cafe", "bica", "galão", "pastel", "pequeno-almoço", "lanche",
           "restaurante", "pastelaria", "padaria", "pizza", "sushi", "hambúrguer", "hamburguer", "mcdonald",
-          "burger", "kfc", "cerveja", "time out", "uber eats", "glovo", "bolt food",
+          "burger", "hamburger", "kfc", "cerveja", "time out", "uber eats", "glovo", "bolt food",
           "lunch", "dinner", "breakfast", "brunch", "coffee", "restaurant", "bakery", "beer", "takeaway"], "Restauração"),
         (["pingo doce", "continente", "lidl", "aldi", "auchan", "intermarché", "intermarche", "mercadona",
-          "minipreço", "supermercado", "mercearia", "mercado", "frutaria", "talho", "compras",
+          "minipreço", "supermercado", "hipermercado", "mercearia", "mercado", "frutaria", "talho", "compras",
           "groceries", "grocery", "supermarket"], "Supermercado"),
         (["uber", "bolt", "táxi", "taxi", "gasolina", "gasóleo", "combustível", "galp", "repsol",
           "passe", "navegante", "metro", "comboio", "autocarro", "carris", "portagem", "via verde",
@@ -214,9 +229,9 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
           "ikea", "leroy", "limpeza", "rent", "electricity", "utilities"], "Casa"),
         (["netflix", "spotify", "hbo", "disney", "icloud", "prime video", "youtube premium",
           "chatgpt", "subscrição", "assinatura", "mensalidade", "subscription"], "Subscrições"),
-        (["farmácia", "farmacia", "médico", "medico", "dentista", "consulta", "hospital", "clínica",
+        (["farmácia", "farmacia", "parafarmácia", "parafarmacia", "médico", "medico", "dentista", "consulta", "hospital", "clínica",
           "clinica", "análises", "óculos", "ginásio", "ginasio", "pharmacy", "doctor", "dentist", "gym"], "Saúde"),
-        (["cinema", "concerto", "bilhete", "livro", "teatro", "museu", "festival", "jogo", "steam",
+        (["cinema", "concerto", "bilhete", "livro", "teatro", "museu", "festival", "jogo", "videojogo", "steam",
           "playstation", "fnac", "movie", "concert", "museum"], "Lazer"),
         (["roupa", "zara", "h&m", "primark", "bershka", "mango", "sapatos", "ténis", "tenis",
           "calças", "camisola", "casaco", "vestido", "clothes", "shoes", "jacket", "dress"], "Roupa"),
@@ -239,7 +254,7 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
         // Se a categoria da primeira palavra-chave não existir na lista do
         // utilizador, continua-se à procura nas seguintes.
         for (palavras, categoria) in palavrasPorCategoria
-        where palavras.contains(where: texto.contains) {
+        where palavras.contains(where: { comecaPalavra($0, em: texto) }) {
             if let existente = categorias.first(where: {
                 $0.compare(categoria, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
             }) {
