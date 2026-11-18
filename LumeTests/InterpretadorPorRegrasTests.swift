@@ -189,6 +189,18 @@ struct InterpretadorPorRegrasTests {
             ("gasolina €45", "45"),
             ("gasolina 50€ 12 litros", "50"),
             ("dia 3 jantar 25", "25"),
+            // Como se diz em voz alta: euros e cêntimos somam-se.
+            ("almoço 12 euros e 50 cêntimos", "12.50"),
+            ("almoço 12 euros e 50", "12.50"),
+            ("café 1 euro e 5 cêntimos", "1.05"),
+            ("renda 1.200 euros e 50 cêntimos", "1200.50"),
+            ("bica 2€ e 10 cêntimos", "2.10"),
+            ("lunch 12 euros and 50 cents", "12.50"),
+            ("coffee 80 cents", "0.80"),
+            // Outra coisa depois do "e" não são cêntimos.
+            ("jantar 20 euros e 3 cafés", "20"),
+            ("almoço 12 euros e 30 euros de gasolina", "12"),
+            ("fita 20 centímetros 3€", "3"),
         ]
     )
     func valores(frase: String, esperado: String) async throws {
@@ -202,8 +214,13 @@ struct InterpretadorPorRegrasTests {
         let milhares = try await interpretador.interpretar("renda 1.234,56", categorias: categorias, hoje: hoje)
         let partido = try await interpretador.interpretar("bica 3€50", categorias: categorias, hoje: hoje)
 
+        let porExtenso = try await interpretador.interpretar("almoço 12 euros e 50 cêntimos", categorias: categorias, hoje: hoje)
+        let emIngles = try await interpretador.interpretar("coffee 80 cents", categorias: categorias, hoje: hoje)
+
         #expect(milhares.descricao == "Renda")
         #expect(partido.descricao == "Bica")
+        #expect(porExtenso.descricao == "Almoço")
+        #expect(emIngles.descricao == "Coffee")
     }
 
     // MARK: - Dias da semana e do mês

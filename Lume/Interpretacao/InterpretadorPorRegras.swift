@@ -92,13 +92,24 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
 
     // MARK: - Valor
 
-    /// Lê o valor da frase. Por ordem: "80 cêntimos", o número colado ao
-    /// "€" ou a "euros" (para "2 cafés 3,20€" dar 3,20) e, sem símbolo, o
-    /// primeiro número que não seja um dia ("dia 3") nem uma fração. Aceita milhares à
+    /// Lê o valor da frase. Por ordem: "12 euros e 50 cêntimos" (como se
+    /// diz em voz alta), "80 cêntimos", o número colado ao "€" ou a "euros"
+    /// (para "2 cafés 3,20€" dar 3,20) e, sem símbolo, o primeiro número que
+    /// não seja um dia ("dia 3") nem uma fração. Aceita milhares à
     /// portuguesa ("1.200", "1.234,56") e "3€50".
     private static func extrairValor(de texto: String) -> Decimal? {
+        // "12 euros e 50 cêntimos", "12 euros e 50": os euros e os cêntimos
+        // somam-se. Sem a palavra "cêntimos" só contam dois dígitos, para
+        // "20 euros e 3 cafés" continuar a dar 20.
+        let eurosECentimos = /(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:€|euros?|eur)\s+(?:e|and)\s+(?:(\d{1,2})\s*c(?:[êe]ntimos?|ents?)\b|(\d{2})(?![\d.,€]|\s*(?:€|eur)))/
+        if let partes = texto.firstMatch(of: eurosECentimos),
+           let euros = decimal(de: String(partes.1)),
+           let centimos = (partes.2 ?? partes.3).flatMap({ Int($0) }) {
+            return euros + Decimal(centimos) / 100
+        }
         // "80 cêntimos" antes do caso geral, senão o 80 seria lido como euros.
-        if let centimos = texto.firstMatch(of: /(\d+)\s*c[êe]nt/),
+        // "20 centímetros" não são cêntimos.
+        if let centimos = texto.firstMatch(of: /(\d+)\s*c(?:[êe]ntimos?|ents?)\b/),
            let inteiro = Int(centimos.1) {
             return Decimal(inteiro) / 100
         }
@@ -156,7 +167,7 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
     private static let palavrasIgnoradas: Set<String> = [
         "gastei", "paguei", "comprei", "recebi", "dei", "foi", "foram",
         "hoje", "ontem", "anteontem",
-        "€", "eur", "euro", "euros", "cêntimos", "centimos",
+        "€", "eur", "euro", "euros", "cêntimo", "centimo", "cêntimos", "centimos", "cent", "cents",
         "no", "na", "nos", "nas", "em", "de", "do", "da", "o", "a", "os", "as",
         "um", "uma", "por", "com", "e", "para",
         // Inglês
