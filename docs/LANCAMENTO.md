@@ -73,7 +73,6 @@ git push -u origin main
 
 ## O que ainda falta no produto
 
-| | O quê | Porquê |
+| | O quê | Estado |
 |---|---|---|
-| 🔴 | **Lumi e "Explica-me isto" sem chave da Anthropic** | Sem Apple Intelligence, quem paga o Plus fica sem estas funções a não ser que crie uma conta na Anthropic. Precisa de um pequeno servidor que valide a assinatura. |
-
+| 🟠 | **Pôr o servidor da Lumi no ar** | O código e os testes estão feitos (`servidor/lumi`). Falta só deployar (≈10 min, passos em [`servidor/lumi/README.md`](../servidor/lumi/README.md)), pôr o endereço em `LigacoesDaLume.servidorDaLumi` e **trocar os textos legais** com [`legal/ao-ligar-o-servidor.md`](legal/ao-ligar-o-servidor.md). Sem isto, quem paga o Plus e não tem Apple Intelligence continua sem a Lumi a não ser que ponha uma chave da Anthropic. |

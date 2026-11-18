@@ -74,6 +74,7 @@ final class LojaDaLume {
         }
         comprados = ativos
         comprasLidas = true
+        UserDefaults.standard.set(LumePlus.temPlus(comprados: ativos), forKey: AcessoAoClaude.plusAtivoNoServidor)
         if let subscricao = produtos.first?.subscription {
             elegivelParaOferta = await subscricao.isEligibleForIntroOffer
         }

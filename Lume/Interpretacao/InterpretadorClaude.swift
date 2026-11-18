@@ -69,7 +69,7 @@ nonisolated struct InterpretadorClaude: InterpretadorDeDespesas {
         var pedido = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         pedido.httpMethod = "POST"
         pedido.setValue("application/json", forHTTPHeaderField: "content-type")
-        pedido.setValue(chave, forHTTPHeaderField: "x-api-key")
+        try await AcessoAoClaude.autenticar(&pedido, chave: chave)
         pedido.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
         pedido.httpBody = try JSONSerialization.data(withJSONObject: corpo)
 

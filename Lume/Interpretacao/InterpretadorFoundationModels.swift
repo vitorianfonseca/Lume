@@ -86,7 +86,7 @@ nonisolated enum FabricaDeInterpretadores {
     /// o suporta; as regras são sempre a rede de segurança final.
     static func padrao() -> any InterpretadorDeDespesas {
         let local = interpretadorLocal()
-        if let chave = CofreDeChaves.ler(CofreDeChaves.contaClaude), !chave.isEmpty {
+        if let chave = AcessoAoClaude.chave() {
             return InterpretadorComRecurso(
                 principal: InterpretadorClaude(chave: chave),
                 alternativa: local

@@ -617,7 +617,7 @@ struct SegundaOpiniaoView: View {
         campoFocado = false
         let pergunta = descricao.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !pergunta.isEmpty, !aProcurar else { return }
-        guard let chave = CofreDeChaves.ler(CofreDeChaves.contaClaude), !chave.isEmpty else {
+        guard let chave = AcessoAoClaude.chave() else {
             temChave = false
             return
         }

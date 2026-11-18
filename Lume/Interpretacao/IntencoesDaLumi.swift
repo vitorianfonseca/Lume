@@ -285,7 +285,7 @@ nonisolated enum PedidoAoClaude {
         pedido.httpMethod = "POST"
         pedido.timeoutInterval = espera
         pedido.setValue("application/json", forHTTPHeaderField: "content-type")
-        pedido.setValue(chave, forHTTPHeaderField: "x-api-key")
+        try await AcessoAoClaude.autenticar(&pedido, chave: chave)
         pedido.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
         pedido.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
         pedido.httpBody = try JSONSerialization.data(withJSONObject: corpo)
@@ -349,7 +349,7 @@ nonisolated struct ClassificadorComRecurso: ClassificadorDaLumi {
 
     static func padrao() -> ClassificadorComRecurso {
         var cadeia: [any ClassificadorDaLumi] = []
-        if let chave = CofreDeChaves.ler(CofreDeChaves.contaClaude), !chave.isEmpty {
+        if let chave = AcessoAoClaude.chave() {
             cadeia.append(ClassificadorClaude(chave: chave))
         }
         if case .available = SystemLanguageModel.default.availability {

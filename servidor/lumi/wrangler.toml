@@ -1,0 +1,15 @@
+name = "lume-lumi"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+BUNDLE_ID = "com.vitoriafonseca.lume"
+PRODUTOS = "COLAR_AQUI_OS_DOIS_IDS_DO_PLUS"   # ex.: "id.mensal,id.anual"
+LIMITE_DIARIO = "150"                          # pedidos por assinante por dia
+
+# Passos (ver README.md):
+#   npx wrangler kv namespace create USO   -> colar o id abaixo
+#   npx wrangler secret put ANTHROPIC_API_KEY
+[[kv_namespaces]]
+binding = "USO"
+id = "COLAR_AQUI_O_ID_DO_KV"

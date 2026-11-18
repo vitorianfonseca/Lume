@@ -83,7 +83,7 @@ nonisolated struct RedatorComRecurso: RedatorDaLumi {
     /// `nil` quando não há nem chave do Claude nem Apple Intelligence.
     static func padrao() -> RedatorComRecurso? {
         var cadeia: [any RedatorDaLumi] = []
-        if let chave = CofreDeChaves.ler(CofreDeChaves.contaClaude), !chave.isEmpty {
+        if let chave = AcessoAoClaude.chave() {
             cadeia.append(RedatorClaude(chave: chave))
         }
         if case .available = SystemLanguageModel.default.availability {

@@ -1591,13 +1591,15 @@ struct InteligenciaView: View {
     @State private var chaveClaude = CofreDeChaves.ler(CofreDeChaves.contaClaude) ?? ""
 
     /// Se há uma chave do Claude guardada no Keychain.
-    static var temChave: Bool {
-        CofreDeChaves.ler(CofreDeChaves.contaClaude)?.isEmpty == false
-    }
+    static var temChave: Bool { AcessoAoClaude.disponivel }
 
     private var comChave: Bool {
         !chaveClaude.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
+
+    /// O Claude está disponível: com chave própria ou pelo Lume Plus.
+    private var claudeLigado: Bool { comChave || AcessoAoClaude.disponivel }
+    private var claudeViaPlus: Bool { !comChave && AcessoAoClaude.chave() == AcessoAoClaude.marcaDoPlus }
 
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Inteligência", aoFechar: aoFechar) {
@@ -1648,17 +1650,19 @@ struct InteligenciaView: View {
     /// O que está ligado agora, em palavras simples.
     private var estado: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: comChave ? "sparkles" : "iphone")
+            Image(systemName: claudeLigado ? "sparkles" : "iphone")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(Tema.ouro)
                 .frame(width: 36, height: 36)
                 .background(Tema.superficie, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(comChave ? String(localized: "Análise inteligente ligada") : String(localized: "Tudo no teu iPhone"))
+                Text(claudeLigado ? String(localized: "Análise inteligente ligada") : String(localized: "Tudo no teu iPhone"))
                     .font(Tema.fonte(15, .semibold))
                     .foregroundStyle(Tema.tinta)
-                Text(comChave
+                Text(claudeViaPlus
+                    ? String(localized: "Incluído no Lume Plus: não precisas de chave. Se o Claude falhar, a Lume usa o iPhone.")
+                    : claudeLigado
                     ? String(localized: "Se o Claude falhar, a Lume usa o iPhone.")
                     : String(localized: "Nada sai do iPhone."))
                     .font(Tema.fonte(13))

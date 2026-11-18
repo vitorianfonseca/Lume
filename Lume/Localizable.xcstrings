@@ -20750,6 +20750,16 @@
           }
         }
       }
+    },
+    "Incluído no Lume Plus: não precisas de chave. Se o Claude falhar, a Lume usa o iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included in Lume Plus: you don't need a key. If Claude fails, Lume uses your iPhone."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

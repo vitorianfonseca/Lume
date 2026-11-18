@@ -17,8 +17,7 @@ struct ExplicaView: View {
 
     private var texto: String { linhas.joined(separator: "\n") }
     private var chaveClaude: String? {
-        guard let chave = CofreDeChaves.ler(CofreDeChaves.contaClaude), !chave.isEmpty else { return nil }
-        return chave
+        AcessoAoClaude.chave()
     }
 
     var body: some View {

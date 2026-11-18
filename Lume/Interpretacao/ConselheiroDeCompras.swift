@@ -151,7 +151,7 @@ nonisolated struct ConselheiroDeCompras {
         pedido.httpMethod = "POST"
         pedido.timeoutInterval = 60
         pedido.setValue("application/json", forHTTPHeaderField: "content-type")
-        pedido.setValue(chave, forHTTPHeaderField: "x-api-key")
+        try await AcessoAoClaude.autenticar(&pedido, chave: chave)
         pedido.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
         pedido.httpBody = try JSONSerialization.data(withJSONObject: corpo)
 
