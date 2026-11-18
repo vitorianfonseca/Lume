@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "pt-PT",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "“%@”" : {
       "localizations" : {
         "en" : {
@@ -1218,9 +1216,7 @@
         }
       }
     },
-    "0%" : {
-
-    },
+    "0%" : {},
     "0% do recebido" : {
       "localizations" : {
         "en" : {
@@ -1499,9 +1495,7 @@
         }
       }
     },
-    "30%" : {
-
-    },
+    "30%" : {},
     "A abrir" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -20683,6 +20677,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Worten"
+          }
+        }
+      }
+    },
+    "Proteger com palavra-passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protect with a password"
+          }
+        }
+      }
+    },
+    "Palavra-passe (mínimo 6 caracteres)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password (at least 6 characters)"
+          }
+        }
+      }
+    },
+    "Sem a palavra-passe ninguém abre a cópia, nem a Lume. Se a perderes, a cópia perde-se." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without the password no one can open the backup, not even Lume. If you lose it, the backup is lost."
+          }
+        }
+      }
+    },
+    "Esta cópia tem palavra-passe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup has a password"
+          }
+        }
+      }
+    },
+    "Abrir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Escreve a palavra-passe que usaste ao exportar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the password you used when exporting."
+          }
+        }
+      }
+    },
+    "Palavra-passe errada. Escolhe o ficheiro outra vez para tentar de novo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong password. Choose the file again to retry."
           }
         }
       }

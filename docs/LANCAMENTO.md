@@ -76,5 +76,4 @@ git push -u origin main
 | | O quê | Porquê |
 |---|---|---|
 | 🔴 | **Lumi e "Explica-me isto" sem chave da Anthropic** | Sem Apple Intelligence, quem paga o Plus fica sem estas funções a não ser que crie uma conta na Anthropic. Precisa de um pequeno servidor que valide a assinatura. |
-| 🟠 | **Palavra-passe na cópia `.lume`** | O ficheiro exportado leva todas as finanças sem encriptação. |
 

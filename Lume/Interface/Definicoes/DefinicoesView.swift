@@ -1710,15 +1710,30 @@ private struct DadosView: View {
     @State private var confirmarImportacao = false
     @State private var erroDeImportacao: String?
     @State private var importacaoConcluida = false
+    @State private var protegerCopia = false
+    @State private var palavraPasseDaCopia = ""
+    @State private var pedirPalavraPasse = false
+    @State private var palavraPasseParaAbrir = ""
+    @State private var copiaCifradaPorAbrir: Data?
     /// Confirmação depois de apagar ou repor — sem ela, nada dizia que tinha corrido bem.
     @State private var apagado: String?
 
     var body: some View {
         PaginaDePerfil(legenda: "Preferências", titulo: "Dados") {
             VStack(alignment: .leading, spacing: 8) {
+                Toggle("Proteger com palavra-passe", isOn: $protegerCopia.animation())
+                    .font(Tema.fonte(15))
+                    .tint(Tema.castanho)
+                if protegerCopia {
+                    SecureField("Palavra-passe (mínimo 6 caracteres)", text: $palavraPasseDaCopia)
+                        .font(Tema.fonte(15))
+                        .textContentType(.newPassword)
+                        .transition(.deslizarDeCima)
+                }
                 BotaoLume(titulo: "Exportar cópia de segurança", simbolo: "square.and.arrow.up", estilo: .secundario) {
                     exportar()
                 }
+                .disabled(protegerCopia && palavraPasseDaCopia.count < 6)
                 BotaoLume(titulo: "Importar cópia de segurança", simbolo: "square.and.arrow.down", estilo: .secundario) {
                     mostrarImportador = true
                 }
@@ -1742,7 +1757,9 @@ private struct DadosView: View {
                         .foregroundStyle(Tema.negativo)
                         .transition(.deslizarDeCima)
                 }
-                NotaDeRodape("Um ficheiro .lume com todos os teus dados. Importar substitui os atuais.", simbolo: "doc")
+                NotaDeRodape(protegerCopia
+                    ? "Sem a palavra-passe ninguém abre a cópia, nem a Lume. Se a perderes, a cópia perde-se."
+                    : "Um ficheiro .lume com todos os teus dados. Importar substitui os atuais.", simbolo: protegerCopia ? "lock" : "doc")
             }
 
             #if DEBUG && targetEnvironment(simulator)
@@ -1809,6 +1826,16 @@ private struct DadosView: View {
         } message: {
             Text("Os dados atuais são apagados e trocados pelos do ficheiro. Não há volta a dar.")
         }
+        .alert("Esta cópia tem palavra-passe", isPresented: $pedirPalavraPasse) {
+            SecureField("Palavra-passe", text: $palavraPasseParaAbrir)
+            Button("Abrir", action: abrirCopiaCifrada)
+            Button("Cancelar", role: .cancel) {
+                copiaCifradaPorAbrir = nil
+                palavraPasseParaAbrir = ""
+            }
+        } message: {
+            Text("Escreve a palavra-passe que usaste ao exportar.")
+        }
         .fileExporter(
             isPresented: $mostrarExportador,
             document: documentoDeExportacao,
@@ -1823,8 +1850,15 @@ private struct DadosView: View {
                 let acedeu = url.startAccessingSecurityScopedResource()
                 defer { if acedeu { url.stopAccessingSecurityScopedResource() } }
                 do {
-                    dadosParaImportar = try Data(contentsOf: url)
-                    confirmarImportacao = true
+                    let lidos = try Data(contentsOf: url)
+                    erroDeImportacao = nil
+                    if CifraDaCopia.estaCifrada(lidos) {
+                        copiaCifradaPorAbrir = lidos
+                        pedirPalavraPasse = true
+                    } else {
+                        dadosParaImportar = lidos
+                        confirmarImportacao = true
+                    }
                 } catch {
                     erroDeImportacao = String(localized: "Não foi possível ler o ficheiro: \(error.localizedDescription)")
                 }
@@ -1837,10 +1871,26 @@ private struct DadosView: View {
     private func exportar() {
         erroDeExportacao = nil
         do {
-            documentoDeExportacao = CopiaDeSegurancaDocument(dados: try GestorDeCopiaDeSeguranca.exportar(de: contexto))
+            var dados = try GestorDeCopiaDeSeguranca.exportar(de: contexto)
+            if protegerCopia { dados = try CifraDaCopia.cifrar(dados, palavraPasse: palavraPasseDaCopia) }
+            documentoDeExportacao = CopiaDeSegurancaDocument(dados: dados)
             mostrarExportador = true
         } catch {
             erroDeExportacao = String(localized: "Não foi possível preparar a cópia: \(error.localizedDescription)")
+        }
+    }
+
+    private func abrirCopiaCifrada() {
+        guard let cifrada = copiaCifradaPorAbrir else { return }
+        defer { palavraPasseParaAbrir = "" }
+        do {
+            dadosParaImportar = try CifraDaCopia.decifrar(cifrada, palavraPasse: palavraPasseParaAbrir)
+            copiaCifradaPorAbrir = nil
+            confirmarImportacao = true
+        } catch CifraDaCopia.Erro.palavraPasseErrada {
+            erroDeImportacao = String(localized: "Palavra-passe errada. Escolhe o ficheiro outra vez para tentar de novo.")
+        } catch {
+            erroDeImportacao = String(localized: "Não foi possível importar: o ficheiro pode estar corrompido ou ser de uma versão mais recente da Lume.")
         }
     }
 
