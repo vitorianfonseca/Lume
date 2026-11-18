@@ -20,7 +20,7 @@ final class EstadoDoDescobrir {
     /// Pedido de navegação vindo de fora (ex.: um aviso "Para ti" do Resumo).
     var temaPedido: TemaDoDescobrir?
 
-    init(pacote: Result<PacoteDePais, Error> = CarregadorDePacote.portugal) {
+    init(pacote: Result<PacoteDePais, Error> = CarregadorDePacote.portugalNaLinguaDaApp) {
         switch pacote {
         case .success(let carregado): self.pacote = carregado
         case .failure(let falha): erro = String(describing: falha)

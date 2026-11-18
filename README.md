@@ -9,7 +9,7 @@
 [![iOS 27](https://img.shields.io/badge/iOS-27-000000?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-1C7CF4)](https://developer.apple.com/xcode/swiftui/)
 [![SwiftData](https://img.shields.io/badge/Dados-SwiftData%20%2B%20CloudKit-6E56CF)](https://developer.apple.com/xcode/swiftdata/)
-[![Testes](https://img.shields.io/badge/Testes-345%20a%20passar-30A46C)](#testes)
+[![Testes](https://img.shields.io/badge/Testes-347%20a%20passar-30A46C)](#testes)
 [![Servidores](https://img.shields.io/badge/Servidores-nenhum-8E641F)](#privacidade-e-bloqueio)
 [![Línguas](https://img.shields.io/badge/Línguas-pt--PT%20·%20en-C99A3F)](#arquitetura)
 
@@ -31,7 +31,7 @@ Feita com Swift 6, SwiftUI, SwiftData e Foundation Models. **Sem servidores, sem
 <table>
   <tr>
     <td align="center"><b>34 mil</b><br><sub>linhas de Swift</sub></td>
-    <td align="center"><b>345</b><br><sub>testes</sub></td>
+    <td align="center"><b>347</b><br><sub>testes</sub></td>
     <td align="center"><b>64</b><br><sub>regras PT com fonte oficial</sub></td>
     <td align="center"><b>20</b><br><sub>temas, claros e escuros</sub></td>
     <td align="center"><b>2</b><br><sub>línguas completas</sub></td>
@@ -293,7 +293,7 @@ flowchart TB
 
 ## Testes
 
-**345 testes** com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT.
+**347 testes** com Swift Testing, num calendário fixo em `Europe/Lisbon` e com a app em pt-PT.
 
 <details>
 <summary><b>O que cobrem</b></summary>

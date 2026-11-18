@@ -159,3 +159,38 @@ struct PacotePTTests {
         #expect(porUsar.isEmpty, "Perguntas que nenhuma regra usa: \(porUsar)")
     }
 }
+
+/// A versão inglesa do pacote só traduz texto: tudo o resto tem de ser igual,
+/// senão o Descobrir daria resultados diferentes conforme a língua.
+@Suite("Pacote PT em inglês")
+struct PacotePTEmInglesTests {
+    private func pares() throws -> (pt: PacoteDePais, en: PacoteDePais) {
+        (try CarregadorDePacote.portugal.get(), try CarregadorDePacote.portugalEmIngles.get())
+    }
+
+    @Test("Mesmos ids, estados, parâmetros e fontes que o pacote em português")
+    func mesmaEstrutura() throws {
+        let (pt, en) = try pares()
+        #expect(en.parametros == pt.parametros)
+        #expect(en.perguntas.map(\.id) == pt.perguntas.map(\.id))
+        #expect(en.perguntas.map { $0.opcoes.map(\.id) } == pt.perguntas.map { $0.opcoes.map(\.id) })
+        #expect(en.direitos.map(\.id) == pt.direitos.map(\.id))
+        #expect(en.direitos.map(\.estado) == pt.direitos.map(\.estado))
+        #expect(en.direitos.map { $0.fontes.map(\.url) } == pt.direitos.map { $0.fontes.map(\.url) })
+        #expect(en.verificacoes.map(\.id) == pt.verificacoes.map(\.id))
+        #expect(en.prazos.map(\.id) == pt.prazos.map(\.id))
+        #expect(en.guias.map(\.id) == pt.guias.map(\.id))
+        #expect(en.guias.map { $0.checklist.count } == pt.guias.map { $0.checklist.count })
+    }
+
+    @Test("Os textos estão mesmo em inglês e nenhum ficou vazio")
+    func textosTraduzidos() throws {
+        let (pt, en) = try pares()
+        for (p, e) in zip(pt.direitos, en.direitos) {
+            #expect(!e.titulo.isEmpty && !e.resumo.isEmpty)
+            #expect(e.titulo != p.titulo, "\(p.id) por traduzir")
+        }
+        for (p, e) in zip(pt.guias, en.guias) { #expect(e.titulo != p.titulo, "\(p.id) por traduzir") }
+        for (p, e) in zip(pt.perguntas, en.perguntas) { #expect(!e.texto.isEmpty && !e.bloco.isEmpty, "\(p.id)") }
+    }
+}

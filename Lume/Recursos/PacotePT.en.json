@@ -1,0 +1,2759 @@
+{
+  "pais": "PT",
+  "versao": 2,
+  "revistoEm": "2026-10-25",
+  "parametros": {
+    "ias": "537.13",
+    "atividade.coeficienteServicos": "0.75",
+    "ss.independente.baseIncidencia": "0.70",
+    "ss.independente.taxa": "0.214",
+    "irc.taxaPME": "0.15",
+    "irc.limitePME": "50000",
+    "irc.taxaNormal": "0.19",
+    "imt.jovem.limiteIsencaoTotal": "330539",
+    "imt.jovem.limiteIsencaoParcial": "660982",
+    "imt.jovem.idadeMaxima": "35",
+    "irs.gerais.taxa": "0.35",
+    "irs.gerais.teto": "250",
+    "irs.saude.taxa": "0.15",
+    "irs.saude.teto": "1000",
+    "irs.educacao.taxa": "0.30",
+    "irs.educacao.teto": "800",
+    "irs.rendas.taxa": "0.15",
+    "irs.rendas.teto": "900",
+    "irs.ivaFatura.taxa": "0.0173",
+    "irs.ivaFatura.teto": "250",
+    "irs.ppr.taxa": "0.20",
+    "irs.ppr.teto": "300",
+    "irs.ppr.teto.menos35": "400",
+    "irs.ppr.teto.ate50": "350",
+    "irs.escalao.1.limite": "8342",
+    "irs.escalao.1.taxa": "0.125",
+    "irs.escalao.2.limite": "12587",
+    "irs.escalao.2.taxa": "0.157",
+    "irs.escalao.3.limite": "17838",
+    "irs.escalao.3.taxa": "0.212",
+    "irs.escalao.4.limite": "23089",
+    "irs.escalao.4.taxa": "0.241",
+    "irs.escalao.5.limite": "29397",
+    "irs.escalao.5.taxa": "0.311",
+    "irs.escalao.6.limite": "43090",
+    "irs.escalao.6.taxa": "0.349",
+    "irs.escalao.7.limite": "46566",
+    "irs.escalao.7.taxa": "0.431",
+    "irs.escalao.8.limite": "86634",
+    "irs.escalao.8.taxa": "0.446",
+    "irs.escalao.9.taxa": "0.48"
+  },
+  "perguntas": [
+    {
+      "id": "situacao",
+      "bloco": "Getting started",
+      "texto": "What is your situation today?",
+      "tipo": "multipla",
+      "opcoes": [
+        {
+          "id": "estudante",
+          "texto": "Student"
+        },
+        {
+          "id": "contaDeOutrem",
+          "texto": "Employed (working for someone else)"
+        },
+        {
+          "id": "contaPropria",
+          "texto": "Self-employed (freelancer or own company)"
+        },
+        {
+          "id": "desempregado",
+          "texto": "Unemployed"
+        },
+        {
+          "id": "reformado",
+          "texto": "Retired"
+        },
+        {
+          "id": "outro",
+          "texto": "Something else"
+        }
+      ],
+      "ajuda": "You can pick more than one — for example, a student working part-time."
+    },
+    {
+      "id": "tipoDeContrato",
+      "bloco": "Getting started",
+      "texto": "What kind of contract do you have?",
+      "ajuda": "This matters for unemployment benefit, income tax and the support you can get. If you work without a contract or invoices, choose the last option.",
+      "tipo": "escolha",
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "contaDeOutrem"
+        ]
+      },
+      "permiteNaoSei": true,
+      "opcoes": [
+        {
+          "id": "semTermo",
+          "texto": "Permanent"
+        },
+        {
+          "id": "aTermo",
+          "texto": "Fixed-term"
+        },
+        {
+          "id": "temporario",
+          "texto": "Temporary work, through an agency"
+        },
+        {
+          "id": "estagio",
+          "texto": "Internship"
+        },
+        {
+          "id": "semContrato",
+          "texto": "No contract, undeclared"
+        }
+      ]
+    },
+    {
+      "id": "descontos",
+      "bloco": "Getting started",
+      "texto": "Have you ever paid social contributions?",
+      "ajuda": "Paying contributions means part of what you earn goes to Social Security and income tax — it happens when you work with a contract or as a freelancer. If you have never worked, the answer is \"Never\".",
+      "tipo": "escolha",
+      "mostrarSe": {
+        "alguma": [
+          {
+            "todas": [
+              {
+                "em": [
+                  "situacao",
+                  [
+                    "estudante",
+                    "desempregado",
+                    "reformado",
+                    "outro"
+                  ]
+                ]
+              },
+              {
+                "nao": {
+                  "em": [
+                    "situacao",
+                    [
+                      "contaDeOutrem",
+                      "contaPropria"
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "igual": [
+              "tipoDeContrato",
+              "semContrato"
+            ]
+          }
+        ]
+      },
+      "permiteNaoSei": true,
+      "opcoes": [
+        {
+          "id": "nunca",
+          "texto": "Never, I haven't worked yet"
+        },
+        {
+          "id": "antes",
+          "texto": "Yes, but not right now"
+        },
+        {
+          "id": "agora",
+          "texto": "Yes, I pay now (e.g. a part-time job)"
+        }
+      ]
+    },
+    {
+      "id": "irs",
+      "bloco": "Getting started",
+      "texto": "And the IRS tax return?",
+      "ajuda": "The IRS is the income tax return you file with the tax authority once a year, between April and June. People who don't work yet are usually included in their parents' return, as dependents.",
+      "tipo": "escolha",
+      "permiteNaoSei": true,
+      "opcoes": [
+        {
+          "id": "proprio",
+          "texto": "I file my own IRS"
+        },
+        {
+          "id": "dependente",
+          "texto": "I'm on my parents' IRS"
+        },
+        {
+          "id": "nenhum",
+          "texto": "I don't file one and I'm not on anyone's"
+        }
+      ]
+    },
+    {
+      "id": "quemPaga",
+      "bloco": "Getting started",
+      "texto": "Who pays your expenses?",
+      "ajuda": "Rent, electricity, food, phone. This way Lume won't talk to you about bills that aren't yours.",
+      "tipo": "escolha",
+      "opcoes": [
+        {
+          "id": "eu",
+          "texto": "I do"
+        },
+        {
+          "id": "partilhado",
+          "texto": "Partly me, partly my family"
+        },
+        {
+          "id": "familia",
+          "texto": "My parents or my family"
+        }
+      ]
+    },
+    {
+      "id": "dataDeNascimento",
+      "bloco": "You",
+      "texto": "When were you born?",
+      "tipo": "data",
+      "ajuda": "Many kinds of support depend on age (up to 35, for example)."
+    },
+    {
+      "id": "distrito",
+      "bloco": "You",
+      "texto": "Which district do you live in?",
+      "tipo": "escolha",
+      "opcoes": [
+        {
+          "id": "aveiro",
+          "texto": "Aveiro"
+        },
+        {
+          "id": "beja",
+          "texto": "Beja"
+        },
+        {
+          "id": "braga",
+          "texto": "Braga"
+        },
+        {
+          "id": "braganca",
+          "texto": "Bragança"
+        },
+        {
+          "id": "casteloBranco",
+          "texto": "Castelo Branco"
+        },
+        {
+          "id": "coimbra",
+          "texto": "Coimbra"
+        },
+        {
+          "id": "evora",
+          "texto": "Évora"
+        },
+        {
+          "id": "faro",
+          "texto": "Faro"
+        },
+        {
+          "id": "guarda",
+          "texto": "Guarda"
+        },
+        {
+          "id": "leiria",
+          "texto": "Leiria"
+        },
+        {
+          "id": "lisboa",
+          "texto": "Lisbon"
+        },
+        {
+          "id": "portalegre",
+          "texto": "Portalegre"
+        },
+        {
+          "id": "porto",
+          "texto": "Porto"
+        },
+        {
+          "id": "santarem",
+          "texto": "Santarém"
+        },
+        {
+          "id": "setubal",
+          "texto": "Setúbal"
+        },
+        {
+          "id": "vianaDoCastelo",
+          "texto": "Viana do Castelo"
+        },
+        {
+          "id": "vilaReal",
+          "texto": "Vila Real"
+        },
+        {
+          "id": "viseu",
+          "texto": "Viseu"
+        },
+        {
+          "id": "acores",
+          "texto": "Azores"
+        },
+        {
+          "id": "madeira",
+          "texto": "Madeira"
+        }
+      ]
+    },
+    {
+      "id": "residenteEmPortugal",
+      "bloco": "You",
+      "texto": "Do you live in Portugal permanently?",
+      "tipo": "simNao",
+      "ajuda": "You are a tax resident in Portugal."
+    },
+    {
+      "id": "primeiroAnoDeAtividade",
+      "bloco": "Work",
+      "texto": "Did you start your business activity less than 12 months ago?",
+      "tipo": "simNao",
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "contaPropria"
+        ]
+      }
+    },
+    {
+      "id": "habitacao",
+      "bloco": "Home",
+      "texto": "Where do you live?",
+      "tipo": "escolha",
+      "opcoes": [
+        {
+          "id": "pais",
+          "texto": "With my parents or family"
+        },
+        {
+          "id": "arrendada",
+          "texto": "In a rented home"
+        },
+        {
+          "id": "propria",
+          "texto": "In my own home, fully paid"
+        },
+        {
+          "id": "creditoHabitacao",
+          "texto": "In my own home, with a mortgage"
+        }
+      ]
+    },
+    {
+      "id": "contratoRegistado",
+      "bloco": "Home",
+      "texto": "Is your rental contract registered with the tax authority?",
+      "tipo": "simNao",
+      "ajuda": "Your landlord reports it to the tax authority; it usually comes with the electronic rent receipt.",
+      "mostrarSe": {
+        "igual": [
+          "habitacao",
+          "arrendada"
+        ]
+      }
+    },
+    {
+      "id": "primeiraHabitacao",
+      "bloco": "Home",
+      "texto": "Have you never owned a home?",
+      "tipo": "simNao",
+      "ajuda": "Only count the home you live in (your own permanent residence).",
+      "mostrarSe": {
+        "em": [
+          "habitacao",
+          [
+            "pais",
+            "arrendada"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "estadoCivil",
+      "bloco": "Household",
+      "texto": "What is your marital status?",
+      "tipo": "escolha",
+      "opcoes": [
+        {
+          "id": "solteiro",
+          "texto": "Single"
+        },
+        {
+          "id": "casado",
+          "texto": "Married"
+        },
+        {
+          "id": "uniaoDeFacto",
+          "texto": "In a civil partnership"
+        },
+        {
+          "id": "divorciado",
+          "texto": "Divorced or separated"
+        },
+        {
+          "id": "viuvo",
+          "texto": "Widowed"
+        }
+      ]
+    },
+    {
+      "id": "temDependentes",
+      "bloco": "Household",
+      "texto": "Do you have children or other dependants?",
+      "tipo": "simNao"
+    },
+    {
+      "id": "rendimentoMensalEscalao",
+      "bloco": "Income",
+      "texto": "How much do you earn per month, gross?",
+      "tipo": "escolha",
+      "ajuda": "Your income before taxes. If you're not sure, pick the closest one.",
+      "opcoes": [
+        {
+          "id": "ate870",
+          "texto": "Up to €870"
+        },
+        {
+          "id": "870a1000",
+          "texto": "€870 to €1,000"
+        },
+        {
+          "id": "1000a1500",
+          "texto": "€1,000 to €1,500"
+        },
+        {
+          "id": "1500a2000",
+          "texto": "€1,500 to €2,000"
+        },
+        {
+          "id": "2000a3000",
+          "texto": "€2,000 to €3,000"
+        },
+        {
+          "id": "mais3000",
+          "texto": "More than €3,000"
+        }
+      ],
+      "mostrarSe": {
+        "alguma": [
+          {
+            "em": [
+              "situacao",
+              [
+                "contaDeOutrem",
+                "contaPropria"
+              ]
+            ]
+          },
+          {
+            "nao": {
+              "igual": [
+                "descontos",
+                "nunca"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "regressouDoEstrangeiro",
+      "bloco": "Special situations",
+      "texto": "Did you move back to Portugal after years abroad?",
+      "tipo": "simNao"
+    },
+    {
+      "id": "investeEmCorretoraEstrangeira",
+      "bloco": "Special situations",
+      "texto": "Do you have money with a foreign broker or bank (e.g. Trading 212, Degiro, Revolut)?",
+      "tipo": "simNao"
+    },
+    {
+      "id": "temPPR",
+      "bloco": "Special situations",
+      "texto": "Do you have a PPR (retirement savings plan)?",
+      "tipo": "simNao"
+    }
+  ],
+  "direitos": [
+    {
+      "id": "irsJovem",
+      "tema": "irs",
+      "titulo": "IRS Jovem (Youth income tax relief)",
+      "resumo": "Up to age 35, your first 10 years of salary or freelance income pay less income tax: 100% exempt in year 1, 75% in years 2–4, 50% in years 5–7 and 25% in years 8–10, up to 55 times the IAS per year. You can't be a dependant on your parents' tax return.",
+      "condicao": {
+        "todas": [
+          {
+            "menorQue": [
+              "idade",
+              "36"
+            ]
+          },
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "em": [
+              "situacao",
+              [
+                "contaDeOutrem",
+                "contaPropria"
+              ]
+            ]
+          }
+        ]
+      },
+      "futuro": {
+        "todas": [
+          {
+            "menorQue": [
+              "idade",
+              "36"
+            ]
+          },
+          {
+            "igual": [
+              "situacao",
+              "estudante"
+            ]
+          }
+        ]
+      },
+      "futuroTexto": "When you start working, the first years pay less income tax.",
+      "passos": [
+        "In your IRS return, in Annex A or B, say you are opting for IRS Jovem.",
+        "Enter the year you started working.",
+        "Check in the simulation that the exempt income appears."
+      ],
+      "prazo": "You choose it in each IRS return, between 1 April and 30 June.",
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 12.º-B — IRS Jovem",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs12b.aspx"
+        },
+        {
+          "titulo": "Governo — O que muda em 2026",
+          "url": "https://www.portugal.gov.pt/pt/gc25/comunicacao/noticia?i=o-que-muda-em-2026"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "porta65Jovem",
+      "tema": "casa",
+      "titulo": "Porta 65 Jovem (youth rent support)",
+      "resumo": "A monthly rent support for people aged at least 18 and under 35 (in a couple, one may be up to 37). It pays part of the rent — up to 50% in the first year — if the rent doesn't exceed the maximum for your municipality and isn't more than 60% of the household income.",
+      "condicao": {
+        "todas": [
+          {
+            "maiorOuIgual": [
+              "idade",
+              "18"
+            ]
+          },
+          {
+            "menorQue": [
+              "idade",
+              "35"
+            ]
+          },
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "igual": [
+              "habitacao",
+              "arrendada"
+            ]
+          },
+          {
+            "verdadeiro": "contratoRegistado"
+          }
+        ]
+      },
+      "quase": [
+        {
+          "condicao": {
+            "todas": [
+              {
+                "maiorOuIgual": [
+                  "idade",
+                  "18"
+                ]
+              },
+              {
+                "menorQue": [
+                  "idade",
+                  "35"
+                ]
+              },
+              {
+                "verdadeiro": "residenteEmPortugal"
+              },
+              {
+                "igual": [
+                  "habitacao",
+                  "arrendada"
+                ]
+              },
+              {
+                "nao": {
+                  "verdadeiro": "contratoRegistado"
+                }
+              }
+            ]
+          },
+          "passoEmFalta": "the contract must be registered with the tax authority"
+        }
+      ],
+      "futuro": {
+        "todas": [
+          {
+            "maiorOuIgual": [
+              "idade",
+              "18"
+            ]
+          },
+          {
+            "menorQue": [
+              "idade",
+              "35"
+            ]
+          },
+          {
+            "igual": [
+              "habitacao",
+              "pais"
+            ]
+          }
+        ]
+      },
+      "futuroTexto": "When you rent a home, the rent may get support.",
+      "estimativa": {
+        "maximo": "503",
+        "periodo": "mes"
+      },
+      "passos": [
+        "Check the maximum rent for your municipality on the Housing Portal.",
+        "Apply on the Housing Portal (applications are always open).",
+        "Renew every year, up to 3 months before the support ends."
+      ],
+      "documentos": [
+        "Rental contract registered with the tax authority",
+        "Household's latest IRS returns"
+      ],
+      "prazo": "Each approval lasts 12 months; the support runs for up to 5 years.",
+      "fontes": [
+        {
+          "titulo": "Portal da Habitação — Porta 65 Jovem",
+          "url": "https://www.portaldahabitacao.pt/porta-65-jovem1"
+        },
+        {
+          "titulo": "Decreto-Lei 38/2023 — Porta 65",
+          "url": "https://files.dre.pt/1s/2023/05/10300/0001500046.pdf"
+        },
+        {
+          "titulo": "Portaria 346-A/2023 — Porta 65 Jovem",
+          "url": "https://files.diariodarepublica.pt/1s/2023/11/21801/0000200022.pdf"
+        },
+        {
+          "titulo": "Portal da Habitação — Rendas máximas 2026",
+          "url": "https://www.portaldahabitacao.pt/documents/20126/35882/RendasMaximas_2026.pdf/6c3a95b2-2358-65b5-f29e-6104fdefdda4?t=1773914188716"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "porta65Mais",
+      "tema": "casa",
+      "titulo": "Porta 65+ (rent support)",
+      "resumo": "Rent support with no age limit for single-parent families or for anyone who lost more than 20% of their income. It pays the part of the rent above 35% of income in the first year.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "igual": [
+              "habitacao",
+              "arrendada"
+            ]
+          },
+          {
+            "verdadeiro": "contratoRegistado"
+          },
+          {
+            "verdadeiro": "temDependentes"
+          },
+          {
+            "em": [
+              "estadoCivil",
+              [
+                "solteiro",
+                "divorciado",
+                "viuvo"
+              ]
+            ]
+          }
+        ]
+      },
+      "passos": [
+        "Apply on the Housing Portal.",
+        "Attach proof of the household's income."
+      ],
+      "documentos": [
+        "Rental contract registered with the tax authority"
+      ],
+      "prazo": "Each approval lasts 12 months; the support runs for up to 5 years. It can't be combined with Porta 65 Jovem.",
+      "fontes": [
+        {
+          "titulo": "Portal da Habitação — Porta 65+",
+          "url": "https://www.portaldahabitacao.pt/porta-65mais"
+        },
+        {
+          "titulo": "Decreto-Lei 38/2023 — Porta 65",
+          "url": "https://files.dre.pt/1s/2023/05/10300/0001500046.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "imtJovem",
+      "tema": "casa",
+      "titulo": "IMT and Stamp Duty exemption on a first home",
+      "resumo": "Up to age 35, when buying a first home to live in, you pay no IMT up to €330,539 (and only part of it up to €660,982), and Stamp Duty drops by up to €2,644.31.",
+      "condicao": {
+        "todas": [
+          {
+            "menorQue": [
+              "idade",
+              "36"
+            ]
+          },
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "em": [
+              "habitacao",
+              [
+                "pais",
+                "arrendada"
+              ]
+            ]
+          },
+          {
+            "verdadeiro": "primeiraHabitacao"
+          }
+        ]
+      },
+      "estimativa": {
+        "maximo": "2644.31",
+        "periodo": "unico"
+      },
+      "passos": [
+        "You can't be a dependant on an IRS return in the year of purchase.",
+        "Ask for the exemption before the deed is signed, when you settle the IMT on the tax authority's portal.",
+        "Change your address to the new home within the next 6 months."
+      ],
+      "prazo": "You lose the exemption if the home isn't your residence within 6 months or if you rent it out in the following 6 years.",
+      "fontes": [
+        {
+          "titulo": "Código do IMT (art. 9.º)",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/Cod_download/Documents/CIMT.pdf"
+        },
+        {
+          "titulo": "Portal das Finanças — Folheto: imóveis",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Direitos_deveres_imoveis.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "garantiaPublica",
+      "tema": "casa",
+      "titulo": "Public guarantee on a mortgage",
+      "resumo": "Between 18 and 35, the State guarantees up to 15% of the price of a first home (up to €450,000), so the bank can finance up to 100%.",
+      "condicao": {
+        "todas": [
+          {
+            "maiorOuIgual": [
+              "idade",
+              "18"
+            ]
+          },
+          {
+            "menorQue": [
+              "idade",
+              "36"
+            ]
+          },
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "em": [
+              "habitacao",
+              [
+                "pais",
+                "arrendada"
+              ]
+            ]
+          },
+          {
+            "verdadeiro": "primeiraHabitacao"
+          }
+        ]
+      },
+      "passos": [
+        "Ask a bank that has joined the agreement with the DGTF.",
+        "Your income can't go above the 8th IRS bracket."
+      ],
+      "prazo": "The loan contract must be signed by 31 December 2026.",
+      "fontes": [
+        {
+          "titulo": "Decreto-Lei 44/2024 — Garantia pública",
+          "url": "https://files.diariodarepublica.pt/1s/2024/07/13200/0000300004.pdf"
+        },
+        {
+          "titulo": "Portaria 236-A/2024 — Garantia pública",
+          "url": "https://files.diariodarepublica.pt/gratuitos/1s/2024/09/18801.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "deducaoRendas",
+      "tema": "irs",
+      "titulo": "Rent deduction on your IRS",
+      "resumo": "15% of the rent for the home you live in is deducted from your IRS, up to €900 in 2026.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "igual": [
+              "habitacao",
+              "arrendada"
+            ]
+          }
+        ]
+      },
+      "estimativa": {
+        "maximo": "900",
+        "periodo": "ano"
+      },
+      "passos": [
+        "Check on e-Fatura that your rent receipts appear.",
+        "If your landlord doesn't issue electronic receipts, declare the rent in Annex H."
+      ],
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 78.º-E — Encargos com imóveis",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78e.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "deducaoPPR",
+      "tema": "poupar",
+      "titulo": "PPR deduction on your IRS",
+      "resumo": "20% of what you put into a PPR is deducted from your IRS: up to €400 under 35, €350 from 35 to 50 and €300 after that.",
+      "condicao": {
+        "verdadeiro": "temPPR"
+      },
+      "estimativa": {
+        "maximo": "400",
+        "periodo": "ano"
+      },
+      "passos": [
+        "Ask your insurer or bank for the statement of the year's contributions.",
+        "Check that it appears in your IRS return (Annex H)."
+      ],
+      "prazo": "Contributions made up to 31 December count.",
+      "fontes": [
+        {
+          "titulo": "EBF, art. 21.º — PPR",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/bf_rep/pages/ebf-artigo-21-ordm-.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "regressarIRS",
+      "tema": "irs",
+      "titulo": "Returning: half your income free of IRS",
+      "resumo": "If you became a tax resident again after 5 years abroad, only half of your salary or freelance income pays IRS for 5 years.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "regressouDoEstrangeiro"
+          },
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "em": [
+              "situacao",
+              [
+                "contaDeOutrem",
+                "contaPropria"
+              ]
+            ]
+          }
+        ]
+      },
+      "passos": [
+        "In your IRS return, state in Annex A or B that you fall under art. 12-A.",
+        "You can't have applied for the non-habitual resident regime."
+      ],
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 12.º-A — Regressar",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs12a.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "regressarIEFP",
+      "tema": "trabalho",
+      "titulo": "Support for returning emigrants",
+      "resumo": "If you lived abroad for at least 12 months and came back to work on the mainland, you can receive up to 7 times the IAS, plus help with the trip and the move.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "regressouDoEstrangeiro"
+          },
+          {
+            "em": [
+              "situacao",
+              [
+                "contaDeOutrem",
+                "contaPropria"
+              ]
+            ]
+          },
+          {
+            "nao": {
+              "em": [
+                "distrito",
+                [
+                  "acores",
+                  "madeira"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "estimativa": {
+        "maximo": "3759.91",
+        "periodo": "unico"
+      },
+      "passos": [
+        "Apply on the Programa Regressar portal.",
+        "Attach your employment contract or proof of starting your activity."
+      ],
+      "prazo": "For people who start working before the Programa Regressar ends (2026).",
+      "fontes": [
+        {
+          "titulo": "IEFP — Apoio ao regresso de emigrantes",
+          "url": "https://iefp.pt/documents/10181/9192203/Ficha+Sintese+Apoio+ao+Regresso+de+Emigrantes+a+Portugal_v.08-01-2025.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "ssPrimeiroAno",
+      "tema": "trabalho",
+      "titulo": "First year without Social Security contributions",
+      "resumo": "If you start a business activity, you only begin to contribute in the 12th month. Until then, you pay no contributions.",
+      "condicao": {
+        "todas": [
+          {
+            "igual": [
+              "situacao",
+              "contaPropria"
+            ]
+          },
+          {
+            "verdadeiro": "primeiroAnoDeAtividade"
+          }
+        ]
+      },
+      "passos": [
+        "You don't need to ask: it's automatic.",
+        "Start setting money aside now: afterwards it's 21.4% of 70% of what you invoice."
+      ],
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do trabalhador independente",
+          "url": "https://sisscontent.seg-social.pt/documents/10152/14965/1009+Trabalhador+independente+-+novo+regime/87b6e00c-523d-4718-8a88-942ea804c18a"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "abono",
+      "tema": "apoios",
+      "titulo": "Family allowance (abono de família)",
+      "resumo": "A monthly amount for each child, depending on household income: up to €190.98 per month up to age 3 (1st bracket), and 50% more for single-parent families.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "verdadeiro": "temDependentes"
+          },
+          {
+            "em": [
+              "rendimentoMensalEscalao",
+              [
+                "ate870",
+                "870a1000",
+                "1000a1500"
+              ]
+            ]
+          }
+        ]
+      },
+      "estimativa": {
+        "maximo": "190.98",
+        "periodo": "mes"
+      },
+      "passos": [
+        "Apply on Segurança Social Direta, under Family > Family allowance.",
+        "From age 16, submit proof of school enrolment in July."
+      ],
+      "documentos": [
+        "Child's Citizen Card",
+        "IBAN"
+      ],
+      "prazo": "Apply within 6 months of birth; after that, you only receive it from the month after the request.",
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do abono de família",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz?dswid=-4399"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "subsidioDesemprego",
+      "tema": "apoios",
+      "titulo": "Unemployment benefit",
+      "resumo": "65% of your reference salary, between €537.13 and €1,342.83 per month, if you lost your job against your will and paid contributions for at least 360 days in the last 2 years.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "igual": [
+              "situacao",
+              "desempregado"
+            ]
+          }
+        ]
+      },
+      "estimativa": {
+        "maximo": "1342.83",
+        "periodo": "mes"
+      },
+      "passos": [
+        "Register at the job centre (IEFP).",
+        "Request the benefit on Segurança Social Direta."
+      ],
+      "documentos": [
+        "Unemployment statement (given by your employer)"
+      ],
+      "prazo": "You have 90 consecutive days after losing your job.",
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do subsídio de desemprego",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc0debv9008agw2ys1kly9so?dswid=7396"
+        },
+        {
+          "titulo": "Governo — O que muda em 2026",
+          "url": "https://www.portugal.gov.pt/pt/gc25/comunicacao/noticia?i=o-que-muda-em-2026"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "tarifaSocialEnergia",
+      "tema": "apoios",
+      "titulo": "Social tariff for electricity and gas",
+      "resumo": "People who receive family allowance, unemployment benefit or other social benefits get a discount on electricity (33.8%) and gas. It's automatic.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "alguma": [
+              {
+                "igual": [
+                  "situacao",
+                  "desempregado"
+                ]
+              },
+              {
+                "todas": [
+                  {
+                    "verdadeiro": "temDependentes"
+                  },
+                  {
+                    "igual": [
+                      "rendimentoMensalEscalao",
+                      "ate870"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "passos": [
+        "Check that \"social tariff\" appears on your bill.",
+        "If it doesn't, talk to your supplier: the DGEG confirms your situation."
+      ],
+      "fontes": [
+        {
+          "titulo": "ERSE — Tarifa social de eletricidade e gás",
+          "url": "https://www.erse.pt/media/xvtbbuq4/tarifa-social_eletricidade_gas_out2026_pt.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "tarifaSocialInternet",
+      "tema": "apoios",
+      "titulo": "Social tariff for the Internet",
+      "resumo": "Home Internet for €5 + VAT per month for people who receive social benefits or have a low income.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "alguma": [
+              {
+                "igual": [
+                  "situacao",
+                  "desempregado"
+                ]
+              },
+              {
+                "todas": [
+                  {
+                    "verdadeiro": "temDependentes"
+                  },
+                  {
+                    "igual": [
+                      "rendimentoMensalEscalao",
+                      "ate870"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "estimativa": {
+        "maximo": "6.15",
+        "periodo": "mes"
+      },
+      "passos": [
+        "Ask your operator, with your name, tax number and tax address.",
+        "ANACOM confirms with Social Security and the tax authority; it's activated in 10 days."
+      ],
+      "fontes": [
+        {
+          "titulo": "ANACOM — Tarifa social de Internet",
+          "url": "https://www.anacom-consumidor.pt/faq-tarifa-social-de-internet-tsi"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "passeSub23",
+      "tema": "apoios",
+      "titulo": "Free transport pass up to age 23",
+      "resumo": "Free public transport for anyone up to age 23, student or not.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "menorQue": [
+              "idade",
+              "24"
+            ]
+          }
+        ]
+      },
+      "passos": [
+        "Request the pass with your Citizen Card.",
+        "Load it in the Navegante or Andante apps."
+      ],
+      "fontes": [
+        {
+          "titulo": "gov.pt — Passe gratuito até aos 23 anos",
+          "url": "https://www.gov.pt/noticias/jovens-ate-aos-23-anos-ja-podem-usar-passe-gratuito"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "bolsaEnsinoSuperior",
+      "tema": "apoios",
+      "titulo": "Higher education scholarship",
+      "resumo": "A scholarship for higher-education students whose household income per person is up to 23 times the IAS.",
+      "condicao": {
+        "todas": [
+          {
+            "verdadeiro": "residenteEmPortugal"
+          },
+          {
+            "igual": [
+              "situacao",
+              "estudante"
+            ]
+          },
+          {
+            "maiorOuIgual": [
+              "idade",
+              "17"
+            ]
+          }
+        ]
+      },
+      "passos": [
+        "Apply on the BeOn platform.",
+        "Attach the household's income for the previous year."
+      ],
+      "prazo": "In 2026/27: from 14 August to 2 October. After that, until 31 May, with a reduced scholarship.",
+      "fontes": [
+        {
+          "titulo": "Instituto para o Ensino Superior — Bolsas de estudo",
+          "url": "https://iesuperior.pt/bolsas-de-estudo/"
+        },
+        {
+          "titulo": "Portaria 331-B/2026 — Bolsas de estudo",
+          "url": "https://wwwcdn.dges.gov.pt/sites/default/files/portaria_n._331_b_2026_1.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "estagiosIEFP",
+      "tema": "trabalho",
+      "titulo": "IEFP professional internships",
+      "resumo": "Paid 6-month internships for unemployed people up to age 35: INICIAR (secondary or vocational education) and +Talento (bachelor's degree or higher), with a stipend of €913 to €1,397 per month.",
+      "condicao": {
+        "todas": [
+          {
+            "igual": [
+              "situacao",
+              "desempregado"
+            ]
+          },
+          {
+            "menorQue": [
+              "idade",
+              "36"
+            ]
+          },
+          {
+            "maiorOuIgual": [
+              "idade",
+              "18"
+            ]
+          }
+        ]
+      },
+      "estimativa": {
+        "maximo": "8379.24",
+        "periodo": "unico"
+      },
+      "passos": [
+        "Register with the IEFP.",
+        "Look for internships on the iefponline portal or ask a company to apply for you."
+      ],
+      "fontes": [
+        {
+          "titulo": "IEFP — Estágios INICIAR",
+          "url": "https://www.iefp.pt/documents/10181/12835517/Ficha+Sintese+Estagios+INICIAR_16-07-2026.pdf"
+        },
+        {
+          "titulo": "IEFP — Estágios +Talento",
+          "url": "https://www.iefp.pt/documents/10181/12835531/Ficha+Sintese+Estagios+Mais+Talento_v.05-02-2026.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "trabalhadorEstudante",
+      "tema": "trabalho",
+      "titulo": "Working-student status",
+      "resumo": "You study and work under a contract: your schedule adjusts to classes and you can be absent on each exam day and the day before, with no loss. If it can't be adjusted and you work 20 hours a week or more, you get time off for classes (3 to 6 hours a week).",
+      "condicao": {
+        "todas": [
+          {
+            "igual": [
+              "situacao",
+              "estudante"
+            ]
+          },
+          {
+            "igual": [
+              "situacao",
+              "contaDeOutrem"
+            ]
+          },
+          {
+            "nao": {
+              "igual": [
+                "tipoDeContrato",
+                "semContrato"
+              ]
+            }
+          }
+        ]
+      },
+      "passos": [
+        "Give your employer proof of enrolment and your class timetable.",
+        "At school or university, hand in proof that you work.",
+        "To keep the status next year, you must pass your courses."
+      ],
+      "fontes": [
+        {
+          "titulo": "Código do Trabalho, art. 89.º a 96.º — Trabalhador-estudante",
+          "url": "https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?nid=1047&tabela=leis"
+        }
+      ],
+      "revistoEm": "2026-11-06",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "servicosMinimos",
+      "tema": "contratos",
+      "titulo": "Basic banking services account",
+      "resumo": "If you only have one account, you can convert it to a basic banking services account: at most €5.37 per year, with a debit card, online banking and transfers.",
+      "condicao": {
+        "verdadeiro": "residenteEmPortugal"
+      },
+      "passos": [
+        "Ask your bank to convert the account.",
+        "You can't have another current account."
+      ],
+      "fontes": [
+        {
+          "titulo": "Banco de Portugal — Serviços mínimos bancários",
+          "url": "https://www.bportugal.pt/sites/default/files/documents/2026-03/Contas_de_Servi%C3%A7os_M%C3%ADnimos_Banc%C3%A1rios_-_Evolu%C3%A7%C3%A3o_em_2025.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    }
+  ],
+  "verificacoes": [
+    {
+      "id": "contasEsquecidas",
+      "titulo": "Forgotten bank accounts",
+      "porque": "Accounts untouched for 15 years pass to the State. The Account Database shows all accounts in your name, including those of relatives who have died.",
+      "comoVerificar": [
+        "Go to the Banco de Portugal website, to the Account Database.",
+        "Use your tax portal credentials or the Citizen Card.",
+        "Compare the list with the accounts you know about."
+      ],
+      "fontes": [
+        {
+          "titulo": "Banco de Portugal — Base de Dados de Contas",
+          "url": "https://www.bportugal.pt/perguntas-frequentes/bdc"
+        },
+        {
+          "titulo": "Decreto-Lei 187/70 — Depósitos abandonados",
+          "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/187-1970-141856"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "certificadosFamiliares",
+      "titulo": "Relatives' savings certificates (Certificados de Aforro)",
+      "porque": "Certificates of people who have died lapse to the State if nobody claims them.",
+      "comoVerificar": [
+        "Ask the IGCP for the information using Form 710.",
+        "Attach the proof of heirs."
+      ],
+      "fontes": [
+        {
+          "titulo": "IGCP — Habilitação de herdeiros",
+          "url": "https://www.igcp.pt/en/aforristas/habilitacao-de-herdeiros"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "efaturaPendentes",
+      "titulo": "Pending invoices on e-Fatura",
+      "porque": "Invoices covering more than one sector stay pending and don't count towards deductions until you classify them.",
+      "comoVerificar": [
+        "Go to faturas.portaldasfinancas.gov.pt.",
+        "Open \"Pending invoices\" and choose the sector for each one."
+      ],
+      "valorPossivel": {
+        "maximo": "250",
+        "periodo": "ano"
+      },
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Faturas pendentes no e-Fatura",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00357.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada",
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "irs",
+            "nenhum"
+          ]
+        }
+      }
+    },
+    {
+      "id": "irsCorrigir",
+      "titulo": "IRS for previous years",
+      "porque": "If you forgot a deduction, you can still fix it: replacement return, complaint or review up to 4 years back.",
+      "comoVerificar": [
+        "On the tax portal, open your returns from the last few years.",
+        "Look for missing deductions (rent, health, education, dependants).",
+        "File a replacement return or a formal complaint."
+      ],
+      "fontes": [
+        {
+          "titulo": "CPPT, art. 59.º — Declaração de substituição",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cppt/Pages/cppt59.aspx"
+        },
+        {
+          "titulo": "CPPT, art. 70.º — Reclamação graciosa",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cppt/Pages/cppt70.aspx"
+        },
+        {
+          "titulo": "CIRS, art. 140.º — Reclamação",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs140.aspx"
+        },
+        {
+          "titulo": "LGT, art. 78.º — Revisão",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/lgt/Pages/lgt78.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada",
+      "mostrarSe": {
+        "igual": [
+          "irs",
+          "proprio"
+        ]
+      }
+    },
+    {
+      "id": "voosAtrasados",
+      "titulo": "Delayed or cancelled flights",
+      "porque": "A delay of 3 hours or more on arrival, on an EU flight, can earn €250, €400 or €600 per person.",
+      "comoVerificar": [
+        "Review your flights from the last few years.",
+        "Complain to the airline; with no answer in 2 months, complain to ANAC."
+      ],
+      "valorPossivel": {
+        "maximo": "600",
+        "periodo": "unico"
+      },
+      "fontes": [
+        {
+          "titulo": "A sua Europa — Direitos dos passageiros aéreos",
+          "url": "https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "comissoesBancarias",
+      "titulo": "Bank fees",
+      "porque": "Some banks charge no maintenance fee, and MB WAY transfers are free up to €30 (€150 and 25 per month).",
+      "comoVerificar": [
+        "Add up the fees on your latest statement.",
+        "Compare on the Banco de Portugal comparison tool."
+      ],
+      "fontes": [
+        {
+          "titulo": "Banco de Portugal — Novas regras das comissões",
+          "url": "https://www.bportugal.pt/comunicado/comissoes-bancarias-com-novas-regras-partir-de-1-de-janeiro"
+        },
+        {
+          "titulo": "Banco de Portugal — Comparar comissões",
+          "url": "https://www.bportugal.pt/page/contas-de-pagamento-compare-online-comissoes-praticadas-por-todas-instituicoes-em-portugal"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "fidelizacoes",
+      "titulo": "Telecom lock-in contracts",
+      "porque": "A lock-in lasts 24 months at most. After that, you can switch or renegotiate without penalty.",
+      "comoVerificar": [
+        "Check your bill for when the lock-in ends.",
+        "Ask other operators for offers before that date."
+      ],
+      "fontes": [
+        {
+          "titulo": "ANACOM — Períodos de fidelização",
+          "url": "https://www.anacom-consumidor.pt/faq-periodos-de-fidelizacao"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada",
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "quemPaga",
+            "familia"
+          ]
+        }
+      }
+    },
+    {
+      "id": "energia",
+      "titulo": "Cheaper electricity and gas",
+      "porque": "Switching supplier is free and doesn't need a technician.",
+      "comoVerificar": [
+        "Open the ERSE simulator with your latest bill.",
+        "Switch if you save; the new supplier handles everything."
+      ],
+      "fontes": [
+        {
+          "titulo": "ERSE — Mudança de comercializador",
+          "url": "https://www.erse.pt/consumidores-de-energia/destaques/mudanca-de-comercializador/"
+        },
+        {
+          "titulo": "ERSE — Simulador de preços",
+          "url": "https://www.erse.pt/simuladores/precos-de-energia/"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada",
+      "mostrarSe": {
+        "nao": {
+          "igual": [
+            "quemPaga",
+            "familia"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tarifaSocialFatura",
+      "titulo": "Social tariff on your electricity bill",
+      "porque": "The social tariff is automatic, but it's worth checking that it appears.",
+      "mostrarSe": {
+        "todas": [
+          {
+            "alguma": [
+              {
+                "igual": [
+                  "situacao",
+                  "desempregado"
+                ]
+              },
+              {
+                "todas": [
+                  {
+                    "verdadeiro": "temDependentes"
+                  },
+                  {
+                    "igual": [
+                      "rendimentoMensalEscalao",
+                      "ate870"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "nao": {
+              "igual": [
+                "quemPaga",
+                "familia"
+              ]
+            }
+          }
+        ]
+      },
+      "comoVerificar": [
+        "Look for \"social tariff\" on your latest bill.",
+        "If it doesn't appear, ask your supplier."
+      ],
+      "fontes": [
+        {
+          "titulo": "ERSE — Tarifa social de eletricidade e gás",
+          "url": "https://www.erse.pt/media/xvtbbuq4/tarifa-social_eletricidade_gas_out2026_pt.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "rendasComunicadas",
+      "titulo": "Rent on e-Fatura",
+      "porque": "If your rent doesn't show up at the tax authority, you lose up to €900 of deduction.",
+      "mostrarSe": {
+        "igual": [
+          "habitacao",
+          "arrendada"
+        ]
+      },
+      "comoVerificar": [
+        "Check the year's rent receipts on e-Fatura.",
+        "If any are missing, ask your landlord for electronic receipts."
+      ],
+      "valorPossivel": {
+        "maximo": "900",
+        "periodo": "ano"
+      },
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 78.º-E — Encargos com imóveis",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78e.aspx"
+        },
+        {
+          "titulo": "Portal das Finanças — Contrato de arrendamento",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Cidadaos/Casa_e_propriedades/Arrendamento/Contrato%20urbano/Paginas/default.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "seguroDeVida",
+      "titulo": "Mortgage life insurance",
+      "porque": "The bank must accept insurance from another insurer with the same cover — often cheaper.",
+      "mostrarSe": {
+        "igual": [
+          "habitacao",
+          "creditoHabitacao"
+        ]
+      },
+      "comoVerificar": [
+        "Ask other insurers for quotes with the same cover.",
+        "Give the new policy to the bank."
+      ],
+      "fontes": [
+        {
+          "titulo": "Decreto-Lei 74-A/2017 — Crédito à habitação",
+          "url": "https://files.diariodarepublica.pt/1s/2017/06/12001/0000200023.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "anexoJ",
+      "titulo": "Foreign broker on your IRS",
+      "porque": "Accounts and investments outside Portugal are declared in Annex J, even with no sales.",
+      "mostrarSe": {
+        "verdadeiro": "investeEmCorretoraEstrangeira"
+      },
+      "comoVerificar": [
+        "Download the broker's annual report.",
+        "Fill in Annex J with the IBAN and the income."
+      ],
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Anexo J",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00653.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "garantias",
+      "titulo": "3-year guarantee",
+      "porque": "New products come with a 3-year guarantee. A fault within that period is fixed at no cost to you.",
+      "comoVerificar": [
+        "Review the devices that have faults.",
+        "Take the invoice to the shop and ask for a repair or replacement."
+      ],
+      "fontes": [
+        {
+          "titulo": "gov.pt — Garantia de produtos",
+          "url": "https://www.gov.pt/guias/garantia-de-produtos-comprados-em-portugal"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    }
+  ],
+  "prazos": [
+    {
+      "id": "efatura",
+      "titulo": "Validate your invoices on e-Fatura",
+      "detalhe": "By the end of February, to count towards deductions.",
+      "tema": "irs",
+      "mes": 2,
+      "ultimoDiaDoMes": true,
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Faturas pendentes no e-Fatura",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00357.aspx"
+        },
+        {
+          "titulo": "Portal das Finanças — Principais prazos do IRS",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/IRS_2025_Principais_prazos_2026.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada",
+      "mostrarSe": {
+        "igual": [
+          "irs",
+          "proprio"
+        ]
+      }
+    },
+    {
+      "id": "irsAbre",
+      "titulo": "IRS filing opens",
+      "detalhe": "Between 1 April and 30 June.",
+      "tema": "irs",
+      "mes": 4,
+      "dia": 1,
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 60.º — Prazo de entrega",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs60.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada",
+      "mostrarSe": {
+        "igual": [
+          "irs",
+          "proprio"
+        ]
+      }
+    },
+    {
+      "id": "irsFecha",
+      "titulo": "Last day to file your IRS",
+      "detalhe": "After this, there is a fine.",
+      "tema": "irs",
+      "mes": 6,
+      "dia": 30,
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 60.º — Prazo de entrega",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs60.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada",
+      "mostrarSe": {
+        "igual": [
+          "irs",
+          "proprio"
+        ]
+      }
+    },
+    {
+      "id": "imiMaio",
+      "titulo": "IMI: first instalment",
+      "detalhe": "Up to €100, you pay everything in May.",
+      "tema": "casa",
+      "mes": 5,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "em": [
+          "habitacao",
+          [
+            "propria",
+            "creditoHabitacao"
+          ]
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Pagamento do IMI",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00493.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "imiAgosto",
+      "titulo": "IMI: August instalment",
+      "detalhe": "Only for IMI above €500.",
+      "tema": "casa",
+      "mes": 8,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "em": [
+          "habitacao",
+          [
+            "propria",
+            "creditoHabitacao"
+          ]
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Pagamento do IMI",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00493.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "imiNovembro",
+      "titulo": "IMI: last instalment",
+      "detalhe": "For IMI above €100.",
+      "tema": "casa",
+      "mes": 11,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "em": [
+          "habitacao",
+          [
+            "propria",
+            "creditoHabitacao"
+          ]
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Pagamento do IMI",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/pages/faqs-00493.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "ssTrimestral1",
+      "titulo": "Quarterly Social Security declaration",
+      "detalhe": "What you invoiced in the last 3 months, on Segurança Social Direta.",
+      "tema": "trabalho",
+      "mes": 1,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "contaPropria"
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do trabalhador independente",
+          "url": "https://sisscontent.seg-social.pt/documents/10152/14965/1009+Trabalhador+independente+-+novo+regime/87b6e00c-523d-4718-8a88-942ea804c18a"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "ssTrimestral4",
+      "titulo": "Quarterly Social Security declaration",
+      "detalhe": "What you invoiced in the last 3 months, on Segurança Social Direta.",
+      "tema": "trabalho",
+      "mes": 4,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "contaPropria"
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do trabalhador independente",
+          "url": "https://sisscontent.seg-social.pt/documents/10152/14965/1009+Trabalhador+independente+-+novo+regime/87b6e00c-523d-4718-8a88-942ea804c18a"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "ssTrimestral7",
+      "titulo": "Quarterly Social Security declaration",
+      "detalhe": "What you invoiced in the last 3 months, on Segurança Social Direta.",
+      "tema": "trabalho",
+      "mes": 7,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "contaPropria"
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do trabalhador independente",
+          "url": "https://sisscontent.seg-social.pt/documents/10152/14965/1009+Trabalhador+independente+-+novo+regime/87b6e00c-523d-4718-8a88-942ea804c18a"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "ssTrimestral10",
+      "titulo": "Quarterly Social Security declaration",
+      "detalhe": "What you invoiced in the last 3 months, on Segurança Social Direta.",
+      "tema": "trabalho",
+      "mes": 10,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "contaPropria"
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do trabalhador independente",
+          "url": "https://sisscontent.seg-social.pt/documents/10152/14965/1009+Trabalhador+independente+-+novo+regime/87b6e00c-523d-4718-8a88-942ea804c18a"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "bolsaEnsino",
+      "titulo": "Higher education scholarship: deadline",
+      "detalhe": "Application on the BeOn platform.",
+      "tema": "apoios",
+      "mes": 10,
+      "dia": 2,
+      "mostrarSe": {
+        "igual": [
+          "situacao",
+          "estudante"
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Instituto para o Ensino Superior — Bolsas de estudo",
+          "url": "https://iesuperior.pt/bolsas-de-estudo/"
+        },
+        {
+          "titulo": "Portaria 331-B/2026 — Bolsas de estudo",
+          "url": "https://wwwcdn.dges.gov.pt/sites/default/files/portaria_n._331_b_2026_1.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "provaEscolar",
+      "titulo": "School proof for family allowance",
+      "detalhe": "For children aged 16 or over.",
+      "tema": "apoios",
+      "mes": 7,
+      "ultimoDiaDoMes": true,
+      "mostrarSe": {
+        "verdadeiro": "temDependentes"
+      },
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do abono de família",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz?dswid=-4399"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "pprDezembro",
+      "titulo": "Top up your PPR",
+      "detalhe": "Contributions up to 31 December count towards this year's IRS.",
+      "tema": "poupar",
+      "mes": 12,
+      "dia": 31,
+      "mostrarSe": {
+        "verdadeiro": "temPPR"
+      },
+      "fontes": [
+        {
+          "titulo": "EBF, art. 21.º — PPR",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/bf_rep/pages/ebf-artigo-21-ordm-.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "garantiaPublica",
+      "titulo": "Public guarantee: last day",
+      "detalhe": "The loan must be signed by 31 December 2026.",
+      "tema": "casa",
+      "mes": 12,
+      "dia": 31,
+      "ano": 2026,
+      "mostrarSe": {
+        "todas": [
+          {
+            "menorQue": [
+              "idade",
+              "36"
+            ]
+          },
+          {
+            "em": [
+              "habitacao",
+              [
+                "pais",
+                "arrendada"
+              ]
+            ]
+          },
+          {
+            "verdadeiro": "primeiraHabitacao"
+          }
+        ]
+      },
+      "fontes": [
+        {
+          "titulo": "Portaria 236-A/2024 — Garantia pública",
+          "url": "https://files.diariodarepublica.pt/gratuitos/1s/2024/09/18801.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    }
+  ],
+  "guias": [
+    {
+      "id": "tarifasSociais",
+      "tema": "apoios",
+      "titulo": "Social tariffs: electricity, gas and internet",
+      "resumo": "Automatic discounts for people who receive social benefits.",
+      "seccoes": [
+        {
+          "titulo": "Electricity and gas",
+          "texto": "33.8% off electricity and about 31% off gas, without asking: the DGEG cross-checks the data."
+        },
+        {
+          "titulo": "Internet",
+          "texto": "€5 + VAT per month. Here you have to ask your operator."
+        }
+      ],
+      "checklist": [
+        "Check for \"social tariff\" on your electricity bill",
+        "Ask your operator for the Internet social tariff"
+      ],
+      "fontes": [
+        {
+          "titulo": "ERSE — Tarifa social de eletricidade e gás",
+          "url": "https://www.erse.pt/media/xvtbbuq4/tarifa-social_eletricidade_gas_out2026_pt.pdf"
+        },
+        {
+          "titulo": "ANACOM — Tarifa social de Internet",
+          "url": "https://www.anacom-consumidor.pt/faq-tarifa-social-de-internet-tsi"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "abonoPassoAPasso",
+      "tema": "apoios",
+      "titulo": "Family allowance, step by step",
+      "resumo": "What it is, how much it pays and how to apply.",
+      "seccoes": [
+        {
+          "titulo": "Brackets",
+          "texto": "The amount depends on the household income divided by the number of children plus one."
+        },
+        {
+          "titulo": "When",
+          "texto": "Apply within 6 months of birth to receive it from the start."
+        }
+      ],
+      "checklist": [
+        "Log in to Segurança Social Direta",
+        "Request the allowance under Family",
+        "Submit school proof from age 16"
+      ],
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do abono de família",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz?dswid=-4399"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "dinheiroEsquecido",
+      "tema": "recupera",
+      "titulo": "Forgotten money in banks and with the State",
+      "resumo": "Dormant accounts and relatives' certificates.",
+      "seccoes": [
+        {
+          "titulo": "Accounts",
+          "texto": "The Account Database shows all accounts in your name, for free."
+        },
+        {
+          "titulo": "Certificates",
+          "texto": "Heirs request the certificates from the IGCP with the proof of heirs."
+        }
+      ],
+      "checklist": [
+        "Check the Account Database",
+        "Ask the IGCP about the family's certificates"
+      ],
+      "fontes": [
+        {
+          "titulo": "Banco de Portugal — Base de Dados de Contas",
+          "url": "https://www.bportugal.pt/perguntas-frequentes/bdc"
+        },
+        {
+          "titulo": "IGCP — Habilitação de herdeiros",
+          "url": "https://www.igcp.pt/en/aforristas/habilitacao-de-herdeiros"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "voos",
+      "tema": "recupera",
+      "titulo": "Delayed or cancelled flight",
+      "resumo": "How much you can receive and how to complain.",
+      "seccoes": [
+        {
+          "titulo": "How much",
+          "texto": "€250 up to 1,500 km, €400 up to 3,500 km and €600 above, with a delay of 3 hours or more."
+        },
+        {
+          "titulo": "How",
+          "texto": "Complain to the airline first; with no answer in 2 months, go to ANAC."
+        }
+      ],
+      "checklist": [
+        "Keep your boarding pass",
+        "Complain to the airline in writing"
+      ],
+      "fontes": [
+        {
+          "titulo": "A sua Europa — Direitos dos passageiros aéreos",
+          "url": "https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "irsJovemExplicado",
+      "tema": "irs",
+      "titulo": "IRS Jovem explained",
+      "resumo": "How much you save in each of the first 10 years.",
+      "seccoes": [
+        {
+          "titulo": "Who",
+          "texto": "Up to age 35, with a salary or freelance income, and not a dependant."
+        },
+        {
+          "titulo": "How much",
+          "texto": "100% in year 1, 75% in years 2–4, 50% in years 5–7 and 25% in years 8–10."
+        }
+      ],
+      "checklist": [
+        "Confirm the year you started working",
+        "Tick IRS Jovem in your return"
+      ],
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 12.º-B — IRS Jovem",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs12b.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "corrigirIRS",
+      "tema": "irs",
+      "titulo": "I made a mistake on my IRS: now what?",
+      "resumo": "Replacement, complaint or review.",
+      "seccoes": [
+        {
+          "titulo": "Replacement",
+          "texto": "File a new return; within the deadline, with no fine."
+        },
+        {
+          "titulo": "Complaint",
+          "texto": "Up to 120 days after the assessment notice, or 2 years for IRS; the review goes back up to 4 years."
+        }
+      ],
+      "checklist": [
+        "Review the assessment notice",
+        "File the replacement return"
+      ],
+      "fontes": [
+        {
+          "titulo": "CPPT, art. 59.º — Declaração de substituição",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cppt/Pages/cppt59.aspx"
+        },
+        {
+          "titulo": "CPPT, art. 70.º — Reclamação graciosa",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cppt/Pages/cppt70.aspx"
+        },
+        {
+          "titulo": "CIRS, art. 140.º — Reclamação",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs140.aspx"
+        },
+        {
+          "titulo": "LGT, art. 78.º — Revisão",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/lgt/Pages/lgt78.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "deducoes",
+      "tema": "irs",
+      "titulo": "IRS deductions",
+      "resumo": "Health, education, rent, general expenses and VAT.",
+      "seccoes": [
+        {
+          "titulo": "How much",
+          "texto": "General 35% up to €250, health 15% up to €1,000, education 30% up to €800, rent 15% up to €900."
+        },
+        {
+          "titulo": "e-Fatura",
+          "texto": "Pending invoices must be validated by the end of February."
+        }
+      ],
+      "checklist": [
+        "Ask for an invoice with your tax number",
+        "Validate the pending ones on e-Fatura"
+      ],
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 78.º-B — Despesas gerais familiares",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78b.aspx"
+        },
+        {
+          "titulo": "CIRS, art. 78.º-C — Despesas de saúde",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78c.aspx"
+        },
+        {
+          "titulo": "CIRS, art. 78.º-D — Despesas de educação",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78d.aspx"
+        },
+        {
+          "titulo": "CIRS, art. 78.º-E — Encargos com imóveis",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78e.aspx"
+        },
+        {
+          "titulo": "Portal das Finanças — Faturas pendentes no e-Fatura",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00357.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "abrirAtividade",
+      "tema": "trabalho",
+      "titulo": "Starting a business and Social Security",
+      "resumo": "What you pay and when, as a freelancer.",
+      "seccoes": [
+        {
+          "titulo": "First year",
+          "texto": "You only start paying from the 12th month after you start your activity."
+        },
+        {
+          "titulo": "After that",
+          "texto": "21.4% of 70% of what you invoice, with a quarterly declaration."
+        }
+      ],
+      "checklist": [
+        "Register your activity on the tax portal",
+        "Set money aside every month",
+        "File the quarterly declaration"
+      ],
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do trabalhador independente",
+          "url": "https://sisscontent.seg-social.pt/documents/10152/14965/1009+Trabalhador+independente+-+novo+regime/87b6e00c-523d-4718-8a88-942ea804c18a"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "recibosOuEmpresa",
+      "tema": "trabalho",
+      "titulo": "Freelancer or company?",
+      "resumo": "When it pays to set up a company.",
+      "seccoes": [
+        {
+          "titulo": "Freelancer",
+          "texto": "Under the simplified regime, 75% of what you invoice for services pays IRS."
+        },
+        {
+          "titulo": "Company",
+          "texto": "Corporate tax of 15% on the first €50,000 of profit, 19% above; but there is accounting and payroll."
+        }
+      ],
+      "checklist": [
+        "Simulate both scenarios in Lume",
+        "Talk to an accountant before switching"
+      ],
+      "fontes": [
+        {
+          "titulo": "CIRS, art. 31.º — Regime simplificado",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs31.aspx"
+        },
+        {
+          "titulo": "CIRC, art. 87.º — Taxas",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/CIRC_2R/Pages/irc87.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "arrendar",
+      "tema": "casa",
+      "titulo": "Renting: contract and registration",
+      "resumo": "The contract must be registered with the tax authority — it's the gateway to support.",
+      "seccoes": [
+        {
+          "titulo": "Registration",
+          "texto": "The landlord reports the contract by the end of the month after it starts."
+        },
+        {
+          "titulo": "Why",
+          "texto": "Without registration, there is no Porta 65 and no rent deduction."
+        }
+      ],
+      "checklist": [
+        "Ask for the registration proof",
+        "Check the receipts on e-Fatura"
+      ],
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Contrato de arrendamento",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_ao_contribuinte/Cidadaos/Casa_e_propriedades/Arrendamento/Contrato%20urbano/Paginas/default.aspx"
+        },
+        {
+          "titulo": "CIRS, art. 78.º-E — Encargos com imóveis",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs78e.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "comprarCasa",
+      "tema": "casa",
+      "titulo": "Buying a home: mortgage, FINE and insurance",
+      "resumo": "What the bank must give you and what you can choose.",
+      "seccoes": [
+        {
+          "titulo": "FINE",
+          "texto": "The information sheet with the APRC and all costs; the bank is bound to its offer for 30 days."
+        },
+        {
+          "titulo": "Insurance",
+          "texto": "You can bring life insurance from another insurer, if it has the same cover."
+        }
+      ],
+      "checklist": [
+        "Compare the APRC from at least 3 banks",
+        "Simulate life insurance outside the bank",
+        "Check the IMT Jovem exemption"
+      ],
+      "fontes": [
+        {
+          "titulo": "Decreto-Lei 74-A/2017 — Crédito à habitação",
+          "url": "https://files.diariodarepublica.pt/1s/2017/06/12001/0000200023.pdf"
+        },
+        {
+          "titulo": "ePortugal — Compra e venda de imóveis",
+          "url": "https://www.gov.pt/guias/compra-e-venda-de-imoveis-em-portugal-cidadaos-europeus"
+        },
+        {
+          "titulo": "Código do IMT (art. 9.º)",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/Cod_download/Documents/CIMT.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "ppr",
+      "tema": "poupar",
+      "titulo": "PPR: when it pays off",
+      "resumo": "The IRS deduction and what you lose if you withdraw early.",
+      "seccoes": [
+        {
+          "titulo": "Deduction",
+          "texto": "20% of contributions, up to €400 up to age 35."
+        },
+        {
+          "titulo": "Withdrawal",
+          "texto": "Outside the cases set by law, you give back the benefit."
+        }
+      ],
+      "checklist": [
+        "See how far you are from the cap",
+        "Contribute by 31 December"
+      ],
+      "fontes": [
+        {
+          "titulo": "EBF, art. 21.º — PPR",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/bf_rep/pages/ebf-artigo-21-ordm-.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "corretoraEstrangeira",
+      "tema": "poupar",
+      "titulo": "Investing with a foreign broker",
+      "resumo": "Annex J and what you must declare.",
+      "seccoes": [
+        {
+          "titulo": "Annex J",
+          "texto": "Dividends, interest and capital gains abroad are declared here."
+        },
+        {
+          "titulo": "Accounts",
+          "texto": "Accounts abroad must also be reported, even with no income."
+        }
+      ],
+      "checklist": [
+        "Download the annual report",
+        "Fill in Annex J"
+      ],
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Anexo J",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00653.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "bebe",
+      "tema": "momentos",
+      "titulo": "A baby is on the way",
+      "resumo": "Prenatal allowance, parental leave and family allowance.",
+      "seccoes": [
+        {
+          "titulo": "Before",
+          "texto": "Prenatal allowance from the 13th week of pregnancy."
+        },
+        {
+          "titulo": "After that",
+          "texto": "Leave of 120 to 180 days and family allowance; apply within 6 months of birth."
+        }
+      ],
+      "checklist": [
+        "Request the prenatal allowance",
+        "Agree how to share the leave",
+        "Request the family allowance"
+      ],
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do abono pré-natal",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc20h6d800pqkl2y3q3ur06i?dswid=-6607"
+        },
+        {
+          "titulo": "Segurança Social — Guia do subsídio parental",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc1ynbn400fskl2y5g278wvp?dswid=-986"
+        },
+        {
+          "titulo": "Segurança Social — Guia do abono de família",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc1z3qdt00j1kl2ya2677byz?dswid=-4399"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "semEmprego",
+      "tema": "momentos",
+      "titulo": "I lost my job",
+      "resumo": "What to do in the first few days.",
+      "seccoes": [
+        {
+          "titulo": "Benefit",
+          "texto": "You have 90 days to apply; you need 360 days of contributions in 2 years."
+        },
+        {
+          "titulo": "Tariffs",
+          "texto": "With the benefit, you get the social tariff for electricity and gas."
+        }
+      ],
+      "checklist": [
+        "Ask your employer for the statement",
+        "Register with the IEFP",
+        "Request the benefit"
+      ],
+      "fontes": [
+        {
+          "titulo": "Segurança Social — Guia do subsídio de desemprego",
+          "url": "https://www.seg-social.pt/ptss/pssd/documento/cmc0debv9008agw2ys1kly9so?dswid=7396"
+        },
+        {
+          "titulo": "ERSE — Tarifa social de eletricidade e gás",
+          "url": "https://www.erse.pt/media/xvtbbuq4/tarifa-social_eletricidade_gas_out2026_pt.pdf"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "fidelizacao",
+      "tema": "contratos",
+      "titulo": "Lock-in contracts and switching operator",
+      "resumo": "How much it costs to leave early.",
+      "seccoes": [
+        {
+          "titulo": "Maximum",
+          "texto": "A lock-in can't exceed 24 months."
+        },
+        {
+          "titulo": "Leaving early",
+          "texto": "You pay at most the benefit you received, in proportion to the time left."
+        }
+      ],
+      "checklist": [
+        "Check the end date on your bill",
+        "Ask for offers before it ends"
+      ],
+      "fontes": [
+        {
+          "titulo": "ANACOM — Períodos de fidelização",
+          "url": "https://www.anacom-consumidor.pt/faq-periodos-de-fidelizacao"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "devolucoes",
+      "tema": "contratos",
+      "titulo": "Returns and guarantees",
+      "resumo": "14 days to return online, 3-year guarantee.",
+      "seccoes": [
+        {
+          "titulo": "Online",
+          "texto": "Distance purchases can be returned within 14 days with no reason."
+        },
+        {
+          "titulo": "Guarantee",
+          "texto": "3 years for new products."
+        }
+      ],
+      "checklist": [
+        "Keep your invoices",
+        "Use the complaints book if the shop refuses"
+      ],
+      "fontes": [
+        {
+          "titulo": "A sua Europa — Devoluções",
+          "url": "https://europa.eu/youreurope/citizens/consumers/shopping/returns/index_en.htm"
+        },
+        {
+          "titulo": "gov.pt — Garantia de produtos",
+          "url": "https://www.gov.pt/guias/garantia-de-produtos-comprados-em-portugal"
+        },
+        {
+          "titulo": "ASAE — Livro de reclamações",
+          "url": "https://www.asae.gov.pt/reclamacoes-e-denuncias/livro-de-reclamacoes.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "burlasMBWay",
+      "tema": "protecao",
+      "titulo": "MB WAY scams",
+      "resumo": "The most common trick when selling second-hand items.",
+      "seccoes": [
+        {
+          "titulo": "How it works",
+          "texto": "They ask you to go to the ATM to \"receive\" money — and you end up sending it."
+        },
+        {
+          "titulo": "Rule",
+          "texto": "To receive money, you never need to go to the ATM or give out codes."
+        }
+      ],
+      "checklist": [
+        "Never share codes",
+        "Call your bank if in doubt"
+      ],
+      "fontes": [
+        {
+          "titulo": "Banco de Portugal — Evitar burlas",
+          "url": "https://www.bportugal.pt/page/utiliza-sites-de-compra-e-venda-de-artigos-usados-saiba-como-evitar-burlas"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    },
+    {
+      "id": "phishingFinancas",
+      "tema": "protecao",
+      "titulo": "Fake messages from the tax authority",
+      "resumo": "SMS and emails asking for payments or data.",
+      "seccoes": [
+        {
+          "titulo": "Signs",
+          "texto": "Strange links, urgency and requests for bank details."
+        },
+        {
+          "titulo": "What to do",
+          "texto": "Always log in through the tax portal, never through the link."
+        }
+      ],
+      "checklist": [
+        "Don't click the link",
+        "Check on the tax portal"
+      ],
+      "fontes": [
+        {
+          "titulo": "Portal das Finanças — Alerta de segurança",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/alerta-segurtanca-20260202.aspx"
+        }
+      ],
+      "revistoEm": "2026-10-25",
+      "validaAte": "2026-12-31",
+      "estado": "confirmada"
+    }
+  ]
+}
