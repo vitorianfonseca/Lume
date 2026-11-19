@@ -193,6 +193,9 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
         return palavras.joined(separator: " ").capitalizarPrimeiraLetra()
     }
 
+    /// Palavras-chave curtas que colidem com outras palavras comuns.
+    private static let soPalavraInteira: Set<String> = ["passe", "metro"]
+
     private static let lojasConhecidas = [
         "pingo doce": "Pingo Doce", "continente": "Continente", "lidl": "Lidl",
         "aldi": "Aldi", "auchan": "Auchan", "intermarché": "Intermarché",
@@ -210,14 +213,17 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
 
     /// A palavra-chave conta quando começa uma palavra do texto: "livro"
     /// apanha "livros", mas "renda" não apanha "prenda" nem "prio" apanha
-    /// "próprio".
+    /// "próprio". As de `soPalavraInteira` também não podem continuar:
+    /// "passe" não apanha "passeio" nem "metro" apanha "metros" (de medida).
     private static func comecaPalavra(_ chave: String, em texto: String) -> Bool {
         var procura = texto.startIndex..<texto.endIndex
         while let encontrada = texto.range(of: chave, range: procura) {
-            if encontrada.lowerBound == texto.startIndex
-                || !texto[texto.index(before: encontrada.lowerBound)].isLetter {
-                return true
-            }
+            let inicioOk = encontrada.lowerBound == texto.startIndex
+                || !texto[texto.index(before: encontrada.lowerBound)].isLetter
+            let fimOk = !soPalavraInteira.contains(chave)
+                || encontrada.upperBound == texto.endIndex
+                || !texto[encontrada.upperBound].isLetter
+            if inicioOk && fimOk { return true }
             procura = texto.index(after: encontrada.lowerBound)..<texto.endIndex
         }
         return false

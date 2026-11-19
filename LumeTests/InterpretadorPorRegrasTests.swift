@@ -162,6 +162,12 @@ struct InterpretadorPorRegrasTests {
         #expect(InterpretadorPorRegras.sugerirCategoria(para: "hipermercado 54", entre: todas) == "Supermercado")
         #expect(InterpretadorPorRegras.sugerirCategoria(para: "WWW.CONTINENTE.PT", entre: todas) == "Supermercado")
 
+        // Palavras curtas só valem inteiras: "passeio" não é "passe".
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "passeio de barco 25", entre: todas + ["Transportes"]) == nil)
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "3 metros de tecido 12", entre: todas + ["Transportes"]) == nil)
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "passe 40", entre: todas + ["Transportes"]) == "Transportes")
+        #expect(InterpretadorPorRegras.sugerirCategoria(para: "metro 1,80", entre: todas + ["Transportes"]) == "Transportes")
+
         // O mesmo para as lojas: "próprio" não é a Prio.
         let proposta = try await interpretador.interpretar("seguro próprio 40", categorias: todas, hoje: hoje)
         #expect(proposta.loja == nil)
