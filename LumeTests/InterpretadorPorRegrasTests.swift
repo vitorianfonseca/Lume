@@ -127,6 +127,38 @@ struct InterpretadorPorRegrasTests {
         #expect(calendario.dateComponents([.year, .month, .day], from: proposta.data) == DateComponents(year: 2026, month: 4, day: 3))
     }
 
+    @Test(
+        "A data dita por palavras ('3 de abril', 'April 3') dá o dia, não o valor",
+        arguments: ["jantar 3 de abril 25", "jantar 25 a 3 abril", "April 3 dinner 25", "dinner 25 on 3 April 2026"]
+    )
+    func dataPorExtenso(frase: String) async throws {
+        let proposta = try await interpretador.interpretar(frase, categorias: categorias, hoje: hoje)
+
+        #expect(proposta.valor == eur("25"))
+        #expect(calendario.dateComponents([.year, .month, .day], from: proposta.data) == DateComponents(year: 2026, month: 4, day: 3))
+        #expect(!proposta.descricao.contains("3"))
+    }
+
+    @Test(
+        "'há 2 dias' e '2 days ago' recuam dois dias e o 2 não é o valor",
+        arguments: ["jantar há 2 dias 25", "jantar 25 há 2 dias", "dinner 25 2 days ago"]
+    )
+    func haNDias(frase: String) async throws {
+        let proposta = try await interpretador.interpretar(frase, categorias: categorias, hoje: hoje)
+        let esperado = calendario.date(byAdding: .day, value: -2, to: hoje)!
+
+        #expect(proposta.valor == eur("25"))
+        #expect(calendario.isDate(proposta.data, inSameDayAs: esperado))
+    }
+
+    @Test("'março' e 'maio' sem dia à frente não mudam nada")
+    func mesesSemDia() async throws {
+        let proposta = try await interpretador.interpretar("renda de março 600", categorias: categorias, hoje: hoje)
+
+        #expect(proposta.valor == eur("600"))
+        #expect(calendario.isDate(proposta.data, inSameDayAs: hoje))
+    }
+
     @Test("'1/2 kg de queijo 4,50' e '15/40' não são datas")
     func fracoesNaoSaoDatas() async throws {
         let queijo = try await interpretador.interpretar("1/2 kg de queijo 4,50", categorias: categorias, hoje: hoje)

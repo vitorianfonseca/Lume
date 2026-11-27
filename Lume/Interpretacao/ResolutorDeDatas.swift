@@ -26,6 +26,12 @@ nonisolated enum ResolutorDeDatas {
             return ultimo(diaDaSemana, ate: hoje, calendario: calendario)
         }
 
+        // "há 3 dias" (o interpretador por regras normaliza "3 days ago")
+        if let correspondencia = limpo.firstMatch(of: /^h[áa]\s+(\d{1,3})\s+dias?$/),
+           let dias = Int(correspondencia.1) {
+            return recuar(dias, desde: hoje, calendario: calendario)
+        }
+
         // "dia 3" — o dia 3 mais recente: deste mês, ou do anterior se ainda
         // não chegou.
         if let correspondencia = limpo.firstMatch(of: /^(?:dia|day)\s+(\d{1,2})$/),

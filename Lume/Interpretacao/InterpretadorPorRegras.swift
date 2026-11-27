@@ -9,7 +9,7 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
     func interpretar(_ frase: String, categorias: [String], hoje: Date) async throws -> PropostaDeTransacao {
         // "jantar 12/11 25": a data escrita sai da frase antes de tudo o
         // resto, para o 12 não ser lido como valor nem ficar na descrição.
-        let dataEscrita = Self.extrairDataEscrita(de: frase)
+        let dataEscrita = Self.extrairDataEscrita(de: frase) ?? Self.extrairDataPorExtenso(de: frase)
         let texto = dataEscrita?.restoDaFrase ?? frase
         let minusculas = texto.lowercased()
 
@@ -64,6 +64,42 @@ nonisolated struct InterpretadorPorRegras: InterpretadorDeDespesas {
             var resto = frase
             resto.replaceSubrange(correspondencia.range, with: " ")
             return (String(correspondencia.0), resto)
+        }
+        return nil
+    }
+
+    private static let meses: [String: Int] = [
+        "janeiro": 1, "fevereiro": 2, "março": 3, "marco": 3, "abril": 4, "maio": 5, "junho": 6,
+        "julho": 7, "agosto": 8, "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12,
+        "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+        "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    ]
+
+    /// "há 3 dias", "3 days ago", "3 de março", "March 3": a data dita por
+    /// palavras sai da frase, para o 3 não ser lido como valor. Devolve o
+    /// texto que o resolutor percebe ("há 3 dias", "3/3", "3/3/2025").
+    private static func extrairDataPorExtenso(de frase: String) -> (data: String, restoDaFrase: String)? {
+        func sem(_ intervalo: Range<String.Index>) -> String {
+            var resto = frase
+            resto.replaceSubrange(intervalo, with: " ")
+            return resto
+        }
+        if let ha = frase.firstMatch(of: /(?i)\bh[áa]\s+(\d{1,3})\s+dias?\b|\b(\d{1,3})\s+days?\s+ago\b/),
+           let dias = (ha.1 ?? ha.2).map(String.init) {
+            return ("há \(dias) dias", sem(ha.range))
+        }
+        let nomes = "janeiro|fevereiro|março|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|january|february|march|april|may|june|july|august|september|october|november|december"
+        // "3 de março [de 2025]", "3 march"
+        let diaPrimeiro = try! Regex("(?i)\\b(\\d{1,2})\\s+(?:de\\s+)?(\(nomes))\\b(?:\\s+(?:de\\s+)?(\\d{4})\\b)?")
+        // "march 3 [2025]"
+        let mesPrimeiro = try! Regex("(?i)\\b(\(nomes))\\s+(\\d{1,2})\\b(?:,?\\s+(\\d{4})\\b)?")
+        for (padrao, diaNoGrupo) in [(diaPrimeiro, 1), (mesPrimeiro, 2)] {
+            guard let m = frase.firstMatch(of: padrao),
+                  let dia = m.output[diaNoGrupo].substring.flatMap({ Int($0) }), (1...31).contains(dia),
+                  let mes = m.output[3 - diaNoGrupo].substring.flatMap({ meses[$0.lowercased()] })
+            else { continue }
+            let ano = m.output[3].substring.map { "/\($0)" } ?? ""
+            return ("\(dia)/\(mes)\(ano)", sem(m.range))
         }
         return nil
     }
